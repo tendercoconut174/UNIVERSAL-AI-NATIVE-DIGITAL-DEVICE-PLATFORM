@@ -105,6 +105,8 @@ class DeviceInstance(TimestampMixin, Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     forked_from_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     forked_from_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Set when this instance was made with "duplicate" (fresh state, same setup).
+    copied_from_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     revision: Mapped[BlueprintRevision] = relationship()
     blueprint: Mapped[Blueprint] = relationship()

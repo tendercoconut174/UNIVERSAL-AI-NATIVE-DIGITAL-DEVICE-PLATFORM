@@ -6,6 +6,9 @@ from sqlalchemy import select
 from ..deps import Context, get_context
 from ..models import DeviceInstance, InstanceEvent, InstanceVersion
 from ..schemas import (
+    BulkArchiveIn,
+    BulkIdsIn,
+    BulkResultOut,
     CommandIn,
     CommandOut,
     CompareOut,
@@ -34,12 +37,14 @@ def instance_out(inst: DeviceInstance) -> InstanceOut:
         blueprint_name=inst.blueprint.name,
         blueprint_version=inst.revision.version,
         category=inst.blueprint.category,
+        engine=inst.revision.manifest.get("behaviour_model", {}).get("engine", ""),
         config=inst.config,
         state=inst.state,
         extensions=inst.extensions,
         version=inst.version,
         forked_from_id=inst.forked_from_id,
         forked_from_version=inst.forked_from_version,
+        copied_from_id=inst.copied_from_id,
         created_at=inst.created_at,
         updated_at=inst.updated_at,
         last_simulated_at=inst.last_simulated_at,
@@ -78,6 +83,31 @@ def list_instances(
         svc.tick(ctx.db, i)
     ctx.db.commit()
     return [instance_out(i) for i in insts]
+
+
+@router.post("/bulk-delete", response_model=BulkResultOut)
+def bulk_delete(body: BulkIdsIn, ctx: Context = Depends(get_context)):
+    deleted, skipped = svc.delete_instances(ctx.db, ctx.workspace, body.ids)
+    ctx.db.commit()
+    return BulkResultOut(deleted=deleted, skipped=skipped)
+
+
+@router.post("/bulk-archive", response_model=BulkResultOut)
+def bulk_archive(body: BulkArchiveIn, ctx: Context = Depends(get_context)):
+    updated, skipped = [], []
+    for instance_id in dict.fromkeys(body.ids):
+        inst = ctx.db.scalar(
+            select(DeviceInstance)
+            .where(DeviceInstance.id == instance_id, DeviceInstance.workspace_id == ctx.workspace.id)
+            .with_for_update()
+        )
+        if inst is None:
+            skipped.append({"id": instance_id, "reason": "not found"})
+            continue
+        svc.set_status(ctx.db, inst, ctx.user, "archived" if body.archived else "active")
+        updated.append(inst.id)
+    ctx.db.commit()
+    return BulkResultOut(updated=updated, skipped=skipped)
 
 
 @router.get("/compare", response_model=CompareOut)

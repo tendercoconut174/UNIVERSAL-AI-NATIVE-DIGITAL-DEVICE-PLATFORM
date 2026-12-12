@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any
 
 from fastapi import HTTPException
@@ -10,7 +12,7 @@ from sqlalchemy.orm import Session
 from udp_runtime import validate_manifest
 from udp_runtime.behaviours import available_engines
 
-from ..models import Blueprint, BlueprintRevision, User, Workspace
+from ..models import Blueprint, BlueprintRevision, DeviceInstance, User, Workspace
 
 EXPORT_FORMAT = "udp-blueprint"
 EXPORT_FORMAT_VERSION = 1
@@ -133,3 +135,39 @@ def manifest_from_import(doc: Any) -> dict[str, Any]:
             raise HTTPException(422, {"message": f"Unsupported export format_version {doc.get('format_version')}"})
         return doc.get("manifest")
     return doc
+
+
+_IDENTITY_KEYS = {"name", "description", "tags", "device_id"}
+
+
+def fingerprint(manifest: dict[str, Any]) -> str:
+    """Hash of what the device *is*, ignoring naming. Equal fingerprints = duplicates."""
+    core = {k: v for k, v in manifest.items() if k not in _IDENTITY_KEYS}
+    return hashlib.sha256(json.dumps(core, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def delete_blueprints(
+    db: Session, workspace: Workspace, ids: list[str], delete_instances: bool
+) -> tuple[list[str], list[dict[str, Any]], int]:
+    """Delete blueprints (all revisions). Blueprints with instances are skipped unless
+    ``delete_instances`` is true, in which case their instances are deleted first."""
+    bps = db.scalars(
+        select(Blueprint).where(Blueprint.workspace_id == workspace.id, Blueprint.id.in_(ids)).with_for_update()
+    ).all()
+    found = {b.id for b in bps}
+    skipped: list[dict[str, Any]] = [{"id": i, "reason": "not found"} for i in dict.fromkeys(ids) if i not in found]
+    deleted: list[str] = []
+    instances_deleted = 0
+    for bp in bps:
+        insts = db.scalars(select(DeviceInstance).where(DeviceInstance.blueprint_id == bp.id)).all()
+        if insts and not delete_instances:
+            skipped.append({"id": bp.id, "reason": f"has {len(insts)} instance(s)", "instance_count": len(insts)})
+            continue
+        for inst in insts:
+            db.delete(inst)
+        instances_deleted += len(insts)
+        db.flush()
+        db.delete(bp)
+        deleted.append(bp.id)
+    db.flush()
+    return deleted, skipped, instances_deleted

@@ -69,6 +69,9 @@ class BlueprintOut(ORM):
     latest_version: int
     created_at: datetime
     instance_count: int = 0
+    device_id: str = ""
+    engine: str = ""
+    fingerprint: str = ""
 
 
 class BlueprintDetail(BlueprintOut):
@@ -114,12 +117,14 @@ class InstanceOut(ORM):
     blueprint_name: str
     blueprint_version: int
     category: str
+    engine: str = ""
     config: dict[str, Any]
     state: dict[str, Any]
     extensions: list[Any]
     version: int
     forked_from_id: str | None
     forked_from_version: int | None
+    copied_from_id: str | None
     created_at: datetime
     updated_at: datetime
     last_simulated_at: datetime
@@ -205,3 +210,29 @@ class SummaryOut(BaseModel):
     active_instances: int
     archived_instances: int
     recent_events: list[dict[str, Any]]
+
+
+class BulkIdsIn(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=500)
+
+
+class BulkArchiveIn(BulkIdsIn):
+    archived: bool = True
+
+
+class BulkBlueprintDeleteIn(BulkIdsIn):
+    delete_instances: bool = False
+
+
+class BulkResultOut(BaseModel):
+    deleted: list[str] = Field(default_factory=list)
+    updated: list[str] = Field(default_factory=list)
+    skipped: list[dict[str, Any]] = Field(default_factory=list)
+    instances_deleted: int = 0
+
+
+class CatalogItem(BaseModel):
+    key: str
+    name: str
+    category: str
+    description: str

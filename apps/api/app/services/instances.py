@@ -87,6 +87,7 @@ def create_instance(
     state: dict[str, Any] | None = None,
     reason: str = "Created from blueprint",
     forked_from: DeviceInstance | None = None,
+    copied_from: DeviceInstance | None = None,
 ) -> DeviceInstance:
     config = validate_config(rev.manifest, config or {})
     now = clock.now()
@@ -105,6 +106,7 @@ def create_instance(
         updated_at=now,
         forked_from_id=forked_from.id if forked_from else None,
         forked_from_version=forked_from.version if forked_from else None,
+        copied_from_id=copied_from.id if copied_from else None,
         created_by=user.id if user else None,
     )
     inst.revision = rev
@@ -227,7 +229,7 @@ def copy_instance(db: Session, inst: DeviceInstance, user: User, name: str | Non
         )
     return create_instance(
         db, _ws(db, inst), user, inst.blueprint, inst.revision, name or f"{inst.name} (copy)",
-        config=inst.config, reason=f"Duplicated from '{inst.name}'",
+        config=inst.config, reason=f"Duplicated from '{inst.name}'", copied_from=inst,
     )
 
 
@@ -249,3 +251,18 @@ def next_instance_number(db: Session, workspace: Workspace, bp: Blueprint) -> in
 def diff(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any]]:
     keys = sorted(set(a) | set(b))
     return [{"key": k, "a": a.get(k), "b": b.get(k), "equal": a.get(k) == b.get(k)} for k in keys]
+
+
+def delete_instances(db: Session, workspace: Workspace, ids: list[str]) -> tuple[list[str], list[dict[str, str]]]:
+    """Delete many instances of this workspace. Unknown ids are reported, not fatal."""
+    found = db.scalars(
+        select(DeviceInstance)
+        .where(DeviceInstance.workspace_id == workspace.id, DeviceInstance.id.in_(ids))
+        .with_for_update()
+    ).all()
+    found_ids = {i.id for i in found}
+    for inst in found:
+        db.delete(inst)
+    db.flush()
+    skipped = [{"id": i, "reason": "not found"} for i in dict.fromkeys(ids) if i not in found_ids]
+    return [i.id for i in found], skipped
