@@ -1,2 +1,96 @@
-# UNIVERSAL-AI-NATIVE-DIGITAL-DEVICE-PLATFORM
-An AI-native universal digital device platform to clone physical devices into programmable digital twins, create multiple independent instances, customise functionality using natural-language prompts, connect AI agents and local applications, simulate behaviours, and export devices to local infrastructure. Clone. Create. Connect. Customise. Deploy.
+# Universal AI-Native Digital Device Platform
+
+Clone physical devices into programmable digital twins, create many independent instances, customise them, connect agents and applications, simulate, and deploy. **Clone. Create. Connect. Customise. Deploy.**
+
+This repository contains **Phase 1: the digital twin foundation**. A built-in emulated Smart Thermostat lets you try everything with no hardware. See [PROGRESS.md](PROGRESS.md) for what is done and what comes next, and [docs/DEPLOY.md](docs/DEPLOY.md) to put it online.
+
+## What you can do in Phase 1
+
+- Sign up and get a workspace with the **Smart Thermostat** blueprint and **five independent instances**.
+- Operate each instance with live controls: power, mode, target temperature, fan. A thermal simulation runs per instance (60× speed by default).
+- Configure, rename, duplicate, fork, reset, archive, delete, compare and restore instances. Every change is a new version in the instance's history.
+- Browse blueprints and their **Device Manifest**, where every hardware fact shows its provenance (discovered, manufacturer, user, AI-inferred with confidence, or unknown).
+- Edit blueprint metadata (creates a new immutable revision), duplicate, export and import blueprints. Imported manifests run without code through the declarative engine.
+
+## Architecture
+
+```
+apps/web          Next.js 16 + React 19 + TypeScript + Tailwind 4 + shadcn/ui-style components
+apps/api          FastAPI + Pydantic + SQLAlchemy 2 + Alembic, PostgreSQL (JSONB manifests)
+packages/runtime  udp-runtime: Device Manifest schema + portable virtual device runtime + CLI
+```
+
+The core relationship:
+
+```
+Blueprint ──< BlueprintRevision (immutable manifest, DB trigger blocks UPDATE)
+                    └──< DeviceInstance (own state, config, extensions, version, lineage)
+                              ├──< InstanceVersion (snapshot per change, restorable)
+                              └──< InstanceEvent (commands, rejections, runtime events)
+```
+
+- **Runtime contract.** `udp_runtime.VirtualDevice(manifest, state, config)` executes commands (validated against the manifest), advances simulated time, emits events, supports subscriptions and reports health. It has no web, database or browser dependency, so the same package runs in the cloud API, on a laptop (`udp-runtime run`) and later on edge devices. Behaviour engines are pluggable (`builtin:thermostat`, `declarative`).
+- **Instance isolation.** Each request locks one instance row, builds a runtime from that instance's pinned revision, state and config, and writes back only that row. The test suite proves that changing one instance leaves the other four unchanged.
+- **Simulation.** Time advances lazily when an instance is read or commanded, so it works on free hosting that sleeps. Phase 3 adds background workers and streaming.
+
+API docs are served by FastAPI at `/docs`. Main routes: `/api/auth/*`, `/api/blueprints/*`, `/api/instances/*`, `/api/workspace/summary`, `/api/schema/manifest`, `/api/health`.
+
+## Run it locally
+
+### With Docker (one command)
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000 and sign in as `demo@example.com` / `demo-password-123`, or create an account. API docs: http://localhost:8000/docs.
+
+### Without Docker
+
+Requires Python 3.11+, Node 20+ and a PostgreSQL database.
+
+```bash
+# backend
+python -m venv .venv && source .venv/bin/activate
+pip install -e packages/runtime -r apps/api/requirements-dev.txt
+cd apps/api
+cp .env.example .env            # edit DATABASE_URL if needed
+alembic upgrade head
+uvicorn app.main:app --reload   # http://localhost:8000
+
+# frontend (new terminal)
+cd apps/web
+cp .env.example .env.local
+npm install
+npm run dev                     # http://localhost:3000
+```
+
+### Run a device locally with no platform at all
+
+```bash
+pip install -e packages/runtime
+udp-runtime run --builtin smart_thermostat
+> set_target_temperature value=23
+> advance 120
+> state
+```
+
+`udp-runtime validate my_device.json` checks a manifest; `udp-runtime schema` prints the JSON Schema.
+
+## Tests
+
+```bash
+cd packages/runtime && pytest                 # runtime + manifest
+cd apps/api && pytest                         # API, needs PostgreSQL; set TEST_DATABASE_URL
+cd apps/web && npm run lint && npm run build  # frontend
+```
+
+The API tests run real Alembic migrations against PostgreSQL (default `postgresql://postgres@localhost:5432/udp_test`). The acceptance test is `apps/api/tests/test_instances.py::test_changing_one_instance_leaves_the_other_four_untouched`.
+
+## Deploy
+
+Frontend on Vercel, backend and database on Render (or Railway). Step-by-step: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## License
+
+Apache 2.0, see [LICENSE](LICENSE).

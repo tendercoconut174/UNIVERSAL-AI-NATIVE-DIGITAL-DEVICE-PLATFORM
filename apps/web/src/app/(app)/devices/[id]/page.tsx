@@ -1,0 +1,301 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Archive, ArchiveRestore, Check, Copy, GitFork, History, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { ErrorNote } from "@/components/app-shell";
+import { CommandForm, ThermostatPanel, isThermostat } from "@/components/device";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Label } from "@/components/ui/input";
+import { api } from "@/lib/api";
+import { useApi } from "@/lib/hooks";
+import type { CommandResult, DeviceEventRow, InstanceDetail, InstanceVersion } from "@/lib/types";
+import { cn, fmt, timeAgo } from "@/lib/utils";
+
+type Tab = "controls" | "config" | "history" | "events" | "manifest";
+
+export default function DeviceWorkspacePage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const detail = useApi<InstanceDetail>(`/instances/${id}`);
+  const live = useApi<{ state: InstanceDetail["state"]; version: number; status: string }>(`/instances/${id}/state`, 2000);
+  const [tab, setTab] = useState<Tab>("controls");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const inst = detail.data;
+  const reloadDetail = detail.reload;
+  const liveVersion = live.data?.version;
+
+  // keep detail (version, config...) in sync when another tab or client changes this instance
+  useEffect(() => {
+    if (inst && liveVersion && liveVersion !== inst.version) void reloadDetail();
+  }, [liveVersion, inst, reloadDetail]);
+
+  if (detail.error && !inst) return <ErrorNote message={detail.error} />;
+  if (!inst) return <div className="text-sm text-muted-foreground">Loading device…</div>;
+
+  const state = live.data?.state ?? inst.state;
+  const archived = inst.status === "archived";
+
+  async function act<T>(fn: () => Promise<T>, msg?: string): Promise<T | undefined> {
+    setError(null);
+    try {
+      const r = await fn();
+      if (msg) setNotice(msg);
+      await Promise.all([detail.reload(), live.reload()]);
+      return r;
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function run(command: string, params: Record<string, unknown>) {
+    setError(null);
+    try {
+      const r = await api<CommandResult>(`/instances/${id}/commands`, { method: "POST", json: { command, params } });
+      live.setData((d) => (d ? { ...d, state: r.state, version: r.instance_version } : d));
+      setNotice(`${command} applied`);
+      await detail.reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  return (
+    <>
+      <Header inst={inst} onRename={(name) => act(() => api(`/instances/${id}`, { method: "PATCH", json: { name } }), "Renamed")} />
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={async () => {
+          const r = await act(() => api<InstanceDetail>(`/instances/${id}/duplicate`, { method: "POST", json: {} }));
+          if (r) router.push(`/devices/${r.id}`);
+        }}><Copy /> Duplicate</Button>
+        <Button variant="outline" size="sm" onClick={async () => {
+          const r = await act(() => api<InstanceDetail>(`/instances/${id}/fork`, { method: "POST", json: {} }));
+          if (r) router.push(`/devices/${r.id}`);
+        }}><GitFork /> Fork</Button>
+        <Button variant="outline" size="sm" onClick={() => act(() => api(`/instances/${id}/reset`, { method: "POST" }), "Reset to initial state")}><RotateCcw /> Reset</Button>
+        {archived ? (
+          <Button variant="outline" size="sm" onClick={() => act(() => api(`/instances/${id}/unarchive`, { method: "POST" }), "Unarchived")}><ArchiveRestore /> Unarchive</Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => act(() => api(`/instances/${id}/archive`, { method: "POST" }), "Archived")}><Archive /> Archive</Button>
+        )}
+        <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => {
+          if (!window.confirm(`Delete "${inst.name}" and its history? This cannot be undone.`)) return;
+          await act(() => api(`/instances/${id}`, { method: "DELETE" }));
+          router.push("/devices");
+        }}><Trash2 /> Delete</Button>
+      </div>
+
+      <div className="mb-4 space-y-2">
+        <ErrorNote message={error} />
+        {notice && !error && <div className="text-xs text-muted-foreground">✓ {notice}</div>}
+        {archived && <div className="rounded-md bg-muted px-3 py-2 text-sm">This instance is archived: its simulation is paused and it does not accept commands.</div>}
+      </div>
+
+      <div className="mb-4 flex gap-1 overflow-x-auto border-b">
+        {(["controls", "config", "history", "events", "manifest"] as Tab[]).map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={cn("-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium capitalize text-muted-foreground hover:text-foreground", tab === t && "border-primary text-foreground")}>
+            {t === "config" ? "Configuration" : t}
+          </button>
+        ))}
+      </div>
+
+      {tab === "controls" && (
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <div className="space-y-4">
+            {isThermostat(inst.manifest) && <ThermostatPanel state={state} disabled={archived} run={run} />}
+            <Card>
+              <CardHeader>
+                <CardTitle>Commands</CardTitle>
+                <CardDescription>Generated from the blueprint manifest. Every device type gets these controls automatically.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {inst.manifest.commands.map((c) => <CommandForm key={c.name} spec={c} disabled={archived} run={run} />)}
+              </CardContent>
+            </Card>
+          </div>
+          <div className="space-y-4">
+            <StateCard state={state} inst={inst} />
+            <Card>
+              <CardHeader><CardTitle>Runtime health</CardTitle></CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-2 gap-y-1 text-sm">
+                  {Object.entries(inst.health).filter(([k]) => k !== "uptime_seconds" && k !== "commands_executed").map(([k, v]) => (
+                    <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{fmt(v)}</dd></div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+      {tab === "config" && <ConfigTab inst={inst} save={(config) => act(() => api(`/instances/${id}`, { method: "PATCH", json: { config } }), "Configuration saved")} />}
+      {tab === "history" && <HistoryTab id={id} current={inst.version} restore={(v) => act(() => api(`/instances/${id}/restore`, { method: "POST", json: { version: v } }), `Restored version ${v}`)} />}
+      {tab === "events" && <EventsTab id={id} />}
+      {tab === "manifest" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Manifest</CardTitle>
+            <CardDescription>
+              Pinned to <Link className="text-primary hover:underline" href={`/blueprints/${inst.blueprint_id}`}>{inst.blueprint_name} v{inst.blueprint_version}</Link>. Instance changes never modify the blueprint.
+            </CardDescription>
+          </CardHeader>
+          <CardContent><pre className="max-h-[32rem] overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(inst.manifest, null, 2)}</pre></CardContent>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function Header({ inst, onRename }: { inst: InstanceDetail; onRename: (name: string) => Promise<unknown> }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(inst.name);
+  return (
+    <div className="mb-4">
+      <Link href="/devices" className="text-xs text-muted-foreground hover:underline">My Devices</Link>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        {editing ? (
+          <form className="flex items-center gap-1" onSubmit={async (e) => { e.preventDefault(); await onRename(name); setEditing(false); }}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-64 text-lg" autoFocus />
+            <Button size="icon" type="submit" aria-label="Save name"><Check /></Button>
+            <Button size="icon" variant="ghost" type="button" aria-label="Cancel" onClick={() => { setName(inst.name); setEditing(false); }}><X /></Button>
+          </form>
+        ) : (
+          <>
+            <h1 className="text-2xl font-semibold tracking-tight">{inst.name}</h1>
+            <Button size="icon" variant="ghost" aria-label="Rename" onClick={() => { setName(inst.name); setEditing(true); }}><Pencil /></Button>
+          </>
+        )}
+        <Badge variant={inst.status === "active" ? "success" : "secondary"}>{inst.status}</Badge>
+        <Badge variant="outline">{inst.execution_mode}</Badge>
+        <Badge variant="outline"><History /> v{inst.version}</Badge>
+      </div>
+      <div className="mt-1 text-sm text-muted-foreground">
+        From <Link href={`/blueprints/${inst.blueprint_id}`} className="hover:underline">{inst.blueprint_name} v{inst.blueprint_version}</Link>
+        {inst.forked_from_id && <> · forked from <Link href={`/devices/${inst.forked_from_id}`} className="hover:underline">an instance at v{inst.forked_from_version}</Link></>}
+        <span className="ml-1 font-mono text-xs">· {inst.id.slice(0, 8)}</span>
+      </div>
+    </div>
+  );
+}
+
+function StateCard({ state, inst }: { state: Record<string, unknown>; inst: InstanceDetail }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>State</CardTitle>
+        <CardDescription>Live, polled every 2 seconds</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <dl className="divide-y text-sm">
+          {Object.entries(state).map(([k, v]) => {
+            const spec = inst.manifest.state_schema[k];
+            return (
+              <div key={k} className="flex justify-between gap-2 py-1.5">
+                <dt className="font-mono text-xs text-muted-foreground">{k}</dt>
+                <dd className="font-medium tabular-nums">{fmt(v)}{spec?.unit ? ` ${spec.unit}` : ""}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ConfigTab({ inst, save }: { inst: InstanceDetail; save: (c: Record<string, unknown>) => Promise<unknown> }) {
+  const defaults = { ...inst.manifest.simulation_profile.parameters, ...inst.manifest.behaviour_model.parameters };
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(inst.allowed_config_keys.map((k) => [k, k in inst.config ? String(inst.config[k]) : ""])),
+  );
+  if (inst.allowed_config_keys.length === 0)
+    return <p className="text-sm text-muted-foreground">This device type has no configurable runtime parameters.</p>;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Instance configuration</CardTitle>
+        <CardDescription>Overrides for this instance only. Leave a field empty to use the blueprint default.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const config: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(values)) {
+              if (v.trim() === "") continue;
+              const d = defaults[k];
+              config[k] = typeof d === "number" ? Number(v) : typeof d === "boolean" ? v === "true" : v;
+            }
+            void save(config);
+          }}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {inst.allowed_config_keys.map((k) => (
+              <div key={k} className="space-y-1">
+                <Label htmlFor={k} className="font-mono text-xs">{k}</Label>
+                <Input id={k} value={values[k] ?? ""} placeholder={`default: ${fmt(defaults[k])}`} onChange={(e) => setValues((s) => ({ ...s, [k]: e.target.value }))} />
+              </div>
+            ))}
+          </div>
+          <Button type="submit">Save configuration</Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function HistoryTab({ id, current, restore }: { id: string; current: number; restore: (v: number) => Promise<unknown> }) {
+  const { data, reload } = useApi<InstanceVersion[]>(`/instances/${id}/versions`);
+  useEffect(() => { void reload(); }, [current, reload]);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Version history</CardTitle>
+        <CardDescription>Every command, config change, rename, reset and restore creates a new version. Restoring never deletes history.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ol className="divide-y">
+          {data?.map((v) => (
+            <li key={v.version} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <div className="min-w-0">
+                <span className="font-medium">v{v.version}</span>
+                <span className="ml-2">{v.reason}</span>
+                <div className="truncate text-xs text-muted-foreground">
+                  {timeAgo(v.created_at)} · target {fmt(v.state.target_temperature)} · mode {fmt(v.state.mode)}
+                </div>
+              </div>
+              {v.version === current ? <Badge variant="secondary">current</Badge> : <Button size="sm" variant="outline" onClick={() => restore(v.version)}>Restore</Button>}
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
+  );
+}
+
+function EventsTab({ id }: { id: string }) {
+  const { data } = useApi<DeviceEventRow[]>(`/instances/${id}/events?limit=100`, 3000);
+  return (
+    <Card>
+      <CardHeader><CardTitle>Event log</CardTitle><CardDescription>Commands, rejections and runtime events for this instance</CardDescription></CardHeader>
+      <CardContent>
+        <ul className="divide-y">
+          {data?.map((e) => (
+            <li key={e.id} className="flex justify-between gap-3 py-2 text-sm">
+              <div className="min-w-0">
+                <span className={cn("font-mono text-xs", e.type === "command_rejected" && "text-destructive")}>{e.type}</span>
+                <div className="truncate text-xs text-muted-foreground">{JSON.stringify(e.payload)}</div>
+              </div>
+              <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(e.created_at)}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
