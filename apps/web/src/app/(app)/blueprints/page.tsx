@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Boxes, Copy, Loader2, PackagePlus, SquareCheck, Trash2, Upload } from "lucide-react";
 import { PageHeader, ErrorNote } from "@/components/app-shell";
 import { SelectionBar } from "@/components/selection-bar";
+import { SelectableCard } from "@/components/selectable-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import type { Blueprint, BlueprintDetail, BulkResult, CatalogItem } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 /** Blueprints that describe the same device as an older one (same fingerprint), oldest kept. */
 function findDuplicates(bps: Blueprint[]): Set<string> {
@@ -34,6 +33,7 @@ export default function BlueprintsPage() {
   const catalog = useApi<CatalogItem[]>("/blueprints/catalog");
   const [showImport, setShowImport] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -45,6 +45,14 @@ export default function BlueprintsPage() {
   const withDevices = selected.filter((b) => b.instance_count > 0);
   const deviceCount = withDevices.reduce((n, b) => n + b.instance_count, 0);
 
+  const exitSelect = () => {
+    setSelectMode(false);
+    setPicked(new Set());
+  };
+  const selectOnly = (ids: Iterable<string>) => {
+    setSelectMode(true);
+    setPicked(new Set(ids));
+  };
   const toggle = (id: string) =>
     setPicked((s) => {
       const n = new Set(s);
@@ -66,6 +74,7 @@ export default function BlueprintsPage() {
       if (r.skipped.length) parts.push(`kept ${r.skipped.length} that still have devices`);
       setMessage(parts.join(", "));
       setPicked(new Set());
+      setSelectMode(false);
       await reload();
     } catch (e) {
       setActionError((e as Error).message);
@@ -88,23 +97,23 @@ export default function BlueprintsPage() {
     <>
       <PageHeader
         title="Blueprints"
-        description="Reusable, versioned device types. Editing creates a new version, and devices stay on theirs."
+        description="Reusable, versioned device types. Tap one to open it, or tap Select (or long-press) to pick several."
         actions={
           <>
             {dups.size > 0 && (
-              <Button variant="outline" onClick={() => setPicked(new Set(dups))}>
+              <Button variant="outline" onClick={() => selectOnly(dups)}>
                 <Copy /> Select duplicates ({dups.size})
               </Button>
             )}
-            <Button variant="outline" onClick={() => setPicked(new Set(items.map((b) => b.id)))} disabled={!items.length}>
-              <SquareCheck /> Select all
+            <Button variant={selectMode ? "secondary" : "outline"} onClick={() => (selectMode ? exitSelect() : setSelectMode(true))} disabled={!items.length}>
+              <SquareCheck /> {selectMode ? "Done" : "Select"}
             </Button>
             <Button variant="outline" onClick={() => setShowImport((s) => !s)}><Upload /> Import</Button>
           </>
         }
       />
 
-      <SelectionBar count={selected.length} total={items.length} onSelectAll={() => setPicked(new Set(items.map((b) => b.id)))} onClear={() => setPicked(new Set())}>
+      <SelectionBar active={selectMode} count={selected.length} total={items.length} onSelectAll={() => setPicked(new Set(items.map((b) => b.id)))} onDone={exitSelect}>
         <Button variant="destructive" size="sm" onClick={() => setConfirm(true)}><Trash2 /> Delete {selected.length}</Button>
       </SelectionBar>
 
@@ -163,15 +172,16 @@ export default function BlueprintsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((b) => (
-          <Card key={b.id} className={cn("relative h-full transition-shadow hover:shadow-md", picked.has(b.id) && "ring-2 ring-primary")}>
-            <input
-              type="checkbox"
-              aria-label={`Select ${b.name}`}
-              className="absolute top-5 right-5 z-10 size-4 cursor-pointer accent-[var(--primary)]"
-              checked={picked.has(b.id)}
-              onChange={() => toggle(b.id)}
-            />
-            <Link href={`/blueprints/${b.id}`} className="flex flex-col gap-4">
+          <SelectableCard
+            key={b.id}
+            href={`/blueprints/${b.id}`}
+            label={b.name}
+            selectMode={selectMode}
+            selected={picked.has(b.id)}
+            onToggle={() => toggle(b.id)}
+            onStartSelect={() => selectOnly([b.id])}
+          >
+            <div className="flex flex-col gap-4 py-5">
               <CardHeader className="pr-12">
                 <div className="flex items-start gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Boxes className="size-5" /></div>
@@ -188,8 +198,8 @@ export default function BlueprintsPage() {
                 <Badge variant="outline">{b.instance_count} device{b.instance_count === 1 ? "" : "s"}</Badge>
                 {dups.has(b.id) && <Badge variant="warning"><Copy /> duplicate</Badge>}
               </CardContent>
-            </Link>
-          </Card>
+            </div>
+          </SelectableCard>
         ))}
       </div>
 

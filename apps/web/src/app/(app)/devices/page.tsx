@@ -28,6 +28,7 @@ function Devices() {
   const status = params.get("status") === "archived" ? "archived" : "active";
   const { data, error, loading, reload } = useApi<Instance[]>(`/instances?status=${status}`, 3000);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -38,6 +39,14 @@ function Devices() {
   const selected = useMemo(() => items.filter((i) => picked.has(i.id)), [items, picked]);
   const copies = useMemo(() => items.filter((i) => i.copied_from_id || i.forked_from_id), [items]);
 
+  const exitSelect = () => {
+    setSelectMode(false);
+    setPicked(new Set());
+  };
+  const selectOnly = (ids: string[]) => {
+    setSelectMode(true);
+    setPicked(new Set(ids));
+  };
   const toggle = (id: string) =>
     setPicked((s) => {
       const n = new Set(s);
@@ -53,6 +62,7 @@ function Devices() {
       const r = await api<BulkResult>(path, { method: "POST", json: { ids: selected.map((i) => i.id), ...body } });
       setMessage(done(r));
       setPicked(new Set());
+      setSelectMode(false);
       await reload();
     } catch (e) {
       setActionError((e as Error).message);
@@ -66,16 +76,16 @@ function Devices() {
     <>
       <PageHeader
         title="My Devices"
-        description="Each device has its own state, settings, history and simulation. Select several to compare, archive or delete them together."
+        description="Tap a device to open it. To delete, archive or compare several, tap Select (or long-press a card)."
         actions={
           <>
             {copies.length > 0 && (
-              <Button variant="outline" onClick={() => setPicked(new Set(copies.map((c) => c.id)))}>
+              <Button variant="outline" onClick={() => selectOnly(copies.map((c) => c.id))}>
                 <Copy /> Select copies ({copies.length})
               </Button>
             )}
-            <Button variant="outline" onClick={() => setPicked(new Set(items.map((i) => i.id)))} disabled={!items.length}>
-              <SquareCheck /> Select all
+            <Button variant={selectMode ? "secondary" : "outline"} onClick={() => (selectMode ? exitSelect() : setSelectMode(true))} disabled={!items.length}>
+              <SquareCheck /> {selectMode ? "Done" : "Select"}
             </Button>
             <Button asChild>
               <Link href="/blueprints"><Plus /> New device</Link>
@@ -88,7 +98,7 @@ function Devices() {
           <Link
             key={s}
             href={s === "active" ? "/devices" : "/devices?status=archived"}
-            onClick={() => setPicked(new Set())}
+            onClick={exitSelect}
             className={cn("rounded-md px-3 py-1 font-medium capitalize text-muted-foreground", status === s && "bg-card text-foreground shadow-xs")}
           >
             {s}
@@ -96,7 +106,7 @@ function Devices() {
         ))}
       </div>
 
-      <SelectionBar count={selected.length} total={items.length} onSelectAll={() => setPicked(new Set(items.map((i) => i.id)))} onClear={() => setPicked(new Set())}>
+      <SelectionBar active={selectMode} count={selected.length} total={items.length} onSelectAll={() => setPicked(new Set(items.map((i) => i.id)))} onDone={exitSelect}>
         <Button variant="outline" size="sm" disabled={selected.length !== 2} title="Pick exactly two" onClick={() => router.push(`/devices/compare?a=${selected[0].id}&b=${selected[1].id}`)}>
           <GitCompare /> Compare
         </Button>
@@ -144,7 +154,14 @@ function Devices() {
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
-          <InstanceCard key={i.id} inst={i} selected={picked.has(i.id)} onSelect={() => toggle(i.id)} />
+          <InstanceCard
+            key={i.id}
+            inst={i}
+            selectMode={selectMode}
+            selected={picked.has(i.id)}
+            onToggle={() => toggle(i.id)}
+            onStartSelect={() => selectOnly([i.id])}
+          />
         ))}
       </div>
     </>
