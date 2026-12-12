@@ -137,6 +137,8 @@ class InstanceDetail(InstanceOut):
     health: dict[str, Any]
     supports_binding: bool = False
     binding: dict[str, Any] | None = None
+    appearance: dict[str, Any] | None = None
+    appearance_source: str | None = None  # "instance" | "blueprint" | None
 
 
 class StateOut(BaseModel):
@@ -276,3 +278,23 @@ class DeviceCommandOut(ORM):
     created_at: datetime
     delivered_at: datetime | None
     completed_at: datetime | None
+
+
+# ------------------------------------------------------------- looks and images
+class AssetIn(BaseModel):
+    data_url: str = Field(max_length=3_000_000)
+
+
+class AssetOut(BaseModel):
+    id: str
+    content_type: str
+    size: int
+
+
+class AppearanceIn(BaseModel):
+    appearance: dict[str, Any]
+
+
+class SaveAsDeviceIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str = Field("", max_length=2000)

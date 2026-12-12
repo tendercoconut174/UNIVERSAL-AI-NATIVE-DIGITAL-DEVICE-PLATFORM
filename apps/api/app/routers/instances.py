@@ -24,6 +24,7 @@ from ..schemas import (
     StateOut,
     VersionOut,
 )
+from ..services import appearance as appearance_svc
 from ..services import device_link
 from ..services import instances as svc
 
@@ -60,6 +61,7 @@ def _detail(inst: DeviceInstance) -> InstanceDetail:
     health = svc._device(inst).health()
     health["mode"] = inst.execution_mode
     health["status"] = "archived" if inst.status != "active" else health["status"]
+    look, look_source = appearance_svc.effective(inst)
     return InstanceDetail(
         **instance_out(inst).model_dump(),
         manifest=manifest,
@@ -67,6 +69,8 @@ def _detail(inst: DeviceInstance) -> InstanceDetail:
         health=health,
         supports_binding=device_link.supports_binding(manifest),
         binding=device_link.binding_view(inst.binding),
+        appearance=look,
+        appearance_source=look_source,
     )
 
 

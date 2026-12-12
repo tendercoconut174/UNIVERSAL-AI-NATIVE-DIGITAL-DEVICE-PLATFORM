@@ -205,6 +205,60 @@ class DeploymentProfile(_Model):
     runtime: str = "udp-runtime>=0.1"
 
 
+class AppIcon(_Model):
+    """An app on a phone's home screen. Twins show it but never run it."""
+
+    id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=40)
+    color: str | None = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
+    glyph: str | None = Field(None, max_length=2)
+
+
+class Hotspot(_Model):
+    """A tap area on a screenshot page, in percent of the screen."""
+
+    id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=40)
+    x: float = Field(ge=0, le=100)
+    y: float = Field(ge=0, le=100)
+    w: float = Field(gt=0, le=100)
+    h: float = Field(gt=0, le=100)
+
+
+class HomePage(_Model):
+    kind: Literal["apps", "screenshot"] = "apps"
+    apps: list[AppIcon] = Field(default_factory=list, max_length=40)
+    image: str | None = Field(None, max_length=64, description="Asset id of the screenshot")
+    hotspots: list[Hotspot] = Field(default_factory=list, max_length=80)
+
+    @model_validator(mode="after")
+    def _check(self) -> "HomePage":
+        if self.kind == "screenshot" and not self.image:
+            raise ValueError("a screenshot page needs an image")
+        return self
+
+
+class Wallpaper(_Model):
+    type: Literal["gradient", "color", "image"] = "gradient"
+    value: str = Field("sunset", max_length=200)
+
+
+class Appearance(_Model):
+    """How the device looks: its home screens, apps and wallpaper.
+
+    The twin reproduces the look; apps themselves never run in the twin.
+    """
+
+    kind: Literal["phone"] = "phone"
+    aspect: float = Field(2.16, ge=1.3, le=2.6, description="Screen height / width")
+    platform: Literal["ios", "android", "other"] = "other"
+    wallpaper: Wallpaper = Field(default_factory=Wallpaper)
+    pages: list[HomePage] = Field(min_length=1, max_length=10)
+    dock: list[AppIcon] = Field(default_factory=list, max_length=6)
+    lock_screen: bool = True
+    source: Literal["screenshots", "app_list", "companion_app", "mixed"] = "app_list"
+
+
 class DeviceManifest(_Model):
     manifest_version: str = MANIFEST_SCHEMA_VERSION
     device_id: str
@@ -225,6 +279,7 @@ class DeviceManifest(_Model):
     simulation_profile: SimulationProfile = Field(default_factory=SimulationProfile)
     deployment_profile: DeploymentProfile = Field(default_factory=DeploymentProfile)
     tags: list[str] = Field(default_factory=list)
+    appearance: Appearance | None = None
 
     @field_validator("manifest_version")
     @classmethod

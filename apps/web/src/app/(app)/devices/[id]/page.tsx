@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Archive, ArchiveRestore, Check, Copy, GitFork, History, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, Copy, GitFork, History, Pencil, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { ErrorNote } from "@/components/app-shell";
 import { CommandForm } from "@/components/device";
 import { getDeviceUI } from "@/components/device-ui";
@@ -15,7 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
-import type { CommandResult, DeviceEventRow, InstanceDetail, InstanceVersion } from "@/lib/types";
+import type { BlueprintDetail, CommandResult, DeviceEventRow, Instance, InstanceDetail, InstanceVersion } from "@/lib/types";
 import { cn, fmt, timeAgo } from "@/lib/utils";
 
 type Tab = "controls" | "config" | "history" | "events" | "manifest";
@@ -31,6 +31,7 @@ export default function DeviceWorkspacePage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
   const inst = detail.data;
   const reloadDetail = detail.reload;
   const liveVersion = live.data?.version;
@@ -107,8 +108,10 @@ export default function DeviceWorkspacePage() {
         ) : (
           <Button variant="outline" size="sm" onClick={() => act(() => api(`/instances/${id}/archive`, { method: "POST" }), "Archived")}><Archive /> Archive</Button>
         )}
+        {inst.supports_binding && <Button variant="outline" size="sm" onClick={() => setSaving(true)}><Save /> Save as device</Button>}
         <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setConfirmDelete(true)}><Trash2 /> Delete</Button>
       </div>
+      <SaveAsDevice open={saving} onClose={() => setSaving(false)} inst={inst} onDone={(msg, to) => { setSaving(false); setNotice(msg); router.push(to); }} />
       <Dialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
@@ -141,7 +144,7 @@ export default function DeviceWorkspacePage() {
 
       {tab === "controls" && (
         <div className="space-y-4">
-          {DeviceFace && <DeviceFace state={state} manifest={inst.manifest} disabled={archived} run={run} />}
+          {DeviceFace && <DeviceFace state={state} manifest={inst.manifest} disabled={archived} run={run} appearance={inst.appearance} instanceId={inst.id} />}
           {inst.supports_binding && <PairingPanel instanceId={inst.id} binding={inst.binding} onChange={reloadDetail} />}
           <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
             <Card>
@@ -333,5 +336,54 @@ function EventsTab({ id }: { id: string }) {
         </ul>
       </CardContent>
     </Card>
+  );
+}
+
+function SaveAsDevice({ open, onClose, inst, onDone }: { open: boolean; onClose: () => void; inst: InstanceDetail; onDone: (msg: string, to: string) => void }) {
+  const [name, setName] = useState(`${inst.name} (saved)`);
+  const [count, setCount] = useState("2");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Save as a device"
+      footer={<>
+        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button
+          disabled={busy || !name.trim()}
+          onClick={async () => {
+            setBusy(true);
+            setError(null);
+            try {
+              const bp = await api<BlueprintDetail>(`/instances/${inst.id}/save-as-device`, { method: "POST", json: { name: name.trim() } });
+              const n = Math.max(0, Math.min(20, Number(count) || 0));
+              if (n > 0) await api<Instance[]>(`/blueprints/${bp.id}/instances`, { method: "POST", json: { count: n } });
+              onDone(`Saved "${bp.name}"${n ? ` and created ${n} instance${n > 1 ? "s" : ""}` : ""}`, n ? "/devices" : `/blueprints/${bp.id}`);
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        ><Save /> Save</Button>
+      </>}
+    >
+      <div className="space-y-3">
+        <p>Saves this twin&apos;s look and what was discovered about the real phone as a reusable device in Blueprints. You can open it any time and create as many independent instances as you like. This twin stays as it is.</p>
+        <div className="space-y-1">
+          <Label htmlFor="save-name">Name</Label>
+          <Input id="save-name" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="save-count">Create instances now</Label>
+          <Input id="save-count" type="number" min={0} max={20} value={count} onChange={(e) => setCount(e.target.value)} className="w-24" />
+          <p className="text-xs text-muted-foreground">0 to only save it. You can add more later from Blueprints.</p>
+        </div>
+        {inst.appearance == null && <p className="text-xs text-amber-700">This twin has no look yet, so its copies will show a plain phone. Use &ldquo;Copy the phone&apos;s look&rdquo; first for a full copy.</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
+    </Dialog>
   );
 }

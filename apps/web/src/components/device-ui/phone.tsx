@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Battery, BatteryCharging, Bell, Compass, MapPin, Move3d, Send, Vibrate, X, Zap } from "lucide-react";
+import Link from "next/link";
+import { Battery, BatteryCharging, Bell, Compass, MapPin, Move3d, Palette, Send, Vibrate, X, Zap } from "lucide-react";
+import { TwinPhone } from "@/components/twin-phone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PHONE_COLORS, phoneColor } from "@/lib/phone";
@@ -56,7 +58,7 @@ function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
-export function PhoneDevice({ state, disabled, run }: DeviceUIProps) {
+export function PhoneDevice({ state, disabled, run, appearance, instanceId }: DeviceUIProps) {
   const [text, setText] = useState("");
   const online = state.online === true;
   const battery = n(state.battery_level);
@@ -69,8 +71,14 @@ export function PhoneDevice({ state, disabled, run }: DeviceUIProps) {
 
   return (
     <div className="grid gap-6 rounded-xl border bg-card p-4 sm:p-6 md:grid-cols-[auto_1fr]">
-      <div className="flex justify-center py-4">
-        <PhoneBody state={state} size="lg" />
+      <div className="flex flex-col items-center gap-3 py-2">
+        {appearance ? <TwinPhone look={appearance} state={state} width={260} /> : <PhoneBody state={state} size="lg" />}
+        {instanceId && (
+          <Button size="sm" variant={appearance ? "outline" : "default"} asChild>
+            <Link href={`/devices/${instanceId}/look`}><Palette /> {appearance ? "Edit look" : "Copy the phone's look"}</Link>
+          </Button>
+        )}
+        {!appearance && instanceId && <p className="max-w-56 text-center text-xs text-muted-foreground">Add home-screen screenshots or apps so the twin looks like the real phone.</p>}
       </div>
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">

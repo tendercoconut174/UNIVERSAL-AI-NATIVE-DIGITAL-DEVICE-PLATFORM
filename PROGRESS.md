@@ -62,3 +62,19 @@
 - The phone page must stay open and on screen; browsers pause it in the background.
 - Vibration works on Android browsers only (iPhone Safari has no vibration API; the command reports *unsupported*).
 - Polling (1 s), not WebSockets.
+
+## Full visual phone copy
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Manifest `appearance` | Done | Optional, validated: pages (apps or screenshot + tap areas), dock, wallpaper, aspect, platform, lock screen |
+| Images | Done | `POST /api/assets` (JPEG/PNG/WebP up to 2 MB, magic-number checked), per-workspace, shared by id |
+| Per-twin look | Done | `PUT/DELETE /instances/{id}/appearance`; duplicates and forks keep it; falls back to the saved device's look |
+| Save as device | Done | `POST /instances/{id}/save-as-device` makes a blueprint with the look and discovered model/OS/screen |
+| Twin phone UI | Done | Lock screen, swipeable pages, dock, live status bar, notifications, side/home/back buttons, "can't open" sheet |
+| Capture | Done | Screenshot upload with automatic tap-area detection (grid + empty-spot skipping), app list builder, wallpaper |
+| Tests | Done | 17 runtime, 31 API; Playwright: screenshot upload (18/18 apps detected), rename, apps, save, lock/unlock, blocked app, save as device + instances |
+
+### Next options
+- AI labelling of screenshots (reads app names automatically); needs an AI API key.
+- Android companion app that reads the installed app list, icons and wallpaper directly.

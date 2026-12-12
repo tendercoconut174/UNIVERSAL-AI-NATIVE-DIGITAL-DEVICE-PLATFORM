@@ -33,7 +33,7 @@ def clean_tables():
     with engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE device_commands, device_bindings, instance_events, instance_versions, device_instances, blueprint_revisions, "
+                "TRUNCATE assets, device_commands, device_bindings, instance_events, instance_versions, device_instances, blueprint_revisions, "
                 "blueprints, workspace_members, workspaces, users RESTART IDENTITY CASCADE"
             )
         )
@@ -72,3 +72,9 @@ def register(client, email="ada@example.com", password="correct-horse", name="Ad
 @pytest.fixture
 def auth(client):
     return register(client)
+
+
+@pytest.fixture
+def make_user(client):
+    """Register another user (own workspace) and return their auth header."""
+    return lambda email: register(client, email=email, name="Other")

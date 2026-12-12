@@ -40,7 +40,10 @@ def check_manifest(data: Any) -> dict[str, Any]:
                 "errors": [{"loc": "behaviour_model.engine", "msg": f"available: {available_engines()}", "type": "value_error"}],
             },
         )
-    return m.model_dump(mode="json")
+    out = m.model_dump(mode="json")
+    if out.get("appearance") is None:
+        out.pop("appearance", None)  # keep manifests without a look unchanged
+    return out
 
 
 def create_blueprint(
