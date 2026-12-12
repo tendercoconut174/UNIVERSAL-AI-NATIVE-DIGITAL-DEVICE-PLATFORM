@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Flame, Snowflake, Power, Pause, Archive, GitFork, Copy, Loader2 } from "lucide-react";
 import type { CommandSpec, Instance, ParamSpec, Provenance } from "@/lib/types";
@@ -8,7 +7,7 @@ import { getDeviceUI } from "./device-ui";
 import { cn, fmt } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Card } from "./ui/card";
+import { SelectableCard } from "./selectable-card";
 import { Input, Label, Select } from "./ui/input";
 
 export function num(v: unknown, digits = 1): string {
@@ -48,32 +47,33 @@ export function ProvenanceBadge({ p }: { p: Provenance }) {
 
 export function InstanceCard({
   inst,
-  selected,
-  onSelect,
+  selectMode = false,
+  selected = false,
+  onToggle,
+  onStartSelect,
 }: {
   inst: Instance;
+  selectMode?: boolean;
   selected?: boolean;
-  onSelect?: () => void;
+  onToggle?: () => void;
+  onStartSelect?: () => void;
 }) {
   const s = inst.state;
   const ui = getDeviceUI(inst.engine);
   return (
-    <Card className={cn("relative gap-3 py-4 transition-shadow hover:shadow-md", selected && "ring-2 ring-primary", inst.status === "archived" && "opacity-70")}>
-      {onSelect && (
-        <input
-          type="checkbox"
-          aria-label={`Select ${inst.name}`}
-          className="absolute top-4 right-4 z-10 size-4 cursor-pointer accent-[var(--primary)]"
-          checked={!!selected}
-          onChange={onSelect}
-        />
-      )}
-      <Link href={`/devices/${inst.id}`} className="flex items-center gap-4 px-4">
-        {ui ? (
-          <div className="shrink-0"><ui.Mini state={s} /></div>
-        ) : null}
-        <div className="min-w-0 flex-1 pr-6">
-          <div className="truncate font-semibold hover:underline">{inst.name}</div>
+    <SelectableCard
+      href={`/devices/${inst.id}`}
+      label={inst.name}
+      selectMode={selectMode}
+      selected={selected}
+      onToggle={onToggle ?? (() => {})}
+      onStartSelect={onStartSelect ?? (() => {})}
+      className={cn(inst.status === "archived" && "opacity-70")}
+    >
+      <div className="flex items-center gap-4 p-4">
+        {ui ? <div className="pointer-events-none shrink-0"><ui.Mini state={s} /></div> : null}
+        <div className="min-w-0 flex-1 pr-8">
+          <div className="truncate font-semibold">{inst.name}</div>
           <div className="truncate text-xs text-muted-foreground">
             {inst.blueprint_name} · v{inst.blueprint_version}
           </div>
@@ -93,8 +93,8 @@ export function InstanceCard({
             </dl>
           )}
         </div>
-      </Link>
-    </Card>
+      </div>
+    </SelectableCard>
   );
 }
 
