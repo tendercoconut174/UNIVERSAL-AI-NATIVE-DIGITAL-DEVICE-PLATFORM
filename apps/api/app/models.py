@@ -110,6 +110,9 @@ class DeviceInstance(TimestampMixin, Base):
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     revision: Mapped[BlueprintRevision] = relationship()
     blueprint: Mapped[Blueprint] = relationship()
+    binding: Mapped[DeviceBinding | None] = relationship(
+        back_populates="instance", uselist=False, cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class InstanceVersion(TimestampMixin, Base):
@@ -133,3 +136,40 @@ class InstanceEvent(Base):
     type: Mapped[str] = mapped_column(String(80))
     payload: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class DeviceBinding(Base):
+    """Link between a digital twin and the real device that feeds it.
+
+    The device authenticates with a secret token; only its SHA-256 is stored.
+    """
+
+    __tablename__ = "device_bindings"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    instance_id: Mapped[str] = mapped_column(
+        ForeignKey("device_instances.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(40))  # e.g. phone
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    # What the device told us about itself on connect (discovered properties).
+    info: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    paired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    instance: Mapped[DeviceInstance] = relationship(back_populates="binding")
+
+
+class DeviceCommand(Base):
+    """A command waiting for, or delivered to, a real device."""
+
+    __tablename__ = "device_commands"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    instance_id: Mapped[str] = mapped_column(ForeignKey("device_instances.id", ondelete="CASCADE"), index=True)
+    command: Mapped[str] = mapped_column(String(80))
+    params: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    # queued -> delivered -> done | failed | unsupported ; or expired
+    status: Mapped[str] = mapped_column(String(20), default="queued", index=True)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

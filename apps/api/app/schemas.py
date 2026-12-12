@@ -125,6 +125,7 @@ class InstanceOut(ORM):
     forked_from_id: str | None
     forked_from_version: int | None
     copied_from_id: str | None
+    online: bool | None = None
     created_at: datetime
     updated_at: datetime
     last_simulated_at: datetime
@@ -134,6 +135,8 @@ class InstanceDetail(InstanceOut):
     manifest: dict[str, Any]
     allowed_config_keys: list[str]
     health: dict[str, Any]
+    supports_binding: bool = False
+    binding: dict[str, Any] | None = None
 
 
 class StateOut(BaseModel):
@@ -162,6 +165,8 @@ class CommandOut(BaseModel):
     events: list[dict[str, Any]]
     error: str | None
     instance_version: int
+    # For twins of real devices: queued | waiting_for_device | twin_only
+    delivery: str | None = None
 
 
 class CopyIn(BaseModel):
@@ -236,3 +241,38 @@ class CatalogItem(BaseModel):
     name: str
     category: str
     description: str
+
+
+class PairingOut(BaseModel):
+    token: str
+    connect_path: str
+    instance_id: str
+
+
+class ClonePhoneIn(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=200)
+
+
+class ClonePhoneOut(PairingOut):
+    instance: InstanceDetail
+
+
+class DeviceHelloIn(BaseModel):
+    info: dict[str, Any] = Field(default_factory=dict)
+
+
+class DeviceSyncIn(BaseModel):
+    state: dict[str, Any] = Field(default_factory=dict)
+    events: list[dict[str, Any]] = Field(default_factory=list, max_length=50)
+    acks: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+
+
+class DeviceCommandOut(ORM):
+    id: int
+    command: str
+    params: dict[str, Any]
+    status: str
+    result: dict[str, Any] | None
+    created_at: datetime
+    delivered_at: datetime | None
+    completed_at: datetime | None

@@ -1,4 +1,5 @@
 import type { Manifest } from "@/lib/types";
+import { PhoneDevice, PhoneMini } from "./phone";
 import { ThermostatDevice, ThermostatMini } from "./thermostat";
 import type { DeviceUI } from "./types";
 
@@ -13,6 +14,7 @@ export type { DeviceUI, DeviceUIProps, DeviceMiniProps } from "./types";
  */
 const REGISTRY: Record<string, DeviceUI> = {
   "builtin:thermostat": { Full: ThermostatDevice, Mini: ThermostatMini },
+  "bridge:phone": { Full: PhoneDevice, Mini: PhoneMini },
 };
 
 export function getDeviceUI(manifestOrEngine: Manifest | string | undefined | null): DeviceUI | null {

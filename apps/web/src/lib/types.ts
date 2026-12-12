@@ -39,15 +39,25 @@ export interface Instance {
   id: string; name: string; status: "active" | "archived"; execution_mode: string;
   blueprint_id: string; blueprint_name: string; blueprint_version: number; category: string; engine: string;
   config: Record<string, unknown>; state: DeviceState; extensions: unknown[]; version: number;
-  forked_from_id: string | null; forked_from_version: number | null; copied_from_id: string | null;
+  forked_from_id: string | null; forked_from_version: number | null; copied_from_id: string | null; online?: boolean | null;
   created_at: string; updated_at: string; last_simulated_at: string;
 }
 export interface InstanceDetail extends Instance {
   manifest: Manifest; allowed_config_keys: string[]; health: Record<string, unknown>;
+  supports_binding: boolean; binding: DeviceBinding | null;
 }
+export interface DeviceBinding {
+  kind: string; paired: boolean; online: boolean; paired_at: string | null; last_seen_at: string | null; info: Record<string, unknown>;
+}
+export interface DeviceCommandRow {
+  id: number; command: string; params: Record<string, unknown>; status: string; result: Record<string, unknown> | null;
+  created_at: string; delivered_at: string | null; completed_at: string | null;
+}
+export interface Pairing { token: string; connect_path: string; instance_id: string }
+export interface ClonePhone extends Pairing { instance: InstanceDetail }
 export interface InstanceVersion { version: number; name: string; config: Record<string, unknown>; state: DeviceState; reason: string; created_at: string }
 export interface DeviceEventRow { id: number; type: string; payload: Record<string, unknown>; created_at: string }
-export interface CommandResult { ok: boolean; command: string; params: Record<string, unknown>; state: DeviceState; events: { type: string; payload: Record<string, unknown> }[]; error: string | null; instance_version: number }
+export interface CommandResult { ok: boolean; command: string; params: Record<string, unknown>; state: DeviceState; events: { type: string; payload: Record<string, unknown> }[]; error: string | null; instance_version: number; delivery?: string | null }
 export interface DiffRow { key: string; a: unknown; b: unknown; equal: boolean }
 export interface Compare { a: Instance; b: Instance; state: DiffRow[]; config: DiffRow[]; same_blueprint_revision: boolean }
 export interface Summary {

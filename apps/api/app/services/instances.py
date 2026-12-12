@@ -133,10 +133,13 @@ def get_instance(db: Session, workspace: Workspace, instance_id: str, lock: bool
 
 def tick(db: Session, inst: DeviceInstance) -> list[DeviceEvent]:
     """Advance this instance's simulation to 'now' (lazy, on access)."""
+    from . import device_link
+
+    device_link.refresh_online(inst)
     now = clock.now()
     elapsed = (now - inst.last_simulated_at).total_seconds()
     inst.last_simulated_at = now
-    if inst.status != "active" or elapsed <= 0:
+    if inst.status != "active" or elapsed <= 0 or inst.execution_mode == "live":
         return []
     device = _device(inst)
     events = device.advance(elapsed)
@@ -160,8 +163,13 @@ def execute_command(
     inst.state = result.state
     _record_events(db, inst, result.events)
     _bump(db, inst, f"Command {command}({', '.join(f'{k}={v}' for k, v in result.params.items())})", user)
+    out = result.to_dict()
+    from . import device_link
+
+    if device_link.supports_binding(inst.revision.manifest):
+        out["delivery"] = device_link.enqueue(db, inst, command, result.params) if inst.binding else "twin_only"
     db.flush()
-    return result.to_dict()
+    return out
 
 
 def update_instance(

@@ -7,6 +7,7 @@ import { Archive, ArchiveRestore, Check, Copy, GitFork, History, Pencil, RotateC
 import { ErrorNote } from "@/components/app-shell";
 import { CommandForm } from "@/components/device";
 import { getDeviceUI } from "@/components/device-ui";
+import { PairingPanel } from "@/components/pairing-panel";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,9 @@ export default function DeviceWorkspacePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const detail = useApi<InstanceDetail>(`/instances/${id}`);
-  const live = useApi<{ state: InstanceDetail["state"]; version: number; status: string }>(`/instances/${id}/state`, 2000);
+  // Twins of real devices refresh every second so sensor changes feel live.
+  const isBridge = detail.data?.supports_binding ?? false;
+  const live = useApi<{ state: InstanceDetail["state"]; version: number; status: string }>(`/instances/${id}/state`, isBridge ? 1000 : 2000);
   const [tab, setTab] = useState<Tab>("controls");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -36,6 +39,15 @@ export default function DeviceWorkspacePage() {
   useEffect(() => {
     if (inst && liveVersion && liveVersion !== inst.version) void reloadDetail();
   }, [liveVersion, inst, reloadDetail]);
+
+  // the phone's link status (online, last seen) changes without a new version
+  useEffect(() => {
+    if (!isBridge) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") void reloadDetail();
+    }, 3000);
+    return () => clearInterval(t);
+  }, [isBridge, reloadDetail]);
 
   if (detail.error && !inst) return <ErrorNote message={detail.error} />;
   if (!inst) return <div className="text-sm text-muted-foreground">Loading device…</div>;
@@ -61,7 +73,15 @@ export default function DeviceWorkspacePage() {
     try {
       const r = await api<CommandResult>(`/instances/${id}/commands`, { method: "POST", json: { command, params } });
       live.setData((d) => (d ? { ...d, state: r.state, version: r.instance_version } : d));
-      setNotice(`${command} applied`);
+      setNotice(
+        r.delivery === "queued"
+          ? `${command} sent to the phone`
+          : r.delivery === "waiting_for_device"
+            ? `${command} saved. The phone is offline, so it will run when the phone reconnects (within 5 minutes).`
+            : r.delivery === "twin_only"
+              ? `${command} applied to the twin only (no phone linked)`
+              : `${command} applied`,
+      );
       await detail.reload();
     } catch (e) {
       setError((e as Error).message);
@@ -122,6 +142,7 @@ export default function DeviceWorkspacePage() {
       {tab === "controls" && (
         <div className="space-y-4">
           {DeviceFace && <DeviceFace state={state} manifest={inst.manifest} disabled={archived} run={run} />}
+          {inst.supports_binding && <PairingPanel instanceId={inst.id} binding={inst.binding} onChange={reloadDetail} />}
           <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
             <Card>
               <CardHeader>

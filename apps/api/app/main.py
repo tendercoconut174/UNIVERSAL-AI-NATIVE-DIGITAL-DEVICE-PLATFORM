@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import auth, blueprints, instances, meta
+from .routers import auth, blueprints, clone, device_link, instances, meta
 
 log = logging.getLogger("udp")
 
@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],
     )
-    for r in (meta.router, auth.router, blueprints.router, instances.router):
+    for r in (meta.router, auth.router, blueprints.router, instances.router, device_link.router, clone.router):
         app.include_router(r, prefix="/api")
 
     @app.get("/", include_in_schema=False)

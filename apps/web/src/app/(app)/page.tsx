@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Boxes, Copy, Bot, FlaskConical, Download, MonitorSmartphone, Activity } from "lucide-react";
 import { PageHeader, ErrorNote } from "@/components/app-shell";
+import { ClonePhoneButton } from "@/components/clone-phone-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { fmt, timeAgo } from "@/lib/utils";
 
 const ROADMAP = [
   { phase: "Phase 1", title: "Blueprints, instances, runtime", icon: Copy, status: "live" },
+  { phase: "First real device", title: "Clone your phone into a live twin", icon: MonitorSmartphone, status: "live" },
   { phase: "Phase 2", title: "AI Studio: customise with prompts", icon: Bot, status: "next" },
   { phase: "Phase 3", title: "Simulation lab and connectivity", icon: FlaskConical, status: "planned" },
   { phase: "Phase 4", title: "Agents (MCP), sharing and export", icon: Download, status: "planned" },
@@ -28,9 +30,12 @@ export default function HomePage() {
         title={`Welcome, ${me?.user.name ?? ""}`}
         description="Your digital devices are first-class, independently usable and programmable objects."
         actions={
-          <Button asChild>
-            <Link href="/devices">Open my devices <ArrowRight /></Link>
-          </Button>
+          <>
+            <ClonePhoneButton />
+            <Button asChild>
+              <Link href="/devices">Open my devices <ArrowRight /></Link>
+            </Button>
+          </>
         }
       />
       <ErrorNote message={error} />
