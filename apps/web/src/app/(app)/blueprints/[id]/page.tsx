@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Copy, Download, Pencil, Plus } from "lucide-react";
+import { Copy, Download, Pencil, Plus, Trash2 } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
 import { PageHeader, ErrorNote } from "@/components/app-shell";
 import { InstanceCard, ProvenanceBadge } from "@/components/device";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ export default function BlueprintPage() {
   const revision = useApi<Revision>(viewVersion ? `/blueprints/${id}/revisions/${viewVersion}` : null);
   const [editing, setEditing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
 
   if (error && !bp) return <ErrorNote message={error} />;
   if (!bp) return <div className="text-sm text-muted-foreground">Loading blueprint…</div>;
@@ -60,10 +62,31 @@ export default function BlueprintPage() {
             <Button variant="outline" onClick={() => setEditing((e) => !e)}><Pencil /> Edit metadata</Button>
             <Button variant="outline" onClick={duplicate}><Copy /> Duplicate</Button>
             <Button variant="outline" onClick={exportBp}><Download /> Export v{shown.version}</Button>
+            <Button variant="ghost" className="text-destructive" onClick={() => setConfirmDel(true)}><Trash2 /> Delete</Button>
           </>
         }
       />
       <ErrorNote message={actionError} />
+      <Dialog
+        open={confirmDel}
+        onClose={() => setConfirmDel(false)}
+        title={`Delete "${bp.name}"?`}
+        footer={<>
+          <Button variant="outline" onClick={() => setConfirmDel(false)}>Cancel</Button>
+          <Button variant="destructive" onClick={async () => {
+            try {
+              await api(`/blueprints/${id}?delete_instances=true`, { method: "DELETE" });
+              router.push("/blueprints");
+            } catch (e) {
+              setConfirmDel(false);
+              setActionError((e as Error).message);
+            }
+          }}><Trash2 /> {bp.instance_count ? `Delete with ${bp.instance_count} device(s)` : "Delete permanently"}</Button>
+        </>}
+      >
+        All {bp.latest_version} version(s) of this blueprint are deleted
+        {bp.instance_count ? <>, <span className="font-medium text-destructive">together with its {bp.instance_count} device(s)</span></> : null}. This cannot be undone.
+      </Dialog>
       {editing && <MetadataForm bp={bp} manifest={bp.latest.manifest} onDone={async () => { setEditing(false); setViewVersion(null); await reload(); }} />}
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">

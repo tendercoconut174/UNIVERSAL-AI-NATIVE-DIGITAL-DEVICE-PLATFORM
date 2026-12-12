@@ -3,13 +3,18 @@ from __future__ import annotations
 import copy
 import re
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
 
 from ..deps import Context, get_context
-from ..models import Blueprint, DeviceInstance
+from udp_runtime.catalog import BUILTIN_DEVICES, load_builtin_raw
+
+from ..models import Blueprint, BlueprintRevision, DeviceInstance
 from ..schemas import (
+    BulkBlueprintDeleteIn,
+    BulkResultOut,
+    CatalogItem,
     BlueprintCreateIn,
     BlueprintDetail,
     BlueprintOut,
@@ -37,16 +42,20 @@ def _counts(ctx: Context) -> dict[str, int]:
     return {r[0]: r[1] for r in rows}
 
 
-def _out(bp: Blueprint, count: int) -> BlueprintOut:
+def _out(bp: Blueprint, count: int, manifest: dict | None = None) -> BlueprintOut:
     out = BlueprintOut.model_validate(bp)
     out.instance_count = count
+    if manifest:
+        out.device_id = manifest.get("device_id", "")
+        out.engine = manifest.get("behaviour_model", {}).get("engine", "")
+        out.fingerprint = svc.fingerprint(manifest)
     return out
 
 
 def _detail(ctx: Context, bp: Blueprint) -> BlueprintDetail:
     latest = svc.get_revision(ctx.db, bp)
     return BlueprintDetail(
-        **_out(bp, _counts(ctx).get(bp.id, 0)).model_dump(),
+        **_out(bp, _counts(ctx).get(bp.id, 0), latest.manifest).model_dump(),
         revisions=[RevisionSummary.model_validate(r) for r in bp.revisions],
         latest=RevisionOut.model_validate(latest),
     )
@@ -58,7 +67,43 @@ def list_blueprints(ctx: Context = Depends(get_context)):
     bps = ctx.db.scalars(
         select(Blueprint).where(Blueprint.workspace_id == ctx.workspace.id).order_by(Blueprint.created_at)
     ).all()
-    return [_out(b, counts.get(b.id, 0)) for b in bps]
+    latest = {
+        r.blueprint_id: r.manifest
+        for r in ctx.db.scalars(
+            select(BlueprintRevision)
+            .join(Blueprint, Blueprint.id == BlueprintRevision.blueprint_id)
+            .where(Blueprint.workspace_id == ctx.workspace.id, BlueprintRevision.version == Blueprint.latest_version)
+        )
+    }
+    return [_out(b, counts.get(b.id, 0), latest.get(b.id)) for b in bps]
+
+
+@router.get("/catalog", response_model=list[CatalogItem])
+def catalog(ctx: Context = Depends(get_context)):
+    """Built-in device types that can be added to the workspace."""
+    items = []
+    for key in BUILTIN_DEVICES:
+        m = load_builtin_raw(key)
+        items.append(CatalogItem(key=key, name=m["name"], category=m["category"], description=m.get("description", "")))
+    return items
+
+
+@router.post("/catalog/{key}", response_model=BlueprintDetail, status_code=201)
+def add_from_catalog(key: str, ctx: Context = Depends(get_context)):
+    if key not in BUILTIN_DEVICES:
+        raise HTTPException(404, "Unknown catalog device")
+    bp = svc.create_blueprint(ctx.db, ctx.workspace, ctx.user, load_builtin_raw(key), origin="builtin", changelog="Added from catalog")
+    ctx.db.commit()
+    return _detail(ctx, bp)
+
+
+@router.post("/bulk-delete", response_model=BulkResultOut)
+def bulk_delete(body: BulkBlueprintDeleteIn, ctx: Context = Depends(get_context)):
+    """Delete blueprints and all their revisions. Blueprints that still have instances
+    are skipped unless delete_instances is true."""
+    deleted, skipped, n = svc.delete_blueprints(ctx.db, ctx.workspace, body.ids, body.delete_instances)
+    ctx.db.commit()
+    return BulkResultOut(deleted=deleted, skipped=skipped, instances_deleted=n)
 
 
 @router.post("", response_model=BlueprintDetail, status_code=201)
@@ -80,6 +125,16 @@ def import_blueprint(doc: dict = Body(...), ctx: Context = Depends(get_context))
 @router.get("/{blueprint_id}", response_model=BlueprintDetail)
 def get_blueprint(blueprint_id: str, ctx: Context = Depends(get_context)):
     return _detail(ctx, svc.get_blueprint(ctx.db, ctx.workspace, blueprint_id))
+
+
+@router.delete("/{blueprint_id}", status_code=204)
+def delete_blueprint(blueprint_id: str, delete_instances: bool = False, ctx: Context = Depends(get_context)):
+    svc.get_blueprint(ctx.db, ctx.workspace, blueprint_id)
+    deleted, skipped, _ = svc.delete_blueprints(ctx.db, ctx.workspace, [blueprint_id], delete_instances)
+    if not deleted:
+        raise HTTPException(409, {"message": f"Blueprint {skipped[0]['reason']}; pass delete_instances=true to delete them too", **skipped[0]})
+    ctx.db.commit()
+    return Response(status_code=204)
 
 
 @router.get("/{blueprint_id}/revisions/{version}", response_model=RevisionOut)

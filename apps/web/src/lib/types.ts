@@ -31,14 +31,15 @@ export interface Revision extends RevisionSummary { blueprint_id: string; manife
 export interface Blueprint {
   id: string; name: string; description: string; category: string; origin: string;
   source_blueprint_id: string | null; latest_version: number; created_at: string; instance_count: number;
+  device_id: string; engine: string; fingerprint: string;
 }
 export interface BlueprintDetail extends Blueprint { revisions: RevisionSummary[]; latest: Revision }
 export type DeviceState = Record<string, unknown>;
 export interface Instance {
   id: string; name: string; status: "active" | "archived"; execution_mode: string;
-  blueprint_id: string; blueprint_name: string; blueprint_version: number; category: string;
+  blueprint_id: string; blueprint_name: string; blueprint_version: number; category: string; engine: string;
   config: Record<string, unknown>; state: DeviceState; extensions: unknown[]; version: number;
-  forked_from_id: string | null; forked_from_version: number | null;
+  forked_from_id: string | null; forked_from_version: number | null; copied_from_id: string | null;
   created_at: string; updated_at: string; last_simulated_at: string;
 }
 export interface InstanceDetail extends Instance {
@@ -53,3 +54,5 @@ export interface Summary {
   workspace: Workspace; blueprints: number; instances: number; active_instances: number; archived_instances: number;
   recent_events: { instance_id: string; instance_name: string; type: string; payload: Record<string, unknown>; created_at: string }[];
 }
+export interface BulkResult { deleted: string[]; updated: string[]; skipped: { id: string; reason: string; instance_count?: number }[]; instances_deleted: number }
+export interface CatalogItem { key: string; name: string; category: string; description: string }

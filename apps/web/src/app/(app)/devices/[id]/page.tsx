@@ -5,7 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archive, ArchiveRestore, Check, Copy, GitFork, History, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ErrorNote } from "@/components/app-shell";
-import { CommandForm, ThermostatPanel, isThermostat } from "@/components/device";
+import { CommandForm } from "@/components/device";
+import { getDeviceUI } from "@/components/device-ui";
+import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,6 +27,7 @@ export default function DeviceWorkspacePage() {
   const [tab, setTab] = useState<Tab>("controls");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const inst = detail.data;
   const reloadDetail = detail.reload;
   const liveVersion = live.data?.version;
@@ -38,6 +41,7 @@ export default function DeviceWorkspacePage() {
   if (!inst) return <div className="text-sm text-muted-foreground">Loading device…</div>;
 
   const state = live.data?.state ?? inst.state;
+  const DeviceFace = getDeviceUI(inst.manifest)?.Full;
   const archived = inst.status === "archived";
 
   async function act<T>(fn: () => Promise<T>, msg?: string): Promise<T | undefined> {
@@ -83,12 +87,23 @@ export default function DeviceWorkspacePage() {
         ) : (
           <Button variant="outline" size="sm" onClick={() => act(() => api(`/instances/${id}/archive`, { method: "POST" }), "Archived")}><Archive /> Archive</Button>
         )}
-        <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => {
-          if (!window.confirm(`Delete "${inst.name}" and its history? This cannot be undone.`)) return;
-          await act(() => api(`/instances/${id}`, { method: "DELETE" }));
-          router.push("/devices");
-        }}><Trash2 /> Delete</Button>
+        <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setConfirmDelete(true)}><Trash2 /> Delete</Button>
       </div>
+      <Dialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={`Delete "${inst.name}"?`}
+        footer={<>
+          <Button variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button>
+          <Button variant="destructive" onClick={async () => {
+            setConfirmDelete(false);
+            await act(() => api(`/instances/${id}`, { method: "DELETE" }));
+            router.push("/devices");
+          }}><Trash2 /> Delete device</Button>
+        </>}
+      >
+        This deletes the device, its version history and its event log. Other devices and the blueprint are not affected. This cannot be undone.
+      </Dialog>
 
       <div className="mb-4 space-y-2">
         <ErrorNote message={error} />
@@ -105,31 +120,31 @@ export default function DeviceWorkspacePage() {
       </div>
 
       {tab === "controls" && (
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-          <div className="space-y-4">
-            {isThermostat(inst.manifest) && <ThermostatPanel state={state} disabled={archived} run={run} />}
+        <div className="space-y-4">
+          {DeviceFace && <DeviceFace state={state} manifest={inst.manifest} disabled={archived} run={run} />}
+          <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
             <Card>
               <CardHeader>
-                <CardTitle>Commands</CardTitle>
+                <CardTitle>{DeviceFace ? "Raw commands" : "Commands"}</CardTitle>
                 <CardDescription>Generated from the blueprint manifest. Every device type gets these controls automatically.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 {inst.manifest.commands.map((c) => <CommandForm key={c.name} spec={c} disabled={archived} run={run} />)}
               </CardContent>
             </Card>
-          </div>
-          <div className="space-y-4">
-            <StateCard state={state} inst={inst} />
-            <Card>
-              <CardHeader><CardTitle>Runtime health</CardTitle></CardHeader>
-              <CardContent>
-                <dl className="grid grid-cols-2 gap-y-1 text-sm">
-                  {Object.entries(inst.health).filter(([k]) => k !== "uptime_seconds" && k !== "commands_executed").map(([k, v]) => (
-                    <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{fmt(v)}</dd></div>
-                  ))}
-                </dl>
-              </CardContent>
-            </Card>
+            <div className="space-y-4">
+              <StateCard state={state} inst={inst} />
+              <Card>
+                <CardHeader><CardTitle>Runtime health</CardTitle></CardHeader>
+                <CardContent>
+                  <dl className="grid grid-cols-2 gap-y-1 text-sm">
+                    {Object.entries(inst.health).filter(([k]) => k !== "uptime_seconds" && k !== "commands_executed").map(([k, v]) => (
+                      <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{fmt(v)}</dd></div>
+                    ))}
+                  </dl>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       )}

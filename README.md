@@ -33,6 +33,8 @@ Blueprint ──< BlueprintRevision (immutable manifest, DB trigger blocks UPDAT
 - **Instance isolation.** Each request locks one instance row, builds a runtime from that instance's pinned revision, state and config, and writes back only that row. The test suite proves that changing one instance leaves the other four unchanged.
 - **Simulation.** Time advances lazily when an instance is read or commanded, so it works on free hosting that sleeps. Phase 3 adds background workers and streaming.
 
+- **Device UIs.** `apps/web/src/components/device-ui` maps a behaviour engine to a realistic device face (`Full`) and card preview (`Mini`). The thermostat has one; any other device type falls back to controls generated from its manifest.
+
 API docs are served by FastAPI at `/docs`. Main routes: `/api/auth/*`, `/api/blueprints/*`, `/api/instances/*`, `/api/workspace/summary`, `/api/schema/manifest`, `/api/health`.
 
 ## Run it locally
