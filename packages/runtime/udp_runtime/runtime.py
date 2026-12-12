@@ -121,6 +121,18 @@ class VirtualDevice:
         self._emit(events)
         return events
 
+    # ---------------------------------------------------------- live devices
+    @property
+    def is_bridge(self) -> bool:
+        return hasattr(self.behaviour, "merge_telemetry")
+
+    def apply_telemetry(self, reported: dict[str, Any]) -> list[str]:
+        """Merge state reported by a bound physical device. Returns rejected keys."""
+        if not self.is_bridge:
+            raise CommandError(f"engine '{self.behaviour.engine}' does not accept device telemetry")
+        self._state, rejected = self.behaviour.merge_telemetry(self.state, reported)  # type: ignore[attr-defined]
+        return rejected
+
     def reset(self) -> dict[str, Any]:
         self._state = self.behaviour.initial_state(self.config)
         return self.state

@@ -8,7 +8,7 @@ from typing import Any
 
 from .manifest import DeviceManifest, validate_manifest
 
-BUILTIN_DEVICES = ["smart_thermostat"]
+BUILTIN_DEVICES = ["smart_thermostat", "smartphone"]
 
 
 def load_builtin_raw(name: str) -> dict[str, Any]:

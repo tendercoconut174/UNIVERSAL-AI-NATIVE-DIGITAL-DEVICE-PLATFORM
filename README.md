@@ -12,6 +12,16 @@ This repository contains **Phase 1: the digital twin foundation**. A built-in em
 - Browse blueprints and their **Device Manifest**, where every hardware fact shows its provenance (discovered, manufacturer, user, AI-inferred with confidence, or unknown).
 - Edit blueprint metadata (creates a new immutable revision), duplicate, export and import blueprints. Imported manifests run without code through the declarative engine.
 
+## Clone your real phone
+
+Tap **Clone my phone** (Home or My Devices). The platform creates a *Smartphone* twin and a one-time pairing link with a QR code.
+
+1. Open the link on your phone (scan the QR from a laptop, or tap *Open on this phone*) and tap **Start**.
+2. While that page stays open, the phone streams battery, tilt, heading, motion and shakes (and location if you allow it) into the twin every second.
+3. From the twin you can **vibrate** the phone (Android browsers), **flash** its screen, **play sounds**, **show a message** and **change its screen colour**. Each command shows whether the phone ran it.
+
+Under the hood this uses the `bridge:phone` engine: the twin's state is driven by the real device instead of a simulation. Tokens are stored only as SHA-256 hashes, and a new link disconnects the old one. Commands sent while the phone is offline wait up to 5 minutes. The same pairing and sync API (`/api/device-link/hello`, `/api/device-link/sync`) is what an ESP32 or other hardware will use.
+
 ## Architecture
 
 ```

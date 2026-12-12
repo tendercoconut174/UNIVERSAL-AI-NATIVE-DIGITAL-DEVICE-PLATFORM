@@ -79,6 +79,8 @@ export function InstanceCard({
           </div>
           <div className="mt-2 flex flex-wrap gap-1">
             {inst.status === "archived" ? <Badge variant="secondary"><Archive /> Archived</Badge> : "hvac_action" in s ? <HvacBadge action={s.hvac_action} /> : null}
+            {inst.online === true && <Badge variant="success">● live</Badge>}
+            {inst.online === false && <Badge variant="secondary">offline</Badge>}
             {inst.forked_from_id && <Badge variant="outline"><GitFork /> fork</Badge>}
             {inst.copied_from_id && <Badge variant="outline"><Copy /> copy</Badge>}
           </div>

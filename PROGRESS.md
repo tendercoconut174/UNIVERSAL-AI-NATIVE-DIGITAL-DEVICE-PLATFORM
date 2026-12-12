@@ -45,3 +45,20 @@
 - **Phase 2 – AI Studio:** natural-language customisation producing reviewable change plans (manifest diffs, behaviour extensions) applied to one instance at a time, with provenance `ai_inferred`.
 - **Phase 3 – Simulation lab and connectivity:** background runtime workers, Redis event bus, WebSocket streaming, scenarios; MQTT/HTTP/WebSocket/serial/BLE adapters with simulators; discovery and cloning wizard.
 - **Phase 4 – Agents, collaboration and export:** MCP server per instance, API keys and scopes, sharing with roles, export bundles (`udp-runtime` + manifest + state) for local and edge, physical sync.
+
+## First real device: clone your phone
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| `bridge:phone` engine | Done | Twin state comes from the real device; telemetry validated against the manifest; no simulation |
+| Smartphone blueprint | Done | Built-in catalog entry; sensors (battery, tilt, heading, motion, location) and commands (vibrate, flash, sound, message, screen colour) |
+| Pairing | Done | One-tap "Clone my phone", QR code + link, token hashed, new link revokes the old, unlink |
+| Device link API | Done | `hello` + 1 s `sync`: telemetry and events in, queued commands out, acks back (done / failed / unsupported), 5 min expiry |
+| Phone page `/connect/<token>` | Done | No login needed; asks iPhone motion permission; optional location; keeps screen awake |
+| Twin UI | Done | Live phone mockup that tilts with the real phone, controls, sensor tiles, discovered device info, command delivery list, live/offline badges |
+| Tests | Done | 16 runtime, 29 API (5 device-link), Playwright: twin + emulated iPhone, sensors in, message/colour/vibrate/sound out, offline detection |
+
+### Known limitations
+- The phone page must stay open and on screen; browsers pause it in the background.
+- Vibration works on Android browsers only (iPhone Safari has no vibration API; the command reports *unsupported*).
+- Polling (1 s), not WebSockets.

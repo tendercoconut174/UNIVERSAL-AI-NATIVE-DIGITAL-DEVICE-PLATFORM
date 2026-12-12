@@ -138,3 +138,29 @@ def test_cli_local_mode(tmp_path):
     assert '"fan": "on"' in proc.stdout
     schema = subprocess.run([sys.executable, "-m", "udp_runtime.cli", "schema"], capture_output=True, text=True, check=True)
     assert json.loads(schema.stdout)["title"] == "DeviceManifest"
+
+
+def test_smartphone_bridge():
+    from udp_runtime.catalog import load_builtin
+
+    m = load_builtin("smartphone")
+    d = VirtualDevice(m)
+    assert d.is_bridge and d.state["online"] is False and d.state["screen_color"] == "black"
+    r = d.execute("show_message", {"text": "hi"})
+    assert r.ok and r.state["message"] == "hi" and r.state["last_command"] == "show_message"
+    assert not d.execute("show_message", {"text": "x" * 141}).ok
+    assert not d.execute("vibrate", {"duration_ms": 10}).ok
+    rejected = d.apply_telemetry({"battery_level": 55, "tilt_front_back": 999, "bogus": 1, "motion": "shaking"})
+    assert sorted(rejected) == ["bogus", "tilt_front_back"]
+    assert d.state["battery_level"] == 55.0 and d.state["motion"] == "shaking"
+    before = d.state
+    d.advance(100)
+    assert d.state == before  # real devices don't simulate
+
+
+def test_telemetry_rejected_for_simulated_devices(raw):
+    import pytest as _p
+    from udp_runtime import CommandError
+
+    with _p.raises(CommandError):
+        VirtualDevice(raw).apply_telemetry({"power": False})

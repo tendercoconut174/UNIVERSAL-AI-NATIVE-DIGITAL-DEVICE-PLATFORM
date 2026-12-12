@@ -87,6 +87,7 @@ class ValueSpec(_Model):
     minimum: float | None = None
     maximum: float | None = None
     enum: list[str] | None = None
+    max_length: int | None = Field(None, ge=1)
     description: str | None = None
 
     @model_validator(mode="after")
@@ -119,6 +120,8 @@ class ValueSpec(_Model):
         elif t == "string":
             if not isinstance(value, str):
                 raise ValueError(f"'{name}' must be a string")
+            if self.max_length is not None and len(value) > self.max_length:
+                raise ValueError(f"'{name}' must be at most {self.max_length} characters")
         elif t == "enum":
             if value not in (self.enum or []):
                 raise ValueError(f"'{name}' must be one of {self.enum}")

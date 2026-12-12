@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { Archive, ArchiveRestore, Copy, GitCompare, Loader2, Plus, SquareCheck, Trash2 } from "lucide-react";
 import { PageHeader, ErrorNote } from "@/components/app-shell";
+import { ClonePhoneButton } from "@/components/clone-phone-button";
 import { InstanceCard } from "@/components/device";
 import { SelectionBar } from "@/components/selection-bar";
 import { Button } from "@/components/ui/button";
@@ -87,6 +88,7 @@ function Devices() {
             <Button variant={selectMode ? "secondary" : "outline"} onClick={() => (selectMode ? exitSelect() : setSelectMode(true))} disabled={!items.length}>
               <SquareCheck /> {selectMode ? "Done" : "Select"}
             </Button>
+            <ClonePhoneButton />
             <Button asChild>
               <Link href="/blueprints"><Plus /> New device</Link>
             </Button>

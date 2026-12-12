@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import select
 
 from ..deps import Context, get_context
-from ..models import DeviceInstance, InstanceEvent, InstanceVersion
+from ..models import DeviceCommand, DeviceInstance, InstanceEvent, InstanceVersion
 from ..schemas import (
     BulkArchiveIn,
     BulkIdsIn,
@@ -13,6 +13,8 @@ from ..schemas import (
     CommandOut,
     CompareOut,
     CopyIn,
+    DeviceCommandOut,
+    PairingOut,
     DiffRow,
     EventOut,
     InstanceDetail,
@@ -22,6 +24,7 @@ from ..schemas import (
     StateOut,
     VersionOut,
 )
+from ..services import device_link
 from ..services import instances as svc
 
 router = APIRouter(prefix="/instances", tags=["instances"])
@@ -45,6 +48,7 @@ def instance_out(inst: DeviceInstance) -> InstanceOut:
         forked_from_id=inst.forked_from_id,
         forked_from_version=inst.forked_from_version,
         copied_from_id=inst.copied_from_id,
+        online=device_link.is_online(inst.binding) if device_link.supports_binding(inst.revision.manifest) else None,
         created_at=inst.created_at,
         updated_at=inst.updated_at,
         last_simulated_at=inst.last_simulated_at,
@@ -54,12 +58,15 @@ def instance_out(inst: DeviceInstance) -> InstanceOut:
 def _detail(inst: DeviceInstance) -> InstanceDetail:
     manifest = inst.revision.manifest
     health = svc._device(inst).health()
+    health["mode"] = inst.execution_mode
     health["status"] = "archived" if inst.status != "active" else health["status"]
     return InstanceDetail(
         **instance_out(inst).model_dump(),
         manifest=manifest,
         allowed_config_keys=sorted(svc.allowed_config_keys(manifest)),
         health=health,
+        supports_binding=device_link.supports_binding(manifest),
+        binding=device_link.binding_view(inst.binding),
     )
 
 
@@ -230,3 +237,28 @@ def delete(instance_id: str, ctx: Context = Depends(get_context)):
     ctx.db.delete(inst)
     ctx.db.commit()
     return Response(status_code=204)
+
+
+@router.post("/{instance_id}/pairing", response_model=PairingOut)
+def create_pairing(instance_id: str, ctx: Context = Depends(get_context)):
+    """Create a fresh pairing link for a real device. Any previous link stops working."""
+    inst = _locked(ctx, instance_id)
+    token = device_link.create_pairing(ctx.db, inst)
+    ctx.db.commit()
+    return PairingOut(token=token, connect_path=f"/connect/{token}", instance_id=inst.id)
+
+
+@router.delete("/{instance_id}/pairing", status_code=204)
+def delete_pairing(instance_id: str, ctx: Context = Depends(get_context)):
+    inst = _locked(ctx, instance_id)
+    device_link.unpair(ctx.db, inst)
+    ctx.db.commit()
+    return Response(status_code=204)
+
+
+@router.get("/{instance_id}/device-commands", response_model=list[DeviceCommandOut])
+def device_commands(instance_id: str, limit: int = Query(20, ge=1, le=100), ctx: Context = Depends(get_context)):
+    inst = svc.get_instance(ctx.db, ctx.workspace, instance_id)
+    return ctx.db.scalars(
+        select(DeviceCommand).where(DeviceCommand.instance_id == inst.id).order_by(DeviceCommand.id.desc()).limit(limit)
+    ).all()

@@ -66,7 +66,7 @@ def test_blueprint_bulk_delete_with_and_without_instances(client, auth):
 
 
 def test_add_thermostat_back_from_catalog(client, auth):
-    assert [c["key"] for c in client.get("/api/blueprints/catalog", headers=auth).json()] == ["smart_thermostat"]
+    assert [c["key"] for c in client.get("/api/blueprints/catalog", headers=auth).json()] == ["smart_thermostat", "smartphone"]
     r = client.post("/api/blueprints/catalog/smart_thermostat", headers=auth)
     assert r.status_code == 201 and r.json()["origin"] == "builtin"
     assert client.post("/api/blueprints/catalog/nope", headers=auth).status_code == 404
