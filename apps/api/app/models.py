@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -107,6 +107,8 @@ class DeviceInstance(TimestampMixin, Base):
     forked_from_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Set when this instance was made with "duplicate" (fresh state, same setup).
     copied_from_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    # This twin's own look (home screens, apps, wallpaper). None = use the blueprint's.
+    appearance: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     revision: Mapped[BlueprintRevision] = relationship()
     blueprint: Mapped[Blueprint] = relationship()
@@ -173,3 +175,18 @@ class DeviceCommand(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Asset(Base):
+    """An uploaded image (e.g. a home-screen screenshot), owned by a workspace.
+
+    Assets are immutable, so blueprints and instances can share them by id.
+    """
+
+    __tablename__ = "assets"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    content_type: Mapped[str] = mapped_column(String(40))
+    size: Mapped[int] = mapped_column(Integer)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -164,3 +164,25 @@ def test_telemetry_rejected_for_simulated_devices(raw):
 
     with _p.raises(CommandError):
         VirtualDevice(raw).apply_telemetry({"power": False})
+
+
+def test_manifest_appearance_is_optional_and_validated():
+    import pytest as _p
+    from pydantic import ValidationError
+
+    from udp_runtime.catalog import load_builtin_raw
+    from udp_runtime.manifest import validate_manifest
+
+    raw = load_builtin_raw("smartphone")
+    assert validate_manifest(raw).appearance is None
+    raw["appearance"] = {"pages": [{"kind": "apps", "apps": [{"id": "a", "name": "Mail", "color": "#112233"}]}], "dock": []}
+    assert validate_manifest(raw).appearance.pages[0].apps[0].name == "Mail"
+    for bad in (
+        {"pages": []},
+        {"pages": [{"kind": "screenshot"}]},
+        {"pages": [{"apps": [{"id": "a", "name": "Mail", "color": "red"}]}]},
+        {"pages": [{"kind": "screenshot", "image": "x", "hotspots": [{"id": "h", "name": "A", "x": 0, "y": 0, "w": 0, "h": 5}]}]},
+    ):
+        raw["appearance"] = bad
+        with _p.raises(ValidationError):
+            validate_manifest(raw)

@@ -22,6 +22,17 @@ Tap **Clone my phone** (Home or My Devices). The platform creates a *Smartphone*
 
 Under the hood this uses the `bridge:phone` engine: the twin's state is driven by the real device instead of a simulation. Tokens are stored only as SHA-256 hashes, and a new link disconnects the old one. Commands sent while the phone is offline wait up to 5 minutes. The same pairing and sync API (`/api/device-link/hello`, `/api/device-link/sync`) is what an ESP32 or other hardware will use.
 
+## Copy the phone's look (any phone)
+
+On a phone twin, tap **Copy the phone's look**:
+
+- **From screenshots**: upload a screenshot of each home-screen page. Each becomes a page of the twin, and the app grid is turned into tap areas automatically (empty spots are skipped). Name the apps and fine-tune the grid if needed. Works for iPhone, Android and anything else that can take a screenshot.
+- **Apps and wallpaper**: pick apps from a list (or type any name), choose dock apps, and pick a wallpaper or upload a photo.
+
+The twin then works like the phone: lock screen with the live time, swipeable home screens, dock, live battery and status bar, and messages from the twin as notifications. Tapping an app explains that it can't open in the digital twin, because apps and their data stay on the real phone.
+
+**Save as device** stores the look, plus what was discovered about the real phone (model, OS, screen), as a new blueprint. Open it later and create any number of independent instances; each can get its own look or be linked to a phone.
+
 ## Architecture
 
 ```

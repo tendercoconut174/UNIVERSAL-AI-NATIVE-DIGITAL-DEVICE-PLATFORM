@@ -27,7 +27,8 @@ def _phone_blueprint(ctx: Context) -> Blueprint:
         .order_by(Blueprint.created_at)
     ):
         latest = bp_svc.get_revision(ctx.db, bp)
-        if latest.manifest.get("behaviour_model", {}).get("engine") == "bridge:phone":
+        # the plain Smartphone blueprint, not a saved phone with its own look
+        if latest.manifest.get("behaviour_model", {}).get("engine") == "bridge:phone" and "appearance" not in latest.manifest:
             return bp
     return bp_svc.create_blueprint(
         ctx.db, ctx.workspace, ctx.user, load_builtin_raw("smartphone"), origin="builtin", changelog="Added when cloning a phone"

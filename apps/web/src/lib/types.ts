@@ -10,7 +10,7 @@ export interface ParamSpec extends ValueSpec { required?: boolean }
 export interface CommandSpec { name: string; description: string; params: Record<string, ParamSpec> }
 export interface Manifest {
   manifest_version: string; device_id: string; name: string; category: string; description: string;
-  manufacturer?: SourcedValue | null; model?: SourcedValue | null;
+  manufacturer?: SourcedValue | null; model?: SourcedValue | null; appearance?: Appearance | null;
   hardware: Record<string, SourcedValue>; firmware: Record<string, SourcedValue>;
   sensors: { id: string; name: string; kind: string; state_key?: string | null; unit?: string | null; provenance: Provenance }[];
   actuators: { id: string; name: string; kind: string; state_key?: string | null; provenance: Provenance }[];
@@ -45,6 +45,7 @@ export interface Instance {
 export interface InstanceDetail extends Instance {
   manifest: Manifest; allowed_config_keys: string[]; health: Record<string, unknown>;
   supports_binding: boolean; binding: DeviceBinding | null;
+  appearance: Appearance | null; appearance_source: "instance" | "blueprint" | null;
 }
 export interface DeviceBinding {
   kind: string; paired: boolean; online: boolean; paired_at: string | null; last_seen_at: string | null; info: Record<string, unknown>;
@@ -66,3 +67,15 @@ export interface Summary {
 }
 export interface BulkResult { deleted: string[]; updated: string[]; skipped: { id: string; reason: string; instance_count?: number }[]; instances_deleted: number }
 export interface CatalogItem { key: string; name: string; category: string; description: string }
+
+/* ------------------------------------------------------------- device look */
+export interface AppIcon { id: string; name: string; color?: string | null; glyph?: string | null }
+export interface Hotspot { id: string; name: string; x: number; y: number; w: number; h: number }
+export interface HomePage { kind: "apps" | "screenshot"; apps: AppIcon[]; image?: string | null; hotspots: Hotspot[] }
+export interface Appearance {
+  kind?: "phone"; aspect: number; platform: "ios" | "android" | "other";
+  wallpaper: { type: "gradient" | "color" | "image"; value: string };
+  pages: HomePage[]; dock: AppIcon[]; lock_screen: boolean;
+  source: "screenshots" | "app_list" | "companion_app" | "mixed";
+}
+export interface AssetOut { id: string; content_type: string; size: number }

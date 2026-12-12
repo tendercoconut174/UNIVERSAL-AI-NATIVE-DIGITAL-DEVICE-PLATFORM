@@ -10,6 +10,7 @@ import { InstanceCard, ProvenanceBadge } from "@/components/device";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TwinPhone } from "@/components/twin-phone";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { api, downloadJson } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
@@ -91,6 +92,15 @@ export default function BlueprintPage() {
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
+          {m.appearance && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Look</CardTitle>
+                <CardDescription>Every instance of this device starts with this look. Tap the screen to try it: apps show that they can&apos;t open in a twin.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex justify-center"><TwinPhone look={m.appearance} width={240} /></CardContent>
+            </Card>
+          )}
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">

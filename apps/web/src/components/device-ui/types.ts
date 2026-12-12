@@ -1,4 +1,4 @@
-import type { DeviceState, Manifest } from "@/lib/types";
+import type { Appearance, DeviceState, Manifest } from "@/lib/types";
 
 /** Props every device-specific UI receives. `run` sends a manifest command to this instance. */
 export interface DeviceUIProps {
@@ -6,6 +6,9 @@ export interface DeviceUIProps {
   manifest: Manifest;
   disabled: boolean;
   run: (command: string, params: Record<string, unknown>) => Promise<void>;
+  /** The device's look (home screens, apps), when it has one. */
+  appearance?: Appearance | null;
+  instanceId?: string;
 }
 
 export interface DeviceMiniProps {

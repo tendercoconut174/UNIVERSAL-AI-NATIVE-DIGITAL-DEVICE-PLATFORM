@@ -88,6 +88,7 @@ def create_instance(
     reason: str = "Created from blueprint",
     forked_from: DeviceInstance | None = None,
     copied_from: DeviceInstance | None = None,
+    appearance: dict[str, Any] | None = None,
 ) -> DeviceInstance:
     config = validate_config(rev.manifest, config or {})
     now = clock.now()
@@ -107,6 +108,7 @@ def create_instance(
         forked_from_id=forked_from.id if forked_from else None,
         forked_from_version=forked_from.version if forked_from else None,
         copied_from_id=copied_from.id if copied_from else None,
+        appearance=copy.deepcopy(appearance),
         created_by=user.id if user else None,
     )
     inst.revision = rev
@@ -234,10 +236,11 @@ def copy_instance(db: Session, inst: DeviceInstance, user: User, name: str | Non
         return create_instance(
             db, _ws(db, inst), user, inst.blueprint, inst.revision, name or f"{inst.name} (fork)",
             config=inst.config, state=inst.state, reason=f"Forked from '{inst.name}' v{inst.version}", forked_from=inst,
+            appearance=inst.appearance,
         )
     return create_instance(
         db, _ws(db, inst), user, inst.blueprint, inst.revision, name or f"{inst.name} (copy)",
-        config=inst.config, reason=f"Duplicated from '{inst.name}'", copied_from=inst,
+        config=inst.config, reason=f"Duplicated from '{inst.name}'", copied_from=inst, appearance=inst.appearance,
     )
 
 
