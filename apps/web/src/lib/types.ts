@@ -79,3 +79,23 @@ export interface Appearance {
   source: "screenshots" | "app_list" | "companion_app" | "mixed";
 }
 export interface AssetOut { id: string; content_type: string; size: number }
+
+/* -------------------------------------------------------------- rehearsals */
+export type RehearsalStatus = "waiting" | "running" | "stopped" | "passed" | "caution" | "failed";
+export interface RehearsalDevice { name?: string; model?: string; os?: string; arch?: string; kernel?: string }
+export interface CommandRun { code: number; output: string; seconds: number }
+export interface RehearsalReport {
+  result: "passed" | "caution" | "failed"; problems: string[]; cautions: string[];
+  change: CommandRun;
+  checks: { name: string; command: string; auto: boolean; before: CommandRun; after: CommandRun }[];
+  packages: { name: string; before: string | null; after: string | null }[];
+  services_checked: number;
+  files: { added: number; changed: number; removed: number; listed: { path: string; kind: "added" | "changed" | "removed" }[]; more: number };
+  skipped: string[]; written_bytes: number; seconds: number;
+}
+export interface RehearsalSummary {
+  id: string; title: string; status: RehearsalStatus; device: RehearsalDevice;
+  created_at: string; started_at: string | null; finished_at: string | null;
+}
+export interface Rehearsal extends RehearsalSummary { change: string; checks: string[]; report: RehearsalReport | null; message: string }
+export interface RehearsalWithCode extends Rehearsal { code: string }

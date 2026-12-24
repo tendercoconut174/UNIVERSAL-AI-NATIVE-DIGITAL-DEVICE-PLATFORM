@@ -33,7 +33,7 @@ def clean_tables():
     with engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE assets, device_commands, device_bindings, instance_events, instance_versions, device_instances, blueprint_revisions, "
+                "TRUNCATE rehearsals, assets, device_commands, device_bindings, instance_events, instance_versions, device_instances, blueprint_revisions, "
                 "blueprints, workspace_members, workspaces, users RESTART IDENTITY CASCADE"
             )
         )

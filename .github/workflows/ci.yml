@@ -15,6 +15,14 @@ jobs:
       - run: pip install -e 'packages/runtime[dev]'
       - run: pytest -q packages/runtime/tests
 
+  rehearse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv /tmp/venv && /tmp/venv/bin/pip install pytest
+      # Root, because each test builds a real throwaway copy of the runner
+      - run: sudo /tmp/venv/bin/python -m pytest -q packages/rehearse
+
   api:
     runs-on: ubuntu-latest
     services:

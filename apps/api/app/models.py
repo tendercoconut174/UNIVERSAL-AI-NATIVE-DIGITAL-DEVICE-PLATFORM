@@ -190,3 +190,27 @@ class Asset(Base):
     size: Mapped[int] = mapped_column(Integer)
     data: Mapped[bytes] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Rehearsal(Base):
+    """A change to try on a throwaway copy of a real device, and what happened.
+
+    The device picks up the change with a one-time code; only its SHA-256 is stored.
+    """
+
+    __tablename__ = "rehearsals"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    change: Mapped[str] = mapped_column(Text)
+    checks: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    # waiting -> running -> passed | caution | failed ; or stopped (could not finish, can be started again)
+    status: Mapped[str] = mapped_column(String(20), default="waiting")
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    code_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    device: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    report: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
+    message: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

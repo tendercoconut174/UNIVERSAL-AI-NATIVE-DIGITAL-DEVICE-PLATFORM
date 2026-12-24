@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Universal Digital Device Platform",
-  description: "Clone. Create. Connect. Customise. Deploy. AI-native digital twins of physical devices.",
+  title: "Rehearse: try a change on a copy of your Raspberry Pi first",
+  description: "Find out what an update breaks before you run it. Rehearse changes on a throwaway copy of your Raspberry Pi or Linux device.",
 };
 
 const themeScript = `try{if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}`;
