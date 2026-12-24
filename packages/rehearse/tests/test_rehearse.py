@@ -81,10 +81,17 @@ def test_a_failing_line_stops_the_change():
 @needs_root
 @pytest.mark.parametrize(
     "command",
-    ["mount -t tmpfs none /mnt", "mknod /tmp/disk b 8 0", "echo b > /proc/sysrq-trigger", "hostname other", "ls /proc/1/root/", "echo 1 > /proc/sys/vm/swappiness"],
+    ["mount -t tmpfs none /mnt", "mknod /tmp/disk b 8 0", "hostname other", "ls /proc/1/root/", "echo 1 > /proc/sys/vm/swappiness"],
 )
 def test_the_copy_cannot_reach_out(command):
     assert run(command)["change"]["code"] != 0
+
+
+@needs_root
+@pytest.mark.skipif(not os.path.exists("/proc/sysrq-trigger"), reason="this kernel has no sysrq")
+def test_the_instant_reboot_switch_is_disconnected():
+    """Writes to it succeed but go to /dev/null (character device 1:3)."""
+    assert run("stat -c 'is %t:%T' /proc/sysrq-trigger")["change"]["output"] == "is 1:3"
 
 
 @needs_root
