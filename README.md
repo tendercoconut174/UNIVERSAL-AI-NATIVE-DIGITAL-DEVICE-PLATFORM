@@ -1,10 +1,34 @@
-# Universal AI-Native Digital Device Platform
+# Rehearse
 
-Clone physical devices into programmable digital twins, create many independent instances, customise them, connect agents and applications, simulate, and deploy. **Clone. Create. Connect. Customise. Deploy.**
+Find out what an update breaks before you run it. Rehearse tries a change on a throwaway copy of a Raspberry Pi or another Debian or Ubuntu device, and reports what would stop working. The real system is not changed.
 
-This repository contains **Phase 1: the digital twin foundation**. A built-in emulated Smart Thermostat lets you try everything with no hardware. See [PROGRESS.md](PROGRESS.md) for what is done and what comes next, and [docs/DEPLOY.md](docs/DEPLOY.md) to put it online.
+"Rehearse" is a working name. The repository keeps its original one, Universal AI-Native Digital Device Platform.
 
-## What you can do in Phase 1
+## How it works
+
+1. On the website, write down the change (`apt-get full-upgrade`, an edited setting) and any commands that must keep working.
+2. Run the one line it gives you on the device. [`rehearse.py`](apps/web/public/rehearse.py) shows the change and asks before it starts.
+3. It layers an empty scratch disk over the device's real disks with overlayfs, makes the change there as root, compares before and after, deletes the copy and sends the report.
+
+It works without the website too, and then sends nothing:
+
+```bash
+sudo python3 rehearse.py --change "apt-get autoremove" --check 'python3 -c "import gpiozero"'
+```
+
+**Checked without asking:** for every service that starts with the device, whether its program, shared libraries, script and Python imports are there (nothing is started); half-installed packages; SSH, sudo, nginx and Apache settings.
+
+**What a copy cannot tell you:** whether the device boots, how hardware and GPIO behave, or how a restarted service runs. The report adds a caution when a change touches one of these. Docker containers are not in the copy.
+
+**Safety.** The website cannot reach a device; a person starts each rehearsal there. A code works for one rehearsal and one day, and only its hash is stored. The copy gets no disks, pins, service sockets, or rights to mount, reboot or load modules. It does share the network, and it is protection against accidents, not a sandbox for untrusted software.
+
+**Why this and not another device manager?** Raspberry Pi Connect, balena and Mender roll updates out and roll them back. [`try`](https://github.com/binpash/try) previews a command's file changes with the same overlayfs technique. Rehearse answers a different question: will the things I depend on still work afterwards?
+
+# Device lab
+
+The first version of this project, digital twins of a simulated thermostat and of your phone, still works under **Device lab**.
+
+## What you can do in the lab
 
 - Sign up and get a workspace with the **Smart Thermostat** blueprint and **five independent instances**.
 - Operate each instance with live controls: power, mode, target temperature, fan. A thermal simulation runs per instance (60× speed by default).
@@ -38,6 +62,7 @@ The twin then works like the phone: lock screen with the live time, swipeable ho
 ```
 apps/web          Next.js 16 + React 19 + TypeScript + Tailwind 4 + shadcn/ui-style components
 apps/api          FastAPI + Pydantic + SQLAlchemy 2 + Alembic, PostgreSQL (JSONB manifests)
+packages/rehearse tests for apps/web/public/rehearse.py, the program that runs on the device
 packages/runtime  udp-runtime: Device Manifest schema + portable virtual device runtime + CLI
 ```
 
@@ -105,6 +130,7 @@ udp-runtime run --builtin smart_thermostat
 ```bash
 cd packages/runtime && pytest                 # runtime + manifest
 cd apps/api && pytest                         # API, needs PostgreSQL; set TEST_DATABASE_URL
+sudo python -m pytest packages/rehearse        # rehearsals, needs root on Linux
 cd apps/web && npm run lint && npm run build  # frontend
 ```
 

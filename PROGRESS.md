@@ -1,5 +1,18 @@
 # Progress
 
+## New direction: rehearse a change before making it
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| `rehearse.py` | Done | One file, standard library only; overlayfs copy with a size-capped scratch disk |
+| Rehearsals API | Done | One-time codes, bounded reports, private to a workspace |
+| Website | Done | Public front page and sample report, new rehearsal, live status, report |
+| Tests | Done | Device program as root in CI, API, browser click-through with a real 31-package upgrade |
+
+**Not yet verified:** a real Raspberry Pi. It was built and tested on x86 Ubuntu 24.04. The FAT boot partition is copied rather than layered, and that path was tested with an ext4 stand-in.
+
+The phases below describe the first version, now the Device lab. AI Studio, the simulation lab and SD card cloning are parked.
+
 ## Phase 1: Digital twin foundation (this release)
 
 | Area | Status | Notes |

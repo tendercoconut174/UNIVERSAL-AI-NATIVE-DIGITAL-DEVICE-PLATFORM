@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Boxes, Home, LogOut, MonitorSmartphone, Loader2 } from "lucide-react";
+import { FlaskConical, ListChecks, LogOut, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { Button } from "./ui/button";
 
 const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/devices", label: "My Devices", icon: MonitorSmartphone },
-  { href: "/blueprints", label: "Blueprints", icon: Boxes },
+  { href: "/rehearsals", label: "Rehearsals", icon: ListChecks, also: [] },
+  // The original digital twins: thermostats, phone clones and their blueprints.
+  { href: "/lab", label: "Device lab", icon: FlaskConical, also: ["/devices", "/blueprints"] },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -32,22 +32,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="border-b bg-card md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r md:border-b-0">
         <div className="flex items-center justify-between p-4">
-          <Logo />
+          <Link href="/rehearsals"><Logo /></Link>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">
-          {NAV.map(({ href, label, icon: Icon }) => (
+          {NAV.map(({ href, label, icon: Icon, also }) => (
             <Link
               key={href}
               href={href}
               className={cn(
                 "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                active(href) && "bg-accent text-accent-foreground",
+                [href, ...also].some((p) => pathname.startsWith(p)) && "bg-accent text-accent-foreground",
               )}
             >
               <Icon className="size-4" />

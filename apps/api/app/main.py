@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import auth, blueprints, clone, device_link, instances, looks, meta
+from .routers import auth, blueprints, clone, device_link, instances, looks, meta, rehearsals
 
 log = logging.getLogger("udp")
 
@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Universal Digital Device Platform API",
         version="0.1.0",
-        description="Clone. Create. Connect. Customise. Deploy. Phase 1: blueprints, instances and the virtual device runtime.",
+        description="Rehearse a change on a throwaway copy of a device before making it for real. Also serves the device lab: blueprints, instances and the virtual device runtime.",
         lifespan=lifespan,
     )
     app.add_middleware(
@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],
     )
-    for r in (meta.router, auth.router, blueprints.router, instances.router, device_link.router, clone.router, looks.router):
+    for r in (meta.router, auth.router, blueprints.router, instances.router, device_link.router, clone.router, looks.router, rehearsals.router, rehearsals.device_router):
         app.include_router(r, prefix="/api")
 
     @app.get("/", include_in_schema=False)

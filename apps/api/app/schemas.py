@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -298,3 +298,105 @@ class AppearanceIn(BaseModel):
 class SaveAsDeviceIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     description: str = Field("", max_length=2000)
+
+
+# ------------------------------------------------------------ rehearsals
+Check = Annotated[str, Field(min_length=1, max_length=500, pattern=r"^[^\r\n\x00]+$")]
+
+
+class RehearsalIn(BaseModel):
+    title: str = Field("", max_length=200)
+    change: str = Field(min_length=1, max_length=4000, pattern=r"^[^\x00]*\S[^\x00]*$")
+    checks: list[Check] = Field(default_factory=list, max_length=20)
+
+
+class RehearsalSummary(ORM):
+    id: str
+    title: str
+    status: str
+    device: dict[str, Any]
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+class RehearsalOut(RehearsalSummary):
+    change: str
+    checks: list[str]
+    report: dict[str, Any] | None
+    message: str
+
+
+class RehearsalWithCode(RehearsalOut):
+    """Only returned when a code is made; the code itself is never stored."""
+
+    code: str
+
+
+# What a device may send. Everything is bounded because devices are not trusted.
+Line = Annotated[str, Field(max_length=2000)]
+
+
+class DeviceInfo(BaseModel):
+    name: str = Field("", max_length=200)
+    model: str = Field("", max_length=200)
+    os: str = Field("", max_length=200)
+    arch: str = Field("", max_length=200)
+    kernel: str = Field("", max_length=200)
+
+
+class RehearsalStartIn(BaseModel):
+    device: DeviceInfo
+
+
+class RehearsalStoppedIn(BaseModel):
+    message: str = Field(max_length=1000)
+
+
+class CommandRun(BaseModel):
+    code: int
+    output: str = Field("", max_length=8000)
+    seconds: float = 0
+
+
+class CheckRun(BaseModel):
+    name: str = Field(max_length=500)
+    command: str = Field(max_length=500)
+    auto: bool = False
+    before: CommandRun
+    after: CommandRun
+
+
+class PackageChange(BaseModel):
+    name: str = Field(max_length=300)
+    before: str | None = Field(None, max_length=300)
+    after: str | None = Field(None, max_length=300)
+
+
+class FileChange(BaseModel):
+    path: str = Field(max_length=4096)
+    kind: Literal["added", "changed", "removed"]
+
+
+class FileChanges(BaseModel):
+    added: int = Field(ge=0)
+    changed: int = Field(ge=0)
+    removed: int = Field(ge=0)
+    listed: list[FileChange] = Field(default_factory=list, max_length=300)
+    more: int = Field(0, ge=0)
+
+
+class RehearsalReportIn(BaseModel):
+    result: Literal["passed", "caution", "failed"]
+    problems: list[Line] = Field(default_factory=list, max_length=50)
+    cautions: list[Line] = Field(default_factory=list, max_length=50)
+    change: CommandRun
+    checks: list[CheckRun] = Field(default_factory=list, max_length=30)
+    packages: list[PackageChange] = Field(default_factory=list, max_length=2000)
+    services_checked: int = Field(0, ge=0)
+    files: FileChanges
+    skipped: list[Line] = Field(default_factory=list, max_length=50)
+    written_bytes: int = Field(0, ge=0)
+    seconds: float = 0
+    agent_version: str = Field("", max_length=20)
+    device: DeviceInfo

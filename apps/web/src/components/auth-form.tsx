@@ -27,7 +27,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     try {
       if (mode === "login") await login(email, password);
       else await register(email, password, name);
-      router.replace("/");
+      router.replace("/rehearsals");
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -38,15 +38,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex justify-center">
-          <Logo />
+          <Link href="/"><Logo /></Link>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>{mode === "login" ? "Sign in" : "Create your workspace"}</CardTitle>
+            <CardTitle>{mode === "login" ? "Sign in" : "Create an account"}</CardTitle>
             <CardDescription>
               {mode === "login"
-                ? "Welcome back to your digital devices."
-                : "You get a workspace with a demo smart thermostat blueprint and five independent instances."}
+                ? "Your rehearsals and reports are kept here."
+                : "So the report can find its way back to you."}
             </CardDescription>
           </CardHeader>
           <CardContent>
