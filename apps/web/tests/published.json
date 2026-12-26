@@ -182,5 +182,15 @@
  "matrix-factorization",
  "forecasting",
  "multi-armed-bandits",
- "q-learning"
+ "q-learning",
+ "learning-rate-schedules",
+ "layer-normalization",
+ "data-augmentation",
+ "pooling",
+ "cnn-architectures",
+ "transfer-learning",
+ "object-detection",
+ "image-segmentation",
+ "word2vec",
+ "latent-diffusion"
 ]

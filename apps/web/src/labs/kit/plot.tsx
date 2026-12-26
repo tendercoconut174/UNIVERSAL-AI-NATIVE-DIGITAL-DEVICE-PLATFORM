@@ -208,12 +208,12 @@ export function Cells({ m, max, rows, cols, digits = 1, size = 40, show = true, 
 /** Named horizontal bars from 0 to 1, for probabilities. */
 export function Odds({ items, max = 1, digits = 0 }: { items: { name: string; p: number; color?: string; note?: string }[]; max?: number; digits?: number }) {
   return (
-    <ul className="space-y-1.5">
+    <ul className="grid grid-cols-[fit-content(45%)_1fr_auto] items-center gap-x-3 gap-y-1.5 text-sm">
       {items.map((o, i) => (
-        <li key={o.name + i} className="grid grid-cols-[minmax(4.5rem,auto)_1fr_3.5rem] items-center gap-3 text-sm">
-          <span className="truncate font-semibold">{o.name}</span>
+        <li key={o.name + i} className="contents">
+          <span className="min-w-18 truncate font-semibold">{o.name}</span>
           <span className="h-4 rounded-sm bg-bench-deep"><span className="block h-full rounded-sm transition-[width] duration-200" style={{ width: `${clamp(o.p / max, 0, 1) * 100}%`, background: o.color ?? C.pos }} /></span>
-          <span className="text-right tabular-nums">{o.note ?? `${(o.p * 100).toFixed(digits)}%`}</span>
+          <span className="min-w-14 text-right whitespace-nowrap tabular-nums">{o.note ?? `${(o.p * 100).toFixed(digits)}%`}</span>
         </li>
       ))}
     </ul>
