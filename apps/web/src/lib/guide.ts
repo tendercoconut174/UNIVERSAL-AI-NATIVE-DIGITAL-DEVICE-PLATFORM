@@ -117,7 +117,7 @@ export interface Guidance { advice: Advice; others: string[]; left: number; tota
 /** Somebody who got the last lessons right at the first try can go faster. */
 export function quick(st: Standings, e: Evidence, places: Place[]): boolean {
   const last = e.seen.filter((s) => (places.find((p) => p.slug === s)?.shows.length ?? 0) > 0).slice(-3).filter((s) => known(st.get(s)));
-  return last.length >= 2 && last.slice(-2).every((s) => Object.values(e.marks[s] ?? {}).every((m) => m.score === 1) && st.get(s)!.state !== "learning");
+  return last.length >= 2 && last.slice(-2).every((s) => e.marks[s] && Object.values(e.marks[s]).every((m) => m.score === 1) && st.get(s)!.state !== "learning");
 }
 
 export function advise(places: Place[], e: Evidence, goals: string[], st = standings(places, e)): Guidance {

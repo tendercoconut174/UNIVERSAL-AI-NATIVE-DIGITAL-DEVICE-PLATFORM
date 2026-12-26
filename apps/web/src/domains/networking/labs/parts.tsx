@@ -27,10 +27,7 @@ export function Bytes({ p, names, hurt }: { p: Packet; names: string[]; hurt?: n
   );
 }
 
-/** What a terminal shows. */
-export function Terminal({ children, label, tall }: { children: string; label: string; tall?: boolean }) {
-  return <pre tabIndex={0} aria-label={label} className={cn("overflow-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]", tall ? "h-80" : "min-h-24")}>{children}</pre>;
-}
+export { Terminal } from "@/labs/kit";
 
 export interface Message { from: number; to: number; text: string; note?: string; tone?: string; lost?: boolean }
 /** Messages between two or more parties, time running down. */

@@ -123,4 +123,22 @@ export const WORKSHOPS: Workshop[] = [
     simpler: "The data has two numbers per point, so that it can be drawn. Real data has hundreds or millions, and nobody can look at it like this.",
     lessons: ["neural-networks", "activation-functions", "overfitting", "optimizers", "dropout"],
   },
+  {
+    slug: "operations-room", title: "Operations room", also: ["ops", "mlops", "llmops", "aiops", "dataops", "incident", "on call", "night shift", "diagnosis"],
+    summary: "Thirty nights on call. Data, model, assistant or servers: find out what broke, with as few screens as you can.",
+    start: "Read the message, open a screen, and watch how many causes still fit.",
+    experiments: [
+      { try: "Take night 4 and begin with the shift of the inputs.", set: { night: 4, used: "inputs", say: "" }, see: "The distances have moved far. That leaves two causes: guests really order from further away, or a file is wrong. Open the data checks to tell them apart." },
+      { try: "Take night 5 and look at the releases first.", set: { night: 5, used: "releases", say: "" }, see: "Better by day, 19 points worse at night. One screen, one cause. No other fault would look like this." },
+      { try: "Take night 1 and open the traces.", set: { night: 1, used: "traces", say: "" }, see: "The assistant is not in a loop. Its tool waits 31 seconds for an answer, because the database is overloaded. The screen of one part shows the fault of another." },
+    ],
+    tasks: [
+      { t: "Solve ten nights in a row without a mistake.", see: "root-cause" },
+      { t: "Find the first screen that leaves the fewest causes on average. Is it the same for every kind of complaint?", see: "anomaly-detection" },
+      { t: "For each of the seven causes, write down what would have stopped it before the guests noticed.", see: "release-gates" },
+    ],
+    real: "The logic. Each screen follows from the cause of the night, and the number of causes left compares what all seven would have shown.",
+    simpler: "There is exactly one cause each night, and every screen is honest. In real life, two things break at once, and sometimes the screen itself is broken.",
+    lessons: ["data-quality", "feature-consistency", "release-gates", "drift", "prompt-testing", "llm-costs", "root-cause"],
+  },
 ];

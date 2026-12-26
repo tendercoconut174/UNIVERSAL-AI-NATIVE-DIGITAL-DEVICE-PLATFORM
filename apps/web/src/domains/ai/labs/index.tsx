@@ -23,6 +23,9 @@ const gpt = () => import("./gpt");
 const research = () => import("./research");
 const worlds = () => import("./worlds");
 
+const opsModels = () => import("./ops-models");
+const opsLive = () => import("./ops-live");
+
 const play = () => import("./play");
 /** On the front page of the domain. */
 export const Hero = from(play, "FirstNetwork");
@@ -125,4 +128,18 @@ export const LABS: Record<string, ComponentType> = {
   "lab-clinic": from(() => import("./clinic"), "Clinic"),
   "lab-playground": from(play, "Playground"),
   workbench: from(() => import("./workbench"), "Workbench"),
+
+  "data-quality": from(opsModels, "DataChecks"),
+  "data-pipelines": from(opsModels, "Pipeline"),
+  "feature-consistency": from(opsModels, "FeatureTime"),
+  reproducibility: from(opsModels, "Repeat"),
+  "release-gates": from(opsModels, "ReleaseGate"),
+  "canary-releases": from(opsModels, "Canary"),
+  drift: from(opsModels, "DriftWatch"),
+  "prompt-testing": from(opsLive, "PromptTests"),
+  "llm-costs": from(opsLive, "LlmBill"),
+  guardrails: from(opsLive, "Guardrails"),
+  "anomaly-detection": from(opsLive, "Anomalies"),
+  "root-cause": from(opsLive, "RootCause"),
+  "lab-operations-room": from(opsLive, "OpsRoom"),
 };

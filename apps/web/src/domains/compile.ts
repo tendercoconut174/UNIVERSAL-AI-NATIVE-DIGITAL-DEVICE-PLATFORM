@@ -109,7 +109,7 @@ export function compile(domains: Domain[]): Map<string, World> {
       return {
         slug: n.key, name: n.name, home: o.id, title: titleOf(n), kind: n.entry ? "lesson" : n.lab!.skill ? "skill" : "lab",
         group: o !== d ? `Shared: ${o.title}` : n.entry ? d.courses.find((c) => c.id === n.entry!.course)!.title : n.lab!.skill ? "Engineering skills" : "Laboratories",
-        href: `/${d.id}/${pathOf(n)}`, why: n.why, needs: Object.keys(n.needs), because: n.needs, near: n.near,
+        href: `/${d.id}/${pathOf(n)}`, why: n.why, needs: Object.keys(n.needs), because: n.needs, near: { ...n.near },
         shows: n.entry ? ["questions", ...(calc[n.name] ? ["calculation" as const] : []), ...(guess[n.name] ? ["prediction" as const] : []), ...(code[n.name] ? ["code" as const] : []), ...(tasks.length ? ["challenge" as const] : [])] : [],
         leans: Object.fromEntries(leans), challenges: tasks.map((c) => keyOf(o, c.id)),
       };
