@@ -35,7 +35,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Why should a rule learned from past examples hold for new ones at all? Only because we assume both come from the same source. That assumption is easy to break: train on summer mangoes, use it in winter. When a model gets worse after launch, this **distribution shift** is the first thing to suspect."],
   },
   {
-    slug: "supervised-unsupervised", title: "Supervised and unsupervised", minutes: 8, needs: ["what-is-machine-learning"], also: ["unsupervised learning", "supervised learning", "clustering", "self-supervised"],
+    slug: "supervised-unsupervised", title: "Supervised and unsupervised", minutes: 8, also: ["unsupervised learning", "supervised learning", "clustering", "self-supervised"],
     summary: "Hide the answers from the program and see what it can still discover, and what it cannot.",
     intuition: [
       "Give a child a box of photos with names on the back, and they learn who is who. That is **supervised** learning: the answers come with the questions.",
@@ -66,7 +66,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Three more words you will meet. **Semi-supervised**: a few labels, a lot of unlabelled data. **Self-supervised**: labels made from the data itself, as in language models. **Reinforcement learning**: no answers, only rewards. The borders are blurry, and large systems often use all of them in turn."],
   },
   {
-    slug: "linear-regression", title: "Linear regression", minutes: 13, needs: ["what-is-machine-learning", "gradients"], also: ["least squares", "slope and intercept", "mean squared error", "fit a line"],
+    slug: "linear-regression", title: "Linear regression", minutes: 13, also: ["least squares", "slope and intercept", "mean squared error", "fit a line"],
     summary: "Fit a line through house prices by hand, then watch the same line learn by itself.",
     intuition: [
       "Bigger houses cost more. If you had to draw one straight line through the prices, where would it go? You would hold a ruler over the dots and shift it until no dot feels too far away.",
@@ -98,7 +98,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["With many features the model is $\\hat y = \\mathbf{w}\\cdot\\mathbf{x} + b$: a dot product. A neuron in a neural network computes exactly this and then bends the result. So this lesson is one neuron without its bend.", "Squared error is not arbitrary. If the noise around the line follows a bell curve, then the line with the smallest squared error is the one under which the data was most probable."],
   },
   {
-    slug: "loss-functions", title: "Loss functions", minutes: 9, needs: ["linear-regression"], also: ["mse", "mae", "huber", "cross entropy", "outliers", "cost function"],
+    slug: "loss-functions", title: "Loss functions", minutes: 9, also: ["mse", "mae", "huber", "cross entropy", "outliers", "cost function"],
     summary: "Drag one bad data point and see which definition of “wrong” lets it ruin everything.",
     intuition: [
       "Ten friends pick a place to meet. Do you minimise the **average** walk, or do you make sure **nobody** walks very far? Both are fair, and they lead to different places.",
@@ -128,7 +128,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Every common loss is a statement about noise. Squared error assumes bell-shaped noise. Absolute error assumes noise with heavy tails (a Laplace distribution). Cross-entropy assumes labels drawn with the predicted probabilities. Minimising the loss is then the same as maximising the likelihood."],
   },
   {
-    slug: "gradient-descent", title: "Gradient descent", minutes: 12, needs: ["gradients", "optimization"], also: ["learning rate", "convergence", "divergence", "batch", "stochastic gradient descent", "loss landscape"],
+    slug: "gradient-descent", title: "Gradient descent", minutes: 12, also: ["learning rate", "convergence", "divergence", "batch", "stochastic gradient descent", "loss landscape"],
     summary: "Walk down a valley, find the speed limit, then break it.",
     intuition: [
       "You are on a hillside in thick fog and want to get down. Feel the slope under your feet, take a step downhill, and repeat. That is gradient descent, and it trains nearly every AI model in use.",
@@ -161,7 +161,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["The ratio of steepest to flattest curvature is called the **condition number**. For plain gradient descent the number of steps grows in proportion to it, and with momentum only to its square root. Much of deep learning's craft (normalisation layers, careful starting weights, skip connections) can be read as ways of making this ratio smaller."],
   },
   {
-    slug: "logistic-regression", title: "Logistic regression", minutes: 11, needs: ["linear-regression", "probability"], also: ["classification", "sigmoid", "cross entropy", "decision boundary", "threshold", "log loss"],
+    slug: "logistic-regression", title: "Logistic regression", minutes: 11, also: ["classification", "sigmoid", "cross entropy", "decision boundary", "threshold", "log loss"],
     summary: "Turn hours of study into a chance of passing, and learn why confident mistakes cost the most.",
     intuition: [
       "Will this student pass? The answer is yes or no, so a straight line is a poor fit: it would happily predict 140% or −20%. We want a **chance**, somewhere between 0 and 1.",
@@ -192,7 +192,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["The score $wx+b$ has a meaning of its own: it is the logarithm of the **odds**, $\\log\\frac{p}{1-p}$. That is why raw scores are called **logits**. Adding 1 to a feature multiplies the odds by $e^w$, a sentence that appears in medical papers every day."],
   },
   {
-    slug: "train-test", title: "Training, validation and test", minutes: 8, needs: ["what-is-machine-learning"], also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout"],
+    slug: "train-test", title: "Training, validation and test", minutes: 8, also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout"],
     summary: "Try 100 models, keep the best, and find out that you mostly picked the luckiest.",
     intuition: [
       "If the exam questions were in the homework, a good mark means nothing. So a model is judged on examples it did not learn from. That much is common sense.",
@@ -222,7 +222,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["With little data, one validation pile is too noisy. **Cross-validation** cuts the data into, say, five parts, trains five times with a different part held out, and averages the scores. It costs five times the compute, and it still needs a separate test set if you use it to choose."],
   },
   {
-    slug: "overfitting", title: "Overfitting and underfitting", minutes: 10, needs: ["linear-regression", "train-test"], also: ["underfitting", "generalization", "model complexity", "polynomial"],
+    slug: "overfitting", title: "Overfitting and underfitting", minutes: 10, also: ["underfitting", "generalization", "model complexity", "polynomial"],
     summary: "Give a curve more and more freedom, and watch it get better, then perfect, then useless.",
     intuition: [
       "One student understands the method. Another memorises every past question with its answer. On old questions the second does better. On a new exam they are lost.",
@@ -252,7 +252,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Modern networks have far more parameters than training examples, can memorise everything, and generalise well anyway. If you keep increasing the size past the point of perfect memorisation, the error on new data often comes down a second time. This is called **double descent**. One explanation: among the many models that fit perfectly, gradient descent tends to find a smooth one."],
   },
   {
-    slug: "bias-variance", title: "Bias and variance", minutes: 9, needs: ["overfitting", "distributions"], also: ["bias variance tradeoff", "ensemble"],
+    slug: "bias-variance", title: "Bias and variance", minutes: 9, also: ["bias variance tradeoff", "ensemble"],
     summary: "Repeat the same experiment forty times with fresh data, and see two different ways of being wrong.",
     intuition: [
       "Two archers. One hits the same spot every time, a hand's width to the left. The other is all over the target, though centred on it. Both miss, for different reasons, and they need different advice.",
@@ -280,7 +280,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["The formula is exact for squared error. For yes-or-no decisions the two parts interact in odd ways: more variance can even help, if it pushes some wrong answers over the line. And for very large networks, variance can fall again as they grow, which is another view of double descent."],
   },
   {
-    slug: "regularization", title: "Regularization", minutes: 10, needs: ["overfitting"], also: ["ridge", "lasso", "l1", "l2", "weight decay", "penalty", "sparsity"],
+    slug: "regularization", title: "Regularization", minutes: 10, also: ["ridge", "lasso", "l1", "l2", "weight decay", "penalty", "sparsity"],
     summary: "Put a price on large weights and turn a wild curve into a sensible one.",
     intuition: [
       "“You may use any explanation you like, but complicated ones cost extra.” With that rule, people only reach for a complicated story when the facts demand it.",
@@ -312,7 +312,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Both penalties are beliefs in disguise. Ridge is what you get if you believed, before seeing any data, that weights follow a bell curve around zero. Lasso corresponds to a sharp peak at zero with heavier tails: “probably nothing, but if something, then maybe a lot”. Regularized fitting finds the most probable weights given both the belief and the data."],
   },
   {
-    slug: "nearest-neighbours", title: "K-nearest neighbours", minutes: 7, needs: ["what-is-machine-learning"], also: ["knn", "nearest neighbors", "vector search", "instance based"],
+    slug: "nearest-neighbours", title: "K-nearest neighbours", minutes: 7, also: ["knn", "nearest neighbors", "vector search", "instance based"],
     summary: "Classify a point by asking who lives nearby, with no training at all.",
     intuition: [
       "You want to know whether a restaurant is any good. You ask the five people whose taste is most like yours. No theory of restaurants needed.",
@@ -341,7 +341,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["In many dimensions, distance stops working. For random points in 1,000 dimensions, the nearest and the farthest are almost equally far away. This is the **curse of dimensionality**. KNN survives on embeddings only because real data does not fill its space: it lies on a much thinner surface inside it."],
   },
   {
-    slug: "decision-trees", title: "Decision trees", minutes: 9, needs: ["what-is-machine-learning"], also: ["gini", "information gain", "entropy", "if-then rules", "interpretable"],
+    slug: "decision-trees", title: "Decision trees", minutes: 9, also: ["gini", "information gain", "entropy", "if-then rules", "interpretable"],
     summary: "Play twenty questions with your data and see how each question cuts the world in two.",
     intuition: [
       "Is it an animal? Does it live in water? Twenty questions works because each good question throws away half of what is left.",
@@ -371,7 +371,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Instead of Gini you can use **entropy**, the average number of yes-or-no questions still needed to name the class. The gain is then the information, in bits, that a question gives you. In practice the two almost always choose the same cut."],
   },
   {
-    slug: "random-forests", title: "Random forests", minutes: 8, needs: ["decision-trees", "bias-variance"], also: ["ensemble", "bagging", "gradient boosting", "xgboost"],
+    slug: "random-forests", title: "Random forests", minutes: 8, also: ["ensemble", "bagging", "gradient boosting", "xgboost"],
     summary: "Add shaky trees one by one and watch their vote become steady.",
     intuition: [
       "Ask one person to guess the weight of an ox and they may be far off. Ask 800 and average the guesses, and you will be astonishingly close. It works if they guess **independently**, so that their mistakes point in different directions.",
@@ -400,7 +400,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Boosting takes the opposite route. A forest averages strong, jumpy trees to reduce variance. **Boosting** adds weak, stiff trees one after another, each trained on what the previous ones got wrong, to reduce bias. It is gradient descent in disguise: every new tree is one step down the slope of the loss."],
   },
   {
-    slug: "support-vector-machines", title: "Support vector machines", minutes: 10, needs: ["logistic-regression", "vectors"], also: ["svm", "margin", "kernel trick", "hinge loss", "support vectors"],
+    slug: "support-vector-machines", title: "Support vector machines", minutes: 10, also: ["svm", "margin", "kernel trick", "hinge loss", "support vectors"],
     summary: "Find the widest street between two crowds, then bend space so that a straight street fits.",
     intuition: [
       "Two villages, and you must build a road between them. Many roads would do. The safest is the one with the most open space on both sides.",
@@ -432,7 +432,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Kernels and neural networks solve the same problem: make data separable by a straight cut in some better space. A kernel fixes that space in advance. A network **learns** it. The last layer of a network is just a linear classifier. Everything before it is a machine for building features."],
   },
   {
-    slug: "k-means", title: "K-means clustering", minutes: 8, needs: ["supervised-unsupervised"], also: ["clustering", "centroids", "elbow method", "vector quantization", "codebook"],
+    slug: "k-means", title: "K-means clustering", minutes: 8, also: ["clustering", "centroids", "elbow method", "vector quantization", "codebook"],
     summary: "Two dull steps, repeated, find groups that nobody pointed out.",
     intuition: [
       "Five ice-cream vans park on a beach. Everyone walks to the nearest van. Each van then moves to the middle of its customers. Now some people are closer to a different van, so they switch. Repeat until no van moves.",
@@ -462,7 +462,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["K-means assumes round groups of similar size, and each point belongs wholly to one. A **Gaussian mixture** relaxes both: groups may be stretched, and a point can be 70% in one and 30% in another. It is fitted by the same two steps, in a softer form called expectation–maximisation."],
   },
   {
-    slug: "dimensionality-reduction", title: "Dimensionality reduction", minutes: 15, needs: ["matrices", "supervised-unsupervised"], also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
+    slug: "dimensionality-reduction", title: "Dimensionality reduction", minutes: 15, also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
     summary: "Turn a line until it loses as little as possible, then rebuild a picture from five numbers.",
     intuition: [
       "Photograph a bicycle from the side and you recognise it at once. From the front you see a thin line. Both pictures flatten three dimensions to two, but one of them keeps what matters.",
@@ -493,7 +493,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["PCA can only cut straight. **t-SNE** and **UMAP** bend: they try to keep neighbours together and make striking maps, but distances between far-away groups in them mean little. An **autoencoder** is the neural version, and with linear layers it finds the same plane as PCA."],
   },
   {
-    slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 12, needs: ["what-is-machine-learning", "probability"], also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent"],
+    slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 12, also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent"],
     summary: "Drop a robot into a maze with no map, give it only rewards, and watch the good news travel backwards.",
     intuition: [
       "Nobody explains to a toddler how to walk. They try, fall, and try again. There are no right answers to copy, only results.",

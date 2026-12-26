@@ -35,7 +35,7 @@ export const foundations: Lesson[] = [
     deeper: ["In high dimensions, two random arrows are almost always close to right angles. With 1,000 dimensions their cosine is typically within about 0.03 of zero. So there is room for a huge number of nearly unrelated directions, which is why a model can keep far more concepts apart than it has dimensions."],
   },
   {
-    slug: "matrices", title: "Matrices", minutes: 14, needs: ["vectors"], also: ["matrix multiplication", "linear transformation", "determinant", "rank"],
+    slug: "matrices", title: "Matrices", minutes: 14, also: ["matrix multiplication", "linear transformation", "determinant", "rank"],
     summary: "A matrix is a machine that moves space. Bend a grid with one and see what multiplying means.",
     intuition: [
       "Imagine a rubber sheet with a grid drawn on it. You may stretch it, turn it, slant it or flip it, as long as straight lines stay straight and the centre stays put. Every such move is a **matrix**.",
@@ -100,7 +100,7 @@ export const foundations: Lesson[] = [
     deeper: ["The derivative is itself a function, so it has its own derivative: the **curvature**. Curvature tells you how soon the slope will change, and so how long a step you can safely take. Methods that use it need fewer steps, but with a billion weights the table of curvatures has a billion squared entries, so nobody can store it. Adam, which you will meet later, is a cheap stand-in."],
   },
   {
-    slug: "gradients", title: "Gradients", minutes: 12, needs: ["derivatives", "vectors"], also: ["partial derivatives", "gradient vector", "saddle point", "contour"],
+    slug: "gradients", title: "Gradients", minutes: 12, also: ["partial derivatives", "gradient vector", "saddle point", "contour"],
     summary: "Stand on a hillside, measure the slope two ways, and combine them into an arrow that points straight up.",
     intuition: [
       "You are on a foggy hillside and can only feel the ground under your feet. Test the slope going east. Test it going north. Those two numbers tell you which way is steepest, even in between.",
@@ -131,7 +131,7 @@ export const foundations: Lesson[] = [
     deeper: ["The gradient is always at right angles to the contour lines. Along a contour the height does not change, so the dot product of the gradient with that direction must be zero. Look at the bench again: the white arrow crosses the colour bands squarely every time."],
   },
   {
-    slug: "chain-rule", title: "The chain rule", minutes: 10, needs: ["derivatives"], also: ["composition", "backprop maths"],
+    slug: "chain-rule", title: "The chain rule", minutes: 10, also: ["composition", "backprop maths"],
     summary: "Nudge the start of a chain and follow the nudge to the end.",
     intuition: [
       "Three gears in a row. The first turns the second twice as fast, and the second turns the third three times as fast. Turn the first once and the third turns six times. **Rates along a chain multiply.**",
@@ -192,7 +192,7 @@ export const foundations: Lesson[] = [
     deeper: ["Learning itself can be seen this way. Training by minimising the usual losses is the same as finding the weights under which your data was most probable. That is **maximum likelihood**. Adding a belief that weights are probably small gives you regularization, which you will meet in the next level."],
   },
   {
-    slug: "distributions", title: "Distributions", minutes: 12, needs: ["probability"], also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics"],
+    slug: "distributions", title: "Distributions", minutes: 12, also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics"],
     summary: "Roll dice thousands of times and watch a bell curve appear out of nothing.",
     intuition: [
       "One roll of a die tells you nothing. A thousand rolls have a shape. A **distribution** is that shape: every possible value, and how often it turns up.",
@@ -222,7 +222,7 @@ export const foundations: Lesson[] = [
     deeper: ["Not everything averages out nicely. Wealth, city sizes and word frequencies have **heavy tails**: a few enormous values dominate the mean. In text, a handful of words makes up half of everything written, and most words are rare. This shapes tokenizers, and it is why models struggle with rare facts."],
   },
   {
-    slug: "information-theory", title: "Information theory", minutes: 14, needs: ["probability"], also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
+    slug: "information-theory", title: "Information theory", minutes: 14, also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
     summary: "Measure surprise in bits, and see what a wrong belief costs.",
     intuition: [
       "“The sun rose this morning” tells you nothing. “It snowed in Chennai” tells you a lot. Rare events carry more information, and we can measure how much. One **bit** is the surprise of a fair coin toss.",
@@ -254,7 +254,7 @@ export const foundations: Lesson[] = [
     deeper: ["KL divergence is not a distance: $D_{KL}(p\\,\\|\\,q)$ and $D_{KL}(q\\,\\|\\,p)$ differ. The first punishes $q$ for missing something that happens. The second punishes $q$ for inventing something that does not. Distillation, variational autoencoders and preference optimization each contain one of the two, and the choice shapes what the model does when it cannot get everything right."],
   },
   {
-    slug: "optimization", title: "Optimization", minutes: 11, needs: ["derivatives"], also: ["local minimum", "global minimum", "convex", "cost function"],
+    slug: "optimization", title: "Optimization", minutes: 11, also: ["local minimum", "global minimum", "convex", "cost function"],
     summary: "Let a ball look for the lowest point using only the slope beneath it, then trap it.",
     intuition: [
       "Nearly all of machine learning comes down to one sentence: **write down how bad things are as a single number, then change the settings to make that number small**.",
@@ -285,7 +285,7 @@ export const foundations: Lesson[] = [
     deeper: ["Even where a perfect minimum exists, you might not want it. Minima found in **wide, flat** valleys tend to work better on new data than sharp narrow ones, because a small shift in the data does not throw you up the wall. The noise of training on small batches seems to help find the wide ones."],
   },
   {
-    slug: "numerical-computation", title: "Numerical computation", minutes: 13, needs: ["derivatives", "optimization"], also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],
+    slug: "numerical-computation", title: "Numerical computation", minutes: 13, also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],
     summary: "See correct formulas give wrong answers, because computers round.",
     intuition: [
       "On paper, numbers have endless digits. A computer keeps about 3, 7 or 16 of them, depending on the format, and rounds away the rest. It also has a largest number. Beyond it there is only “infinity”.",

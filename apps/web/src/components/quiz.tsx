@@ -2,21 +2,22 @@
 
 import { useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
-import { setCheck, setDone, setSeen, useDone } from "@/lib/progress";
+import { setMark } from "@/lib/marks";
+import { setSeen } from "@/lib/progress";
+import { scoreAfter } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 
 /** Questions arrive with their text already typeset. */
 export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode }[] }) {
   const [picked, setPicked] = useState<Record<number, number[]>>({});
-  const done = useDone().has(slug);
 
   function choose(i: number, k: number) {
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
     setPicked(next);
     setSeen(slug);
     if (questions.every((x, j) => next[j]?.includes(x.answer))) {
-      setDone(slug, true);
-      setCheck(slug, questions.filter((x, j) => next[j][0] === x.answer).length, questions.length);
+      const wrong = questions.map((_, j) => next[j].length - 1);
+      setMark(slug, "questions", wrong.reduce((s, w) => s + scoreAfter(w), 0) / questions.length, wrong.reduce((a, b) => a + b, 0));
     }
   }
   const all = questions.every((x, j) => picked[j]?.includes(x.answer));
@@ -57,9 +58,6 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
           {first < questions.length && <button type="button" onClick={() => setPicked({})} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
         </div>
       )}
-      <button type="button" aria-pressed={done} onClick={() => setDone(slug, !done)} className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold", done ? "border-good text-good" : "hover:bg-wash")}>
-        {done && <Check className="size-4" />} {done ? "Lesson done" : "Mark this lesson as done"}
-      </button>
     </div>
   );
 }

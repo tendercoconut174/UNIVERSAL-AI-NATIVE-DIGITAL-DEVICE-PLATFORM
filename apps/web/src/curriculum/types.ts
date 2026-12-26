@@ -36,8 +36,6 @@ export interface Lesson {
   minutes: number;
   /** Other names people search for. */
   also?: string[];
-  /** Lessons to do first, by slug. */
-  needs?: string[];
   intuition: string[];
   picture: { d: Diagram; say: string }[];
   maths: { tex: string; say: string }[];

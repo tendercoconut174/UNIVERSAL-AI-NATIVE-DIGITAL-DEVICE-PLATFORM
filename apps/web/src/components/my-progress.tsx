@@ -5,26 +5,25 @@ import Link from "next/link";
 import { ArrowRight, Download, Upload } from "lucide-react";
 import { parse, write } from "@/lib/backup";
 import { useSolved } from "@/lib/challenge";
-import { ready } from "@/lib/graph";
-import { restore, snapshot, STAGES, useDone, useStages, type Stage } from "@/lib/progress";
+import { known, STATE, type State } from "@/lib/guide";
+import { restore, snapshot } from "@/lib/progress";
 import { dropRun, runs } from "@/lib/runs";
 import { cn } from "@/lib/utils";
+import { NextStep, useGuide } from "./guide";
 
-export interface Entry { slug: string; title: string; needs: string[]; level: string }
-const FILL: Record<Stage, string> = { mastered: "bg-good", done: "bg-good/45", begun: "bg-brand/50", new: "bg-wash" };
-const ORDER: Stage[] = ["mastered", "done", "begun", "new"];
+const FILL: Record<State, string> = { mastered: "bg-good", learned: "bg-good/45", learning: "bg-brand/50", ready: "bg-ink/20", early: "bg-wash" };
+const ORDER: State[] = ["mastered", "learned", "learning", "ready", "early"];
 
-export function MyProgress({ lessons, places, challenges }: { lessons: Entry[]; places: Record<string, { title: string; href: string }>; challenges: number }) {
-  const stage = useStages();
-  const done = useDone();
+export function MyProgress({ places, challenges }: { places: Record<string, { title: string; href: string }>; challenges: number }) {
+  const g = useGuide();
   const solved = useSolved();
   const kept = runs.use();
   const file = useRef<HTMLInputElement>(null);
   const [said, setSaid] = useState<{ text: string; bad?: boolean } | null>(null);
-  const levels = [...new Set(lessons.map((l) => l.level))];
-  const count = (k: Stage, of = lessons) => of.filter((l) => stage(l.slug) === k).length;
-  const next = ready(lessons, done).slice(0, 3).map((s) => lessons.find((l) => l.slug === s)!);
-  const again = lessons.filter((l) => stage(l.slug) === "done").slice(0, 3);
+  const levels = [...new Set(g.places.map((l) => l.group))];
+  const count = (k: State, of = g.places) => of.filter((l) => g.st.get(l.slug)!.state === k).length;
+  const again = g.places.filter((l) => { const s = g.st.get(l.slug)!; return s.stuck || (s.state === "learned" && !s.assumed); }).sort((a, b) => g.st.get(a.slug)!.mastery - g.st.get(b.slug)!.mastery).slice(0, 4);
+  const open = g.places.filter((p) => g.st.get(p.slug)!.state === "ready").slice(0, 6);
   const save = () => {
     const day = new Date().toISOString().slice(0, 10);
     const url = URL.createObjectURL(new Blob([write(snapshot(), day)], { type: "application/json" }));
@@ -40,19 +39,20 @@ export function MyProgress({ lessons, places, challenges }: { lessons: Entry[]; 
   const histories = Object.entries(kept).filter(([s]) => places[s]);
   return (
     <div className="space-y-16">
+      <NextStep />
       <section>
-        <dl className="flex flex-wrap gap-x-12 gap-y-5">{([["Mastered", count("mastered")], ["Done", count("done")], ["Begun", count("begun")], ["Challenges solved", `${Object.keys(solved).length} of ${challenges}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
-        <p className="mt-4 max-w-2xl text-soft">A lesson is mastered when you answer all its questions right at the first try and, where it has a challenge, solve one.</p>
+        <dl className="flex flex-wrap gap-x-12 gap-y-5">{([["Mastered", count("mastered")], ["Learned", count("learned")], ["Learning", count("learning")], ["Ready", count("ready")], ["Challenges solved", `${Object.keys(solved).length} of ${challenges}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
+        <p className="mt-4 max-w-2xl text-soft">A concept counts as learned when you have shown at least half of what its lesson asks, in two different ways: questions, a calculation, a prediction, code or a challenge. From 85% it is mastered. Reading alone does not count.</p>
         <ul className="mt-8 space-y-4">
           {levels.map((l) => {
-            const mine = lessons.filter((x) => x.level === l);
-            return <li key={l} className="grid items-center gap-x-6 gap-y-1.5 sm:grid-cols-[14rem_1fr_5rem]"><span className="font-semibold">{l}</span><span className="flex h-4 overflow-hidden rounded bg-wash" role="img" aria-label={ORDER.map((k) => `${count(k, mine)} ${STAGES[k].toLowerCase()}`).join(", ")}>{ORDER.map((k) => <span key={k} className={FILL[k]} style={{ width: `${(count(k, mine) / mine.length) * 100}%` }} />)}</span><span className="text-sm text-soft tabular-nums sm:text-right">{count("mastered", mine) + count("done", mine)} of {mine.length}</span></li>;
+            const mine = g.places.filter((x) => x.group === l);
+            return <li key={l} className="grid items-center gap-x-6 gap-y-1.5 sm:grid-cols-[14rem_1fr_5rem]"><span className="font-semibold">{l}</span><span className="flex h-4 overflow-hidden rounded bg-wash" role="img" aria-label={ORDER.map((k) => `${count(k, mine)} ${STATE[k].toLowerCase()}`).join(", ")}>{ORDER.map((k) => <span key={k} className={FILL[k]} style={{ width: `${(count(k, mine) / mine.length) * 100}%` }} />)}</span><span className="text-sm text-soft tabular-nums sm:text-right">{mine.filter((x) => known(g.st.get(x.slug))).length} of {mine.length}</span></li>;
           })}
         </ul>
       </section>
       <section className="grid gap-12 md:grid-cols-2">
-        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Next for you</h2><ul>{next.map((l) => <li key={l.slug} className="border-t"><Link href={`/learn/${l.slug}`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul><p className="mt-3 text-soft">{done.size ? "You have done everything these build on." : "These build on nothing else."} <Link href="/map" className="text-ink underline underline-offset-4 hover:text-brand">See the whole map</Link></p></div>
-        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Worth another look</h2>{again.length ? <ul>{again.map((l) => <li key={l.slug} className="border-t"><Link href={`/learn/${l.slug}#in-check`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul> : <p className="border-t pt-3.5 text-soft">Lessons that you have done but not yet mastered appear here.</p>}</div>
+        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Ready for you</h2><ul>{open.map((l) => <li key={l.slug} className="border-t"><Link href={l.href} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul><p className="mt-3 text-soft"><Link href="/map" className="text-ink underline underline-offset-4 hover:text-brand">See them on the map</Link></p></div>
+        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Worth another look</h2>{again.length ? <ul>{again.map((l) => <li key={l.slug} className="border-t"><Link href={`${l.href}#in-check`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul> : <p className="border-t pt-3.5 text-soft">Concepts that are shaky or not yet mastered appear here.</p>}</div>
       </section>
       <section>
         <h2 className="mb-3 text-2xl font-bold tracking-tight">Your experiments</h2>

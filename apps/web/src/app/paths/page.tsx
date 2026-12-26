@@ -9,13 +9,13 @@ export default function PathsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Learning paths</h1>
-      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal and take the short way there, or work through all six levels. The <Link href="/map" className="text-ink underline underline-offset-4 hover:text-brand">knowledge map</Link> shows how everything hangs together.</p>
+      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal. Each path holds everything the goal builds on, in an order that prepares every step, and nothing else. Skip what you know with the <Link href="/start" className="text-ink underline underline-offset-4 hover:text-brand">starting check</Link>, or see the paths on the <Link href="/map" className="text-ink underline underline-offset-4 hover:text-brand">knowledge map</Link>.</p>
       <div className="mt-12 grid gap-12 lg:grid-cols-3">
         {PATHS.map((p) => (
           <section key={p.id} id={p.id}>
             <h2 className="text-2xl font-bold tracking-tight">{p.title}</h2>
             <p className="mt-2 mb-5 text-soft lg:min-h-12">{p.who}</p>
-            <PathProgress slugs={p.slugs} />
+            <PathProgress slugs={p.slugs} path={p.id} />
             <div className="mt-6"><LessonList compact cards={p.slugs.map((s) => card(lesson(s)!))} /></div>
           </section>
         ))}

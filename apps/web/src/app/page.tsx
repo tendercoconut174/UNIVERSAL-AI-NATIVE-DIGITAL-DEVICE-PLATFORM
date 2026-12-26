@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { LESSONS, LEVELS, PATHS } from "@/curriculum";
+import { LESSONS, LEVELS } from "@/curriculum";
+import { NextStep } from "@/components/guide";
 import { LabProvider } from "@/labs/kit/params";
 import { FirstNetwork } from "@/labs/registry";
 
@@ -20,8 +21,8 @@ export default function Home() {
             <h1 className="text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-6xl">Learn how AI works by moving the parts.</h1>
             <p className="mt-5 max-w-lg text-lg text-bench-soft">{LESSONS.length} lessons take you from a single arrow to transformers and agents. Each one has a working model that you can change, break and understand.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={`/learn/${PATHS[0].slugs[0]}`} className="inline-flex min-h-12 items-center rounded-md bg-goal px-6 font-semibold text-bench hover:bg-goal/85">Start from zero</Link>
-              <Link href="/paths" className="inline-flex min-h-12 items-center rounded-md bg-bench-raise px-6 font-semibold hover:bg-bench-line">Choose a path</Link>
+              <Link href="/map" className="inline-flex min-h-12 items-center rounded-md bg-goal px-6 font-semibold text-bench hover:bg-goal/85">Open the knowledge map</Link>
+              <Link href="/start" className="inline-flex min-h-12 items-center rounded-md bg-bench-raise px-6 font-semibold hover:bg-bench-line">Find my starting point</Link>
             </div>
           </div>
           <div>
@@ -32,6 +33,7 @@ export default function Home() {
       </section>
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
+        <div className="mt-10 lg:mt-14"><NextStep /></div>
         <section className="mt-16 lg:mt-24">
           <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Six levels, each built on the one before</h2>
           <ol className="mt-8">
@@ -51,7 +53,7 @@ export default function Home() {
         <section className="mt-16 grid gap-x-14 gap-y-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Or start in the middle</h2>
-            <p className="mt-4 max-w-md text-lg text-soft">Every lesson names what it builds on, so you can jump in where you are curious and go back when you need to.</p>
+            <p className="mt-4 max-w-md text-lg text-soft">Every lesson tells you which concepts you are missing, so you can look ahead where you are curious and go back when you need to.</p>
           </div>
           <ul>
             {TASTE.map(([slug, line]) => (

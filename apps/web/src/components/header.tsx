@@ -10,14 +10,14 @@ import { Logo } from "./logo";
 import { Search } from "./search";
 
 const NAV = [
-  ["/paths", "Learning paths"],
+  ["/map", "Knowledge map"],
+  ["/paths", "Paths"],
   ["/level/machine-learning", "Machine learning"],
   ["/level/deep-learning", "Deep learning"],
   ["/level/modern-ai", "Modern AI"],
-  ["/labs", "Interactive labs"],
+  ["/labs", "Labs"],
   ["/challenges", "Challenges"],
   ["/playground", "Playground"],
-  ["/map", "Map"],
   ["/resources", "Resources"],
 ] as const;
 

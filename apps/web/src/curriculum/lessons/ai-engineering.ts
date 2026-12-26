@@ -2,7 +2,7 @@ import type { Lesson } from "../types.ts";
 
 export const aiEngineering: Lesson[] = [
   {
-    slug: "self-supervised-learning", title: "Self-supervised and representation learning", minutes: 10, needs: ["embeddings", "language-models"], also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data"],
+    slug: "self-supervised-learning", title: "Self-supervised and representation learning", minutes: 10, also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data"],
     summary: "Hide words, guess them, and find that meaning appears as a by-product.",
     intuition: [
       "Labels are expensive. Somebody has to look at each photo and type “cat”. But the world is full of puzzles that contain their own solution. Cover a word in a newspaper and guess it. To check yourself, lift your thumb.",
@@ -35,7 +35,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["How do you compare representations? A common test is the **linear probe**: freeze the encoder and train only a linear classifier on top. If that works, the information is there **and** easy to reach. The three large families are masked or next-step prediction (this lesson), contrastive learning (the next) and prediction in latent space (JEPA)."],
   },
   {
-    slug: "contrastive-learning", title: "Contrastive learning", minutes: 9, needs: ["self-supervised-learning"], also: ["simclr", "infonce", "triplet loss", "negatives", "representation collapse"],
+    slug: "contrastive-learning", title: "Contrastive learning", minutes: 9, also: ["simclr", "infonce", "triplet loss", "negatives", "representation collapse"],
     summary: "Pull matching pairs together, push the rest apart, and see what happens if you forget to push.",
     intuition: [
       "Show a child two photos of the same dog, one from the front and one from behind: “same”. Then a photo of a cat: “different”. After enough of this the child knows what matters about a dog, and what is only lighting or angle.",
@@ -65,7 +65,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Several methods avoid both negatives and collapse. **BYOL** and **DINO** learn from a slowly moving copy of themselves. **VICReg** adds a penalty when the features stop varying or become copies of each other. Theory says that contrastive losses balance two aims: **alignment** (partners close) and **uniformity** (everything spread evenly over the sphere). Both are visible on the bench."],
   },
   {
-    slug: "synthetic-data", title: "Synthetic data", minutes: 9, needs: ["probability", "language-models"], also: ["model collapse", "data augmentation", "generated data", "self-instruct"],
+    slug: "synthetic-data", title: "Synthetic data", minutes: 9, also: ["model collapse", "data augmentation", "generated data", "self-instruct"],
     summary: "Train a model on its own output, generation after generation, and watch rare things die out.",
     intuition: [
       "Photocopy a photocopy of a photocopy. Each copy looks fine next to the last one. After twenty rounds the fine lines are gone. The rare details vanish first, the bold shapes last.",
@@ -95,7 +95,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Does the growing amount of AI text on the web doom future models? Studies that **replace** real data in each round see collapse. Studies that let real data **accumulate** next to the synthetic data mostly do not. The practical lesson is dull and important: know where your data came from."],
   },
   {
-    slug: "rlhf", title: "Learning from human feedback", minutes: 12, needs: ["fine-tuning", "reinforcement-learning", "logistic-regression"], also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking"],
+    slug: "rlhf", title: "Learning from human feedback", minutes: 12, also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking"],
     summary: "Vote on answers, watch a model learn your taste, then see how taste can lead it astray.",
     intuition: [
       "It is hard to write the perfect answer. It is easy to say which of two answers is better. That is the idea: do not ask people for solutions, ask them for **comparisons**.",
@@ -126,7 +126,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Humans are slow and cannot judge everything. In **constitutional AI**, a model judges answers against a written set of principles, so people write the rules and not each vote. An open question is **scalable oversight**: how do you give feedback on work that you could no longer check yourself?"],
   },
   {
-    slug: "preference-optimization", title: "Preference optimization", minutes: 13, needs: ["rlhf", "information-theory"], also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
+    slug: "preference-optimization", title: "Preference optimization", minutes: 13, also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
     summary: "Teach a model your taste straight from comparisons, without a reward model in between.",
     intuition: [
       "To teach a cook your taste, you could first train a food critic on your opinions and then let the cook please the critic. Or you could say directly: “this dish rather than that one”, again and again.",
@@ -157,7 +157,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["The formula is not a guess. The best policy for a reward with a KL penalty has the closed form $\\pi^*(y) \\propto \\pi_{\\text{start}}(y)\\,e^{r(y)/\\beta}$. Solve it for $r$, put it into the usual model for pairwise votes, and the unknown normaliser cancels. A known weakness: the loss looks only at the difference, so the chance of the winner may fall as well, as long as the loser falls faster. Variants such as **IPO** and **KTO** change the shape of the loss or do without pairs."],
   },
   {
-    slug: "evaluation", title: "Model evaluation", minutes: 11, needs: ["logistic-regression", "probability"], also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics"],
+    slug: "evaluation", title: "Model evaluation", minutes: 11, also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics"],
     summary: "Drag a cut-off through 10,000 patients and decide which mistakes you can live with.",
     intuition: [
       "“Our test is 99% accurate!” For an illness that 1 in 100 people has, a test that always says “healthy” is also 99% accurate. So one number is rarely enough. You must ask **which** mistakes it makes.",
@@ -191,7 +191,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Look at **groups**, not only at the average. A face recogniser with 99% accuracy overall can be far worse for people with darker skin, and such gaps have been measured in commercial systems. Check also whether probabilities are **calibrated**: of all cases to which the model gives 80%, do about 80% come true?"],
   },
   {
-    slug: "gpu-computation", title: "GPU computation", minutes: 11, needs: ["matrices"], also: ["cuda", "roofline", "memory bandwidth", "mixed precision", "simd", "cache", "tpu"],
+    slug: "gpu-computation", title: "GPU computation", minutes: 11, also: ["cuda", "roofline", "memory bandwidth", "mixed precision", "simd", "cache", "tpu"],
     summary: "Find out why a chip with 60 trillion operations a second so often sits and waits.",
     intuition: [
       "A processor in a laptop is a few brilliant chefs. Each can cook anything. A GPU is a hall with ten thousand assistants who can only chop, but all chop at the same time. If you have a mountain of carrots, take the hall.",
@@ -223,7 +223,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Libraries **fuse** several small steps into one, so that intermediate results never leave the chip: this is much of what `torch.compile` does. FlashAttention computes exactly the same attention as before, but in tiles that fit the cache, and is several times faster. Google's TPUs go further and pass numbers directly from one multiplier to the next in a grid."],
   },
   {
-    slug: "distributed-training", title: "Distributed training", minutes: 11, needs: ["gpu-computation", "gradient-descent"], also: ["data parallel", "fsdp", "zero", "pipeline parallelism", "tensor parallelism", "all-reduce", "multi-gpu"],
+    slug: "distributed-training", title: "Distributed training", minutes: 11, also: ["data parallel", "fsdp", "zero", "pipeline parallelism", "tensor parallelism", "all-reduce", "multi-gpu"],
     summary: "Spread a training run over 64 GPUs and find the point where they only talk to each other.",
     intuition: [
       "One person needs a week to mark 1,000 exams. Ten people need less than a day, if they agree on the marking scheme. That agreement takes time. With 500 people, the meeting would last longer than the marking.",
@@ -255,7 +255,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["If memory for activations is the problem, **checkpointing** throws most of them away and computes them again during the backward pass: about a third more work for much less memory. If the network is the problem, methods such as **DiLoCo** let each site take hundreds of steps on its own and average only now and then. This makes training across distant data centres possible."],
   },
   {
-    slug: "lora", title: "LoRA and QLoRA", minutes: 10, needs: ["fine-tuning", "matrices", "quantization"], also: ["low-rank adaptation", "peft", "adapter", "qlora", "parameter-efficient fine-tuning"],
+    slug: "lora", title: "LoRA and QLoRA", minutes: 10, also: ["low-rank adaptation", "peft", "adapter", "qlora", "parameter-efficient fine-tuning"],
     summary: "Replace a huge update by two thin matrices, and tune a 70-billion model on a single card.",
     intuition: [
       "You want to adapt a thick book for a new audience. You could reprint it. Or you add a slim leaflet: “wherever it says X, think Y”. The book stays untouched, and you can swap leaflets.",
@@ -286,7 +286,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Which layers to adapt, and how large the rank and the learning rate should be, matters more than the exact variant. **DoRA** separates length and direction of the weights and often gives slightly better results. For small and medium datasets, a well-set LoRA matches full fine-tuning in many tests. For very large ones, full tuning wins."],
   },
   {
-    slug: "model-compression", title: "Model compression and optimisation", minutes: 10, needs: ["quantization", "distillation", "dropout"], also: ["pruning", "sparsity", "lottery ticket", "model optimization", "low-rank factorisation"],
+    slug: "model-compression", title: "Model compression and optimisation", minutes: 10, also: ["pruning", "sparsity", "lottery ticket", "model optimization", "low-rank factorisation"],
     summary: "Cut away the connections of a trained network until it breaks, then see how far retraining brings it back.",
     intuition: [
       "A baby's brain has far more connections than an adult's. The unused ones disappear, and the brain works better for it. A trained network has many connections that hardly matter, too. You can cut them.",
@@ -318,7 +318,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["The **lottery ticket** hypothesis: inside a large untrained network there is a small one which, trained alone from the same starting weights, would do just as well. You only find out which one after training the large one. It suggests that large networks learn well partly because they contain so many lottery tickets."],
   },
   {
-    slug: "inference-optimization", title: "Fast inference", minutes: 11, needs: ["language-models", "gpu-computation", "self-attention"], also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization"],
+    slug: "inference-optimization", title: "Fast inference", minutes: 11, also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization"],
     summary: "Speed up a chatbot with a cache, then share it between 256 people.",
     intuition: [
       "Imagine you had to re-read the entire letter from the beginning before writing each new word. That is how a transformer works if you program it naively. Taking notes fixes it: remember what you worked out about the earlier words.",
@@ -349,7 +349,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["**Speculative decoding** lets a small, quick model draft several words. The large one checks them all in a single pass, which costs about as much as writing one. It accepts the ones it agrees with. With a clever acceptance rule, the output follows exactly the same distribution as before, only two or three times faster."],
   },
   {
-    slug: "edge-ai", title: "Edge and on-device AI", minutes: 8, needs: ["quantization", "inference-optimization"], also: ["on-device", "mobile", "raspberry pi", "npu", "local llm", "tinyml", "offline"],
+    slug: "edge-ai", title: "Edge and on-device AI", minutes: 8, also: ["on-device", "mobile", "raspberry pi", "npu", "local llm", "tinyml", "offline"],
     summary: "Work out which model fits on a phone, a laptop or a small board, and how fast it will talk.",
     intuition: [
       "You could phone a distant expert for every question, or keep a good handbook in your pocket. The handbook knows less. But it answers at once, works in a tunnel, costs nothing per question and tells nobody what you asked.",
@@ -379,7 +379,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["At the far end is **TinyML**: models of some tens of kilobytes on chips that cost a dollar and run for a year on a coin cell. They recognise a wake word, a failing motor or a bird call. Here memory is counted in kilobytes, all numbers are 8-bit, and the network is often designed automatically to fit one particular chip."],
   },
   {
-    slug: "deployment", title: "Model deployment", minutes: 10, needs: ["evaluation", "inference-optimization"], also: ["mlops", "monitoring", "latency", "queueing", "autoscaling", "canary", "drift"],
+    slug: "deployment", title: "Model deployment", minutes: 10, also: ["mlops", "monitoring", "latency", "queueing", "autoscaling", "canary", "drift"],
     summary: "Run a service with random visitors, and learn why 95% busy is not efficient but dangerous.",
     intuition: [
       "A café with one barista serves 30 coffees an hour, and 29 guests come per hour. That sounds fine. In reality, there is a queue out of the door, because guests do not arrive on a timetable. They come in clumps.",
@@ -411,7 +411,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["In **shadow mode**, a new model receives a copy of the real traffic, but nobody sees its answers. You learn how fast it is and where it differs without any risk. For language models, also plan for **abuse**: limits for each user, filters for input and output, and no more access rights than the task needs."],
   },
   {
-    slug: "agents", title: "AI agents and autonomous systems", minutes: 12, needs: ["language-models", "rag", "rlhf"], also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent"],
+    slug: "agents", title: "AI agents and autonomous systems", minutes: 12, also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent"],
     summary: "Give a model tools and a goal, and find out why long tasks fail and what checking is worth.",
     intuition: [
       "A chatbot tells you how to book a train. An **agent** books it. The difference is a loop: think, do something, look at what happened, think again, until it is done.",

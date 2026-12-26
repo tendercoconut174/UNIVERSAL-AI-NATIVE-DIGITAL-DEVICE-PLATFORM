@@ -18,21 +18,6 @@ export function reach(all: Topic[], slug: string): string[] {
   found.delete(slug);
   return [...found];
 }
-/** Neighbours that are neither a prerequisite nor a follow-up: they share what they build on, or what is built on them. */
-export function related(all: Topic[], slug: string, most = 3): string[] {
-  const me = all.find((t) => t.slug === slug)!;
-  const at = all.indexOf(me);
-  const next = new Set(leadsTo(all, slug));
-  const near = new Set(basis(all, slug));
-  const score = (t: Topic) => 2 * (t.needs ?? []).filter((n) => me.needs?.includes(n)).length + leadsTo(all, t.slug).filter((s) => next.has(s)).length;
-  return all
-    .filter((t) => t !== me && !next.has(t.slug) && !near.has(t.slug) && score(t) > 0)
-    .sort((a, b) => score(b) - score(a) || Math.abs(all.indexOf(a) - at) - Math.abs(all.indexOf(b) - at))
-    .slice(0, most).map((t) => t.slug);
-}
-/** The first lessons whose prerequisites are all done. */
-export const ready = (all: Topic[], done: ReadonlySet<string>): string[] => all.filter((t) => !done.has(t.slug) && (t.needs ?? []).every((n) => done.has(n))).map((t) => t.slug);
-
 /** Columns by depth: a lesson stands right of everything it needs. Within a column, lines are kept short. */
 export function layout(all: Topic[]): { slug: string; col: number; row: number }[] {
   const col = new Map<string, number>();

@@ -38,7 +38,7 @@ export function Challenges({ items }: { items: Challenge[] }) {
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={() => { setUp(c.start); begin(c.id); setSeen(c.slug); toBench(); }} className="inline-flex min-h-10 items-center gap-2 rounded-md bg-ink px-3.5 text-sm font-semibold text-page hover:bg-ink/85"><Flag className="size-4" /> {on ? "Set up again" : "Take it on"}</button>
               {!open[c.id] && <button type="button" onClick={() => setOpen({ ...open, [c.id]: "hint" })} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><Lightbulb className="size-4" /> Hint</button>}
-              {open[c.id] === "hint" && <button type="button" onClick={() => { begin(c.id); setUp({ ...c.start, ...c.solution }); setOpen({ ...open, [c.id]: "answer" }); toBench(); }} className="min-h-10 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash">Show one solution</button>}
+              {open[c.id] === "hint" && <button type="button" onClick={() => { begin(c.id, true); setUp({ ...c.start, ...c.solution }); setOpen({ ...open, [c.id]: "answer" }); toBench(); }} className="min-h-10 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash">Show one solution</button>}
             </div>
             {open[c.id] && <p className="mt-3 text-soft">{c.hint}</p>}
             {(open[c.id] === "answer" || done) && <p className="mt-2 font-serif text-[1.08rem] leading-relaxed">{c.because}</p>}
