@@ -4,7 +4,7 @@ const relu = (x: number) => Math.max(0, x);
 
 export const deepLearning: Lesson[] = [
   {
-    slug: "perceptron", title: "The perceptron", minutes: 10, needs: ["vectors"], also: ["artificial neuron", "biological neuron", "weights and bias", "linear separability", "xor problem"],
+    slug: "perceptron", title: "The perceptron", minutes: 10, also: ["artificial neuron", "biological neuron", "weights and bias", "linear separability", "xor problem"],
     summary: "Build one artificial neuron, teach it to decide, and find the simple question it can never answer.",
     intuition: [
       "Should you go to the party? You go if enough of the right friends are going. Some friends count for more than others. Some even count against. If the total passes your limit, you go.",
@@ -34,7 +34,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Rosenblatt's rule comes with a proof: if a separating line exists, it will be found after a finite number of mistakes. If the widest possible margin is $\\gamma$ and the points lie within radius $R$, there are at most $(R/\\gamma)^2$ mistakes, no matter how many points or dimensions there are."],
   },
   {
-    slug: "neural-networks", title: "Neural networks", minutes: 15, needs: ["perceptron", "logistic-regression", "matrices"], also: ["forward propagation", "layers", "hidden layer", "multilayer perceptron", "mlp", "neurons and layers"],
+    slug: "neural-networks", title: "Neural networks", minutes: 15, also: ["forward propagation", "layers", "hidden layer", "multilayer perceptron", "mlp", "neurons and layers"],
     summary: "Open up a working network, change any of its thirteen numbers, and watch the answer move.",
     intuition: [
       "One neuron draws one straight line. That is not much. But put three side by side, and let a fourth neuron look at **their** answers and not at the raw input. Now it can say “above the first line, but below the second”.",
@@ -67,7 +67,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The **universal approximation theorem** says that a single hidden layer, if wide enough, can come as close as you like to any continuous function. It does not say how wide, or that training will find it. Depth is the practical answer: some functions that a deep network expresses with a few hundred units would need exponentially many in a single layer."],
   },
   {
-    slug: "activation-functions", title: "Activation functions", minutes: 9, needs: ["neural-networks", "derivatives"], also: ["relu", "gelu", "sigmoid", "tanh", "vanishing gradient", "nonlinearity"],
+    slug: "activation-functions", title: "Activation functions", minutes: 9, also: ["relu", "gelu", "sigmoid", "tanh", "vanishing gradient", "nonlinearity"],
     summary: "Swap the bend inside every unit and see what the network can and cannot draw.",
     intuition: [
       "Stack ten sheets of glass and you still look straight through. Only when one of them is curved do you get a lens. An activation function is the curve.",
@@ -98,7 +98,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["A ReLU network is piecewise linear: it cuts its input space into flat regions, with a different linear function on each. The number of regions can grow exponentially with depth but only polynomially with width. That is a concrete reason why deep beats wide."],
   },
   {
-    slug: "backpropagation", title: "Backpropagation", minutes: 13, needs: ["chain-rule", "neural-networks"], also: ["computational graph", "autograd", "automatic differentiation", "reverse mode", "backward pass"],
+    slug: "backpropagation", title: "Backpropagation", minutes: 13, also: ["computational graph", "autograd", "automatic differentiation", "reverse mode", "backward pass"],
     summary: "Send a mistake backwards through a calculation, one multiplication at a time, until every weight knows its share.",
     intuition: [
       "A factory ships a faulty phone. The last station looks at the fault and says: “That much is the fault of what I was handed.” It passes the complaint one station back. Each station works out its own share and passes on the rest.",
@@ -133,7 +133,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Walking backwards is right when there are many inputs and a single output. With few inputs and many outputs, walking forwards is cheaper (**forward-mode** differentiation). To save memory you can throw away some of the stored values and compute them again when they are needed. This **gradient checkpointing** typically costs about a third more time and saves most of the memory."],
   },
   {
-    slug: "optimizers", title: "Optimizers", minutes: 12, needs: ["gradient-descent"], also: ["sgd", "momentum", "rmsprop", "adam", "adamw", "weight decay", "gradient descent variants"],
+    slug: "optimizers", title: "Optimizers", minutes: 12, also: ["sgd", "momentum", "rmsprop", "adam", "adamw", "weight decay", "gradient descent variants"],
     summary: "Race five algorithms down the same landscape and learn why Adam became the default.",
     intuition: [
       "Plain gradient descent has no memory. At every step it asks “which way is down?” and forgets the answer. In a narrow valley that means bouncing from wall to wall.",
@@ -165,7 +165,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Dividing by $\\sqrt{\\hat{\\mathbf{v}}}$ is a rough stand-in for dividing by curvature, which is what Newton's method would do at impossible cost. Newer optimizers such as Shampoo and Muon treat a weight matrix as a matrix and not as a bag of independent numbers, and have been reported to train large models with noticeably fewer steps."],
   },
   {
-    slug: "weight-initialization", title: "Weight initialization", minutes: 8, needs: ["activation-functions", "distributions"], also: ["xavier", "he initialization", "glorot", "exploding gradients"],
+    slug: "weight-initialization", title: "Weight initialization", minutes: 8, also: ["xavier", "he initialization", "glorot", "exploding gradients"],
     summary: "Send a signal through ten layers and find the narrow setting where it neither dies nor explodes.",
     intuition: [
       "Whisper a message along a line of ten people. If each one whispers a little more quietly than the last, the end hears nothing. If each one is a little louder, the end is shouting. You need everybody to pass it on at the same volume.",
@@ -196,7 +196,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Residual connections change the picture. If a layer computes $x + f(x)$, the signal always has a free path. Many deep designs therefore start with $f$ at zero, so that the whole network begins as the identity and every layer gradually earns its influence."],
   },
   {
-    slug: "batch-normalization", title: "Batch normalization", minutes: 10, needs: ["optimizers", "distributions"], also: ["layer normalization", "layernorm", "rmsnorm", "batchnorm", "feature scaling"],
+    slug: "batch-normalization", title: "Batch normalization", minutes: 10, also: ["layer normalization", "layernorm", "rmsnorm", "batchnorm", "feature scaling"],
     summary: "Rescale what enters a layer and turn a narrow gorge into a round bowl.",
     intuition: [
       "You are cooking with one spice measured in grams and another in kilograms. Turn both dials by the same amount and one does nothing while the other ruins the dish. Put them on the same scale and cooking gets easy.",
@@ -226,7 +226,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The original paper explained the benefit by “internal covariate shift”, the drifting of inputs. Later experiments added drift on purpose after the normalisation, and training was still fast. The better explanation seems to be the one on the bench: normalisation makes the landscape smoother, so larger steps are safe."],
   },
   {
-    slug: "residual-connections", title: "Residual connections", minutes: 13, needs: ["backpropagation", "weight-initialization"], also: ["resnet", "skip connections", "shortcut", "residual stream", "vanishing gradient"],
+    slug: "residual-connections", title: "Residual connections", minutes: 13, also: ["resnet", "skip connections", "shortcut", "residual stream", "vanishing gradient"],
     summary: "Give each layer a shortcut and watch a network of 24 layers learn what its twin cannot.",
     intuition: [
       "Pass a message through 24 people and it arrives garbled. Now let each person pass on the original note and only add a remark. The message survives, however long the chain.",
@@ -256,7 +256,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["A residual network can be read as an ensemble: with $L$ blocks there are $2^L$ routes from input to output, and most of the gradient travels along short ones. Taking out a single block from a trained ResNet hardly hurts, whereas taking a layer out of a plain network destroys it. Another view treats each block as a small step in time, and leads to networks described by differential equations."],
   },
   {
-    slug: "dropout", title: "Dropout", minutes: 7, needs: ["overfitting", "neural-networks"], also: ["regularization", "co-adaptation", "ensemble"],
+    slug: "dropout", title: "Dropout", minutes: 7, also: ["regularization", "co-adaptation", "ensemble"],
     summary: "Switch off random units while training, and get a network that memorises less.",
     intuition: [
       "A team in which only one person knows how anything works is fragile. So every day, send a random few home. Soon everybody can cover for everybody.",
@@ -285,7 +285,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Leave dropout switched on when the model is in use and run the same input many times. The spread of the answers gives a rough idea of how unsure the model is. This is called **Monte Carlo dropout**, and it can be read as an approximation to Bayesian inference."],
   },
   {
-    slug: "convolutional-networks", title: "Convolutional networks", minutes: 14, needs: ["neural-networks"], also: ["cnn", "convolution", "filter", "kernel", "feature map", "pooling", "stride", "edge detection", "image recognition"],
+    slug: "convolutional-networks", title: "Convolutional networks", minutes: 14, also: ["cnn", "convolution", "filter", "kernel", "feature map", "pooling", "stride", "edge detection", "image recognition"],
     summary: "Draw a picture, slide a tiny filter over it, and see edges appear.",
     intuition: [
       "How would you find a cat in a photo through a keyhole? You would slide the keyhole over the picture and look for the same things everywhere: an ear, a whisker, a stripe.",
@@ -317,7 +317,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Very deep convolutional networks were hard to train until **residual connections** (ResNet, 2015): each block computes a correction and adds it to its input, $x + f(x)$. The gradient then always has a direct road back. This trick made networks of 150 layers trainable, and transformers use it too."],
   },
   {
-    slug: "autoencoders", title: "Autoencoders", minutes: 14, needs: ["neural-networks", "backpropagation", "dimensionality-reduction"], also: ["bottleneck", "latent space", "denoising", "representation learning", "compression"],
+    slug: "autoencoders", title: "Autoencoders", minutes: 14, also: ["bottleneck", "latent space", "denoising", "representation learning", "compression"],
     summary: "Force a network through a bottleneck of two numbers and see what it decides to keep.",
     intuition: [
       "Describe a painting over the phone so well that a friend can paint it again, but use only two numbers. You would have to find out what really distinguishes one painting from the next.",
@@ -348,7 +348,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The bottleneck does not have to be narrow. A **sparse** autoencoder has a very wide middle, but only a few units may be active at a time. Applied to the inside of a language model, its units often turn out to stand for ideas people can name. That is one of the main tools for looking into these models."],
   },
   {
-    slug: "variational-autoencoders", title: "Variational autoencoders", minutes: 15, needs: ["autoencoders", "information-theory", "distributions"], also: ["vae", "latent variable", "elbo", "reparameterization trick", "generative model", "beta-vae"],
+    slug: "variational-autoencoders", title: "Variational autoencoders", minutes: 15, also: ["vae", "latent variable", "elbo", "reparameterization trick", "generative model", "beta-vae"],
     summary: "Fill the gaps in the code, so that any random point turns into a sensible picture.",
     intuition: [
       "An autoencoder's code is like a city map with houses here and there. Drop a pin at random and you usually hit an empty field. If you want to invent new pictures, you want a city without empty fields.",
@@ -380,7 +380,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The loss is not an invention. It is a bound: the negative loss with $\\beta=1$ is always at most the logarithm of the probability the model gives to the data, so lowering it raises that probability from below (the **evidence lower bound**). In terms of information, the KL part counts how many nats the code carries about the picture. β sets the price per nat."],
   },
   {
-    slug: "gans", title: "Generative adversarial networks", minutes: 14, needs: ["neural-networks", "backpropagation", "logistic-regression"], also: ["gan", "generator", "discriminator", "critic", "mode collapse", "adversarial training"],
+    slug: "gans", title: "Generative adversarial networks", minutes: 14, also: ["gan", "generator", "discriminator", "critic", "mode collapse", "adversarial training"],
     summary: "Let a forger and a critic train each other, and watch the forger take the easy way out.",
     intuition: [
       "A forger paints fakes. A critic tries to tell them from real paintings. Each mistake of the critic teaches the critic, and each fake that is caught teaches the forger. If both keep improving, the fakes end up as good as the originals.",
@@ -411,7 +411,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["With a perfect critic, the original loss measures the **Jensen–Shannon divergence** between real and fake data. If the two do not overlap, that is flat, and the generator gets no slope. The **Wasserstein** version measures instead how far the fakes would have to be moved, which has a useful slope everywhere, provided the critic is kept smooth, for instance with a gradient penalty."],
   },
   {
-    slug: "recurrent-networks", title: "Recurrent networks", minutes: 10, needs: ["neural-networks", "chain-rule"], also: ["rnn", "hidden state", "sequence", "backpropagation through time", "vanishing gradients"],
+    slug: "recurrent-networks", title: "Recurrent networks", minutes: 10, also: ["rnn", "hidden state", "sequence", "backpropagation through time", "vanishing gradients"],
     summary: "Give a network a memory, then watch the memory fade.",
     intuition: [
       "You read this sentence one word at a time, and by the end you still know how it began. An ordinary network has no such thing: each input is a fresh start.",
@@ -442,7 +442,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Recent **state-space models** such as Mamba revive recurrence. The memory update is kept linear, without tanh, and is carefully set up so that it neither fades nor explodes. A linear update can also be computed in parallel. The result reads very long sequences at a cost that grows only in proportion to their length."],
   },
   {
-    slug: "lstm-gru", title: "LSTMs and GRUs", minutes: 9, needs: ["recurrent-networks"], also: ["long short-term memory", "gated recurrent unit", "gates", "cell state", "forget gate"],
+    slug: "lstm-gru", title: "LSTMs and GRUs", minutes: 9, also: ["long short-term memory", "gated recurrent unit", "gates", "cell state", "forget gate"],
     summary: "Put gates on the memory, and make it hold one number for as long as you like.",
     intuition: [
       "A plain recurrent network rewrites its whole memory at every word, like a whiteboard that everyone smudges. An LSTM has a notebook and three rules: when to **write**, when to **erase**, and when to **read out**.",
@@ -474,7 +474,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Compare $c_t = f\\,c_{t-1} + \\dots$ with the residual connection $x + f(x)$. Both give the signal, and the gradient, a road with no obstacles. The LSTM found this for depth in **time** in 1997, and ResNet found it for depth in **layers** in 2015. It is probably the most useful single idea for training deep things."],
   },
   {
-    slug: "embeddings", title: "Embeddings", minutes: 12, needs: ["vectors", "neural-networks"], also: ["word2vec", "word vectors", "semantic similarity", "king minus man plus woman", "vector representation"],
+    slug: "embeddings", title: "Embeddings", minutes: 12, also: ["word2vec", "word vectors", "semantic similarity", "king minus man plus woman", "vector representation"],
     summary: "Count which words keep each other's company, and meaning appears on a map.",
     intuition: [
       "You have never seen the word *tesgüino*. But: “A bottle of tesgüino is on the table. Everyone likes tesgüino. Tesgüino makes you drunk.” Now you know roughly what it is. **You know a word by the company it keeps.**",
@@ -506,7 +506,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["A map with two dimensions is a heavy simplification of 8, let alone 768. Points that look close on the flat map may be far apart in the full space, and the reverse. Trust the similarity numbers, and treat pretty embedding plots as a hint at best."],
   },
   {
-    slug: "attention", title: "Attention", minutes: 11, needs: ["embeddings"], also: ["query key value", "soft lookup", "attention mechanism", "bahdanau"],
+    slug: "attention", title: "Attention", minutes: 11, also: ["query key value", "soft lookup", "attention mechanism", "bahdanau"],
     summary: "Let one word ask a question of all the others, and see where its meaning comes from.",
     intuition: [
       "“The animal did not cross the street because **it** was too tired.” What is “it”? The animal. Now change one word: “…because it was too **wide**.” Suddenly “it” is the street. You did that by looking back at the right word.",

@@ -5,12 +5,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Challenges } from "@/components/challenge";
 import { CodeButton } from "@/components/code-button";
 import { Diagram } from "@/components/diagram";
+import { Exercises, Mastery } from "@/components/exercises";
+import { ConnectionList, NextStep, WhereYouAre } from "@/components/guide";
 import { Experiments } from "@/components/experiments";
 import { Quiz } from "@/components/quiz";
 import { Paragraphs, Rich, Tex } from "@/components/text";
 import { challengesOf } from "@/curriculum/challenges";
 import { lesson, LESSONS, level } from "@/curriculum";
-import { leadsTo, related } from "@/lib/graph";
 import { hasCode } from "@/labs/code/list";
 import { LabProvider } from "@/labs/kit/params";
 import { Lab } from "@/labs/registry";
@@ -29,7 +30,7 @@ const STAGES = [
   { name: "Understand", parts: [["intuition", "Intuition"], ["picture", "Picture it"], ["maths", "The maths"]] },
   { name: "Experiment", parts: [["experiments", "Experiments"], ["challenge", "Challenge"]] },
   { name: "Implement", parts: [["hood", "Under the hood"], ["code", "In code"]] },
-  { name: "Engineer", parts: [["practice", "In practice"], ["check", "Check yourself"], ["deeper", "Go deeper"]] },
+  { name: "Engineer", parts: [["practice", "In practice"], ["check", "Show that you understand"], ["deeper", "Go deeper"], ["map", "On the map"]] },
 ] as const;
 const PARTS = STAGES.flatMap((s) => s.parts.map(([id, name]) => ({ id, name, stage: s.name })));
 type PartId = (typeof PARTS)[number]["id"];
@@ -38,7 +39,6 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const l = lesson((await params).slug);
   if (!l) notFound();
   const lev = level(l.level)!;
-  const [onward, beside] = [leadsTo(LESSONS, l.slug), related(LESSONS, l.slug)];
   const tasks = challengesOf(l.slug);
   const at = LESSONS.findIndex((x) => x.slug === l.slug);
   const [prev, next] = [LESSONS[at - 1], LESSONS[at + 1]];
@@ -50,11 +50,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           <p className="text-sm text-soft"><Link href={`/level/${lev.id}`} className="hover:text-ink hover:underline">{lev.title}</Link>, lesson {lev.lessons.findIndex((x) => x.slug === l.slug) + 1} of {lev.lessons.length} · {l.minutes} min</p>
           <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{l.title}</h1>
           <p className="mt-2 max-w-3xl text-lg text-soft">{l.summary}</p>
-          {l.needs && (
-            <p className="mt-2 text-sm text-soft">Builds on {l.needs.map((n, i) => (
-              <span key={n}>{i > 0 && (i === l.needs!.length - 1 ? " and " : ", ")}<Link href={`/learn/${n}`} className="text-ink underline underline-offset-4 hover:text-brand">{lesson(n)?.title}</Link></span>
-            ))}.</p>
-          )}
+          <WhereYouAre slug={l.slug} />
         </header>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
@@ -95,21 +91,16 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               </Part>
             )}
             <Part id="practice"><div className="prose-lesson"><Paragraphs items={l.practice} /></div></Part>
-            <Part id="check"><Quiz slug={l.slug} questions={l.quiz.map((q) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich> }))} /></Part>
+            <Part id="check"><div className="mb-9"><Mastery slug={l.slug} /></div><Quiz slug={l.slug} questions={l.quiz.map((q) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich> }))} /><div className="mt-10"><Exercises slug={l.slug} /></div></Part>
+            <NextStep />
             <Part id="deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
-            {(onward.length > 0 || beside.length > 0) && (
-              <section aria-label="Connected lessons" className="grid gap-8 border-t pt-7 sm:grid-cols-2">
-                {([["This leads to", onward.slice(0, 5)], ["Related", beside]] as const).map(([name, slugs]) => slugs.length > 0 && (
-                  <div key={name}><h2 className="mb-2 text-lg font-bold">{name}</h2><ul>{slugs.map((s) => <li key={s}><Link href={`/learn/${s}`} className="inline-block py-1.5 underline underline-offset-4 hover:text-brand">{lesson(s)!.title}</Link></li>)}</ul></div>
-                ))}
-              </section>
-            )}
+            <Part id="map"><ConnectionList slug={l.slug} plain /></Part>
           </div>
         </div>
 
-        <nav aria-label="Previous and next lesson" className="mt-16 grid gap-4 border-t pt-6 sm:grid-cols-2">
-          {prev ? <Link href={`/learn/${prev.slug}`} className="group flex items-center gap-3 rounded-lg p-3 hover:bg-wash"><ArrowLeft className="size-5 shrink-0" /><span><span className="block text-sm text-soft">Previous</span><span className="font-semibold">{prev.title}</span></span></Link> : <span />}
-          {next && <Link href={`/learn/${next.slug}`} className="group flex items-center justify-end gap-3 rounded-lg p-3 text-right hover:bg-wash"><span><span className="block text-sm text-soft">Next</span><span className="font-semibold">{next.title}</span></span><ArrowRight className="size-5 shrink-0" /></Link>}
+        <nav aria-label="Neighbours in the order of the course" className="mt-16 grid gap-4 border-t pt-6 sm:grid-cols-2">
+          {prev ? <Link href={`/learn/${prev.slug}`} className="group flex items-center gap-3 rounded-lg p-3 hover:bg-wash"><ArrowLeft className="size-5 shrink-0" /><span><span className="block text-sm text-soft">Before it in the course</span><span className="font-semibold">{prev.title}</span></span></Link> : <span />}
+          {next && <Link href={`/learn/${next.slug}`} className="group flex items-center justify-end gap-3 rounded-lg p-3 text-right hover:bg-wash"><span><span className="block text-sm text-soft">After it in the course</span><span className="font-semibold">{next.title}</span></span><ArrowRight className="size-5 shrink-0" /></Link>}
         </nav>
       </article>
     </LabProvider>

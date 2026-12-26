@@ -2,7 +2,7 @@ import type { Lesson } from "../types.ts";
 
 export const modernAi: Lesson[] = [
   {
-    slug: "tokenization", title: "Tokenization", minutes: 9, needs: ["embeddings"], also: ["bpe", "byte pair encoding", "tokens", "vocabulary", "subword"],
+    slug: "tokenization", title: "Tokenization", minutes: 9, also: ["bpe", "byte pair encoding", "tokens", "vocabulary", "subword"],
     summary: "Cut text into the pieces a language model really reads, and see why it finds spelling hard.",
     intuition: [
       "A model does not see letters, and it does not see words. It sees **tokens**: chunks of text from a fixed list. “Unbelievable” might arrive as *un*, *believ*, *able*.",
@@ -32,7 +32,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Real tokenizers work on **bytes**, not letters, so nothing can ever be unknown: any emoji or script can be spelled out in bytes. Some researchers want to drop tokenizers altogether and let the model read raw bytes, grouped as it sees fit. It works, but so far it costs more compute."],
   },
   {
-    slug: "self-attention", title: "Self-attention", minutes: 14, needs: ["attention", "matrices"], also: ["query key value", "qkv", "scaled dot product attention", "causal mask"],
+    slug: "self-attention", title: "Self-attention", minutes: 14, also: ["query key value", "qkv", "scaled dot product attention", "causal mask"],
     summary: "Follow four words through queries, keys and values, one matrix at a time.",
     intuition: [
       "In the last lesson, one word asked a question. In self-attention **every word asks at the same time**, and every word answers. It is a round table at which everybody talks to everybody, once.",
@@ -62,7 +62,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Compare a normal layer with attention. In a normal layer, the weights are fixed after training. In attention, the mixing weights are **computed from the input itself**. In that sense a transformer builds a new small network for each sentence it reads."],
   },
   {
-    slug: "multi-head-attention", title: "Multi-head attention", minutes: 9, needs: ["self-attention"], also: ["attention heads", "grouped query attention", "interpretability"],
+    slug: "multi-head-attention", title: "Multi-head attention", minutes: 9, also: ["attention heads", "grouped query attention", "interpretability"],
     summary: "Give each word several ways of looking at once: at its neighbour, its twin, its noun.",
     intuition: [
       "Read “the quick fox saw the lazy dog”. You notice several things at the same moment: who is quick, who saw whom, which word came before which. One spotlight is not enough for that.",
@@ -95,7 +95,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Two heads in different layers can work together. If the first writes “the word before me was X” into each word, a second can search for “places that come right after my own word” and copy what is there. Such a pair is an **induction head**. You will build one on the bench of the transformer lesson."],
   },
   {
-    slug: "positional-encoding", title: "Positional encoding", minutes: 9, needs: ["self-attention"], also: ["rope", "rotary embeddings", "sinusoidal", "word order", "alibi"],
+    slug: "positional-encoding", title: "Positional encoding", minutes: 9, also: ["rope", "rotary embeddings", "sinusoidal", "word order", "alibi"],
     summary: "Discover that attention cannot tell “dog bites man” from “man bites dog”, and fix it with waves.",
     intuition: [
       "Shuffle the words of a sentence and attention gives you the same answer, shuffled. It sees a bag of words. So the order has to be put into the words themselves, like page numbers on loose sheets.",
@@ -125,7 +125,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Look at the lower rows of the heat map: they hardly change over 60 positions. Those are the slow hands, there for texts thousands of words long. If a model never sees long texts in training, it never learns to read them. A context window is therefore as much a question of training as of memory."],
   },
   {
-    slug: "transformers", title: "Transformers", minutes: 16, needs: ["multi-head-attention", "positional-encoding", "batch-normalization"], also: ["transformer block", "residual stream", "feed forward", "induction head", "gpt architecture", "in-context learning"],
+    slug: "transformers", title: "Transformers", minutes: 16, also: ["transformer block", "residual stream", "feed forward", "induction head", "gpt architecture", "in-context learning"],
     summary: "Run a tiny working transformer that spots a pattern and continues it, and look inside while it does.",
     intuition: [
       "Imagine a shared document with one line per word. A layer reads the document, works something out, and **adds a note** to some lines. Nothing is erased. The next layer reads the original together with all notes so far.",
@@ -159,7 +159,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Why does a language model need so much width? One explanation is **superposition**: it stores far more features than it has dimensions, by giving them nearly perpendicular directions. That makes single units hard to read. Researchers use **sparse autoencoders** to pull the features apart again, and find directions for things as specific as the Golden Gate Bridge."],
   },
   {
-    slug: "encoder-decoder", title: "Encoder and decoder", minutes: 9, needs: ["transformers"], also: ["cross attention", "bert", "gpt", "t5", "translation", "causal mask", "seq2seq"],
+    slug: "encoder-decoder", title: "Encoder and decoder", minutes: 9, also: ["cross attention", "bert", "gpt", "t5", "translation", "causal mask", "seq2seq"],
     summary: "Watch a translation being written, and see which words each side is allowed to look at.",
     intuition: [
       "A human translator first reads the whole sentence. Then they write the translation word by word, glancing back at the original. The first job is the **encoder's**, the second the **decoder's**.",
@@ -188,7 +188,7 @@ export const modernAi: Lesson[] = [
     deeper: ["The two worlds meet in **prefix** masks: let the prompt be read in both directions and only the answer be causal. Another mix is the **diffusion** language model. It starts from a fully masked answer and fills in words anywhere, in several rounds, so it is not tied to writing from left to right."],
   },
   {
-    slug: "language-models", title: "Language models", minutes: 12, needs: ["probability", "tokenization"], also: ["llm", "next token prediction", "temperature", "top-k", "top-p", "sampling", "perplexity", "n-gram", "hallucination"],
+    slug: "language-models", title: "Language models", minutes: 12, also: ["llm", "next token prediction", "temperature", "top-k", "top-p", "sampling", "perplexity", "n-gram", "hallucination"],
     summary: "Run a real, tiny language model in your browser and steer it with temperature.",
     intuition: [
       "Your phone suggests the next word while you type. A language model does nothing else. It gives a probability to **every word it knows**, one is picked, the text grows by one word, and it starts again.",
@@ -220,7 +220,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Loss falls smoothly and predictably as you add parameters, data and compute: the **scaling laws**. The Chinchilla study (2022) found that for a given budget, the number of training tokens should be about 20 times the number of parameters. Many models since then use far more data than that, because a smaller model is cheaper to run afterwards."],
   },
   {
-    slug: "fine-tuning", title: "Pretraining and fine-tuning", minutes: 10, needs: ["language-models"], also: ["pretraining", "instruction tuning", "sft", "transfer learning", "base model", "catastrophic forgetting", "foundation model"],
+    slug: "fine-tuning", title: "Pretraining and fine-tuning", minutes: 10, also: ["pretraining", "instruction tuning", "sft", "transfer learning", "base model", "catastrophic forgetting", "foundation model"],
     summary: "Turn a model that only continues text into one that answers, with eight examples.",
     intuition: [
       "A student first reads for years, about everything. Then comes a short apprenticeship: how do we do things **here**? The reading gives knowledge, the apprenticeship gives manners.",
@@ -250,7 +250,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Some results suggest that surprisingly few, very good examples are enough. One study tuned a 65-billion-parameter model on just 1,000 carefully chosen conversations and got a capable assistant. Quality and variety count for more than quantity, because the examples select a behaviour and do not build it."],
   },
   {
-    slug: "distillation", title: "Knowledge distillation", minutes: 9, needs: ["logistic-regression", "neural-networks"], also: ["teacher student", "soft labels", "dark knowledge", "model compression"],
+    slug: "distillation", title: "Knowledge distillation", minutes: 9, also: ["teacher student", "soft labels", "dark knowledge", "model compression"],
     summary: "Let a small network learn from a big one's doubts, and beat its twin that learned from the facts.",
     intuition: [
       "A label says: “This is a dog.” A good teacher says: “A dog, quite sure, though it does look a bit like a wolf, and nothing like a truck.” The second sentence teaches much more.",
@@ -279,7 +279,7 @@ export const modernAi: Lesson[] = [
     deeper: ["For language models you can match the teacher's distribution at every token, or simply train on texts the teacher has written. The second needs only access to its output. Reasoning models are often distilled this way: a small model learns from the long worked solutions of a large one and becomes surprisingly good at mathematics."],
   },
   {
-    slug: "quantization", title: "Quantization", minutes: 9, needs: ["neural-networks"], also: ["int8", "4-bit", "gptq", "precision", "low bit"],
+    slug: "quantization", title: "Quantization", minutes: 9, also: ["int8", "4-bit", "gptq", "precision", "low bit"],
     summary: "Round every weight to a handful of values and find out how much a network can take.",
     intuition: [
       "You do not need to know the temperature as 21.3847 degrees. “About 21” is good enough. Networks feel the same about their weights: mostly it matters that a weight is roughly right.",
@@ -310,7 +310,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Rounding each weight on its own is not the best you can do. **GPTQ** rounds weights one after another and adjusts the remaining ones to make up for the error made so far. **Quantization-aware training** goes further: it rounds in the forward pass during training and pretends in the backward pass that it did not (the straight-through estimator), so the network learns to live with its ruler."],
   },
   {
-    slug: "rag", title: "Retrieval-augmented generation", minutes: 11, needs: ["embeddings", "language-models"], also: ["rag", "vector database", "semantic search", "grounding", "chunking", "knowledge base"],
+    slug: "rag", title: "Retrieval-augmented generation", minutes: 11, also: ["rag", "vector database", "semantic search", "grounding", "chunking", "knowledge base"],
     summary: "Hand a model the right page before it answers, and look at what it is actually sent.",
     intuition: [
       "Two students sit an exam. One relies on memory. The other may bring the book. If the book is well indexed, the second will do better, make up less, and can tell you the page.",
@@ -343,7 +343,7 @@ export const modernAi: Lesson[] = [
     deeper: ["With context windows of a million tokens, why not send everything? Cost and speed are one reason. Quality is another: models tend to use what is at the beginning and the end of a long context better than what is in the middle. Increasingly the model does its own searching, in several rounds, as an agent."],
   },
   {
-    slug: "mixture-of-experts", title: "Mixture of experts", minutes: 9, needs: ["transformers"], also: ["moe", "router", "sparse", "gating"],
+    slug: "mixture-of-experts", title: "Mixture of experts", minutes: 9, also: ["moe", "router", "sparse", "gating"],
     summary: "Train a router and its experts together, and watch them divide the work among themselves.",
     intuition: [
       "A hospital does not send every patient to every doctor. Reception takes a quick look and sends you to one or two. The hospital can employ hundreds of specialists, and your visit still costs only two.",
@@ -373,7 +373,7 @@ export const modernAi: Lesson[] = [
     deeper: ["The idea dates from 1991. Its use in giant models took off when it became clear that quality depends mostly on total parameters and training compute, while cost depends on active ones. **Load-balancing** losses, **shared** experts that are always on, and very many small experts are the main refinements since."],
   },
   {
-    slug: "state-space-models", title: "State-space models and Mamba", minutes: 14, needs: ["lstm-gru", "transformers"], also: ["ssm", "mamba", "s4", "linear attention", "selective scan", "long context", "recurrent"],
+    slug: "state-space-models", title: "State-space models and Mamba", minutes: 14, also: ["ssm", "mamba", "s4", "linear attention", "selective scan", "long context", "recurrent"],
     summary: "Remember a word through 300 others without looking back once.",
     intuition: [
       "A transformer keeps every page of the book open and looks back at all of them for each new word. That is thorough, and the cost grows with the square of the length. The alternative is to read with a notebook: update your notes after each word and never look back.",
@@ -405,7 +405,7 @@ export const modernAi: Lesson[] = [
     deeper: ["The gates of an LSTM do nearly the same job: $1-e^{-\\lambda\\Delta_t}$ is an input gate and $e^{-\\lambda\\Delta_t}$ a forget gate. The difference is that nothing nonlinear sits on the path from one state to the next, so the recurrence can be computed in parallel. Transformers with **linear attention** can be rewritten in the same form, and Mamba-2 is built on that link."],
   },
   {
-    slug: "vision-transformers", title: "Vision transformers", minutes: 8, needs: ["transformers", "convolutional-networks"], also: ["vit", "image patches", "patch embedding"],
+    slug: "vision-transformers", title: "Vision transformers", minutes: 8, also: ["vit", "image patches", "patch embedding"],
     summary: "Cut a picture into tiles and read it like a sentence.",
     intuition: [
       "A transformer reads a list of tokens. It does not care what they are. So cut the picture into squares, lay them in a row, and you have a sentence whose words are **patches**.",
@@ -435,7 +435,7 @@ export const modernAi: Lesson[] = [
     deeper: ["Trained without labels, vision transformers develop attention maps that outline objects, although nobody told them what an object is. This was seen first with DINO. It hints that good representations can grow from pictures alone, which is the theme of the JEPA lesson."],
   },
   {
-    slug: "multimodal-models", title: "Multimodal models", minutes: 9, needs: ["embeddings", "vision-transformers"], also: ["clip", "vision language model", "image and text", "zero-shot"],
+    slug: "multimodal-models", title: "Multimodal models", minutes: 9, also: ["clip", "vision language model", "image and text", "zero-shot"],
     summary: "Draw something and let a model that learned from captions tell you what it is.",
     intuition: [
       "The word “apple”, a photo of an apple and the crunch of a bite all point to the same thing. If a model could put all three in **the same place on one map**, it could go from any one to any other.",
@@ -465,7 +465,7 @@ export const modernAi: Lesson[] = [
     deeper: ["There are two main designs. **Late fusion** joins a finished vision encoder to a finished language model by a small adapter: cheap and quick to build. **Early fusion** trains one model on mixed sequences of picture, text and sound tokens from the start. That is costlier, but such a model can also produce pictures and speech, not only read them."],
   },
   {
-    slug: "jepa", title: "JEPA and world models", minutes: 11, needs: ["embeddings", "vision-transformers"], also: ["joint embedding predictive architecture", "representation learning", "world model", "i-jepa", "v-jepa", "latent prediction", "collapse"],
+    slug: "jepa", title: "JEPA and world models", minutes: 11, also: ["joint embedding predictive architecture", "representation learning", "world model", "i-jepa", "v-jepa", "latent prediction", "collapse"],
     summary: "Predict every pixel of the next frame, or predict only what matters. See which one learns where the ball is.",
     intuition: [
       "You throw a ball in a park. You can predict where it will land. You cannot predict how each leaf on each tree will flutter meanwhile, and you do not try. You predict **the important part** and ignore the rest.",

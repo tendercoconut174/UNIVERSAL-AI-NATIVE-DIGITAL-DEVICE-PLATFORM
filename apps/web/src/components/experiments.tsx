@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { setSeen } from "@/lib/progress";
+import { setTried } from "@/lib/progress";
 import { useLab, type Params } from "@/labs/kit/params";
 
 /** Guided things to try. The button changes the real lab, then says what to look for. */
@@ -20,7 +20,7 @@ export function Experiments({ items }: { items: { try: React.ReactNode; see: Rea
                 type="button" className="inline-flex min-h-10 items-center gap-2 rounded-md bg-ink px-3.5 text-sm font-semibold text-page hover:bg-ink/85"
                 onClick={() => {
                   setUp(x.set!);
-                  setSeen(slug);
+                  setTried(slug, i);
                   const bench = document.getElementById("bench");
                   if (bench && bench.getBoundingClientRect().bottom < 200) bench.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}

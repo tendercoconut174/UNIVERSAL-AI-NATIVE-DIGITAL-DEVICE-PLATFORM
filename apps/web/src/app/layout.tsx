@@ -3,7 +3,9 @@ import { Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Header } from "@/components/header";
-import { card, LESSONS, LEVELS } from "@/curriculum";
+import { card, LESSONS, LEVELS, PATHS } from "@/curriculum";
+import { MapProvider } from "@/components/guide";
+import { PLACES } from "@/curriculum/map";
 import { labCards } from "@/curriculum/workshops";
 import Link from "next/link";
 
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${ui.variable} ${read.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
+        <MapProvider places={PLACES} paths={PATHS.map(({ id, title, goals }) => ({ id, title, goals }))}>
         <Header cards={[...LESSONS.map(card), ...labCards]} />
         <main id="main">{children}</main>
         <footer className="mt-24 border-t">
@@ -32,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </footer>
+        </MapProvider>
       </body>
     </html>
   );

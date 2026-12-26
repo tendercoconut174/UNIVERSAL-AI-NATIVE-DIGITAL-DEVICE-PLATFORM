@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { merge, parse, write, type Progress } from "../src/lib/backup.ts";
-import { basis, layout, leadsTo, reach, ready, related } from "../src/lib/graph.ts";
+import { basis, layout, leadsTo, reach } from "../src/lib/graph.ts";
 import { LESSONS } from "../src/curriculum/index.ts";
 
 const run = (id: number, v: string) => ({ id, params: { lr: 0.1 }, settings: [["Rate", "0.1"]] as [string, string][], results: [["Loss", v]] as [string, string][] });
 const some: Progress = { done: ["vectors"], seen: ["vectors"], checks: { vectors: { right: 1, of: 2, on: "2026-01-01" } }, solved: { "nothing-in-common": "2026-01-01" }, runs: { vectors: [run(1, "3")] } };
 
-test("a saved file gives back the same progress", () => assert.deepEqual(parse(write(some, "2026-01-02")), some));
+test("a saved file gives back the same progress", () => assert.deepEqual(parse(write(some, "2026-01-02")), { ...some, marks: {}, placed: [], tried: {} }));
 
 test("damaged and foreign files are refused", () => {
   assert.throws(() => parse("hello"), /cannot be read/);
@@ -23,6 +23,12 @@ test("loading adds to what is here, keeps the best result and no doubles", () =>
   assert.equal(both.checks.vectors.right, 2);
   assert.equal(both.runs.vectors.length, 2);
   assert.deepEqual(merge(both, some), both);
+  const m = (score: number) => ({ vectors: { code: { score, misses: 0, on: "2026-01-01" } } });
+  const marked = merge({ ...some, marks: m(1), placed: ["matrices"], tried: { "lab-agent": [1] }, goal: "agents" }, { ...some, marks: { ...m(0.4), matrices: m(1).vectors }, placed: ["vectors"], tried: { "lab-agent": [2] }, goal: "gans" });
+  assert.equal(marked.marks!.vectors.code!.score, 1);
+  assert.ok(marked.marks!.matrices);
+  assert.deepEqual([marked.placed, marked.tried, marked.goal], [["matrices", "vectors"], { "lab-agent": [1, 2] }, "agents"]);
+  assert.deepEqual(parse(write(marked, "2026-01-02")), marked);
   const many = merge(here, { ...some, runs: { vectors: [5, 6, 7, 8, 9].map((v) => run(v, String(v))) } }).runs.vectors;
   assert.deepEqual(many.map((r) => r.id), [1, 2, 3, 4, 5, 6]);
   assert.equal(many[5].results[0][1], "4");
@@ -38,6 +44,4 @@ test("ways through the lessons", () => {
   assert.ok(basis(LESSONS, "transformers").includes("vectors"));
   assert.ok(reach(LESSONS, "vectors").includes("transformers"));
   assert.ok(leadsTo(LESSONS, "overfitting").includes("regularization"));
-  assert.ok(ready(LESSONS, new Set(["derivatives"])).includes("optimization") && !ready(LESSONS, new Set()).includes("optimization"));
-  for (const l of LESSONS) for (const r of related(LESSONS, l.slug)) assert.ok(r !== l.slug && !l.needs?.includes(r) && !leadsTo(LESSONS, l.slug).includes(r));
 });

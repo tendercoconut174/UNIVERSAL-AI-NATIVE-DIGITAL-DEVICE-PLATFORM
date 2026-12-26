@@ -2,7 +2,7 @@ import type { Lesson } from "../types.ts";
 
 export const research: Lesson[] = [
   {
-    slug: "mechanistic-interpretability", title: "Looking inside a model", minutes: 14, needs: ["multi-head-attention", "positional-encoding", "backpropagation"], also: ["mechanistic interpretability", "induction head", "circuits", "ablation", "activation patching", "reverse engineering", "explainability"],
+    slug: "mechanistic-interpretability", title: "Looking inside a model", minutes: 14, also: ["mechanistic interpretability", "induction head", "circuits", "ablation", "activation patching", "reverse engineering", "explainability"],
     summary: "Train a small transformer to copy, then switch off its parts one by one until you know how it does it.",
     intuition: [
       "A trained model is like a machine found in a cellar. It works, and there is no manual. You can describe what it does. Or you can open it, pull out one cable at a time, and note what stops working.",
@@ -37,7 +37,7 @@ export const research: Lesson[] = [
     deeper: ["A good explanation should let you predict something new: what happens on an odd text, or after an edit of one weight. Without that, it is easy to fool yourself with a pretty attention map. High attention also does not mean high influence, because the values passed on may be tiny. The next lesson deals with the harder question: what do the numbers between the layers mean?"],
   },
   {
-    slug: "sparse-autoencoders", title: "Sparse autoencoders", minutes: 13, needs: ["autoencoders", "regularization", "mechanistic-interpretability"], also: ["sae", "superposition", "dictionary learning", "features", "monosemantic", "polysemantic", "interpretability"],
+    slug: "sparse-autoencoders", title: "Sparse autoencoders", minutes: 13, also: ["sae", "superposition", "dictionary learning", "features", "monosemantic", "polysemantic", "interpretability"],
     summary: "A model packs more ideas than it has numbers. Train a second network to unpack them again.",
     intuition: [
       "Look at a single unit in a language model and you may find that it reacts to Korean text, to DNA and to legal phrases. It seems to mean nothing. But perhaps you are looking at the wrong thing.",
@@ -69,7 +69,7 @@ export const research: Lesson[] = [
     deeper: ["Open questions remain. With more units, one idea often splits into finer ones, and it is not clear when to stop. Some units never wake, and the penalty also makes the active ones smaller than they should be. Variants such as **top-k** or **JumpReLU** autoencoders avoid that shrinking. And the part of the signal that is not rebuilt may contain exactly what you were looking for."],
   },
   {
-    slug: "continual-learning", title: "Continual learning", minutes: 12, needs: ["neural-networks", "optimizers", "regularization"], also: ["catastrophic forgetting", "ewc", "elastic weight consolidation", "replay", "rehearsal", "lifelong learning", "stability plasticity"],
+    slug: "continual-learning", title: "Continual learning", minutes: 12, also: ["catastrophic forgetting", "ewc", "elastic weight consolidation", "replay", "rehearsal", "lifelong learning", "stability plasticity"],
     summary: "Teach one network three jobs in a row and find out what it takes to keep the first.",
     intuition: [
       "You learn to drive, and later to cycle, and you can still drive. For a neural network that is not a matter of course. It stores everything in the same weights. When it learns something new, it simply overwrites them.",
@@ -101,7 +101,7 @@ export const research: Lesson[] = [
     deeper: ["If keeping old data is not allowed, for example for privacy, a generative model can invent examples of the old job (**generative replay**). Another family grows the network: new units for new jobs, old ones frozen. And for facts that change daily, not learning at all is often best. Put them into a searchable store, as in RAG, and leave the weights alone."],
   },
   {
-    slug: "planning-search", title: "Planning and reasoning", minutes: 13, needs: ["reinforcement-learning", "probability", "agents"], also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead"],
+    slug: "planning-search", title: "Planning and reasoning", minutes: 13, also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead"],
     summary: "Play against a program that knows only the rules, and give it more or less time to think.",
     intuition: [
       "A chess beginner plays the first move that looks good. A master asks: and then what? Planning means trying things **in your head** first, where mistakes cost nothing.",
@@ -135,7 +135,7 @@ export const research: Lesson[] = [
     deeper: ["Search needs two things: a way to know what an action leads to, and a way to judge the result. In games both come from the rules. In the real world you often have neither. The next lesson learns the first from experience. For the second, reasoning models use answers that can be checked, such as mathematics and program tests. That is one reason why progress has been fastest there."],
   },
   {
-    slug: "world-models", title: "World models", minutes: 13, needs: ["planning-search", "neural-networks", "jepa"], also: ["model-based reinforcement learning", "dreamer", "model predictive control", "mpc", "imagination", "simulation", "robotics", "dynamics model"],
+    slug: "world-models", title: "World models", minutes: 13, also: ["model-based reinforcement learning", "dreamer", "model predictive control", "mpc", "imagination", "simulation", "robotics", "dynamics model"],
     summary: "Let a puck explore a draughty room, learn how it moves, and find its goal by dreaming ahead.",
     intuition: [
       "Close your eyes and imagine pushing a glass over the edge of a table. You know what happens without trying. You carry a small model of the world in your head, and it saves you many glasses.",
@@ -167,7 +167,7 @@ export const research: Lesson[] = [
     deeper: ["Against that last problem, people train several models and distrust plans on which they disagree. The same disagreement tells an explorer where to look next. Is a language model a world model? It can predict what follows from many actions described in words, and some studies find maps and board positions inside such models. How reliable these are for planning is an open question."],
   },
   {
-    slug: "ai-chips", title: "Inside an AI chip", minutes: 11, needs: ["gpu-computation", "matrices", "quantization"], also: ["tpu", "npu", "systolic array", "hardware", "accelerator", "dataflow", "neural engine", "asic", "hardware-aware"],
+    slug: "ai-chips", title: "Inside an AI chip", minutes: 11, also: ["tpu", "npu", "systolic array", "hardware", "accelerator", "dataflow", "neural engine", "asic", "hardware-aware"],
     summary: "Run a matrix product through a grid of multipliers, one clock tick at a time.",
     intuition: [
       "Imagine a bucket chain. Nobody runs to the well with an own bucket. Each person takes one from the left and hands it on to the right. The water moves, the people stand still.",
@@ -201,7 +201,7 @@ export const research: Lesson[] = [
     deeper: ["There are other ways to let data flow: the totals can stay in place while weights and inputs move, or the inputs can stay. Which one fetches least depends on the shapes. **Sparse** weights are hard for such a grid, since a zero still occupies a cell for a tick. That is why removing whole rows or units speeds up a model and scattered zeros often do not."],
   },
   {
-    slug: "benchmarking", title: "Benchmarks you can trust", minutes: 11, needs: ["evaluation", "distributions", "train-test"], also: ["leaderboard", "contamination", "confidence interval", "statistical significance", "bootstrap", "mmlu", "test set leakage", "best of n"],
+    slug: "benchmarking", title: "Benchmarks you can trust", minutes: 11, also: ["leaderboard", "contamination", "confidence interval", "statistical significance", "bootstrap", "mmlu", "test set leakage", "best of n"],
     summary: "Let two models sit the same exam 400 times and see how often the worse one wins.",
     intuition: [
       "Two pupils take one test with ten questions. One gets 8 right, the other 7. Is the first one better? You would want to see more tests. With AI models, a table with one number each is often all you get.",

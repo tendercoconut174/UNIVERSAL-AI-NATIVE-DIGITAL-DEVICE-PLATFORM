@@ -1,8 +1,12 @@
+import type { Marks } from "./guide";
 import type { Run } from "./runs";
 
 /** Best result on a lesson's questions: how many were right at the first try. */
 export interface Check { right: number; of: number; on: string }
-export interface Progress { done: string[]; seen: string[]; checks: Record<string, Check>; solved: Record<string, string>; runs: Record<string, Run[]> }
+export interface Progress { done: string[]; seen: string[]; checks: Record<string, Check>; solved: Record<string, string>; runs: Record<string, Run[]>;
+  // Files from before the learning engine lack these.
+  marks?: Marks; placed?: string[]; tried?: Record<string, number[]>; goal?: string;
+}
 export const FORMAT = "nudge-progress-1";
 export const MOST_RUNS = 6;
 
@@ -17,13 +21,16 @@ export function parse(text: string): Progress {
   let d: unknown;
   try { d = JSON.parse(text); } catch { throw new Error("This file cannot be read. Choose the .json file that you saved here."); }
   if (!record(d) || d.format !== FORMAT) throw new Error("This is not a progress file from this site.");
-  const { done, seen, checks, solved, runs } = d;
+  const { done, seen, checks, solved, runs, marks = {}, placed = [], tried = {}, goal } = d;
   const fine = words(done) && words(seen) && record(checks) && record(solved) && record(runs)
     && Object.values(checks).every((c) => record(c) && typeof c.right === "number" && typeof c.of === "number" && typeof c.on === "string")
     && Object.values(solved).every((s) => typeof s === "string")
     && Object.values(runs).every((r) => Array.isArray(r) && r.every(isRun));
-  if (!fine) throw new Error("The file is damaged, so nothing was changed.");
-  return { done, seen, checks, solved, runs } as Progress;
+  const extra = record(marks) && words(placed) && record(tried) && (goal === undefined || typeof goal === "string")
+    && Object.values(marks).every((m) => record(m) && Object.values(m).every((x) => record(x) && typeof x.score === "number" && typeof x.misses === "number" && typeof x.on === "string"))
+    && Object.values(tried).every((t) => Array.isArray(t) && t.every((n) => typeof n === "number"));
+  if (!fine || !extra) throw new Error("The file is damaged, so nothing was changed.");
+  return { done, seen, checks, solved, runs, marks, placed, tried, ...(goal ? { goal } : {}) } as Progress;
 }
 /** Puts two states together. Nothing that is already here gets lost. */
 export function merge(here: Progress, file: Progress): Progress {
@@ -37,5 +44,10 @@ export function merge(here: Progress, file: Progress): Progress {
     const all = [...list.filter((r) => !known.has(same(r))), ...mine].slice(-MOST_RUNS);
     if (all.length) runs[s] = all.map((r, i) => ({ ...r, id: i + 1 }));
   }
-  return { done: [...new Set([...here.done, ...file.done])], seen: [...new Set([...here.seen, ...file.seen])], checks, solved: { ...file.solved, ...here.solved }, runs };
+  const marks: Marks = { ...file.marks };
+  for (const [s, kinds] of Object.entries(here.marks ?? {})) for (const [k, m] of Object.entries(kinds) as ["code", NonNullable<Marks[string]["code"]>][]) if (!marks[s]?.[k] || m.score >= marks[s][k].score) marks[s] = { ...marks[s], [k]: m };
+  const tried = { ...file.tried };
+  for (const [s, t] of Object.entries(here.tried ?? {})) tried[s] = [...new Set([...t, ...(tried[s] ?? [])])];
+  const goal = here.goal && here.goal !== "from-zero" ? here.goal : file.goal ?? here.goal;
+  return { marks, tried, placed: [...new Set([...(here.placed ?? []), ...(file.placed ?? [])])], ...(goal ? { goal } : {}), done: [...new Set([...here.done, ...file.done])], seen: [...new Set([...file.seen.filter((s) => !here.seen.includes(s)), ...here.seen])], checks, solved: { ...file.solved, ...here.solved }, runs };
 }
