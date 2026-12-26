@@ -6,7 +6,7 @@ import { useLab, type Params } from "@/labs/kit/params";
 
 /** Guided things to try. The button changes the real lab, then says what to look for. */
 export function Experiments({ items }: { items: { try: React.ReactNode; see: React.ReactNode; set?: Params }[] }) {
-  const { set } = useLab();
+  const { setUp } = useLab();
   const [open, setOpen] = useState<number[]>([]);
   return (
     <ol className="space-y-5">
@@ -18,7 +18,7 @@ export function Experiments({ items }: { items: { try: React.ReactNode; see: Rea
               <button
                 type="button" className="inline-flex min-h-10 items-center gap-2 rounded-md bg-ink px-3.5 text-sm font-semibold text-page hover:bg-ink/85"
                 onClick={() => {
-                  set(x.set!);
+                  setUp(x.set!);
                   const bench = document.getElementById("bench");
                   if (bench && bench.getBoundingClientRect().bottom < 200) bench.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}

@@ -469,3 +469,45 @@ export function lowRank(M: Mat, r: number): Mat {
     return row.map((_, j) => sum(vs.map((v, k) => c[k] * v[j])));
   });
 }
+
+/* -------------------------------------------------------------- shrinkage */
+/** Lasso: least squares plus an L1 penalty, by coordinate descent. Expects centred columns; returns one weight per column. */
+export function lasso(X: Mat, y: Vec, penalty: number, sweeps = 1500): Vec {
+  const n = y.length;
+  const cols = transpose(X);
+  const size = cols.map((c) => dot(c, c) / n || 1e-9);
+  const w = cols.map(() => 0);
+  const rest = [...y];
+  for (let s = 0; s < sweeps; s++) {
+    cols.forEach((c, j) => {
+      const pull = dot(c, rest) / n + size[j] * w[j];
+      const next = (Math.sign(pull) * Math.max(0, Math.abs(pull) - penalty)) / size[j];
+      if (next === w[j]) return;
+      c.forEach((v, i) => (rest[i] += (w[j] - next) * v));
+      w[j] = next;
+    });
+  }
+  return w;
+}
+
+/** Fit y = wx + b under a robust loss, by reweighting least squares. `weight` says how much an error of that size counts. */
+export function robustLine(xs: Vec, ys: Vec, weight: (error: number) => number): { w: number; b: number } {
+  let [w, b] = [0, mean(ys)];
+  for (let k = 0; k < 200; k++) {
+    const c = xs.map((x, i) => weight(ys[i] - w * x - b));
+    const total = sum(c);
+    const mx = dot(c, xs) / total;
+    const my = dot(c, ys) / total;
+    w = sum(xs.map((x, i) => c[i] * (x - mx) * (ys[i] - my))) / (sum(xs.map((x, i) => c[i] * (x - mx) ** 2)) || 1);
+    b = my - w * mx;
+  }
+  return { w, b };
+}
+
+export function kmeansStep(pts: Vec[], centres: Vec[]): Vec[] {
+  const home = pts.map((p) => nearest(centres, p));
+  return centres.map((c, k) => {
+    const mine = pts.filter((_, i) => home[i] === k);
+    return mine.length ? [mean(mine.map((p) => p[0])), mean(mine.map((p) => p[1]))] : c;
+  });
+}

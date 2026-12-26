@@ -5,14 +5,17 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useM
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
 
-interface Shared { params: Params; set: (p: Params) => void }
-const Ctx = createContext<Shared>({ params: {}, set: () => {} });
+interface Shared { params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void }
+const Ctx = createContext<Shared>({ params: {}, set: () => {}, run: 0, setUp: () => {} });
 
 /** Holds a lab's settings, so that buttons in the lesson text can change them too. */
 export function LabProvider({ children }: { children: React.ReactNode }) {
   const [params, setParams] = useState<Params>({});
   const set = useCallback((p: Params) => setParams((old) => ({ ...old, ...p })), []);
-  return <Ctx.Provider value={useMemo(() => ({ params, set }), [params, set])}>{children}</Ctx.Provider>;
+  const [run, setRun] = useState(0);
+  /** Apply an experiment: change settings and start any simulation from the beginning. */
+  const setUp = useCallback((p: Params) => { set(p); setRun((n) => n + 1); }, [set]);
+  return <Ctx.Provider value={useMemo(() => ({ params, set, run, setUp }), [params, set, run, setUp])}>{children}</Ctx.Provider>;
 }
 
 export const useLab = () => useContext(Ctx);
@@ -44,10 +47,11 @@ export function useTicker(on: boolean, fn: () => void, fps = 30) {
 }
 
 /**
- * State for a simulation that starts again whenever `key` changes.
+ * State for a simulation that starts again whenever `name` changes, or an experiment is set up.
  * `step` may change the value in place; returning it (or nothing) redraws.
  */
-export function useSim<T>(key: string, init: () => T): [T, (step: (s: T) => T | void) => void, () => void] {
+export function useSim<T>(name: string, init: () => T): [T, (step: (s: T) => T | void) => void, () => void] {
+  const key = `${useContext(Ctx).run}|${name}`;
   const [box, setBox] = useState(() => ({ key, value: init() }));
   let current = box;
   if (box.key !== key) {

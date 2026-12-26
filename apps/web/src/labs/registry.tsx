@@ -10,6 +10,8 @@ const from = <M extends Record<string, ComponentType>>(load: () => Promise<M>, n
 
 const algebra = () => import("./algebra");
 const chance = () => import("./chance");
+const learning = () => import("./learning");
+const classifiers = () => import("./classifiers");
 
 /** Lesson slug → its lab. */
 export const LABS: Record<string, ComponentType> = {
@@ -21,6 +23,23 @@ export const LABS: Record<string, ComponentType> = {
   probability: from(chance, "Bayes"),
   distributions: from(chance, "Distributions"),
   optimization: from(algebra, "Optimization"),
+
+  "what-is-machine-learning": from(learning, "RuleOrLearned"),
+  "supervised-unsupervised": from(learning, "LabelsOrNot"),
+  "linear-regression": from(learning, "LinearRegression"),
+  "loss-functions": from(learning, "LossFunctions"),
+  "gradient-descent": from(learning, "GradientDescent"),
+  "logistic-regression": from(learning, "LogisticRegression"),
+  "train-test": from(learning, "WinnersCurse"),
+  overfitting: from(learning, "Overfitting"),
+  "bias-variance": from(learning, "BiasVariance"),
+  regularization: from(learning, "Regularization"),
+  "nearest-neighbours": from(classifiers, "NearestNeighbours"),
+  "decision-trees": from(classifiers, "DecisionTree"),
+  "random-forests": from(classifiers, "RandomForest"),
+  "support-vector-machines": from(classifiers, "SupportVectors"),
+  "k-means": from(learning, "KMeans"),
+  "reinforcement-learning": from(learning, "GridWorld"),
 };
 
 export function Lab({ slug }: { slug: string }) {

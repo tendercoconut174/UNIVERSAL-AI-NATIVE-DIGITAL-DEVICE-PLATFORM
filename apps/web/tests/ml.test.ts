@@ -97,3 +97,21 @@ test("byte-pair merges and next-token probabilities", () => {
   assert.equal(p[0].token, "cat");
   near(ml.sum(p.map((t) => t.p)), 1);
 });
+
+test("lasso drives useless weights to exactly zero, ridge-free it finds the true ones", () => {
+  const r = ml.rng(3);
+  const X = ml.range(80).map(() => [ml.normal(r), ml.normal(r), ml.normal(r)]);
+  const y = X.map((x) => 2 * x[0] - x[2]);
+  const free = ml.lasso(X, y, 0);
+  assert.ok(Math.abs(free[0] - 2) < 1e-6 && Math.abs(free[1]) < 1e-6 && Math.abs(free[2] + 1) < 1e-6);
+  const shrunk = ml.lasso(X, y, 0.3);
+  assert.equal(shrunk[1], 0);
+  assert.ok(shrunk[0] < 2 && shrunk[0] > 1.4);
+});
+
+test("absolute error ignores an outlier that drags least squares away", () => {
+  const xs = ml.range(11);
+  const ys = xs.map((x) => (x === 10 ? 60 : 2 * x + 1));
+  assert.ok(Math.abs(ml.robustLine(xs, ys, (e) => 1 / Math.max(1e-6, Math.abs(e))).w - 2) < 0.01);
+  assert.ok(ml.robustLine(xs, ys, () => 1).w > 3);
+});
