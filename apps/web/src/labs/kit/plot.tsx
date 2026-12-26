@@ -14,6 +14,8 @@ const heat = (v: number) => mix(MID, v >= 0 ? POS : NEG, clamp(Math.abs(v), 0, 1
 /** -1 is full blue, 0 is the bench, +1 is full orange. */
 export const diverge = (v: number): string => `rgb(${heat(v).join(",")})`;
 export const classColor = (c: number): string => (c ? C.pos : C.neg);
+/** For telling several things apart when they are neither positive nor negative. */
+export const HUES = [C.pos, C.neg, C.goal, "#e79bff", "#ffd84d", "#7fe3c4"];
 
 interface Frame {
   x: [number, number]; y: [number, number]; w: number; h: number;
@@ -215,4 +217,20 @@ export function Odds({ items, max = 1, digits = 0 }: { items: { name: string; p:
       ))}
     </ul>
   );
+}
+
+/** A small picture made of numbers. Greys for brightness, or orange and blue when values have a sign. */
+export function Pixels({ m, top = 1, signed, label, className }: { m: Mat; top?: number; signed?: boolean; label: string; className?: string }) {
+  const canvas = document.createElement("canvas");
+  canvas.width = m[0].length;
+  canvas.height = m.length;
+  const g = canvas.getContext("2d")!;
+  const img = g.createImageData(canvas.width, canvas.height);
+  m.forEach((row, i) => row.forEach((v, j) => {
+    const grey = 12 + clamp(v / top, 0, 1) * 235;
+    img.data.set([...(signed ? heat(v / top) : [grey, grey, grey]), Number.isNaN(v) ? 0 : 255], (i * canvas.width + j) * 4);
+  }));
+  g.putImageData(img, 0, 0);
+  // eslint-disable-next-line @next/next/no-img-element -- generated here, nothing to optimise
+  return <img src={canvas.toDataURL()} alt={label} draggable={false} className={cn("block h-auto w-full rounded-md bg-bench-deep select-none [image-rendering:pixelated]", className)} />;
 }

@@ -86,3 +86,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Signals running along the lines of a network. */
+.flow, .flow-back { stroke-dasharray: 7 6; animation: flow 0.7s linear infinite; }
+.flow-back { animation-direction: reverse; }
+@keyframes flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .flow, .flow-back { animation: none; } }

@@ -12,6 +12,8 @@ const algebra = () => import("./algebra");
 const chance = () => import("./chance");
 const learning = () => import("./learning");
 const classifiers = () => import("./classifiers");
+const networks = () => import("./networks");
+const sequence = () => import("./sequence");
 
 /** Lesson slug → its lab. */
 export const LABS: Record<string, ComponentType> = {
@@ -40,6 +42,20 @@ export const LABS: Record<string, ComponentType> = {
   "support-vector-machines": from(classifiers, "SupportVectors"),
   "k-means": from(learning, "KMeans"),
   "reinforcement-learning": from(learning, "GridWorld"),
+
+  perceptron: from(networks, "Perceptron"),
+  "neural-networks": from(networks, "NeuralNetwork"),
+  "activation-functions": from(networks, "Activations"),
+  backpropagation: from(networks, "Backprop"),
+  optimizers: from(networks, "Optimizers"),
+  "weight-initialization": from(networks, "WeightInit"),
+  "batch-normalization": from(networks, "BatchNorm"),
+  dropout: from(networks, "Dropout"),
+  "convolutional-networks": from(sequence, "Convolution"),
+  "recurrent-networks": from(sequence, "Recurrent"),
+  "lstm-gru": from(sequence, "Gates"),
+  embeddings: from(sequence, "Embeddings"),
+  attention: from(sequence, "SoftLookup"),
 };
 
 export function Lab({ slug }: { slug: string }) {

@@ -42,6 +42,12 @@ export function pick(weights: Vec, r: () => number): number {
 
 /* --------------------------------------------------------- linear algebra */
 export const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+/** Carry a value through a sequence and keep every stage. */
+export function scan<T>(xs: T[], start: number, f: (carry: number, x: T, i: number) => number): number[] {
+  const out: number[] = [];
+  xs.forEach((x, i) => out.push(f(i ? out[i - 1] : start, x, i)));
+  return out;
+}
 export const sum = (v: Vec): number => v.reduce((a, b) => a + b, 0);
 export const mean = (v: Vec): number => (v.length ? sum(v) / v.length : 0);
 export const std = (v: Vec): number => {

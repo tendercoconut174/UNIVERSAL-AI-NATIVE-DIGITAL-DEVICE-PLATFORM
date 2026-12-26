@@ -1,3 +1,415 @@
 import type { Lesson } from "../types.ts";
 
-export const deepLearning: Lesson[] = [];
+const relu = (x: number) => Math.max(0, x);
+
+export const deepLearning: Lesson[] = [
+  {
+    slug: "perceptron", title: "The perceptron", minutes: 10, needs: ["vectors"], also: ["artificial neuron", "biological neuron", "weights and bias", "linear separability", "xor problem"],
+    summary: "Build one artificial neuron, teach it to decide, and find the simple question it can never answer.",
+    intuition: [
+      "Should you go to the party? You go if enough of the right friends are going. Some friends count for more than others. Some even count against. If the total passes your limit, you go.",
+      "A real nerve cell does something loosely similar. It collects signals from other cells, some exciting and some calming, and **fires** if the total is strong enough. In 1958 Frank Rosenblatt turned that cartoon of a neuron into a learning machine. A real neuron is vastly more complicated, so take “inspired by the brain” with a grain of salt.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Inputs", s: "who is going" }, { t: "× weights", s: "how much each counts", tone: "neg" }, { t: "Add up + bias", tone: "pos" }, { t: "Above zero?", s: "fire", tone: "goal" }] }, say: "**Weights** say how much each input counts. The **bias** says how easily you are persuaded in general." },
+    ],
+    maths: [
+      { say: "The sum is a dot product plus a bias:", tex: "z = w_1x_1 + w_2x_2 + b = \\mathbf{w}\\cdot\\mathbf{x} + b" },
+      { say: "It fires if the sum is positive:", tex: "\\hat y = \\begin{cases}1 & z > 0\\\\ 0 & \\text{otherwise}\\end{cases}" },
+      { say: "The learning rule: if the answer is right, do nothing. If it is wrong, move each weight towards the right answer, in proportion to its input:", tex: "w_i \\leftarrow w_i + \\eta\\,(y-\\hat y)\\,x_i" },
+    ],
+    bench: "Left: the neuron looking at one case. Right: all four cases. Set the weights so that every dot lies on ground of its own colour.",
+    experiments: [
+      { try: "Teach it “go only if both go”.", set: { gate: "and", w1: 0.4, w2: -0.6, b: 0.1, i: 0, playing: true }, see: "After a handful of corrections it has all four right. It only changes when it makes a mistake." },
+      { try: "Teach it “at least one”.", set: { gate: "or", w1: 0.4, w2: -0.6, b: 0.1, i: 0, playing: true }, see: "Same neuron, same rule, a different line." },
+      { try: "Now “exactly one, but not both”.", set: { gate: "xor", w1: 0.4, w2: -0.6, b: 0.1, i: 0, playing: true }, see: "It never settles. Try it by hand if you like. The two orange dots sit on opposite corners, and one straight line cannot fence them off from the two blue ones." },
+    ],
+    hood: ["That last failure is called the **XOR problem**. In 1969 a famous book proved it, and interest in neural networks faded for years. The way out was known in principle: use more than one layer. What was missing was a way to train the layers in between. That way is backpropagation."],
+    code: "for x, y in data:\n    guess = 1 if w @ x + b > 0 else 0\n    w += lr * (y - guess) * x\n    b += lr * (y - guess)",
+    practice: ["You will rarely see a lone perceptron at work. But the sum inside it, $\\mathbf{w}\\cdot\\mathbf{x}+b$, sits in every unit of every network, billions of times over."],
+    quiz: [
+      { q: "A weight is strongly negative. What does its input do?", options: ["Nothing", "Argues against firing"], answer: 1, why: "When that input is on, it pulls the sum down." },
+      { q: "What does the bias do to the border line?", options: ["Turns it", "Shifts it without turning it"], answer: 1, why: "The weights set the direction, the bias sets the position." },
+    ],
+    deeper: ["Rosenblatt's rule comes with a proof: if a separating line exists, it will be found after a finite number of mistakes. If the widest possible margin is $\\gamma$ and the points lie within radius $R$, there are at most $(R/\\gamma)^2$ mistakes, no matter how many points or dimensions there are."],
+  },
+  {
+    slug: "neural-networks", title: "Neural networks", minutes: 15, needs: ["perceptron", "logistic-regression", "matrices"], also: ["forward propagation", "layers", "hidden layer", "multilayer perceptron", "mlp", "neurons and layers"],
+    summary: "Open up a working network, change any of its thirteen numbers, and watch the answer move.",
+    intuition: [
+      "One neuron draws one straight line. That is not much. But put three side by side, and let a fourth neuron look at **their** answers and not at the raw input. Now it can say “above the first line, but below the second”.",
+      "That is a layer. Each layer describes the world a little better for the next one. In a network that looks at photos, the first layers see edges, later ones see shapes, and the last ones see faces. Nobody tells them to.",
+    ],
+    picture: [
+      { d: { kind: "net", layers: [{ n: 2, name: "input" }, { n: 3, name: "hidden layer" }, { n: 1, name: "output" }] }, say: "Every line is a weight. Every unit adds up what arrives, adds its bias and bends the result. Hidden layers are called hidden simply because you see neither their input nor their output from outside." },
+      { d: { kind: "flow", nodes: [{ t: "$\\mathbf{x}$" }, { t: "$W_1\\mathbf{x}+\\mathbf{b}_1$", s: "mix", tone: "neg" }, { t: "bend", tone: "pos" }, { t: "$W_2\\mathbf{h}+\\mathbf{b}_2$", s: "mix again", tone: "neg" }, { t: "answer", tone: "goal" }] }, say: "Running from left to right is called **forward propagation**. It is mix, bend, mix, bend." },
+    ],
+    maths: [
+      { say: "A whole layer at once is a matrix times a vector, then a bend $\\phi$ applied to each number:", tex: "\\mathbf{h} = \\phi(W_1\\mathbf{x} + \\mathbf{b}_1)" },
+      { say: "The output layer mixes the hidden units, and a sigmoid turns the result into a chance:", tex: "p = \\sigma(W_2\\mathbf{h} + b_2)" },
+      { say: "Count the parameters of this one: 2 × 3 weights, 3 biases, 3 × 1 weights and 1 bias.", tex: "6 + 3 + 3 + 1 = 13" },
+    ],
+    bench: "Tap any line or unit to change its number. Drag the white dot to feed in a different input.",
+    experiments: [
+      { try: "Watch the signals run forward.", set: { view: "forward", reveal: 0, playing: true }, see: "First the three hidden units get their values, and only then can the output work out its own." },
+      { try: "Load a hand-made solution to “exactly one corner pair”.", set: { act: "tanh", w0: 3, w1: 3, w2: -3, w3: -3, w4: 0, w5: 0, w6: 4, w7: 4, w8: 0, w9: -2, w10: -2, w11: 0, w12: 4, view: "forward", reveal: 99, x: 0.6, y: 0.6 }, see: "This is the XOR problem that beat the perceptron. Unit 1 watches the top right corner and unit 2 the bottom left. The output says orange if either one fires. Two lines and a combination get about nine in ten right. It only slips on dots close to the middle, where the corners meet." },
+      { try: "Take the bend away from that solution.", set: { act: "linear", w0: 3, w1: 3, w2: -3, w3: -3, w4: 0, w5: 0, w6: 4, w7: 4, w8: 0, w9: -2, w10: -2, w11: 0, w12: 4, train: false, view: "forward", reveal: 99 }, see: "The pattern is gone and one colour covers everything. Without the bend, the two units cancel out exactly. And whatever weights you try, you will only ever get one straight split: without the bend, two layers are no better than one." },
+      { try: "Start from scratch and let it learn the dots.", set: { w0: -0.8, w1: 0.4, w2: 0.3, w3: -0.3, w4: 0.9, w5: 0.1, w6: 0.4, w7: -0.8, w8: -1, w9: 0, w10: 0, w11: 0, w12: 0, act: "tanh", train: true, reveal: 99, view: "forward" }, see: "Watch the small maps. The hidden units turn and slide until their three views, taken together, are enough to answer. They invent a solution of their own, usually not the tidy one from before." },
+      { try: "Turn the signals round.", set: { view: "backward", reveal: 0, playing: true, train: false, x: 0.35, y: -0.15, target: 1 }, see: "Now the numbers say who is to blame for the error. They start at the output and spread backwards. How that works is the subject of the backpropagation lesson." },
+    ],
+    hood: ["In real code nobody loops over units. A layer is one matrix multiplication, and a batch of 256 inputs is multiplied in a single call. GPUs are built for that. A layer with 4,096 inputs and 4,096 units has almost 17 million weights and takes a few millionths of a second."],
+    code: "import torch.nn as nn\n\nmodel = nn.Sequential(\n    nn.Linear(2, 3),    # 2 x 3 weights and 3 biases\n    nn.Tanh(),\n    nn.Linear(3, 1),    # 3 weights and 1 bias\n)\nsum(p.numel() for p in model.parameters())   # 13",
+    practice: ["Everything after this lesson is a variation. Convolutional networks share weights across an image. Transformers let the units look at each other. Underneath it is still mix and bend."],
+    quiz: [
+      { q: "A network has layers of 10, 20 and 5 units. How many weights, not counting biases?", options: ["35", "300", "1,000"], answer: 1, why: "10 × 20 + 20 × 5 = 300." },
+      { q: "Two hidden units always produce the same value. What can you say?", options: ["The network is twice as sure", "One of them is wasted"], answer: 1, why: "The next layer learns nothing from the second. This is what happens if you start with equal weights." },
+    ],
+    deeper: ["The **universal approximation theorem** says that a single hidden layer, if wide enough, can come as close as you like to any continuous function. It does not say how wide, or that training will find it. Depth is the practical answer: some functions that a deep network expresses with a few hundred units would need exponentially many in a single layer."],
+  },
+  {
+    slug: "activation-functions", title: "Activation functions", minutes: 9, needs: ["neural-networks", "derivatives"], also: ["relu", "gelu", "sigmoid", "tanh", "vanishing gradient", "nonlinearity"],
+    summary: "Swap the bend inside every unit and see what the network can and cannot draw.",
+    intuition: [
+      "Stack ten sheets of glass and you still look straight through. Only when one of them is curved do you get a lens. An activation function is the curve.",
+      "Without it, a network of a hundred layers could draw only straight lines. With even the simplest bend, **a corner at zero**, it can draw anything.",
+    ],
+    picture: [
+      { d: { kind: "curve", x: [-3, 3], y: [-1.2, 3], lines: [{ f: relu, name: "ReLU", tone: "pos" }, { f: Math.tanh, name: "tanh", tone: "neg" }, { f: (z) => 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z ** 3))), name: "GELU", tone: "goal", dash: true }] }, say: "Tanh squeezes both ends. ReLU cuts off the negative side and leaves the rest alone. GELU is a ReLU with a rounded corner." },
+    ],
+    maths: [
+      { say: "Why a bend is needed: two layers without one are just another single layer.", tex: "W_2(W_1\\mathbf{x}) = (W_2W_1)\\,\\mathbf{x}" },
+      { say: "The most common one could hardly be simpler:", tex: "\\text{ReLU}(z) = \\max(0, z), \\qquad \\text{slope} = \\begin{cases}1 & z>0\\\\0 & z<0\\end{cases}" },
+      { say: "The sigmoid's slope is never more than a quarter. After ten layers, little is left of a gradient:", tex: "\\sigma'(z) \\le \\tfrac14 \\quad\\Rightarrow\\quad \\left(\\tfrac14\\right)^{10} \\approx 0.000001" },
+    ],
+    bench: "Left: one unit's bend and its slope. Right: the best copy of the dashed curve that a layer of such units can make.",
+    experiments: [
+      { try: "Use no activation at all, with 16 units.", set: { act: "linear", units: 16, z: 0.8, depth: 10 }, see: "A straight line. All sixteen units together cannot do better." },
+      { try: "Switch to ReLU with few units, then more.", set: { act: "relu", units: 4, z: 0.8, depth: 10 }, see: "The copy is made of straight pieces that meet at corners. Every unit can add one. Raise the number and the pieces hug the curve." },
+      { try: "Look at the slope of a sigmoid through 10 layers.", set: { act: "sigmoid", units: 6, z: 0, depth: 10 }, see: "Even at its steepest point, one millionth is left. Early layers of a deep sigmoid network learn next to nothing. That is the **vanishing gradient**, and it held the field back for years." },
+      { try: "Take ReLU and drag z below zero.", set: { act: "relu", units: 6, z: -1.5, depth: 10 }, see: "The slope is exactly 0. If a unit lands there for every input, it never gets a gradient again. It is a **dead** ReLU." },
+    ],
+    hood: ["ReLU needs one comparison, while tanh needs an exponential. That sounds trivial, but it happens billions of times. ReLU also sets about half of its outputs to exactly zero, which makes the signals sparse. Today's language models mostly use GELU or SwiGLU, which multiplies two mixes together so that one acts as a gate for the other."],
+    code: "relu = lambda z: np.maximum(0, z)\ngelu = lambda z: 0.5 * z * (1 + np.tanh(np.sqrt(2/np.pi) * (z + 0.044715 * z**3)))",
+    practice: ["A rule of thumb: ReLU or GELU in hidden layers, no activation at the end for predicting a quantity, a sigmoid for yes or no, and a softmax for choosing one out of many."],
+    quiz: [
+      { q: "You build a 50-layer network and forget the activations. What do you have?", options: ["A very powerful model", "A linear model that is slow to train"], answer: 1, why: "All the matrices collapse into a single one." },
+      { q: "Why did ReLU make deep networks trainable?", options: ["Its slope is 1 wherever it is active, so gradients do not shrink", "Its output is always between 0 and 1"], answer: 0, why: "1 × 1 × 1 … stays 1. For the sigmoid it is a quarter times a quarter times a quarter." },
+    ],
+    deeper: ["A ReLU network is piecewise linear: it cuts its input space into flat regions, with a different linear function on each. The number of regions can grow exponentially with depth but only polynomially with width. That is a concrete reason why deep beats wide."],
+  },
+  {
+    slug: "backpropagation", title: "Backpropagation", minutes: 13, needs: ["chain-rule", "neural-networks"], also: ["computational graph", "autograd", "automatic differentiation", "reverse mode", "backward pass"],
+    summary: "Send a mistake backwards through a calculation, one multiplication at a time, until every weight knows its share.",
+    intuition: [
+      "A factory ships a faulty phone. The last station looks at the fault and says: “That much is the fault of what I was handed.” It passes the complaint one station back. Each station works out its own share and passes on the rest.",
+      "Nobody needs to understand the whole factory. **Each station only knows its own step.** That is why it works for a network with a hundred layers just as it does for the small graph on the bench.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Forward", s: "work out each value and keep it", tone: "neg" }, { t: "Loss", s: "one number", tone: "goal" }, { t: "Backward", s: "multiply by each local slope", tone: "pos" }, { t: "Update the weights" }], back: "millions of times" }, say: "A **computational graph** writes a formula as small steps joined by arrows. Go forward for values, backward for blame." },
+    ],
+    maths: [
+      { say: "The calculation on the bench, as small steps:", tex: "m = wx,\\quad z = m+b,\\quad a=\\tanh z,\\quad L=(a-y)^2" },
+      { say: "Start at the end and multiply local slopes on the way back:", tex: "\\frac{\\partial L}{\\partial a} = 2(a-y), \\qquad \\frac{\\partial L}{\\partial z} = \\frac{\\partial L}{\\partial a}\\,(1-a^2)" },
+      { say: "Until you reach the weights:", tex: "\\frac{\\partial L}{\\partial w} = \\frac{\\partial L}{\\partial z}\\cdot x, \\qquad \\frac{\\partial L}{\\partial b} = \\frac{\\partial L}{\\partial z}" },
+      { say: "For a whole layer it is the same thing with matrices. $\\boldsymbol\\delta$ is the blame at each unit:", tex: "\\boldsymbol\\delta_l = (W_{l+1}^\\top\\boldsymbol\\delta_{l+1})\\odot\\phi'(\\mathbf{z}_l), \\qquad \\frac{\\partial L}{\\partial W_l} = \\boldsymbol\\delta_l\\,\\mathbf{h}_{l-1}^\\top" },
+    ],
+    bench: "Press **One step** and go through it slowly. Blue numbers travel right, orange numbers travel left.",
+    experiments: [
+      { try: "Go through one full round by hand.", set: { x: 1.5, w: 0.8, b: -0.4, y: -0.5, at: 0, playing: false }, see: "Four steps forward, four back. After the last one, w and b move, and the next loss is smaller." },
+      { try: "Let it run for a while.", set: { x: 1.5, w: 0.8, b: -0.4, y: -0.5, at: 0, playing: true }, see: "Each time round, the orange numbers get smaller, because there is less to complain about." },
+      { try: "Set the input x to zero.", set: { x: 0, w: 0.8, b: -0.4, y: 0.5, at: 8, playing: false }, see: "The blame for w is zero. A weight whose input was silent had no part in the result, so it learns nothing this time. Only the bias does." },
+      { try: "Push w and x so high that tanh saturates.", set: { x: 3, w: 2, b: 0, y: -0.5, at: 8, playing: false }, see: "The answer is badly wrong, and yet hardly any blame gets through: the slope of tanh is nearly zero out there. That is a vanishing gradient, up close." },
+    ],
+    hood: [
+      "Look at what the backward pass needs: the values from the forward pass ($x$, $a$, $y$). So they all have to be kept in memory. That is why training takes several times more memory than using a model, and why you hit “out of memory” in training first.",
+      "Every operation in PyTorch comes with a matching backward rule. When you compute, it quietly records the graph. When you call `.backward()`, it walks the graph in reverse.",
+    ],
+    code: "# one backward pass by hand\ndL_da = 2 * (a - y)\ndL_dz = dL_da * (1 - a**2)\ndL_dw = dL_dz * x\ndL_db = dL_dz\n\n# or let the library do it\nloss.backward()\nw.grad, b.grad",
+    practice: ["You will probably never write backpropagation yourself. But knowing it explains most of what goes wrong: losses that turn into NaN, layers that do not learn, and why normalisation and skip connections help."],
+    quiz: [
+      { q: "A value is used in two places later on. What is its gradient?", options: ["The larger of the two that come back", "The sum of the two that come back"], answer: 1, why: "It influenced the loss by two routes, and both count." },
+      { q: "How much more work is a backward pass than a forward pass?", options: ["About as much, up to two or three times", "As many times more as there are weights"], answer: 0, why: "That is the miracle. All gradients for the price of a few forward passes, however many weights there are." },
+    ],
+    deeper: ["Walking backwards is right when there are many inputs and a single output. With few inputs and many outputs, walking forwards is cheaper (**forward-mode** differentiation). To save memory you can throw away some of the stored values and compute them again when they are needed. This **gradient checkpointing** typically costs about a third more time and saves most of the memory."],
+  },
+  {
+    slug: "optimizers", title: "Optimizers", minutes: 12, needs: ["gradient-descent"], also: ["sgd", "momentum", "rmsprop", "adam", "adamw", "weight decay", "gradient descent variants"],
+    summary: "Race five algorithms down the same landscape and learn why Adam became the default.",
+    intuition: [
+      "Plain gradient descent has no memory. At every step it asks “which way is down?” and forgets the answer. In a narrow valley that means bouncing from wall to wall.",
+      "**Momentum** is a heavy ball: it keeps its direction, so sideways bounces cancel and forward progress adds up. **Adam** also keeps track of how steep each direction usually is and takes smaller steps where it is steep and larger ones where it is flat. Every weight gets its own step size.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "SGD", s: "the slope only" }, { t: "Momentum", s: "+ average of past slopes", tone: "neg" }, { t: "RMSprop", s: "÷ usual size of the slope", tone: "pos" }, { t: "Adam", s: "both", tone: "goal" }] }, say: "Each one fixes a weakness of the one before." },
+    ],
+    maths: [
+      { say: "Momentum keeps a running sum of gradients $\\mathbf{g}$:", tex: "\\mathbf{m} \\leftarrow \\beta\\mathbf{m} + \\mathbf{g}, \\qquad \\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\,\\mathbf{m}" },
+      { say: "Adam keeps two running averages, of the gradient and of its square:", tex: "\\mathbf{m} \\leftarrow \\beta_1\\mathbf{m}+(1-\\beta_1)\\mathbf{g}, \\qquad \\mathbf{v}\\leftarrow\\beta_2\\mathbf{v}+(1-\\beta_2)\\mathbf{g}^2" },
+      { say: "Both start at zero, so they are too small at first. Correct for that, then divide:", tex: "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\,\\frac{\\hat{\\mathbf{m}}}{\\sqrt{\\hat{\\mathbf{v}}}+\\epsilon}, \\qquad \\hat{\\mathbf{m}}=\\frac{\\mathbf{m}}{1-\\beta_1^t},\\ \\hat{\\mathbf{v}}=\\frac{\\mathbf{v}}{1-\\beta_2^t}" },
+      { say: "AdamW shrinks the weights separately, so the shrinking is not divided by $\\sqrt{\\hat{\\mathbf{v}}}$ too:", tex: "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\Big(\\frac{\\hat{\\mathbf{m}}}{\\sqrt{\\hat{\\mathbf{v}}}+\\epsilon}+\\lambda\\mathbf{w}\\Big)" },
+    ],
+    bench: "Same start, same landscape. Each optimizer runs at a learning rate that suits it.",
+    experiments: [
+      { try: "Run the narrow valley.", set: { land: "valley", speed: 1, noise: 0, decay: 0, only: "all", playing: true }, see: "SGD drops into the valley at once and then creeps along the floor, because the slope there is tiny. Adam and RMSprop do not care that it is tiny and walk on at their usual pace. Momentum gets there by building up speed." },
+      { try: "Triple the learning rate.", set: { land: "valley", speed: 3, noise: 0, decay: 0, only: "all", playing: true }, see: "SGD blows up: the steep walls are now too much for it. The adaptive ones become jittery but survive. That tolerance is a big reason for Adam's popularity." },
+      { try: "Start almost exactly on the ridge of a saddle.", set: { land: "saddle", speed: 1, noise: 0, decay: 0, only: "all", playing: true }, see: "Some go straight to the middle and hesitate, because the way out is nearly flat at first. RMSprop and Adam scale that tiny slope up and leave early. SGD needs about four times as many steps as Adam." },
+      { try: "Add noise, as small batches would.", set: { land: "bend", speed: 1, noise: 1, decay: 0, only: "all", playing: true }, see: "Nobody comes to rest any more. They dance around the bottom in a circle that shrinks with the learning rate. That is why training lowers the learning rate towards the end." },
+    ],
+    hood: ["Adam stores two extra numbers for every weight. For a model with 7 billion weights at 4 bytes each, that is 56 GB on top of 28 GB for the weights and 28 GB for the gradients. This is why there is a whole research field on lighter optimizers, and why fine-tuning only a small part of a model is so attractive."],
+    code: "optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)\n\nfor batch in loader:\n    loss = compute_loss(model, batch)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)\n    optimizer.step()\n    optimizer.zero_grad()",
+    practice: ["Start with AdamW. It is the standard for transformers. For image networks, well-tuned SGD with momentum is still competitive and sometimes generalises slightly better."],
+    quiz: [
+      { q: "A weight's gradient has always been about 0.001. Another's has been about 10. How do Adam's steps for the two compare?", options: ["10,000 times different", "About the same size"], answer: 1, why: "Dividing by the usual size cancels the scale. Adam responds to direction and consistency, not to size." },
+      { q: "What does momentum do with gradients that flip sign every step?", options: ["Cancels them", "Adds them up"], answer: 0, why: "+1, −1, +1 averages to nearly nothing. That is how the zigzag disappears." },
+    ],
+    deeper: ["Dividing by $\\sqrt{\\hat{\\mathbf{v}}}$ is a rough stand-in for dividing by curvature, which is what Newton's method would do at impossible cost. Newer optimizers such as Shampoo and Muon treat a weight matrix as a matrix and not as a bag of independent numbers, and have been reported to train large models with noticeably fewer steps."],
+  },
+  {
+    slug: "weight-initialization", title: "Weight initialization", minutes: 8, needs: ["activation-functions", "distributions"], also: ["xavier", "he initialization", "glorot", "exploding gradients"],
+    summary: "Send a signal through ten layers and find the narrow setting where it neither dies nor explodes.",
+    intuition: [
+      "Whisper a message along a line of ten people. If each one whispers a little more quietly than the last, the end hears nothing. If each one is a little louder, the end is shouting. You need everybody to pass it on at the same volume.",
+      "The starting weights set that volume. And this happens **before any learning**: a badly started network may never begin to learn at all.",
+    ],
+    picture: [
+      { d: { kind: "bars", items: [{ t: "Each layer × 0.5", v: 0.001, note: "0.001 after ten", tone: "neg" }, { t: "Each layer × 1", v: 0.02, note: "1", tone: "goal" }, { t: "Each layer × 1.5", v: 1, note: "58 after ten", tone: "pos" }] }, say: "Small differences per layer become enormous over many layers." },
+    ],
+    maths: [
+      { say: "A unit adds up $n$ inputs, each times a random weight. The spreads add up:", tex: "\\text{Var}(z) = n\\,\\text{Var}(w)\\,\\text{Var}(x)" },
+      { say: "To keep the spread the same from layer to layer, choose (Xavier):", tex: "\\text{Var}(w) = \\frac1n" },
+      { say: "ReLU throws away the negative half of the signal, so double it (He):", tex: "\\text{Var}(w) = \\frac2n" },
+    ],
+    bench: "Ten layers of 50 units each. The small charts show the values in each layer, before any training.",
+    experiments: [
+      { try: "Start too small.", set: { gain: 0.5, act: "tanh" }, see: "The charts narrow to a spike. By layer ten the signal is a thousandth of what it was, and so is the gradient at the far end." },
+      { try: "Use the Xavier setting.", set: { gain: 1, act: "tanh" }, see: "Both lines are nearly level. Every layer gets a usable signal in both directions." },
+      { try: "Go too large.", set: { gain: 2.5, act: "tanh" }, see: "The values pile up at −1 and +1, where tanh is flat. The signal survives, but the units are jammed." },
+      { try: "Switch to ReLU, still with gain 1.", set: { gain: 1, act: "relu" }, see: "Fading again, because half of the signal is cut off in each layer. Set the gain to 1.41 and it levels out." },
+    ],
+    hood: ["Why not start with zeros? Then all units in a layer compute the same thing, get the same gradient and stay identical for ever. Random starts **break the symmetry**. Biases may start at zero, since the weights have already made the units different."],
+    code: "layer = nn.Linear(512, 512)\nnn.init.kaiming_normal_(layer.weight, nonlinearity=\"relu\")   # He\nnn.init.zeros_(layer.bias)",
+    practice: ["Libraries choose sensible defaults, so you may never touch this. You will need it when you design a new layer, or when a very deep network refuses to start learning."],
+    quiz: [
+      { q: "You double the number of units per layer. What should happen to the spread of the weights?", options: ["It should double", "It should shrink by √2", "Nothing"], answer: 1, why: "Variance goes with 1/n, so the spread goes with 1/√n." },
+      { q: "All weights start at 0.5. What goes wrong?", options: ["All units in a layer stay identical", "The numbers are too large"], answer: 0, why: "Equal weights, equal gradients, equal updates. You have one unit, many times over." },
+    ],
+    deeper: ["Residual connections change the picture. If a layer computes $x + f(x)$, the signal always has a free path. Many deep designs therefore start with $f$ at zero, so that the whole network begins as the identity and every layer gradually earns its influence."],
+  },
+  {
+    slug: "batch-normalization", title: "Batch normalization", minutes: 10, needs: ["optimizers", "distributions"], also: ["layer normalization", "layernorm", "rmsnorm", "batchnorm", "feature scaling"],
+    summary: "Rescale what enters a layer and turn a narrow gorge into a round bowl.",
+    intuition: [
+      "You are cooking with one spice measured in grams and another in kilograms. Turn both dials by the same amount and one does nothing while the other ruins the dish. Put them on the same scale and cooking gets easy.",
+      "Inside a network, every layer receives values with their own scale and offset, and these drift as earlier layers learn. Normalisation resets them: **subtract the mean, divide by the spread**, at every layer and every step.",
+    ],
+    picture: [
+      { d: { kind: "grids", items: [{ m: [[4, 0.1, 9], [6, 0.3, 7], [5, 0.2, 8]], rows: ["example 1", "example 2", "example 3"], cols: ["f₁", "f₂", "f₃"], name: "as they arrive" }, "→", { m: [[-1.2, -1.2, 1.2], [1.2, 1.2, -1.2], [0, 0, 0]], name: "each column normalised" }] }, say: "**Batch** norm works down the columns: one feature, over all examples in the batch. **Layer** norm works along the rows: one example, over all its features." },
+    ],
+    maths: [
+      { say: "Mean and spread of a feature over the batch:", tex: "\\mu = \\frac1m\\sum_i x_i, \\qquad \\sigma^2=\\frac1m\\sum_i(x_i-\\mu)^2" },
+      { say: "Normalise. The tiny $\\epsilon$ prevents dividing by zero:", tex: "\\hat x_i = \\frac{x_i-\\mu}{\\sqrt{\\sigma^2+\\epsilon}}" },
+      { say: "Then let the network choose its own scale and offset, so nothing is lost:", tex: "y_i = \\gamma\\,\\hat x_i + \\beta" },
+    ],
+    bench: "The same layer trained twice: on values as they arrive, and on normalised values.",
+    experiments: [
+      { try: "Give one feature three times the spread.", set: { scale: 3, offset: 1, playing: true }, see: "The raw landscape is a gorge, and the orange walker zigzags. The lime one goes almost straight in." },
+      { try: "Make it ten times.", set: { scale: 10, offset: 0, playing: true }, see: "The gorge is now so narrow that the safe learning rate is tiny, and the flat direction barely moves. The normalised side does not change at all. That is the whole point." },
+      { try: "Give both the same spread, but shift one far from zero.", set: { scale: 1, offset: 8, playing: true }, see: "An offset is just as harmful as a scale. Subtracting the mean matters as much as dividing." },
+    ],
+    hood: ["At training time, each example is normalised with the help of the others in its batch. When the model is used there may be only one example, so batch norm keeps running averages of the mean and spread and uses those. Forgetting to switch from training to evaluation mode is a classic bug: `model.eval()`."],
+    code: "x = x - x.mean(dim=0)\nx = x / torch.sqrt(x.var(dim=0, unbiased=False) + 1e-5)\nx = gamma * x + beta          # learned\n\nnn.BatchNorm1d(256)           # images and tables\nnn.LayerNorm(256)             # transformers",
+    practice: ["Batch norm made image networks with a hundred layers practical. Transformers use layer norm, or its simpler cousin RMSNorm, because sentences differ in length and batches can be small."],
+    quiz: [
+      { q: "You train with a batch size of 1. What goes wrong with batch norm?", options: ["Every value is normalised to zero", "Nothing"], answer: 0, why: "The mean of one value is that value. Subtract it and nothing is left. Layer norm has no such problem." },
+      { q: "Why add γ and β after normalising?", options: ["To undo the normalisation if that is useful", "To save memory"], answer: 0, why: "The network should be able to choose any scale. It now does so with two numbers that are easy to learn." },
+    ],
+    deeper: ["The original paper explained the benefit by “internal covariate shift”, the drifting of inputs. Later experiments added drift on purpose after the normalisation, and training was still fast. The better explanation seems to be the one on the bench: normalisation makes the landscape smoother, so larger steps are safe."],
+  },
+  {
+    slug: "dropout", title: "Dropout", minutes: 7, needs: ["overfitting", "neural-networks"], also: ["regularization", "co-adaptation", "ensemble"],
+    summary: "Switch off random units while training, and get a network that memorises less.",
+    intuition: [
+      "A team in which only one person knows how anything works is fragile. So every day, send a random few home. Soon everybody can cover for everybody.",
+      "Dropout does this to units. At every training step a random share is set to zero. No unit can count on a particular colleague, so knowledge spreads out. When training is over, everyone comes back.",
+    ],
+    picture: [
+      { d: { kind: "grids", items: [{ m: [[0.8, 0.3, 0.5, 0.9]], name: "values" }, "×", { m: [[1, 0, 1, 0]], name: "random mask" }, "× 2 =", { m: [[1.6, 0, 1, 0]], name: "passed on" }] }, say: "Half are switched off, and the survivors are doubled, so the next layer still receives the same total on average." },
+    ],
+    maths: [
+      { say: "Each unit survives with probability $1-p$ and is scaled up to make up for the missing ones:", tex: "\\tilde h_i = \\frac{m_i}{1-p}\\,h_i, \\qquad m_i\\sim\\text{Bernoulli}(1-p)" },
+      { say: "On average nothing changes, so no mask is needed later when the model is used:", tex: "\\mathbb{E}[\\tilde h_i] = h_i" },
+    ],
+    bench: "Two networks with the same start and the same 50 noisy points. Only the right one uses dropout.",
+    experiments: [
+      { try: "Train both with 40% dropout.", set: { rate: 0.4, playing: true }, see: "The left one gets steadily better on the points it has seen, while its score on new ones sinks. The right one is worse on what it has seen and holds its ground on what it has not." },
+      { try: "Drop 90%.", set: { rate: 0.9, playing: true }, see: "Too much. With two or three units left at a time, it cannot learn the shape. It underfits." },
+      { try: "Drop only 10%.", set: { rate: 0.1, playing: true }, see: "A mild effect. The right amount depends on how badly the network overfits." },
+    ],
+    hood: ["With 48 hidden units there are $2^{48}$ possible masks. So you train a different thinned network at every step, all sharing their weights. Using the full network at the end is roughly like averaging all of them. It is an ensemble for the price of one."],
+    code: "mask = (torch.rand_like(h) > p) / (1 - p)\nh = h * mask                 # while training only\n\nnn.Dropout(p=0.2)            # switches itself off after model.eval()",
+    practice: ["Common values are 0.1 in transformers and up to 0.5 in large fully connected layers. The largest language models often use none: with trillions of words seen about once, there is little to memorise by accident."],
+    quiz: [
+      { q: "Training loss is higher with dropout than without. Is that a bug?", options: ["Yes", "No, that is expected"], answer: 1, why: "During training the network works with part of its units missing. What counts is the validation loss." },
+      { q: "Your model underfits. Should you add dropout?", options: ["Yes", "No"], answer: 1, why: "Dropout makes learning harder on purpose. An underfitting model needs the opposite." },
+    ],
+    deeper: ["Leave dropout switched on when the model is in use and run the same input many times. The spread of the answers gives a rough idea of how unsure the model is. This is called **Monte Carlo dropout**, and it can be read as an approximation to Bayesian inference."],
+  },
+  {
+    slug: "convolutional-networks", title: "Convolutional networks", minutes: 14, needs: ["neural-networks"], also: ["cnn", "convolution", "filter", "kernel", "feature map", "pooling", "stride", "edge detection", "image recognition"],
+    summary: "Draw a picture, slide a tiny filter over it, and see edges appear.",
+    intuition: [
+      "How would you find a cat in a photo through a keyhole? You would slide the keyhole over the picture and look for the same things everywhere: an ear, a whisker, a stripe.",
+      "A convolution does this. A **filter** is a tiny pattern of, say, 3 × 3 numbers. It slides over the image and reports how well each spot matches. **The same nine numbers are used everywhere**, because an ear is an ear in whichever corner it is.",
+    ],
+    picture: [
+      { d: { kind: "grids", items: [{ m: [[0, 0, 1], [0, 0, 1], [0, 0, 1]], name: "patch of the image" }, "×", { m: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], name: "filter: dark left, bright right" }, "→ added up: 3"] }, say: "Large when the patch looks like the filter, near zero when it does not, negative when it looks like the opposite." },
+      { d: { kind: "flow", nodes: [{ t: "Pixels" }, { t: "Edges", tone: "neg" }, { t: "Corners, textures", tone: "neg" }, { t: "Eyes, wheels", tone: "pos" }, { t: "“Cat”", tone: "goal" }] }, say: "Stack such layers. The second looks for patterns among the edges the first one found, and so on. Each layer sees a wider area of the original picture." },
+    ],
+    maths: [
+      { say: "One pixel of the feature map: multiply the filter $K$ with the patch under it and add up.", tex: "S_{ij} = \\sum_{a}\\sum_{b} K_{ab}\\,I_{i+a,\\,j+b}" },
+      { say: "Size of the map for an image of width $n$, filter $k$, padding $p$ and stride $s$:", tex: "\\left\\lfloor\\frac{n - k + 2p}{s}\\right\\rfloor + 1" },
+      { say: "The saving is dramatic. Compare one filter with a full layer from 28 × 28 pixels to 26 × 26 values:", tex: "9 \\quad\\text{weights instead of}\\quad 784\\times676 = 529{,}984" },
+    ],
+    bench: "Draw on the picture, upload a photo, or change the numbers in the filter.",
+    experiments: [
+      { try: "Slide the “upright edges” filter over the house.", set: { pic: "house", kernel: "vertical", stride: 1, size: 2, pos: 0, playing: true }, see: "The walls light up: orange where dark turns to bright, blue where bright turns to dark. The floor stays silent, since it has no upright edge." },
+      { try: "Same picture, flat edges.", set: { pic: "house", kernel: "horizontal", stride: 1, size: 2, pos: 9999, playing: false }, see: "Now the floor speaks and the walls are quiet. Each filter asks one question. A real layer has dozens." },
+      { try: "Give it the smooth fade.", set: { pic: "fade", kernel: "outline", stride: 1, size: 2, pos: 9999, playing: false }, see: "Nothing at all. The outline filter reports change that is sudden, and a gentle fade has none. Filters ignore overall brightness." },
+      { try: "Use pooling 4 × 4 on the ring.", set: { pic: "ring", kernel: "outline", stride: 1, size: 4, how: "max", pos: 9999, playing: false }, see: "Only 6 × 6 numbers are left and you can still tell it is a ring. Pooling keeps “there is an edge around here” and forgets exactly where. That makes the network relaxed about small shifts." },
+    ],
+    hood: ["On this page you picked the filters. In a real network the nine numbers are **weights** that start random and are learned by backpropagation. Train a network on photos and look at its first layer, and you will find edge detectors at various angles. The visual cortex of cats and monkeys has cells that do much the same."],
+    code: "model = nn.Sequential(\n    nn.Conv2d(1, 16, kernel_size=3), nn.ReLU(), nn.MaxPool2d(2),   # 28 -> 26 -> 13\n    nn.Conv2d(16, 32, kernel_size=3), nn.ReLU(), nn.MaxPool2d(2),  # 13 -> 11 -> 5\n    nn.Flatten(),\n    nn.Linear(32 * 5 * 5, 10),                                     # ten digits\n)",
+    practice: ["In 2012 a convolutional network called AlexNet won the ImageNet competition by a wide margin, and deep learning took off. They still run in phone cameras, factory inspection and medical scans, where they are small, quick and need less data than transformers."],
+    quiz: [
+      { q: "A 5 × 5 filter without padding slides over a 32 × 32 image with stride 1. How large is the map?", options: ["32 × 32", "28 × 28", "27 × 27"], answer: 1, why: "(32 − 5)/1 + 1 = 28." },
+      { q: "The cat moves ten pixels to the right. What happens to the feature map?", options: ["The pattern moves ten pixels to the right", "It changes completely"], answer: 0, why: "Same filter everywhere, so the response moves along. This is called **equivariance**." },
+    ],
+    deeper: ["Very deep convolutional networks were hard to train until **residual connections** (ResNet, 2015): each block computes a correction and adds it to its input, $x + f(x)$. The gradient then always has a direct road back. This trick made networks of 150 layers trainable, and transformers use it too."],
+  },
+  {
+    slug: "recurrent-networks", title: "Recurrent networks", minutes: 10, needs: ["neural-networks", "chain-rule"], also: ["rnn", "hidden state", "sequence", "backpropagation through time", "vanishing gradients"],
+    summary: "Give a network a memory, then watch the memory fade.",
+    intuition: [
+      "You read this sentence one word at a time, and by the end you still know how it began. An ordinary network has no such thing: each input is a fresh start.",
+      "A recurrent network carries a small **memory** from step to step. At each moment it mixes the new input with what it remembers. The same weights are used at every step, so it can read sequences of any length.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "“The”" }, { t: "memory", tone: "pos" }, { t: "+ “cat”" }, { t: "memory", tone: "pos" }, { t: "+ “sat”" }, { t: "memory", s: "of the whole sentence", tone: "goal" }] }, say: "Drawn out over time, it is a deep network with one layer per word, and all layers share their weights." },
+    ],
+    maths: [
+      { say: "New memory = old memory and new input, mixed and squashed:", tex: "\\mathbf{h}_t = \\tanh(W\\mathbf{h}_{t-1} + U\\mathbf{x}_t + \\mathbf{b})" },
+      { say: "How much does the end depend on the start? By the chain rule, it is a product with one factor per step:", tex: "\\frac{\\partial h_T}{\\partial h_1} = \\prod_{t=2}^{T} W\\,(1-h_t^2)" },
+      { say: "Below 1 it dies out, above 1 it explodes:", tex: "0.8^{50} \\approx 0.00001, \\qquad 1.2^{50}\\approx 9100" },
+    ],
+    bench: "A network with a single memory cell over 14 moments. Tap the boxes at the bottom to feed it a sound.",
+    experiments: [
+      { try: "Make one sound at the start and play through time.", set: { taps: 1, w: 0.8, u: 1, act: "tanh", t: 0, playing: true }, see: "The memory fades with each step. After 14 moments only a trace is left." },
+      { try: "Take the squashing away and raise the weight above 1.", set: { taps: 1, w: 1.3, u: 1, act: "linear", t: 14, playing: false }, see: "Now the memory grows at every step. In a long text it would overflow. That is the **exploding gradient**." },
+      { try: "Use a negative weight.", set: { taps: 1, w: -0.9, u: 1, act: "tanh", t: 14, playing: false }, see: "The memory flips sign at every step. Recurrent networks can swing like a pendulum, which is handy for rhythms and useless for facts." },
+      { try: "Make a sound at every moment.", set: { taps: 16383, w: 0.8, u: 1, act: "tanh", t: 14, playing: false }, see: "The memory saturates near 1. The first sound can no longer be told apart from the rest: the lower curve shows that the end hardly depends on it." },
+    ],
+    hood: ["Training unrolls the network over time and runs ordinary backpropagation, hence **backpropagation through time**. For long sequences this is cut into chunks. Exploding gradients are easy to treat: if the gradient is too long, shorten it (**gradient clipping**). Vanishing ones are the real trouble, because you cannot tell a lost signal from no signal."],
+    code: "h = torch.zeros(hidden)\nfor x in sequence:                    # one step at a time, no shortcuts\n    h = torch.tanh(W @ h + U @ x + b)\nanswer = V @ h",
+    practice: ["Early speech recognition and translation ran on recurrent networks. They are still used on tiny devices, since they need only one step of work per moment and a fixed amount of memory."],
+    quiz: [
+      { q: "Why can a recurrent network not make full use of a GPU?", options: ["Each step needs the result of the one before", "It has too many weights"], answer: 0, why: "It must go through the text in order. Transformers look at all words at once, which is a main reason why they took over." },
+      { q: "A recurrent network reads 1,000 words. How many different weight matrices W does it use?", options: ["1,000", "One"], answer: 1, why: "The same weights at every step. That is what lets it handle any length." },
+    ],
+    deeper: ["Recent **state-space models** such as Mamba revive recurrence. The memory update is kept linear, without tanh, and is carefully set up so that it neither fades nor explodes. A linear update can also be computed in parallel. The result reads very long sequences at a cost that grows only in proportion to their length."],
+  },
+  {
+    slug: "lstm-gru", title: "LSTMs and GRUs", minutes: 9, needs: ["recurrent-networks"], also: ["long short-term memory", "gated recurrent unit", "gates", "cell state", "forget gate"],
+    summary: "Put gates on the memory, and make it hold one number for as long as you like.",
+    intuition: [
+      "A plain recurrent network rewrites its whole memory at every word, like a whiteboard that everyone smudges. An LSTM has a notebook and three rules: when to **write**, when to **erase**, and when to **read out**.",
+      "The rules are **gates**: numbers between 0 (shut) and 1 (open). The network learns when to open them. If the gates stay shut, a note stays exactly as it was, for a hundred steps if need be.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Old memory" }, { t: "× forget gate", s: "keep how much?", tone: "neg" }, { t: "+ input gate × new", s: "write how much?", tone: "pos" }, { t: "New memory", tone: "goal" }] }, say: "Note the plus sign. The memory is added to, not pushed through a squashing function at every step. That is what lets it last." },
+    ],
+    maths: [
+      { say: "Each gate looks at the input and the previous output, and a sigmoid keeps it between 0 and 1:", tex: "\\mathbf{f}_t = \\sigma(W_f[\\mathbf{h}_{t-1},\\mathbf{x}_t]+\\mathbf{b}_f), \\qquad \\mathbf{i}_t = \\sigma(W_i[\\mathbf{h}_{t-1},\\mathbf{x}_t]+\\mathbf{b}_i)" },
+      { say: "The memory cell: keep some, add some.", tex: "\\mathbf{c}_t = \\mathbf{f}_t\\odot\\mathbf{c}_{t-1} + \\mathbf{i}_t\\odot\\tilde{\\mathbf{c}}_t" },
+      { say: "Going back through the cell, the gradient is multiplied only by the forget gate. If that is near 1, the gradient survives:", tex: "\\frac{\\partial c_t}{\\partial c_{t-1}} \\approx f_t" },
+      { say: "A GRU uses one gate for both jobs. What it writes, it must forget:", tex: "\\mathbf{h}_t = (1-\\mathbf{z}_t)\\odot\\mathbf{h}_{t-1} + \\mathbf{z}_t\\odot\\tilde{\\mathbf{h}}_t" },
+    ],
+    bench: "Numbers stream in. Remember only the one marked in the “remember!” row.",
+    experiments: [
+      { try: "Mark only the first value.", set: { flags: 1, write: 10, keep: 5, kind: "lstm" }, see: "The LSTM writes 0.9 and carries it to the end almost unharmed, although 13 other values went by. The plain network's memory has faded." },
+      { try: "Mark a second value later on.", set: { flags: 513, write: 10, keep: 5, kind: "lstm" }, see: "At moment 10 the forget gate shuts, the old note is wiped, and the new one is written." },
+      { try: "Make the gates indecisive.", set: { flags: 1, write: 2, keep: 5, kind: "lstm" }, see: "The input gate now stands ajar all the time, so every passing value leaks in and spoils the note." },
+      { try: "Lower the forget gate bias to 0.", set: { flags: 1, write: 10, keep: 0, kind: "lstm" }, see: "Half of the memory is lost at every step. For this reason LSTMs are usually started with a forget bias of 1 or more: remember by default." },
+    ],
+    hood: ["On the bench the gates are wired by hand to the “remember!” signal, so you can see what they do. A real LSTM has hundreds of cells and learns its gates from data. In one well-known experiment on text, researchers found single cells that kept track of whether a quotation was still open, or how long the line was."],
+    code: "f = torch.sigmoid(Wf @ torch.cat([h, x]) + bf)\ni = torch.sigmoid(Wi @ torch.cat([h, x]) + bi)\nnew = torch.tanh(Wc @ torch.cat([h, x]) + bc)\nc = f * c + i * new\no = torch.sigmoid(Wo @ torch.cat([h, x]) + bo)\nh = o * torch.tanh(c)",
+    practice: ["From about 2014 to 2017 LSTMs ran much of the world's speech recognition and machine translation. They are still a sound choice for sensor data and time series of moderate size."],
+    quiz: [
+      { q: "Forget gate at 1 and input gate at 0. What happens to the memory?", options: ["It is erased", "It stays exactly the same"], answer: 1, why: "Keep everything, add nothing. That is how it carries information over long distances." },
+      { q: "What is the main difference between a GRU and an LSTM?", options: ["A GRU has fewer gates and no separate cell", "A GRU cannot remember"], answer: 0, why: "It is simpler, a little faster, and usually about as good." },
+    ],
+    deeper: ["Compare $c_t = f\\,c_{t-1} + \\dots$ with the residual connection $x + f(x)$. Both give the signal, and the gradient, a road with no obstacles. The LSTM found this for depth in **time** in 1997, and ResNet found it for depth in **layers** in 2015. It is probably the most useful single idea for training deep things."],
+  },
+  {
+    slug: "embeddings", title: "Embeddings", minutes: 12, needs: ["vectors", "neural-networks"], also: ["word2vec", "word vectors", "semantic similarity", "king minus man plus woman", "vector representation"],
+    summary: "Count which words keep each other's company, and meaning appears on a map.",
+    intuition: [
+      "You have never seen the word *tesgüino*. But: “A bottle of tesgüino is on the table. Everyone likes tesgüino. Tesgüino makes you drunk.” Now you know roughly what it is. **You know a word by the company it keeps.**",
+      "An embedding turns that into geometry. Each word becomes a list of numbers, a place on a map, so that words used in similar ways end up close together.",
+    ],
+    picture: [
+      { d: { kind: "grids", items: [{ m: [[0, 0, 1, 0, 0]], name: "“cat” as entry 3 of the vocabulary" }, "→", { m: [[0.7, -0.2, 0.9]], name: "“cat” as an embedding" }] }, say: "A row number says nothing about meaning: 3 is no closer to 4 than to 40,000. An embedding does, since similar words have similar numbers." },
+      { d: { kind: "flow", nodes: [{ t: "king" }, { t: "− man", tone: "neg" }, { t: "+ woman", tone: "pos" }, { t: "≈ queen", tone: "goal" }] }, say: "Even directions can carry meaning. The step from “man” to “woman” is much the same as the one from “king” to “queen”." },
+    ],
+    maths: [
+      { say: "An embedding layer is a table $E$ with one row per word. Looking up word $i$ means taking row $i$:", tex: "\\mathbf{e}_i = E_{i,:}" },
+      { say: "Similarity is the cosine of the angle between two rows:", tex: "\\text{sim}(a,b) = \\frac{\\mathbf{e}_a\\cdot\\mathbf{e}_b}{\\lVert\\mathbf{e}_a\\rVert\\,\\lVert\\mathbf{e}_b\\rVert}" },
+      { say: "The bench measures how much more often two words meet than chance would predict, and then compresses that table to 8 numbers per word:", tex: "\\text{PMI}(a,b) = \\log\\frac{p(a,b)}{p(a)\\,p(b)}" },
+    ],
+    bench: "Tap any word. The map was computed in your browser from simple made-up sentences, by counting.",
+    experiments: [
+      { try: "Read only 30 sentences.", set: { n: 30, word: "cat" }, see: "The map is mostly accident. Many words turned up once or never." },
+      { try: "Read 600.", set: { n: 600, word: "paris" }, see: "Cities gather in one place, and food, animals and royalty have theirs. Nobody told the program what a city is." },
+      { try: "Look at the word sum: king − man + woman.", set: { n: 600, a: "king", minus: "man", plus: "woman" }, see: "Queen comes first. It follows from the counting alone: “king” and “man” share *his* and *beard*, “queen” and “woman” share *her* and *necklace*." },
+      { try: "Try paris − rome + delhi.", set: { n: 600, a: "paris", minus: "rome", plus: "delhi", word: "delhi" }, see: "Another city, but it means nothing special: our sentences say nothing that tells the cities apart. The map holds only what was in the text." },
+    ],
+    hood: ["Neural networks learn the table $E$ like any other weights. **Word2vec** trains it to predict neighbouring words, and it was later shown to do almost the same as compressing the counting table on the bench. In a language model, $E$ is the very first layer, and it is learned along with everything else."],
+    code: "table = nn.Embedding(num_embeddings=50_000, embedding_dim=768)\nvectors = table(torch.tensor([17, 402, 9]))      # shape (3, 768)\n\nsim = F.cosine_similarity(vectors[0], vectors[1], dim=0)",
+    practice: ["Products, songs, users and proteins can all be embedded. Search by meaning (“cheap flight” finds “low-cost airline”) compares embeddings of whole sentences. That is the basis of retrieval, which has its own lesson later."],
+    quiz: [
+      { q: "Old word2vec gives “bank” one single vector. Why is that a problem?", options: ["The word is too short", "River bank and money bank are squeezed into one place"], answer: 1, why: "One vector per word cannot follow context. Attention solves this: it adjusts each word's vector by looking at its neighbours." },
+      { q: "In your data, “doctor” appears mostly with “he”. What will the embedding do?", options: ["Correct for it", "Absorb it"], answer: 1, why: "It copies the patterns of its text, prejudices included. This has been measured in widely used embeddings." },
+    ],
+    deeper: ["A map with two dimensions is a heavy simplification of 8, let alone 768. Points that look close on the flat map may be far apart in the full space, and the reverse. Trust the similarity numbers, and treat pretty embedding plots as a hint at best."],
+  },
+  {
+    slug: "attention", title: "Attention", minutes: 11, needs: ["embeddings"], also: ["query key value", "soft lookup", "attention mechanism", "bahdanau"],
+    summary: "Let one word ask a question of all the others, and see where its meaning comes from.",
+    intuition: [
+      "“The animal did not cross the street because **it** was too tired.” What is “it”? The animal. Now change one word: “…because it was too **wide**.” Suddenly “it” is the street. You did that by looking back at the right word.",
+      "Attention gives a network that ability. A word sends out a **query** (“I am looking for something that can be tired”). Every other word holds up a **key** (“I am alive and can be tired”). Where they match, information flows.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Query", s: "what am I looking for?", tone: "goal" }, { t: "Compare with keys", s: "dot product", tone: "neg" }, { t: "Softmax", s: "shares that add up to 1" }, { t: "Mix the values", tone: "pos" }] }, say: "It works like a dictionary that gives you, instead of the one entry you asked for, a blend of all entries weighted by how well they match." },
+    ],
+    maths: [
+      { say: "Compare the query with every key. More match, higher score:", tex: "s_i = \\frac{\\mathbf{q}\\cdot\\mathbf{k}_i}{\\sqrt{d}}" },
+      { say: "Turn the scores into shares:", tex: "a_i = \\frac{e^{s_i}}{\\sum_j e^{s_j}}" },
+      { say: "The result is the average of the values, weighted by those shares:", tex: "\\mathbf{o} = \\sum_i a_i\\,\\mathbf{v}_i" },
+    ],
+    bench: "Change what “it” is looking for. The shading shows how much it takes from each word.",
+    experiments: [
+      { try: "End the sentence with “tired”.", set: { end: "tired", q0: 1, q1: 0.5, q2: 2, q3: 0, q4: 0, sharp: 1, hard: false }, see: "“It” looks for something that can be tired and finds the animal." },
+      { try: "End it with “wide”.", set: { end: "wide", q0: 0, q1: 0.5, q2: 0, q3: 2, q4: 0, sharp: 1, hard: false }, see: "Same words, same keys, different query. Now it settles on the street." },
+      { try: "Make the scores completely blunt.", set: { sharp: 0, hard: false }, see: "Every word gets the same share. The result is an average of the whole sentence, which says very little." },
+      { try: "Pick only the best match.", set: { sharp: 1, hard: true }, see: "Clear, but there is a catch: a hard choice has no slope. Nudge the query and nothing changes, so nothing can be learned. The soft version is there **for the sake of the gradient**." },
+    ],
+    hood: ["The numbers on this bench were written by hand, with readable labels, so that you can follow them. A real model learns its queries, keys and values, and its directions rarely have such neat names. The arithmetic is exactly the same."],
+    code: "scores = keys @ query / math.sqrt(d)        # one number per word\nweights = torch.softmax(scores, dim=0)      # shares that sum to 1\nresult = weights @ values",
+    practice: ["Attention first appeared in 2014 to help translation. While writing each word, the network looked back at the relevant words of the source sentence, and long sentences suddenly worked. Three years later came a bolder idea: what if attention is **all** you need?"],
+    quiz: [
+      { q: "The attention shares for one query add up to…", options: ["The number of words", "1", "Anything"], answer: 1, why: "Softmax guarantees it. Attention has a fixed budget to spend." },
+      { q: "Why is attention better at long distances than an RNN?", options: ["Every word is one step away from every other", "It has more weights"], answer: 0, why: "In an RNN, word 1 reaches word 100 through 99 rewritings. With attention it is looked up directly." },
+    ],
+    deeper: ["Where does $\\sqrt d$ come from? The dot product of two random vectors with $d$ numbers of spread 1 has a spread of $\\sqrt d$. Without the division, scores in a wide model would be so large that softmax puts everything on one word, and its gradient would vanish."],
+  },
+];

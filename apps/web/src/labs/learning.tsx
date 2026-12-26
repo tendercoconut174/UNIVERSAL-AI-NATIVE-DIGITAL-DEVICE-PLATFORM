@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { crossEntropy, dataset, kmeansStep, lasso, logisticStep, mean, nearest, normal, pick, polyfit, polyval, range, rng, robustLine, shuffle, sigmoid, std, transpose, type Logistic, type Mat, type Point, type Vec } from "@/lib/ml";
 import { fmt } from "@/lib/utils";
-import { Bar, Bench, C, Choice, Curve, Dot, Field, Handle, Note, Plot, Points, Seg, Slider, Surface, Toggle, Transport, Trend, Wide, useFrame, useParams, useSim, useTicker } from "./kit";
+import { Bar, Bench, C, Choice, Curve, Dot, Field, Handle, HUES, Note, Plot, Points, Seg, Slider, Surface, Toggle, Transport, Trend, Wide, useFrame, useParams, useSim, useTicker } from "./kit";
 
 const pct = (v: number) => `${fmt(v * 100, 0)}%`;
 const BOX: { x: [number, number]; y: [number, number] } = { x: [-1.15, 1.15], y: [-1.15, 1.15] };
@@ -45,7 +45,6 @@ export function RuleOrLearned() {
 }
 
 /* --------------------------------------------------- labels, or no labels */
-const HUES = [C.pos, C.neg, C.goal, "#e79bff", "#ffd84d", "#7fe3c4"];
 function Regions({ centres }: { centres: Vec[] }) {
   const { x, y, sx, sy } = useFrame();
   const n = 46;
