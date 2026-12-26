@@ -57,10 +57,10 @@ test("a mastered concept implies what it builds on, unless mistakes say otherwis
 });
 
 test("a struggling learner is sent to the concept that the mistake points to, and otherwise to the bench", () => {
-  const known3 = after("what-is-machine-learning", "derivatives", "vectors", "gradients");
+  const known3 = after("what-is-machine-learning", "derivatives", "vectors", "length-and-distance", "dot-product", "gradients");
   const stuck = (e: Evidence): Evidence => ({ ...e, seen: [...e.seen, "matrices"], marks: { ...e.marks, matrices: { calculation: { score: 0, misses: 2, on: "" } } } });
-  const weak = { ...known3, marks: { ...known3.marks, ...full("vectors", 0.6) } };
-  assert.deepEqual(advise(PLACES, stuck(weak), ["matrices"]).advice, { do: "repair", slug: "vectors", because: "matrices", kind: "calculation" });
+  const weak = { ...known3, marks: { ...known3.marks, ...full("dot-product", 0.6) } };
+  assert.deepEqual(advise(PLACES, stuck(weak), ["matrices"]).advice, { do: "repair", slug: "dot-product", because: "matrices", kind: "calculation" });
   assert.deepEqual(advise(PLACES, stuck(known3), ["matrices"]).advice, { do: "support", slug: "matrices", kind: "calculation" });
 });
 

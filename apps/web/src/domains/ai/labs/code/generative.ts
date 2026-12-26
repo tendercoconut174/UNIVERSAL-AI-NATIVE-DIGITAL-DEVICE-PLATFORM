@@ -7,7 +7,7 @@ const seen = balls(160, 1), fresh = balls(80, 2);
 const miss = (a, b) => mean(a.map((v, i) => (v - b[i]) ** 2));`;
 
 export const generative: Record<string, Code> = {
-  "information-theory": (p) => js`
+  "cross-entropy": (p) => js`
 const share = v => v.map(x => x / sum(v));
 const real = share([${p.p0}, ${p.p1}, ${p.p2}, ${p.p3}]);          // sun, cloud, rain, snow
 const belief = share([${p.q0}, ${p.q1}, ${p.q2}, ${p.q3}]);

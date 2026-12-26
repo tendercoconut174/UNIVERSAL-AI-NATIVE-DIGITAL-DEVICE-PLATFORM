@@ -152,5 +152,20 @@
  "choosing-k",
  "hierarchical-clustering",
  "dbscan",
- "gaussian-mixtures"
+ "gaussian-mixtures",
+ "length-and-distance",
+ "dot-product",
+ "basis-and-span",
+ "matrix-multiplication",
+ "inverse-and-rank",
+ "singular-values",
+ "curvature",
+ "bayes-rule",
+ "mean-and-variance",
+ "binomial-and-poisson",
+ "correlation",
+ "maximum-likelihood",
+ "hypothesis-tests",
+ "cross-entropy",
+ "constrained-optimization"
 ]

@@ -56,7 +56,7 @@ test("progress from before there were domains still counts", () => {
   const e = evidence("ai", ai, { ...nothing, ...some, checks: some.checks } as Saved);
   assert.deepEqual(e.seen, ["vectors"]);
   assert.equal(e.marks.vectors.questions!.score, 0.5);
-  assert.equal(e.marks.vectors.challenge!.score, 1);
+  assert.equal(e.marks["dot-product"].challenge!.score, 1);
 });
 
 test("what was shown counts wherever a lesson is shared, but a visit only where it took place", () => {

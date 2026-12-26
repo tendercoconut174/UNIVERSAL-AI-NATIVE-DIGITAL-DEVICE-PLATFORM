@@ -26,6 +26,7 @@ const worlds = () => import("./worlds");
 const classical = () => import("./classical");
 const applied = () => import("./applied");
 const clustering = () => import("./clustering");
+const maths = () => import("./maths");
 
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
@@ -36,17 +37,32 @@ export const Hero = from(play, "FirstNetwork");
 
 /** Lesson slug → its lab. The large labs under /labs start with "lab-". */
 export const LABS: Record<string, ComponentType> = {
-  vectors: from(algebra, "Vectors"),
+  vectors: from(maths, "AddArrows"),
+  "length-and-distance": from(maths, "Distances"),
+  "dot-product": from(algebra, "Vectors"),
+  "basis-and-span": from(maths, "Reach"),
   matrices: from(algebra, "Matrices"),
+  "matrix-multiplication": from(maths, "TwoMoves"),
+  "inverse-and-rank": from(maths, "Undo"),
   eigenvectors: from(classical, "Eigen"),
+  "singular-values": from(maths, "Layers"),
   derivatives: from(algebra, "Derivatives"),
   gradients: from(algebra, "Gradients"),
   "chain-rule": from(algebra, "ChainRule"),
-  probability: from(chance, "Bayes"),
+  curvature: from(maths, "Bending"),
+  probability: from(maths, "Throws"),
+  "bayes-rule": from(chance, "Bayes"),
+  "mean-and-variance": from(maths, "Balance"),
   distributions: from(chance, "Distributions"),
+  "binomial-and-poisson": from(maths, "Counting"),
+  correlation: from(maths, "Together"),
+  "maximum-likelihood": from(maths, "FitBell"),
   estimation: from(classical, "Estimate"),
-  "information-theory": from(theory, "Information"),
+  "hypothesis-tests": from(maths, "Shuffled"),
+  "information-theory": from(maths, "Codes"),
+  "cross-entropy": from(theory, "Information"),
   optimization: from(algebra, "Optimization"),
+  "constrained-optimization": from(maths, "Budget"),
   "numerical-computation": from(theory, "Precision"),
 
   "what-is-machine-learning": from(learning, "RuleOrLearned"),
