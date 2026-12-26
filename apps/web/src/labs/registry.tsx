@@ -16,6 +16,8 @@ const networks = () => import("./networks");
 const sequence = () => import("./sequence");
 const language = () => import("./language");
 const modern = () => import("./modern");
+const engineering = () => import("./engineering");
+const behaviour = () => import("./behaviour");
 
 /** Lesson slug → its lab. */
 export const LABS: Record<string, ComponentType> = {
@@ -74,6 +76,20 @@ export const LABS: Record<string, ComponentType> = {
   "vision-transformers": from(modern, "VisionTransformer"),
   "multimodal-models": from(modern, "Multimodal"),
   jepa: from(modern, "Jepa"),
+
+  "self-supervised-learning": from(behaviour, "MaskedWords"),
+  "contrastive-learning": from(behaviour, "Contrastive"),
+  "synthetic-data": from(behaviour, "Synthetic"),
+  rlhf: from(behaviour, "Rlhf"),
+  evaluation: from(behaviour, "Evaluation"),
+  "gpu-computation": from(engineering, "GpuTime"),
+  "distributed-training": from(engineering, "Distributed"),
+  lora: from(engineering, "Lora"),
+  "model-compression": from(engineering, "Pruning"),
+  "inference-optimization": from(engineering, "Inference"),
+  "edge-ai": from(engineering, "EdgeAi"),
+  deployment: from(engineering, "Deployment"),
+  agents: from(behaviour, "Agents"),
 };
 
 export function Lab({ slug }: { slug: string }) {

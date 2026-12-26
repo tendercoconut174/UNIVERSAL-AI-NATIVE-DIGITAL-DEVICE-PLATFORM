@@ -55,7 +55,7 @@ export function Trend({ series, label, max, min = 0, w = 560, h = 120, xName }: 
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="block h-auto w-full rounded-lg bg-bench-deep">
       {[min, (min + top) / 2, top].map((v) => <g key={v}><line x1={38} x2={w - 10} y1={y(v)} y2={y(v)} stroke={C.line} /><text x={33} y={y(v) + 4} textAnchor="end" fontSize={11} fill={C.soft}>{+v.toPrecision(2)}</text></g>)}
       {series.map((s, i) => <path key={i} d={s.v.map((v, j) => `${j ? "L" : "M"}${x(j).toFixed(1)} ${y(v).toFixed(1)}`).join("")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
-      {series.map((s, i) => s.name && <text key={i} x={w - 14} y={18 + i * 15} textAnchor="end" fontSize={12} fontWeight={600} fill={s.color}>{s.name}</text>)}
+      {series.map((s, i) => s.name && <text key={i} x={w - 14} y={18 + i * 15} textAnchor="end" fontSize={12} fontWeight={600} fill={s.color} stroke={C.deep} strokeWidth={4} paintOrder="stroke">{s.name}</text>)}
       {xName && <text x={w - 14} y={h - 5} textAnchor="end" fontSize={11} fill={C.soft}>{xName}</text>}
     </svg>
   );
