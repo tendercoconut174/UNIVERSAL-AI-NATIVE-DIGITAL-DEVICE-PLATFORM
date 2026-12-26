@@ -14,6 +14,8 @@ const learning = () => import("./learning");
 const classifiers = () => import("./classifiers");
 const networks = () => import("./networks");
 const sequence = () => import("./sequence");
+const language = () => import("./language");
+const modern = () => import("./modern");
 
 /** Lesson slug → its lab. */
 export const LABS: Record<string, ComponentType> = {
@@ -56,6 +58,22 @@ export const LABS: Record<string, ComponentType> = {
   "lstm-gru": from(sequence, "Gates"),
   embeddings: from(sequence, "Embeddings"),
   attention: from(sequence, "SoftLookup"),
+
+  tokenization: from(language, "Tokenizer"),
+  "self-attention": from(language, "SelfAttention"),
+  "multi-head-attention": from(language, "MultiHead"),
+  "positional-encoding": from(language, "Positional"),
+  transformers: from(language, "TransformerBlock"),
+  "encoder-decoder": from(language, "EncoderDecoder"),
+  "language-models": from(language, "LanguageModel"),
+  "fine-tuning": from(language, "FineTune"),
+  distillation: from(modern, "Distillation"),
+  quantization: from(modern, "Quantization"),
+  rag: from(modern, "Retrieval"),
+  "mixture-of-experts": from(modern, "Experts"),
+  "vision-transformers": from(modern, "VisionTransformer"),
+  "multimodal-models": from(modern, "Multimodal"),
+  jepa: from(modern, "Jepa"),
 };
 
 export function Lab({ slug }: { slug: string }) {

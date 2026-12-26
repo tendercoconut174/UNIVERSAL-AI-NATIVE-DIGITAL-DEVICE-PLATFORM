@@ -4,28 +4,10 @@ import { useMemo, useState } from "react";
 import { clamp, convolve, mean, pool, range, scan, sigmoid, softmax, topEigen, transpose, type Mat } from "@/lib/ml";
 import { cn, fmt } from "@/lib/utils";
 import { closest, corpus, embed } from "@/lib/words";
+import { blank, dab, N, PICTURES } from "./pictures";
 import { Bench, C, Cells, Choice, diverge, LabButton, Odds, Pixels, Plot, Slider, Toggle, Transport, Trend, Wide, useFrame, useParams, useTicker } from "./kit";
 
 /* --------------------------------------------------------------------- CNN */
-const N = 28;
-const blank = (): Mat => range(N).map(() => range(N).map(() => 0));
-const stroke = (img: Mat, pts: [number, number][]) => {
-  for (let s = 1; s < pts.length; s++) for (let t = 0; t <= 40; t++) {
-    const [x, y] = [0, 1].map((k) => pts[s - 1][k] + ((pts[s][k] - pts[s - 1][k]) * t) / 40);
-    dab(img, x, y);
-  }
-  return img;
-};
-function dab(img: Mat, x: number, y: number) {
-  for (let i = Math.floor(y) - 2; i <= y + 2; i++) for (let j = Math.floor(x) - 2; j <= x + 2; j++)
-    if (img[i]?.[j] !== undefined) img[i][j] = Math.max(img[i][j], clamp(1.9 - Math.hypot(i - y, j - x), 0, 1));
-}
-const PICTURES: Record<string, { name: string; make: () => Mat }> = {
-  seven: { name: "7", make: () => stroke(blank(), [[6, 6], [21, 6], [12, 22]]) },
-  ring: { name: "Ring", make: () => stroke(blank(), range(25).map((i) => [14 + 8 * Math.cos((i * Math.PI) / 12), 14 + 8 * Math.sin((i * Math.PI) / 12)] as [number, number])) },
-  house: { name: "House", make: () => stroke(stroke(blank(), [[6, 13], [14, 5], [22, 13]]), [[8, 13], [8, 23], [20, 23], [20, 13]]) },
-  fade: { name: "Fade", make: () => range(N).map(() => range(N).map((j) => j / (N - 1))) },
-};
 const KERNELS: Record<string, { name: string; k: number[] }> = {
   vertical: { name: "Upright edges", k: [-1, 0, 1, -2, 0, 2, -1, 0, 1] },
   horizontal: { name: "Flat edges", k: [-1, -2, -1, 0, 0, 0, 1, 2, 1] },

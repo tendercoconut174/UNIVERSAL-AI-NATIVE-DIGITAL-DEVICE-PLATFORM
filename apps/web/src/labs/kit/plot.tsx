@@ -5,7 +5,7 @@ import { clamp, range, type Mat } from "@/lib/ml";
 import { cn, fmt } from "@/lib/utils";
 
 /** Bench colours, for places that need a value and not a class. Orange is positive, blue is negative, everywhere. */
-export const C = { pos: "#ff9a4d", neg: "#5bb8ff", goal: "#c4ee6a", ink: "#edf3f0", soft: "#9db3ad", line: "#2c4540", raise: "#1d3530", bench: "#10231f" };
+export const C = { pos: "#ff9a4d", neg: "#5bb8ff", goal: "#c4ee6a", ink: "#edf3f0", soft: "#9db3ad", line: "#2c4540", raise: "#1d3530", bench: "#10231f", deep: "#0a1815" };
 
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a: number[], b: number[], t: number) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
