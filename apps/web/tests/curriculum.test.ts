@@ -28,7 +28,7 @@ test("prerequisites come earlier in the course, and all links point to lessons",
   }));
   for (const p of PATHS) for (const s of p.slugs) assert.ok(slugs.has(s), `path ${p.id}: ${s}`);
   for (const g of GLOSSARY) assert.ok(slugs.has(g.slug), `glossary: ${g.term}`);
-  assert.equal(LEVELS.length, 5);
+  assert.equal(LEVELS.length, 6);
 });
 
 test("paths never put a lesson before one it builds on", () => {

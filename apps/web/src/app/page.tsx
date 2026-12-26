@@ -33,7 +33,7 @@ export default function Home() {
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
         <section className="mt-16 lg:mt-24">
-          <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Five levels, each built on the one before</h2>
+          <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Six levels, each built on the one before</h2>
           <ol className="mt-8">
             {LEVELS.map((l, i) => (
               <li key={l.id} className="border-t">

@@ -2,7 +2,7 @@
  * What a lesson is made of. Lessons are plain data: no layout, no React.
  * Text may use **bold**, `code` and $inline maths$.
  */
-export type LevelId = "foundations" | "machine-learning" | "deep-learning" | "modern-ai" | "ai-engineering";
+export type LevelId = "foundations" | "machine-learning" | "deep-learning" | "modern-ai" | "ai-engineering" | "research";
 
 export interface Level { id: LevelId; title: string; promise: string; lessons: Lesson[] }
 

@@ -25,6 +25,7 @@ const generative = () => import("./generative");
 
 const builder = () => import("./builder");
 const gpt = () => import("./gpt");
+const research = () => import("./research");
 const worlds = () => import("./worlds");
 
 const play = () => import("./play");
@@ -113,6 +114,14 @@ export const LABS: Record<string, ComponentType> = {
   "edge-ai": from(engineering, "EdgeAi"),
   deployment: from(engineering, "Deployment"),
   agents: from(behaviour, "Agents"),
+
+  "mechanistic-interpretability": from(research, "InsideAModel"),
+  "sparse-autoencoders": from(research, "SparseAutoencoder"),
+  "continual-learning": from(research, "ContinualLearning"),
+  "planning-search": from(research, "Planning"),
+  "world-models": from(research, "WorldModel"),
+  "ai-chips": from(research, "ChipLab"),
+  benchmarking: from(research, "Benchmarks"),
 
   "lab-network-builder": from(builder, "NetworkBuilder"),
   "lab-transformer": from(gpt, "TransformerLab"),
