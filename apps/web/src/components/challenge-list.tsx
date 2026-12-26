@@ -8,15 +8,15 @@ import { known } from "@/lib/guide";
 import { useGuide } from "./guide";
 import { cn } from "@/lib/utils";
 
-export interface Item { id: string; slug: string; kind: "reach" | "break"; title: string; task: string; lesson: string; level: string }
-const SHOW = [["all", "All"], ["mine", "Ready for you"], ["reach", "Reach a goal"], ["break", "Break the model"], ["open", "Not solved yet"]] as const;
+export interface Item { id: string; slug: string; href: string; kind: "reach" | "break"; title: string; task: string; lesson: string; level: string }
+const SHOW = [["all", "All"], ["mine", "Ready for you"], ["reach", "Reach a goal"], ["break", "Break it"], ["open", "Not solved yet"]] as const;
 
 export function ChallengeList({ items }: { items: Item[] }) {
   const solved = useSolved();
   const g = useGuide();
   const early = (slug: string) => { const s = g.st.get(slug)!; return known(s) ? [] : s.missing; };
   const [show, setShow] = useState<(typeof SHOW)[number][0]>("all");
-  const seen = items.filter((c) => show === "all" || (show === "mine" ? !solved[c.id] && early(c.slug).length === 0 : false) || (show === "open" ? !solved[c.id] : c.kind === show));
+  const seen = items.filter((c) => show === "all" || (show === "mine" ? !solved[c.id] && early(c.slug).length === 0 : show === "open" ? !solved[c.id] : c.kind === show));
   const n = items.filter((c) => solved[c.id]).length;
   return (
     <>
@@ -31,7 +31,7 @@ export function ChallengeList({ items }: { items: Item[] }) {
           <ul className="grid gap-x-10 md:grid-cols-2">
             {seen.filter((c) => c.level === l).map((c) => (
               <li key={c.id} className="border-t">
-                <Link href={`/learn/${c.slug}#in-challenge`} className="group block py-4">
+                <Link href={`${c.href}#in-challenge`} className="group block py-4">
                   <span className="flex flex-wrap items-baseline gap-x-3"><span className="text-lg font-bold group-hover:text-brand">{c.title}</span><span className={cn("text-sm font-semibold", c.kind === "break" ? "text-bad" : "text-brand")}>{c.kind === "break" ? "Break it" : "Reach it"}</span>{solved[c.id] && <span className="inline-flex items-center gap-1 text-sm font-semibold text-good"><Check className="size-4" /> Solved</span>}</span>
                   <span className="mt-1 block">{c.task}</span>
                   <span className="mt-1 block text-sm text-soft">{c.lesson}{early(c.slug).length > 0 && `. First: ${early(c.slug).map((m) => g.at(m).title).join(", ")}`}</span>

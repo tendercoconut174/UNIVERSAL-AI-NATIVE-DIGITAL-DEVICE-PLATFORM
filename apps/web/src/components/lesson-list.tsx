@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { Card } from "@/curriculum";
+import type { Card } from "@/domains";
 import { known, route, STATE } from "@/lib/guide";
-import { goal } from "@/lib/progress";
+import { setGoal } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { StateIcon, useGuide } from "./guide";
 
@@ -16,7 +16,7 @@ export function LessonList({ cards, compact }: { cards: Card[]; compact?: boolea
         const s = g.st.get(c.slug)!;
         return (
           <li key={c.slug} className="border-t">
-            <Link href={`/learn/${c.slug}`} className="group flex gap-3 py-3.5">
+            <Link href={c.href} className="group flex gap-3 py-3.5">
               <StateIcon state={s.state} className="mt-1 size-[1.1rem]" />
               <span className="min-w-0">
                 <span className="font-semibold group-hover:text-brand group-hover:underline group-hover:underline-offset-4">{c.title}</span>
@@ -39,7 +39,7 @@ export function PathProgress({ slugs, path }: { slugs: string[]; path?: string }
   const mine = path !== undefined && g.goalId === path;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <Link href={g.at(next).href} onClick={() => { if (path) goal.set(path); }} className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">{n === 0 ? "Start" : n === slugs.length ? "Look again" : "Continue"}: {g.at(next).title}</Link>
+      <Link href={g.at(next).href} onClick={() => { if (path) setGoal(g.domain.id, path); }} className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">{n === 0 ? "Start" : n === slugs.length ? "Look again" : "Continue"}: {g.at(next).title}</Link>
       <span className="text-sm text-soft">{n ? `${n} of ${slugs.length} learned` : `${slugs.length} lessons`}{mine && ". This is your goal"}</span>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Kind } from "@/curriculum/exercises";
+import type { Kind } from "@/domains/types";
 import type { Marks } from "./guide";
 import { stored } from "./store";
 

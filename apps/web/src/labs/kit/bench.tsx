@@ -6,7 +6,6 @@ import { BookmarkPlus, Code, RotateCcw, X } from "lucide-react";
 import { read } from "@/lib/challenge";
 import { dropRun, keepRun, runs, type Run } from "@/lib/runs";
 import { cn } from "@/lib/utils";
-import { hasCode } from "../code/list";
 import { LabButton, Readout } from "./controls";
 import { useLab, type Params } from "./params";
 
@@ -27,7 +26,7 @@ const textOf = (x: React.ReactNode): string => {
 export function Bench({ stage, readout, say, children, p, steps }: {
   stage: React.ReactNode; readout?: React.ComponentProps<typeof Readout>["items"]; say?: React.ReactNode; children?: React.ReactNode; p?: Params; steps?: number;
 }) {
-  const { slug, reset, code, showCode } = useLab();
+  const { spot, slug, reset, code, showCode } = useLab();
   const controls = useRef<HTMLDivElement>(null);
   const kept = runs.use()[slug] ?? [];
   // Challenges are judged by what the bench shows, so it reports every change.
@@ -48,11 +47,11 @@ export function Bench({ stage, readout, say, children, p, steps }: {
         <div className="space-y-4 border-t border-bench-line pt-4">
           <div className="flex flex-wrap gap-2">
             {readout && <LabButton onClick={keep}><BookmarkPlus /> Keep this run</LabButton>}
-            {hasCode(slug) && <LabButton onClick={() => showCode(!code)}><Code /> {code ? "Hide the code" : "Show the code"}</LabButton>}
+            {spot.code && <LabButton onClick={() => showCode(!code)}><Code /> {code ? "Hide the code" : "Show the code"}</LabButton>}
             <LabButton onClick={reset}><RotateCcw /> Reset all</LabButton>
           </div>
           {kept.length > 0 && <Compare slug={slug} kept={kept} />}
-          {code && hasCode(slug) && <LiveCode slug={slug} p={{ ...p, steps: steps ?? 0 }} idle={steps === 0} />}
+          {code && spot.code && <LiveCode spot={spot} p={{ ...p, steps: steps ?? 0 }} idle={steps === 0} />}
         </div>
       )}
     </div>

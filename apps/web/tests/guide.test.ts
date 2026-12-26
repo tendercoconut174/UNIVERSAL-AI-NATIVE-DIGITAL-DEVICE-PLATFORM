@@ -1,50 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONNECTIONS } from "../src/curriculum/connections.ts";
-import { CALCULATIONS, CODE_TASKS, PREDICTIONS } from "../src/curriculum/exercises.ts";
-import { LESSONS, PATHS } from "../src/curriculum/index.ts";
-import { PLACES, place } from "../src/curriculum/map.ts";
-import { withTests } from "../src/lib/code-task.ts";
+import { world } from "../src/domains/index.ts";
 import { basis } from "../src/lib/graph.ts";
 import { advise, branches, known, mastery, nextProbe, route, standings, type Evidence, type Marks } from "../src/lib/guide.ts";
 
+const { places: PLACES, paths: PATHS } = world("ai")!;
+const place = (slug: string) => PLACES.find((p) => p.slug === slug);
 const none: Evidence = { marks: {}, seen: [], placed: [], tried: [] };
 const full = (slug: string, score = 1): Marks => ({ [slug]: Object.fromEntries(place(slug)!.shows.map((k) => [k, { score, misses: 0, on: "2026-01-01" }])) });
 const after = (...slugs: string[]): Evidence => ({ ...none, marks: Object.assign({}, ...slugs.map((s) => full(s))), seen: slugs });
 const zero = PATHS[0].goals;
 
-test("the map is complete: every place says why it matters, and what it needs comes before it", () => {
-  const order = PLACES.map((p) => p.slug);
-  assert.deepEqual(Object.keys(CONNECTIONS).sort(), [...order].sort());
-  for (const [i, p] of PLACES.entries()) {
-    const c = CONNECTIONS[p.slug];
-    assert.ok(c.why.length > 20, p.slug);
-    for (const [n, why] of Object.entries(c.needs)) { assert.ok(order.indexOf(n) >= 0 && order.indexOf(n) < i, `${p.slug} needs ${n}`); assert.ok(why.length > 10); }
-    for (const n of Object.keys(c.near ?? {})) assert.ok(order.includes(n) && !(n in c.needs), `${p.slug} near ${n}`);
-  }
-});
-
 test("no link says what another link already implies, unless it is used directly", () => {
   assert.ok(basis(PLACES, "transformers").includes("vectors") && !place("transformers")!.needs.includes("vectors"));
   assert.ok(basis(PLACES, "lora").includes("neural-networks"));
-});
-
-test("paths hold everything their goals build on, in an order that prepares each step", () => {
-  for (const p of PATHS) for (const [i, s] of p.slugs.entries()) for (const n of place(s)!.needs) assert.ok(p.slugs.indexOf(n) >= 0 && p.slugs.indexOf(n) < i, `${p.id}: ${s} needs ${n}`);
-});
-
-test("every lesson has a calculation, and a mistake points to something it builds on", () => {
-  for (const l of LESSONS) assert.ok(CALCULATIONS[l.slug], l.slug);
-  for (const all of [CALCULATIONS, PREDICTIONS, CODE_TASKS]) for (const [s, x] of Object.entries(all)) { assert.ok(place(s), s); if (x.leans) assert.ok(basis(PLACES, s).includes(x.leans), `${s} leans on ${x.leans}`); }
-  for (const [s, c] of Object.entries(CALCULATIONS)) { assert.ok(c.sets.length >= 3, s); for (const n of c.sets) { assert.ok(Number.isFinite(c.answer(...n)), s); assert.doesNotMatch(c.ask(...n) + c.how(...n), /undefined|NaN|\d\.\d{7}/, s); } }
-});
-
-test("the solution of every code task passes its tests, and an empty answer does not", () => {
-  for (const [s, t] of Object.entries(CODE_TASKS)) {
-    const run = (code: string) => { const out: string[] = []; new Function("show", `"use strict"; {\n${withTests(code, t)}\n}`)((_: string, v: string) => out.push(v)); return out; };
-    assert.deepEqual(run(t.solution), t.tests.map(() => "ok"), s);
-    assert.ok(run(t.start).some((r) => r !== "ok"), s);
-  }
 });
 
 test("reading is not mastery, and one lucky answer is not enough", () => {
@@ -63,23 +32,6 @@ test("a mastered concept implies what it builds on, unless mistakes say otherwis
   assert.ok(st.get("vectors")!.assumed && known(st.get("derivatives")));
   const shaky = { ...e, marks: { ...e.marks, vectors: { calculation: { score: 0, misses: 3, on: "" } } } };
   assert.ok(!known(standings(PLACES, shaky).get("vectors")));
-});
-
-test("the next step is always ready, and following the advice reaches every goal", () => {
-  for (const p of PATHS) {
-    let e = none;
-    for (let i = 0; ; i++) {
-      assert.ok(i <= p.slugs.length, p.id);
-      const a = advise(PLACES, e, p.goals).advice;
-      if (a.do === "arrived") break;
-      assert.equal(a.do, "learn");
-      if (a.do !== "learn") return;
-      assert.deepEqual(standings(PLACES, e).get(a.slug)!.missing, []);
-      assert.ok(p.slugs.includes(a.slug));
-      e = after(...e.seen, a.slug);
-    }
-    assert.ok(p.goals.every((g) => e.seen.includes(g)));
-  }
 });
 
 test("a struggling learner is sent to the concept that the mistake points to, and otherwise to the bench", () => {

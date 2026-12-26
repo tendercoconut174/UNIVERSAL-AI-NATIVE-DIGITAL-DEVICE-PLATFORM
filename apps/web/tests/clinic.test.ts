@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CASES, ILLNESSES, patient, startOf } from "../src/lib/clinic.ts";
-import { LEVELS } from "../src/curriculum/index.ts";
+import { CASES, ILLNESSES, patient, startOf } from "../src/domains/ai/lib/clinic.ts";
+import { ai } from "../src/domains/ai/index.ts";
 
 /** For every case: a change that really cures it. */
 const CURES: Record<string, Record<string, number | boolean>> = {
   fitting: { more: true }, gradients: { skip: true }, imbalance: { even: true }, leakage: { drop: true }, shift: { retrain: true }, forgetting: { replay: 50 },
   saturation: { root: true }, calibration: { temp: true }, rounding: { rows: true }, hallucination: { teach: true }, hacking: { fair: true },
 };
-const known = new Set(LEVELS.flatMap((l) => l.lessons.map((x) => x.slug)));
+const known = new Set(ai.courses.flatMap((l) => l.lessons.map((x) => x.slug)));
 
 for (const c of CASES) test(`${c.id}: sick at first, healthy after the cure`, () => {
   const start = startOf(c);

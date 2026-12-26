@@ -2,8 +2,8 @@
  * The learning engine. From the knowledge map and what somebody has shown so far, it works out how well each concept is
  * understood, what is ready, what is missing, and what to do next, always with the reason. No React and no storage here.
  */
-import type { Kind } from "../curriculum/exercises.ts";
-import type { Place } from "../curriculum/map.ts";
+import type { Place } from "../domains/compile.ts";
+import type { Kind } from "../domains/types.ts";
 import { basis, leadsTo } from "./graph.ts";
 
 /** The result of the latest attempt, from 0 to 1, and the mistakes since the last clean one. */

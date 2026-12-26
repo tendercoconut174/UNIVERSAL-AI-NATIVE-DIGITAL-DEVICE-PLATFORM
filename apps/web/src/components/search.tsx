@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
-import type { Card } from "@/curriculum";
+import type { Hit } from "@/app/search.json/route";
 import { cn } from "@/lib/utils";
 
-/** Titles count most, then other names for the topic, then the summary. Every word typed has to appear. */
-export function find(cards: Card[], query: string): Card[] {
+/** Titles count most, then other names for the topic, then the summary. Every word typed has to appear. The domain somebody is in comes first. */
+export function find(all: Hit[], query: string, home?: string): Hit[] {
+  const cards = [...all.filter((c) => c.home === home), ...all.filter((c) => c.home !== home)];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return cards;
   return cards
@@ -23,35 +24,41 @@ export function find(cards: Card[], query: string): Card[] {
     .map((x) => x.c);
 }
 
-export function Search({ cards }: { cards: Card[] }) {
+export function Search({ home }: { home?: string }) {
+  const [cards, setCards] = useState<Hit[] | "none" | null>(null);
   const box = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
-  const hits = find(cards, q).slice(0, 8);
+  const hits = Array.isArray(cards) ? find(cards, q, home).slice(0, 8) : [];
+  const show = () => {
+    box.current?.showModal();
+    if (!Array.isArray(cards)) fetch("/search.json").then((r) => r.json()).then(setCards, () => setCards("none"));
+  };
+  const byKey = useEffectEvent(show);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest?.("input:not([type=range]), textarea");
       if (((e.metaKey || e.ctrlKey) && e.key === "k") || (e.key === "/" && !typing)) {
         e.preventDefault();
-        box.current?.showModal();
+        byKey();
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  const go = (c?: Card) => {
+  const go = (c?: Hit) => {
     if (!c) return;
     box.current?.close();
     setQ("");
     setAt(0);
-    router.push(c.href ?? `/learn/${c.slug}`);
+    router.push(c.href);
   };
   return (
     <>
-      <button type="button" onClick={() => box.current?.showModal()} className="flex h-10 items-center gap-2 rounded-md border bg-sheet px-3 text-sm text-soft hover:text-ink">
+      <button type="button" onClick={show} className="flex h-10 items-center gap-2 rounded-md border bg-sheet px-3 text-sm text-soft hover:text-ink">
         <SearchIcon className="size-4" /> <span className="hidden whitespace-nowrap sm:inline xl:hidden 2xl:inline">Find a topic</span><span className="sr-only sm:hidden xl:not-sr-only xl:block xl:whitespace-nowrap 2xl:hidden">Search</span>
       </button>
       <dialog
@@ -59,8 +66,8 @@ export function Search({ cards }: { cards: Card[] }) {
         className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-xl border bg-sheet p-0 text-ink shadow-2xl backdrop:bg-black/50"
       >
         <input
-          autoFocus role="combobox" aria-expanded aria-controls="hits" aria-activedescendant={hits[at] && `hit-${hits[at].slug}`} aria-label="Topic"
-          value={q} placeholder="Try “backprop”, “Q-learning” or “KV cache”"
+          autoFocus role="combobox" aria-expanded aria-controls="hits" aria-activedescendant={hits[at] && `hit-${at}`} aria-label="Topic"
+          value={q} placeholder="Type a topic"
           onChange={(e) => { setQ(e.target.value); setAt(0); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setAt(Math.min(at + 1, hits.length - 1)); }
@@ -71,12 +78,12 @@ export function Search({ cards }: { cards: Card[] }) {
         />
         <ul id="hits" role="listbox" aria-label="Topics" className="max-h-[55vh] overflow-y-auto p-2">
           {hits.map((c, i) => (
-            <li key={c.slug} id={`hit-${c.slug}`} role="option" aria-selected={i === at} onClick={() => go(c)} onPointerMove={() => setAt(i)} className={cn("cursor-pointer rounded-md px-3 py-2", i === at && "bg-wash")}>
-              <div className="font-semibold">{c.title}</div>
+            <li key={c.slug} id={`hit-${i}`} role="option" aria-selected={i === at} onClick={() => go(c)} onPointerMove={() => setAt(i)} className={cn("cursor-pointer rounded-md px-3 py-2", i === at && "bg-wash")}>
+              <div className="flex items-baseline justify-between gap-3 font-semibold">{c.title}<span className="text-xs font-normal text-soft">{c.domain}</span></div>
               <div className="text-sm text-soft">{c.summary}</div>
             </li>
           ))}
-          {!hits.length && <li className="px-3 py-4 text-soft">No topic matches “{q}”.</li>}
+          {!hits.length && <li className="px-3 py-4 text-soft">{cards === null ? "One moment…" : cards === "none" ? "The list of topics could not be loaded. Check your connection and open the search again." : `No topic matches “${q}”.`}</li>}
         </ul>
       </dialog>
     </>

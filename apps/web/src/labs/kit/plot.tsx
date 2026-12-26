@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useId, useMemo } from "react";
-import { clamp, range, type Mat } from "@/lib/ml";
+import { clamp, range, type Mat } from "@/lib/num";
 import { cn, fmt } from "@/lib/utils";
 
 /** Bench colours, for places that need a value and not a class. Orange is positive, blue is negative, everywhere. */

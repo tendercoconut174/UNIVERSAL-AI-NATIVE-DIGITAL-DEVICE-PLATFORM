@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseCsv, parts, prepare, TABLES } from "../src/lib/data.ts";
-import { asJob, asJson, asOnnx, asPython } from "../src/lib/export.ts";
-import { apply, bytes, makeModel, predictAll, report, shrink, trainMore, type Kind, type Setup } from "../src/lib/models.ts";
-import { mean } from "../src/lib/ml.ts";
+import { parseCsv, parts, prepare, TABLES } from "../src/domains/ai/lib/data.ts";
+import { asJob, asJson, asOnnx, asPython } from "../src/domains/ai/lib/export.ts";
+import { apply, bytes, makeModel, predictAll, report, shrink, trainMore, type Kind, type Setup } from "../src/domains/ai/lib/models.ts";
+import { mean } from "../src/domains/ai/lib/ml.ts";
 
 const setup = (kind: Kind): Setup => ({ kind, layers: 2, units: 16, act: "tanh", rate: 0.01, decay: 0, dropout: 0, even: false, batch: 16, trees: 20, depth: 6, k: 5, seed: 1 });
 const score = (table: string, kind: Kind, rounds: number) => {

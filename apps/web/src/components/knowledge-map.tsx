@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Flag } from "lucide-react";
-import { CONNECTIONS } from "@/curriculum/connections";
 import { basis, layout, reach } from "@/lib/graph";
 import { branches, route, STATE, type State } from "@/lib/guide";
-import { goal } from "@/lib/progress";
+import { setGoal } from "@/lib/progress";
 import { cn } from "@/lib/utils";
-import { ConnectionList, NextStep, StateIcon, useGuide } from "./guide";
+import { ConnectionList, named, NextStep, StateIcon, useGuide } from "./guide";
 
 const [W, H, GAP, TOP] = [204, 36, 62, 14];
 const LOOK: Record<State, string> = { mastered: "fill-good stroke-good", learned: "fill-good/20 stroke-good", learning: "fill-brand/15 stroke-brand", ready: "fill-sheet stroke-ink", early: "fill-page stroke-soft/60" };
@@ -36,13 +35,14 @@ export function KnowledgeMap() {
   const st = g.st.get(at)!;
   const way = route(g.places, g.st, [at]);
   const arms = branches(g.places, g.st, at);
-  const near = Object.keys(CONNECTIONS[at].near ?? {}).filter((s) => spots.has(s));
+  const near = Object.keys(me.near).filter((s) => spots.has(s));
   useEffect(() => {
     const b = box.current;
     const s = spots.get(at);
     if (b && s) b.scrollTo({ left: s.x - b.clientWidth / 2 + W / 2, top: s.y - b.clientHeight / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [at, spots]);
   const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const [x1, y1, x2, y2] = [a.x + W, a.y + H / 2, b.x, b.y + H / 2]; const m = Math.max(24, Math.min(60, Math.abs(x2 - x1) / 2)); return `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
+  const shared = [...new Set(nodes.filter((p) => p.home !== g.domain.id).map((p) => p.group.replace("Shared: ", "")))];
   const groups = [...new Set(g.places.map((p) => p.group))];
   const field = "min-h-11 w-full rounded-md border bg-sheet px-3 text-base";
   return (
@@ -50,7 +50,7 @@ export function KnowledgeMap() {
       <NextStep />
       <div className="mt-8 grid items-end gap-4 md:grid-cols-[1fr_1fr_auto]">
         <label className="block"><span className="mb-1.5 block text-sm text-soft">My goal</span>
-          <select value={g.goalId} onChange={(e) => { goal.set(e.target.value); setPicked(null); }} className={field}>
+          <select value={g.goalId} onChange={(e) => { setGoal(g.domain.id, e.target.value); setPicked(null); }} className={field}>
             <optgroup label="Paths">{g.paths.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>
             {groups.map((l) => <optgroup key={l} label={l}>{g.places.filter((p) => p.group === l).map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</optgroup>)}
           </select>
@@ -77,6 +77,7 @@ export function KnowledgeMap() {
             return (
               <g key={n.slug} data-place={n.slug} data-state={k} transform={`translate(${s.x} ${s.y})`} role="button" tabIndex={-1} aria-label={`${n.title}, ${STATE[k].toLowerCase()}`} onClick={() => setPicked(n.slug)} className={cn("cursor-pointer transition-opacity", !lit && "opacity-45 hover:opacity-100")}>
                 <rect width={W} height={H} rx={n.kind === "lesson" ? 7 : H / 2} strokeWidth={n.slug === at ? 3.5 : 1.5} strokeDasharray={k === "early" && n.slug !== at ? "4 4" : undefined} className={cn(LOOK[k], n.slug === at && "stroke-brand")} />
+                {n.home !== g.domain.id && <rect x={3} y={7} width={4} height={H - 14} rx={2} className="fill-ink" />}
                 <text x={W / 2} y={H / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight={600} className={k === "mastered" ? "fill-page" : "fill-ink"} textLength={n.title.length > 28 ? W - 14 : undefined} lengthAdjust="spacingAndGlyphs">{n.title}</text>
                 {n.slug === suggested && <circle cx={W} cy={0} r={6} className="fill-brand stroke-page" strokeWidth={2} />}
               </g>
@@ -84,11 +85,11 @@ export function KnowledgeMap() {
           })}
         </svg>
       </div>
-      <p className="mt-2 text-sm text-soft">Orange lines: what it builds on. Dashed: where it leads. Dotted: related. The orange dot marks your next step. Round boxes are labs and engineering skills.</p>
+      <p className="mt-2 text-sm text-soft">Orange lines: what it builds on. Dashed: where it leads. Dotted: related. The orange dot marks your next step. Round boxes are labs and engineering skills.{shared.length > 0 && ` A bar on the left marks lessons shared with ${named(shared)}.`}</p>
 
       <section aria-live="polite" className="mt-9">
         <h2 className="flex flex-wrap items-center gap-x-3 text-3xl font-bold tracking-tight">{me.title}<span className="inline-flex items-center gap-1.5 text-base font-semibold text-soft"><StateIcon state={st.state} />{STATE[st.state]}{me.shows.length > 0 && st.mastery > 0 && `, ${Math.round(st.mastery * 100)}% shown`}</span></h2>
-        <p className="mt-2 max-w-3xl text-lg">{CONNECTIONS[at].why}</p>
+        <p className="mt-2 max-w-3xl text-lg">{me.why}</p>
         {way.length > 1 && (
           <div className="mt-4 max-w-3xl">
             <p>{way.length - 1 === 1 ? "One concept comes first" : `${way.length - 1} concepts come first`}: {way.slice(0, -1).map((s, i) => <span key={s}>{i > 0 && ", "}<button type="button" onClick={() => setPicked(s)} className="underline underline-offset-4 hover:text-brand">{g.at(s).title}</button></span>)}.</p>
@@ -98,7 +99,7 @@ export function KnowledgeMap() {
         <div className="mt-5 flex flex-wrap gap-3">
           {way.length > 1 && <Link href={g.at(way[0]).href} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">Begin with {g.at(way[0]).title} <ArrowRight className="size-4" /></Link>}
           <Link href={me.href} className={cn("inline-flex min-h-11 items-center rounded-md px-5 font-semibold", way.length > 1 ? "border hover:bg-wash" : "bg-ink text-page hover:bg-ink/85")}>{st.state === "early" ? "Look ahead anyway" : me.kind === "lesson" ? "Open this lesson" : "Open"}</Link>
-          {g.goalId !== at && <button type="button" onClick={() => goal.set(at)} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-5 font-semibold hover:bg-wash"><Flag className="size-4" /> Make this my goal</button>}
+          {g.goalId !== at && <button type="button" onClick={() => setGoal(g.domain.id, at)} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-5 font-semibold hover:bg-wash"><Flag className="size-4" /> Make this my goal</button>}
         </div>
         <div className="mt-9"><ConnectionList slug={at} /></div>
       </section>

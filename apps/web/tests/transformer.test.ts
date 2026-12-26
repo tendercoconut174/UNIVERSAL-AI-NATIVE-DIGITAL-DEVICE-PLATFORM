@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normal, range, rng } from "../src/lib/ml.ts";
-import { STORY, words } from "../src/lib/story.ts";
-import { attend, backprop, bend, level, miss, plus, times, weigh, weights, type Tensor } from "../src/lib/tensor.ts";
-import { gptLoss, gptStep, loads, makeGpt, optimizer, Reader, runGpt, type Plan } from "../src/lib/transformer.ts";
-import { surprise } from "../src/lib/tensor.ts";
+import { normal, range, rng } from "../src/domains/ai/lib/ml.ts";
+import { STORY, words } from "../src/domains/ai/lib/story.ts";
+import { attend, backprop, bend, level, miss, plus, times, weigh, weights, type Tensor } from "../src/domains/ai/lib/tensor.ts";
+import { gptLoss, gptStep, loads, makeGpt, optimizer, Reader, runGpt, type Plan } from "../src/domains/ai/lib/transformer.ts";
+import { surprise } from "../src/domains/ai/lib/tensor.ts";
 
 /** Compares the slopes from backpropagation with slopes measured by moving one number at a time. */
 function check(ps: Tensor[], loss: () => Tensor, every: number) {

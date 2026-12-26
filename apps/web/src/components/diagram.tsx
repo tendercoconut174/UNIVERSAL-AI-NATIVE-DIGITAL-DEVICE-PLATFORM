@@ -1,5 +1,5 @@
 import { ArrowRight, CornerDownLeft } from "lucide-react";
-import type { Diagram as D, Tone } from "@/curriculum/types";
+import type { Diagram as D, Tone } from "@/domains/types";
 import { cn, fmt } from "@/lib/utils";
 import { Rich } from "./text";
 

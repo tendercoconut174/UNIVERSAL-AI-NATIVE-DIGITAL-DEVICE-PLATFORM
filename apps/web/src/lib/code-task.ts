@@ -1,4 +1,4 @@
-import type { CodeTask } from "../curriculum/exercises.ts";
+import type { CodeTask } from "../domains/types.ts";
 
 /** An argument as code. Functions are written as text such as "x => x * x". */
 export const literal = (v: unknown): string => (typeof v === "string" && v.includes("=>") ? `(${v})` : JSON.stringify(v));

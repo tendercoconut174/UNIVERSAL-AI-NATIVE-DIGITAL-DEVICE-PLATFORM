@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { backward, coderEpoch, crossEntropy, dataset, decode, deepBackward, deepForward, deepStep, dot, encode, flatten, forward, inputBlame, makeCoder, makeDeep, makeNet, mean, normal, optInit, pca, range, rng, sigmoid, store, unflatten } from "../src/lib/ml.ts";
+import { backward, coderEpoch, crossEntropy, dataset, decode, deepBackward, deepForward, deepStep, dot, encode, flatten, forward, inputBlame, makeCoder, makeDeep, makeNet, mean, normal, optInit, pca, range, rng, sigmoid, store, unflatten } from "../src/domains/ai/lib/ml.ts";
 
 const near = (a: number, b: number, tolerance = 1e-5) => assert.ok(Math.abs(a - b) < tolerance, `${a} is not ${b}`);
 

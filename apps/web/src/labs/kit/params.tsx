@@ -5,11 +5,15 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useM
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
 
-interface Shared { slug: string; params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void; reset: () => void; fresh: number; code: boolean; showCode: (on: boolean) => void }
-const Ctx = createContext<Shared>({ slug: "", params: {}, set: () => {}, run: 0, setUp: () => {}, reset: () => {}, fresh: 0, code: false, showCode: () => {} });
+/** Where a bench stands. `slug` names it in saved progress, and `trail` where the visit counts. */
+export interface Spot { slug: string; trail: string; domain: string; name: string; code: boolean }
+const NOWHERE: Spot = { slug: "", trail: "", domain: "", name: "", code: false };
+
+interface Shared { spot: Spot; slug: string; params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void; reset: () => void; fresh: number; code: boolean; showCode: (on: boolean) => void }
+const Ctx = createContext<Shared>({ spot: NOWHERE, slug: "", params: {}, set: () => {}, run: 0, setUp: () => {}, reset: () => {}, fresh: 0, code: false, showCode: () => {} });
 
 /** Holds a lab's settings, so that buttons in the lesson text can change them too. */
-export function LabProvider({ slug = "", children }: { slug?: string; children: React.ReactNode }) {
+export function LabProvider({ spot = NOWHERE, children }: { spot?: Spot; children: React.ReactNode }) {
   const [params, setParams] = useState<Params>({});
   const set = useCallback((p: Params) => setParams((old) => ({ ...old, ...p })), []);
   const [run, setRun] = useState(0);
@@ -19,7 +23,7 @@ export function LabProvider({ slug = "", children }: { slug?: string; children: 
   const [fresh, setFresh] = useState(0);
   const reset = useCallback(() => { setParams({}); setFresh((n) => n + 1); }, []);
   const [code, showCode] = useState(false);
-  return <Ctx.Provider value={useMemo(() => ({ slug, params, set, run, setUp, reset, fresh, code, showCode }), [slug, params, set, run, setUp, reset, fresh, code])}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={useMemo(() => ({ spot, slug: spot.slug, params, set, run, setUp, reset, fresh, code, showCode }), [spot, params, set, run, setUp, reset, fresh, code])}>{children}</Ctx.Provider>;
 }
 
 export const useLab = () => useContext(Ctx);

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Play, RotateCcw, TrendingDown, TrendingUp, Equal } from "lucide-react";
-import { firstNumber } from "@/curriculum/challenges";
-import { CALCULATIONS, CODE_TASKS, PREDICTIONS, type Kind } from "@/curriculum/exercises";
+import type { Calculation as Sum, CodeTask, Kind, Prediction } from "@/domains/types";
 import { runCode } from "@/labs/kit/run-code";
 import { useLab } from "@/labs/kit/params";
 import { lastReading, listen } from "@/lib/challenge";
@@ -11,6 +10,7 @@ import { literal, withTests } from "@/lib/code-task";
 import { KIND, scoreAfter } from "@/lib/guide";
 import { marks, setMark, setMiss } from "@/lib/marks";
 import { setPlaced, setSeen, usePlaced } from "@/lib/progress";
+import { firstNumber } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 import { StateIcon, useGuide } from "./guide";
 
@@ -27,8 +27,7 @@ export function typed(text: string): number {
 export const near = (got: number, want: number) => Math.abs(got - want) <= Math.max(0.02 * Math.abs(want), 1e-9);
 
 /** One set of numbers. `onEnd` hears how many mistakes it took. */
-export function Calculation({ slug, set, onMiss, onEnd, once }: { slug: string; set: number; onMiss?: () => void; onEnd: (misses: number) => void; /** One attempt only, as in the starting check. */ once?: boolean }) {
-  const c = CALCULATIONS[slug];
+export function Calculation({ task: c, set, onMiss, onEnd, once }: { task: Sum; set: number; onMiss?: () => void; onEnd: (misses: number) => void; /** One attempt only, as in the starting check. */ once?: boolean }) {
   const n = c.sets[set % c.sets.length];
   const [text, setText] = useState("");
   const [misses, setMisses] = useState(0);
@@ -60,13 +59,14 @@ export function Calculation({ slug, set, onMiss, onEnd, once }: { slug: string; 
   );
 }
 
-function CalculationTask({ slug }: { slug: string }) {
+function CalculationTask({ slug, task }: { slug: string; task: Sum }) {
+  const { trail } = useLab().spot;
   const [set, setSet] = useState(0);
   const [over, setOver] = useState(false);
   const [missed, setMissed] = useState(0);
   return (
     <Box kind="calculation" title="Work it out">
-      <Calculation key={set} slug={slug} set={set} onMiss={() => { setSeen(slug); setMiss(slug, "calculation"); setMissed(missed + 1); }} onEnd={(m) => { setSeen(slug); setMark(slug, "calculation", scoreAfter(m), m); setOver(true); }} />
+      <Calculation key={set} task={task} set={set} onMiss={() => { setSeen(trail); setMiss(slug, "calculation"); setMissed(missed + 1); }} onEnd={(m) => { setSeen(trail); setMark(slug, "calculation", scoreAfter(m), m); setOver(true); }} />
       {(over || missed >= 3) && <button type="button" onClick={() => { setSet(set + 1); setOver(false); setMissed(0); }} className={cn(button, "mt-3 border text-sm hover:bg-wash")}><RotateCcw className="size-4" /> Another one, with new numbers</button>}
     </Box>
   );
@@ -77,9 +77,8 @@ type Way = (typeof WAYS)[number][0];
 const wayOf = (a: string, b: string): Way => { const [x, y] = [firstNumber(a), firstNumber(b)]; return Math.abs(x - y) <= 0.02 * Math.max(Math.abs(x), Math.abs(y)) ? "same" : y > x ? "up" : "down"; };
 
 /** Say first what will happen, then let the bench decide. */
-function PredictionTask({ slug }: { slug: string }) {
-  const x = PREDICTIONS[slug];
-  const { setUp, reset } = useLab();
+function PredictionTask({ slug, task: x }: { slug: string; task: Prediction }) {
+  const { setUp, reset, spot: { trail } } = useLab();
   const reading = useSyncExternalStore(listen, lastReading, () => null);
   const [phase, setPhase] = useState<"idle" | "set" | "moved" | "over">("idle");
   const [pick, setPick] = useState<Way | null>(null);
@@ -100,7 +99,7 @@ function PredictionTask({ slug }: { slug: string }) {
     }, 700);
     return () => clearTimeout(t);
   }, [settled, before, pick, slug]);
-  const begin = () => { reset(); setUp(x.start); setPick(null); setPhase("set"); setSeen(slug); };
+  const begin = () => { reset(); setUp(x.start); setPick(null); setPhase("set"); setSeen(trail); };
   const really = wayOf(before, after);
   return (
     <Box kind="prediction" title="Predict, then see">
@@ -121,8 +120,8 @@ function PredictionTask({ slug }: { slug: string }) {
 }
 
 /** A small function to write. The tests really run it, in a worker. */
-function CodeExercise({ slug }: { slug: string }) {
-  const x = CODE_TASKS[slug];
+function CodeExercise({ slug, task: x }: { slug: string; task: CodeTask }) {
+  const { trail } = useLab().spot;
   const [mine, setMine] = useState(x.start);
   const [rows, setRows] = useState<string[] | null>(null);
   const [error, setError] = useState("");
@@ -135,7 +134,7 @@ function CodeExercise({ slug }: { slug: string }) {
   const run = () => {
     stop.current?.();
     setBusy(true);
-    setSeen(slug);
+    setSeen(trail);
     stop.current = runCode(withTests(mine, x), 5, (r) => {
       setBusy(false);
       const got = x.tests.map((_, i) => r.rows.find((q) => q.label === String(i))?.value ?? "no result");
@@ -163,12 +162,12 @@ function CodeExercise({ slug }: { slug: string }) {
   );
 }
 
-export function Exercises({ slug }: { slug: string }) {
+export function Exercises({ slug, calculation, prediction, code }: { slug: string; calculation?: Sum; prediction?: Prediction; code?: CodeTask }) {
   return (
     <div className="space-y-10">
-      {CALCULATIONS[slug] && <CalculationTask slug={slug} />}
-      {PREDICTIONS[slug] && <PredictionTask slug={slug} />}
-      {CODE_TASKS[slug] && <CodeExercise slug={slug} />}
+      {calculation && <CalculationTask slug={slug} task={calculation} />}
+      {prediction && <PredictionTask slug={slug} task={prediction} />}
+      {code && <CodeExercise slug={slug} task={code} />}
     </div>
   );
 }
