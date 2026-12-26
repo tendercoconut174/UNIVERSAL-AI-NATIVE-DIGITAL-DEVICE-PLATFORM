@@ -13,7 +13,7 @@ export function Bayes() {
   const kind = (i: number) => (i < found ? 0 : i < sick ? 1 : i < sick + fooled ? 2 : 3);
   const look = [{ fill: C.pos, ring: C.goal }, { fill: C.pos, ring: "none" }, { fill: C.neg, ring: C.goal }, { fill: C.line, ring: "none" }];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <svg viewBox="0 0 560 312" role="img" aria-label={`Of 1000 people, ${sick} are ill. The test flags ${found} of them and ${fooled} healthy people.`} className="w-full rounded-lg bg-bench-deep">
           {range(1000).map((i) => { const k = look[kind(i)]; return <circle key={i} cx={13 + (i % 50) * 10.9} cy={13 + Math.floor(i / 50) * 15} r={3.6} fill={k.fill} stroke={k.ring} strokeWidth={1.8} />; })}
@@ -51,7 +51,7 @@ export function Distributions() {
   const bell = (x: number) => Math.exp(-((x - src.mu) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
   const top = Math.max(0.5, bell(src.mu), ...(s.all.length > 60 ? dens : [])) * 1.12;
   return (
-    <Bench
+    <Bench p={p} steps={s.all.length}
       stage={
         <Plot x={[-0.2, 9.2]} y={[0, top]} label="Histogram of what was drawn" xLabel={p.n > 1 ? `average of ${p.n} draws` : "value drawn"} yLabel="how often">
           {bins.map((b, i) => <Bar key={i} x={b} width={w} y={dens[i]} color={C.pos} />)}

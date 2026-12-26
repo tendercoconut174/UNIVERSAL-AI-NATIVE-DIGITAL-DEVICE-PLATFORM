@@ -55,7 +55,7 @@ export function Convolution() {
   const win = { left: `${(j * p.stride / N) * 100}%`, top: `${(i * p.stride / N) * 100}%`, width: `${300 / N}%`, height: `${300 / N}%` };
   const patch = range(3).map((a) => range(3).map((b) => img[i * p.stride + a][j * p.stride + b]));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="grid grid-cols-3 gap-3 text-xs text-bench-soft">
@@ -108,7 +108,7 @@ export function Recurrent() {
   const X = (t: number) => 26 + t * 39.2;
   const last = h[T];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <svg viewBox="0 0 560 178" role="group" aria-label="One small network repeated over fourteen moments" className="w-full rounded-lg bg-bench-deep select-none">
@@ -157,7 +157,7 @@ export function Gates() {
   const rows = ["value", "remember!", ...(p.kind === "gru" ? ["update gate"] : ["input gate", "forget gate"]), "gated memory", "plain RNN"];
   const M = [VALUES, flag, inp, ...(p.kind === "gru" ? [] : [fgt]), cell, rnn];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Cells label="Gates and memory over fourteen moments. Tap the second row to say which values matter" m={M} max={1} rows={rows} cols={range(T).map((t) => String(t + 1))} size={33} digits={1} onCell={(i, t) => i === 1 && set({ flags: p.flags ^ (1 << t) })} mark={(i, t) => i === 1 && t === lastFlag} />
@@ -220,7 +220,7 @@ export function Embeddings() {
     </select>
   );
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-spanX, spanX]} y={[-spanY, spanY]} axes={false} h={380} label="Words placed by the company they keep"><Words pts={pts} on={on} near={new Set(near.map((x) => x.word))} onPick={(word) => set({ word })} /></Plot>
@@ -254,7 +254,7 @@ export function SoftLookup() {
   const out = FEATS.map((_, f) => keys.reduce((s, k, i) => s + k[f] * weight[i], 0));
   const top = weight.indexOf(Math.max(...weight));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="rounded-lg bg-bench-deep p-4">

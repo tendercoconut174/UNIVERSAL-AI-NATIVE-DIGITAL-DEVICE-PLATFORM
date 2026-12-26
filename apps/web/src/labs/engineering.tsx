@@ -54,7 +54,7 @@ export function GpuTime() {
   const roof = (x: number) => Math.log10(Math.min(chip.ops, 10 ** x * chip.band));
   const go = () => { setTimed("running"); setTimeout(() => setTimed(race()), 30); };
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-1.5, 4]} y={[9, 15]} h={300} axes={false} label="Speed that can be reached against operations per byte, both on log scales">
@@ -119,7 +119,7 @@ export function Distributed() {
   const workers = range(n).map((i) => slopeGrad(ROWS.filter((_, j) => j % n === i)));
   const top = Math.max(...workers.map(Math.abs));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[0, 6]} y={[-6, 6.2]} h={290} axes={false} label="Speed-up against number of GPUs, both on log scales">
@@ -168,7 +168,7 @@ export function Lora() {
   const plans = [["Full fine-tuning", b.n * 16, C.pos], ["LoRA", b.n * 2 + adapter * 16, C.neg], ["QLoRA, base in 4 bits", b.n * 0.5 + adapter * 16, C.goal]] as const;
   const show = (m: Mat, label: string) => <Cells m={m} max={3} size={14} show={false} label={label} />;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="grid grid-cols-3 gap-3 rounded-lg bg-bench-deep p-3 text-sm sm:gap-5 sm:p-4">
@@ -232,7 +232,7 @@ export function Pruning() {
   const left = net.W.flat(2).filter(Boolean).length;
   const acc = accuracy(net);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <NetGraph net={net} h={270} />
@@ -281,7 +281,7 @@ export function Inference() {
   const best = Math.max(...range(9).map((i) => 2 ** i / at(2 ** i).time));
   const work = sum(range(p.at).map((i) => (p.cache && i ? 1 : PROMPT_LEN + i)));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="rounded-lg bg-bench-deep p-4">
@@ -346,7 +346,7 @@ export function EdgeAi() {
   const chosen = SIZES[p.model];
   const fits = need(chosen) <= d.ram;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <ul className="space-y-1.5 rounded-lg bg-bench-deep p-4">
@@ -408,7 +408,7 @@ export function Deployment() {
   const end = run[COUNT - 1].t;
   const bins = range(28).map((i) => all.filter((v) => Math.min(27, Math.floor((v / top) * 28)) === i).length / COUNT);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[0, end]} y={[0, top]} h={240} label="Waiting plus working time of each request" xLabel="time, seconds" yLabel="seconds until the answer">

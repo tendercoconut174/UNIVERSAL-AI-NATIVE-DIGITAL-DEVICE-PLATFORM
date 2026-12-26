@@ -5,17 +5,21 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useM
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
 
-interface Shared { params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void }
-const Ctx = createContext<Shared>({ params: {}, set: () => {}, run: 0, setUp: () => {} });
+interface Shared { slug: string; params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void; reset: () => void; fresh: number; code: boolean; showCode: (on: boolean) => void }
+const Ctx = createContext<Shared>({ slug: "", params: {}, set: () => {}, run: 0, setUp: () => {}, reset: () => {}, fresh: 0, code: false, showCode: () => {} });
 
 /** Holds a lab's settings, so that buttons in the lesson text can change them too. */
-export function LabProvider({ children }: { children: React.ReactNode }) {
+export function LabProvider({ slug = "", children }: { slug?: string; children: React.ReactNode }) {
   const [params, setParams] = useState<Params>({});
   const set = useCallback((p: Params) => setParams((old) => ({ ...old, ...p })), []);
   const [run, setRun] = useState(0);
   /** Apply an experiment: change settings and start any simulation from the beginning. */
   const setUp = useCallback((p: Params) => { set(p); setRun((n) => n + 1); }, [set]);
-  return <Ctx.Provider value={useMemo(() => ({ params, set, run, setUp }), [params, set, run, setUp])}>{children}</Ctx.Provider>;
+  /** Put everything back as it was when the lesson opened. `fresh` is the lab's React key, so drawings and votes go too. */
+  const [fresh, setFresh] = useState(0);
+  const reset = useCallback(() => { setParams({}); setFresh((n) => n + 1); }, []);
+  const [code, showCode] = useState(false);
+  return <Ctx.Provider value={useMemo(() => ({ slug, params, set, run, setUp, reset, fresh, code, showCode }), [slug, params, set, run, setUp, reset, fresh, code])}>{children}</Ctx.Provider>;
 }
 
 export const useLab = () => useContext(Ctx);

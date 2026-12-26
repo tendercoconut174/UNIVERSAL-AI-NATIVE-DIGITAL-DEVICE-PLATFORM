@@ -45,7 +45,7 @@ export function MaskedWords() {
   const hide = Math.min(p.hide, s.length - 1);
   const odds = now.ask(s, hide);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="rounded-lg bg-bench-deep p-4">
@@ -114,7 +114,7 @@ export function Contrastive() {
   const turn = 0.5;
   const seen = z.map((v, i) => ({ i, x: v[0] * Math.cos(turn) + v[2] * Math.sin(turn), y: v[1], d: -v[0] * Math.sin(turn) + v[2] * Math.cos(turn) })).sort((a, b) => a.d - b.d);
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <div className="grid items-start gap-4 sm:grid-cols-[1.1fr_1fr]">
           <Plot x={[-1.2, 1.2]} y={[-1.2, 1.2]} w={360} h={360} axes={false} label="Twenty pictures as points on a ball">
@@ -162,7 +162,7 @@ export function Synthetic() {
   const top = Math.max(0.24, ...s.q) * 1.08;
   const alive = s.kinds[s.kinds.length - 1];
   return (
-    <Bench
+    <Bench p={p} steps={s.gen}
       stage={
         <>
           <Plot x={[-0.7, KINDS - 0.3]} y={[0, top]} h={270} axes={false} label="Share of each kind, now and in reality">
@@ -227,7 +227,7 @@ export function Rlhf() {
   const [a, b] = pairFor(mine.length);
   const top = Math.max(2, ...w.map(Math.abs));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <p className="rounded-lg bg-bench-raise p-3 text-sm">Someone asks: <b>“How long do I hard-boil an egg?”</b></p>
@@ -287,7 +287,7 @@ export function Evaluation() {
   const rec = tp / Math.max(1, tp + fn);
   const pr = tp + fp ? tp / (tp + fp) : 1;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-4.5, 4.5]} y={[0, 0.46]} h={230} axes={false} label="Scores of healthy and ill people with a movable cut-off">
@@ -360,7 +360,7 @@ export function Agents() {
   useTicker(p.playing && p.at < PLAN.length, () => set({ at: p.at + 1 }), 1.5);
   const end = p.at >= PLAN.length;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <p className="rounded-lg bg-bench-raise p-3 text-sm">Task: <b>“What do 3 kg of mangoes and 5 kg of rice cost today, with 10% off?”</b></p>

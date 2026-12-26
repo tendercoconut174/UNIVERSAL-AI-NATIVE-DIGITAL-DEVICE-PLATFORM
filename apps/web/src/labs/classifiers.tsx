@@ -18,7 +18,7 @@ export function NearestNeighbours() {
   const q = knn(pts, p.qx, p.qy, p.k);
   const near = new Set(q.near);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot {...BOX} axes={false} label="Points, coloured regions, and one new point to classify">
           <Field f={(x, y) => 2 * map(x, y) - 1} n={48} />
@@ -65,7 +65,7 @@ export function DecisionTree() {
   const t = useMemo(() => growTree(pts, p.depth, p.leaf), [pts, p.depth, p.leaf]);
   const [a, b] = [score(pts, (x, y) => askTree(t, x, y)), score(test, (x, y) => askTree(t, x, y))];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot {...BOX} axes={false} h={320} label="The plane cut into boxes by the tree's questions">
@@ -98,7 +98,7 @@ export function RandomForest() {
   const some = wood.slice(0, p.trees);
   const f = (x: number, y: number) => 2 * mean(some.map((t) => askTree(t, x, y))) - 1;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="grid gap-3 sm:grid-cols-[1.9fr_1fr]">
@@ -129,8 +129,8 @@ function Street({ w, b }: { w: number[]; b: number }) {
   return <><Curve pts={line(1)} color={C.pos} dash="6 5" /><Curve pts={line(-1)} color={C.neg} dash="6 5" /><Curve pts={line(0)} color={C.goal} width={3.5} /></>;
 }
 export function SupportVectors() {
-  const [p, set] = useParams({ log: 1, shape: "blobs" as string, squared: false, x: -0.75, y: 0.3 });
-  const raw = useMemo(() => [...(p.shape === "blobs" ? dataset("blobs", 40, 0.03, 4) : dataset("circle", 70, 0.03, 4)), { x: p.x, y: p.y, c: 0 }], [p.shape, p.x, p.y]);
+  const [p, set] = useParams({ log: 1, shape: "blobs" as string, noise: 0.03, squared: false, x: -0.75, y: 0.3 });
+  const raw = useMemo(() => [...(p.shape === "blobs" ? dataset("blobs", 40, p.noise, 4) : dataset("circle", 70, p.noise, 4)), { x: p.x, y: p.y, c: 0 }], [p.shape, p.noise, p.x, p.y]);
   const seen = useMemo(() => (p.squared ? raw.map((q) => ({ x: 2 * q.x * q.x - 1, y: 2 * q.y * q.y - 1, c: q.c })) : raw), [raw, p.squared]);
   const m = useMemo(() => linearSvm(seen, 10 ** p.log, 2500), [seen, p.log]);
   const f = (x: number, y: number) => m.w[0] * x + m.w[1] * y + m.b;
@@ -138,7 +138,7 @@ export function SupportVectors() {
   const hold = seen.map((q) => (q.c ? 1 : -1) * f(q.x, q.y) < 1.04);
   const right = mean(raw.map((q) => +(back(q.x, q.y) > 0 === !!q.c)));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className={p.squared ? "grid gap-3 sm:grid-cols-2" : ""}>
           <Plot {...BOX} axes={false} w={p.squared ? 420 : 560} h={p.squared ? 400 : 370} label="Two classes, the dividing line and the empty street around it">
@@ -154,6 +154,7 @@ export function SupportVectors() {
       say={p.shape === "circle" && !p.squared ? "No straight line can cut a ring from its middle. Try squaring both coordinates first." : p.squared ? "Right: after squaring, a straight line does the job. Left: the same line, seen in the original picture, is a closed curve." : "The lime line runs down the middle of the widest street. Only the ringed points matter. You could delete all the others and nothing would move."}
     >
       <Slider label="How strictly mistakes are punished, C" min={-2} max={3} step={0.25} value={p.log} onChange={(log) => set({ log })} show={(v) => (10 ** v).toPrecision(2)} />
+      <Slider label="Noise" min={0} max={0.25} value={p.noise} onChange={(noise) => set({ noise })} />
       <Toggle label="Square both coordinates first" on={p.squared} onChange={(squared) => set({ squared })} />
       <Wide><Choice label="Data" value={p.shape} options={[["blobs", "Two crowds"], ["circle", "Ring"]]} onChange={(shape) => set({ shape })} /></Wide>
     </Bench>

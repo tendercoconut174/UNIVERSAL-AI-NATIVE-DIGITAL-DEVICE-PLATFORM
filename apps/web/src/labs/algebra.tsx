@@ -12,7 +12,7 @@ export function Vectors() {
   const shadow: [number, number] = [k * p.ax, k * p.ay];
   const angle = (Math.acos(Math.max(-1, Math.min(1, d / (norm(a) * norm(b) || 1)))) * 180) / Math.PI;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot x={[-5, 5]} y={[-4, 5]} label="Two arrows on a grid">
           {p.show === "sum" && <><Seg a={[p.ax, p.ay]} b={[p.ax + p.bx, p.ay + p.by]} color={C.neg} dash="5 5" /><Seg a={[p.bx, p.by]} b={[p.ax + p.bx, p.ay + p.by]} color={C.pos} dash="5 5" /><Seg a={[0, 0]} b={[p.ax + p.bx, p.ay + p.by]} color={C.goal} width={3.5} arrow /><Note x={p.ax + p.bx} y={p.ay + p.by} dx={8} color={C.goal}>a + b</Note></>}
@@ -46,7 +46,7 @@ export function Matrices() {
   const det = T[0][0] * T[1][1] - T[0][1] * T[1][0];
   const lines = range(9).map((i) => i - 4);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot x={[-5, 5]} y={[-3.6, 3.6]} label="A grid bent by a matrix">
           {lines.map((i) => <g key={i}><Curve pts={[go(i, -4), go(i, 4)]} color={C.neg} width={1} opacity={0.5} /><Curve pts={[go(-4, i), go(4, i)]} color={C.pos} width={1} opacity={0.5} /></g>)}
@@ -85,7 +85,7 @@ export function Derivatives() {
   const slope = (f(p.x + p.h) - y) / p.h;
   const exact = (f(p.x + 1e-4) - f(p.x - 1e-4)) / 2e-4;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot x={[-3.5, 3.5]} y={[-2, 5]} label="A curve with a straight line through two of its points">
           <Curve f={(x) => y + slope * (x - p.x)} color={C.goal} width={2} />
@@ -121,7 +121,7 @@ export function Gradients() {
   const g = Math.hypot(gx, gy);
   const s = g > 1.6 ? 1.6 / g : 1;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-3 sm:grid-cols-[1.7fr_1fr]">
           <Plot x={[-3, 3]} y={[-3, 3]} w={420} h={400} xLabel="w₁" yLabel="w₂" label="Height map seen from above, with the gradient at a point">
@@ -166,7 +166,7 @@ export function ChainRule() {
     </g>
   );
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <svg viewBox="0 0 560 200" role="img" aria-label={`x is ${fmt(p.x)}, u is ${fmt(u)}, y is ${fmt(y)}`} className="w-full rounded-lg bg-bench-deep">
           {[[140, "× " + fmt(rates[0])], [340, "× " + fmt(rates[1])]].map(([x, t], i) => (
@@ -204,7 +204,7 @@ export function Optimization() {
   useTicker(p.playing && s.still < 12, move, 12);
   const settled = s.still > 3;
   return (
-    <Bench
+    <Bench p={p} steps={s.path.length < 60 ? s.path.length - 1 : 60}
       stage={
         <Plot x={[-4.5, 4.5]} y={[-0.4, 5]} label="A ball rolling on a curve towards lower ground" xLabel="the number we may change" yLabel="cost">
           <Curve f={f} width={3} />

@@ -13,14 +13,14 @@ const asXY = (pts: { x: number; y: number; c: number }[]) => pts.map((q) => ({ x
 
 /* ------------------------------------------------------------ distillation */
 const LOTS = asXY(dataset("moons", 160, 0.12, 21));
-const FEW = dataset("moons", 10, 0.12, 6);
 const POOL = dataset("moons", 120, 0.2, 50).map((q) => [q.x, q.y]);
 const TEST = dataset("moons", 400, 0.12, 78);
 const score = (f: (x: Vec) => number) => mean(TEST.map((q) => +(f([q.x, q.y]) >= 0.5 === !!q.c)));
 const fresh = (sizes: number[], seed: number) => { const net = makeNet(sizes, "tanh", seed); return { net, o: optInit(flatten(net).length) }; };
 export function Distillation() {
-  const [p, set] = useParams({ temp: 2, playing: false });
-  const [s, step, restart] = useSim(String(p.temp), () => ({ t: 0, r: rng(4), teacher: fresh([2, 20, 20, 1], 3), alone: fresh([2, 6, 1], 5), taught: fresh([2, 6, 1], 5) }));
+  const [p, set] = useParams({ temp: 2, few: 10, playing: false });
+  const few = useMemo(() => dataset("moons", p.few, 0.12, 6), [p.few]);
+  const [s, step, restart] = useSim(`${p.temp}|${p.few}`, () => ({ t: 0, r: rng(4), teacher: fresh([2, 20, 20, 1], 3), alone: fresh([2, 6, 1], 5), taught: fresh([2, 6, 1], 5) }));
   const logit = (net: Net, x: Vec) => { const q = clamp(predict(net, x), 1e-6, 1 - 1e-6); return Math.log(q / (1 - q)); };
   const go = () => step((o) => {
     const early = o.t < 60;
@@ -28,34 +28,36 @@ export function Distillation() {
     const run = (k: { net: Net; o: ReturnType<typeof optInit> }, data: { x: Vec; y: number }[], n: number) => { const net = copyNet(k.net); for (let i = 0; i < n; i++) trainEpoch(net, k.o, data, { opt: "adam", lr: 0.02 }, o.r); return { net, o: k.o }; };
     if (early) next.teacher = run(o.teacher, LOTS, 1);
     else {
-      next.alone = run(o.alone, asXY(FEW), 4);
+      next.alone = run(o.alone, asXY(few), 4);
       next.taught = run(o.taught, POOL.map((x) => ({ x, y: sigmoid(logit(o.teacher.net, x) / p.temp) })), 1);
     }
     return next;
   });
   const done = s.t >= 260;
   useTicker(p.playing && !done, go, 20);
-  const maps = [["Teacher", s.teacher.net, "520 parameters, learned from 160 labelled points"], ["Student on its own", s.alone.net, "25 parameters, learned from 10 labelled points"], ["Student taught by the teacher", s.taught.net, "25 parameters, copied the teacher's opinion on 120 points without labels"]] as const;
+  const maps = [["Teacher", s.teacher.net, "520 parameters, learned from 160 labelled points"], ["Student on its own", s.alone.net, `25 parameters, learned from ${p.few} labelled points`], ["Student taught by the teacher", s.taught.net, "25 parameters, copied the teacher's opinion on 120 points without labels"]] as const;
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {maps.map(([name, net, note], k) => (
             <figure key={name} className={cn("grid grid-cols-2 gap-3 transition-opacity sm:block", k && s.t < 60 && "opacity-30")}>
               <Plot {...BOX} axes={false} w={260} h={250} label={`Decision map: ${name}`}>
                 <Field f={(x, y) => 2 * predict(net, [x, y]) - 1} n={40} />
-                {k === 1 && <Points pts={FEW} r={7} />}
+                {k === 1 && <Points pts={few} r={7} />}
                 {k === 2 && POOL.map((q, i) => <Dot key={i} x={q[0]} y={q[1]} r={2.5} color={C.ink} opacity={0.6} />)}
               </Plot>
-              <figcaption className="mt-1.5 text-sm"><b className={k === 2 ? "text-goal" : ""}>{name}</b><span className="mt-0.5 block text-xs text-bench-soft">{note}</span><span className="mt-1 block text-lg font-semibold">{pct(score((x) => predict(net, x)))}</span></figcaption>
+              <figcaption className="mt-1.5 text-sm"><b className={k === 2 ? "text-goal" : ""}>{name}</b><span className="mt-0.5 block text-xs text-bench-soft">{note}</span></figcaption>
             </figure>
           ))}
         </div>
       }
-      say={s.t < 60 ? "First the teacher learns. Then two identical small students start: one gets ten labels, the other asks the teacher." : "The taught student never sees a true label. It copies how sure the teacher is at each point, and that says far more than yes or no."}
+      readout={maps.map(([label, net], k) => ({ label, value: pct(score((x) => predict(net, x))), tone: k === 2 ? ("goal" as const) : ("ink" as const) }))}
+      say={s.t < 60 ? "First the teacher learns. Then two identical small students start: one gets a few labels, the other asks the teacher." : "The taught student never sees a true label. It copies how sure the teacher is at each point, and that says far more than yes or no."}
     >
       <Wide><Transport play="Train" playing={p.playing && !done} onPlay={(playing) => set({ playing })} onStep={go} onReset={() => { restart(); set({ playing: false }); }} disabled={done} /></Wide>
       <Wide><Slider label="Temperature: how much the teacher softens its answers" min={0.2} max={10} step={0.2} value={p.temp} onChange={(temp) => set({ temp })} /></Wide>
+      <Wide><Slider label="Labels for the student on its own" min={4} max={100} step={2} value={p.few} onChange={(few) => set({ few })} /></Wide>
     </Bench>
   );
 }
@@ -78,7 +80,7 @@ export function Quantization() {
   const lim = p.outlier ? 15 : Math.max(...w.map(Math.abs)) * 1.08;
   const params = 7e9;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-lim, lim]} y={[0, 1]} h={150} axes={false} label="Every weight before and after rounding">
@@ -127,7 +129,7 @@ export function Retrieval() {
   const used = ranked.slice(0, p.k).filter((r) => r.s > 0.05);
   const best = used.flatMap((r) => r.d[1].split(/(?<=\.) /).map((t) => ({ t, from: r.d[0], s: cosine(qv, vector(t)) }))).sort((a, b) => b.s - a.s)[0];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <label className="block text-sm text-bench-soft">Ask the shoe shop something
@@ -181,7 +183,7 @@ export function Experts() {
   const now = chosen(p.x);
   const err = Math.sqrt(mean(xs.map((x) => (chosen(x).out - BUMPY(x)) ** 2)));
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <>
           <Plot x={[-1, 1]} y={[-1.1, 1.2]} h={300} label="A curve learned by several small experts">
@@ -219,7 +221,7 @@ export function VisionTransformer() {
   const top = Math.max(...w);
   const tokens = g * g;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
           <div>
@@ -293,7 +295,7 @@ export function Multimodal() {
     if (p.pic !== 9) set({ pic: 9 });
   };
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-5 sm:grid-cols-[1fr_1.4fr]">
           <div><div className="cursor-crosshair touch-none" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); paint(e); }} onPointerMove={(e) => e.buttons > 0 && paint(e)}><Pixels m={img} label="The picture. You can draw on it." /></div><p className="mt-1.5 text-xs text-bench-soft">Draw here. It starts a new picture.</p></div>
@@ -350,7 +352,7 @@ export function Jepa() {
   const lim = Math.max(0.5, ...m.L.slice(0, 80).flat().map(Math.abs)) * 1.25;
   const waste = sum(m.pixelMiss.filter((_, i) => i % 2)) / Math.max(1e-9, sum(m.pixelMiss));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="grid gap-4 sm:grid-cols-2">
