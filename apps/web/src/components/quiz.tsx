@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, X } from "lucide-react";
-import { setDone, useDone } from "@/lib/progress";
+import { Check, RotateCcw, X } from "lucide-react";
+import { setCheck, setDone, setSeen, useDone } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 /** Questions arrive with their text already typeset. */
@@ -13,8 +13,14 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
   function choose(i: number, k: number) {
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
     setPicked(next);
-    if (questions.every((x, j) => next[j]?.includes(x.answer))) setDone(slug, true);
+    setSeen(slug);
+    if (questions.every((x, j) => next[j]?.includes(x.answer))) {
+      setDone(slug, true);
+      setCheck(slug, questions.filter((x, j) => next[j][0] === x.answer).length, questions.length);
+    }
   }
+  const all = questions.every((x, j) => picked[j]?.includes(x.answer));
+  const first = questions.filter((x, j) => picked[j]?.[0] === x.answer).length;
   return (
     <div className="space-y-8">
       {questions.map((x, i) => {
@@ -45,6 +51,12 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
           </fieldset>
         );
       })}
+      {all && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p className="font-semibold">{first === questions.length ? "All right at the first try." : `${first} of ${questions.length} right at the first try.`}</p>
+          {first < questions.length && <button type="button" onClick={() => setPicked({})} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
+        </div>
+      )}
       <button type="button" aria-pressed={done} onClick={() => setDone(slug, !done)} className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold", done ? "border-good text-good" : "hover:bg-wash")}>
         {done && <Check className="size-4" />} {done ? "Lesson done" : "Mark this lesson as done"}
       </button>

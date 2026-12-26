@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { clamp, cosine, dot, mean, norm, normal, pick, range, rng, sigmoid, softmax, sum, type Vec } from "@/lib/ml";
 import { cn, fmt } from "@/lib/utils";
 import { corpus, embed } from "@/lib/words";
-import { Bar, Bench, C, Choice, Curve, Dot, Handle, HUES, LabButton, Note, Odds, Plot, Readout, Seg, Slider, Toggle, Transport, Trend, Wide, useParams, useSim, useTicker } from "./kit";
+import { Bar, Bench, C, Choice, Curve, Dot, Handle, HUES, LabButton, Note, Odds, Plot, Seg, Slider, Toggle, Transport, Trend, Wide, useParams, useSim, useTicker } from "./kit";
 
 const pct = (v: number) => `${fmt(v * 100, 0)}%`;
 
@@ -436,10 +436,10 @@ export function Agents() {
             <Note x={0.76} y={0.76} dx={-8} anchor="end" color={C.soft} size={12}>1 step</Note><Note x={0.8} y={0.8 ** 6} dx={10} dy={10} color={C.soft} size={12}>6 steps</Note><Note x={0.93} y={0.93 ** 20} dx={8} dy={10} color={C.neg} size={12}>20 steps</Note>
             <Dot x={p.good} y={many.right} r={8} color={C.goal} />
           </Plot>
-          <Readout items={[{ label: "Right, over 2,000 runs", value: pct(many.right), tone: "goal" }, { label: "Calls per run", value: fmt(many.calls, 1), tone: "neg" }, { label: "Stopped by the budget", value: pct(many.out) }]} />
           </>}
         </>
       }
+      readout={p.tools ? [{ label: "Right, over 2,000 runs", value: pct(many.right), tone: "goal" }, { label: "Calls per run", value: fmt(many.calls, 1), tone: "neg" }, { label: "Stopped by the budget", value: pct(many.out) }] : undefined}
       say={!p.tools ? "Tools turn a talker into a doer. Switch them back on." : p.check ? "Now every step must give the same result twice before it counts. It costs more than double and catches nearly every slip." : "The green dot is the measured success of whole runs. One slip anywhere spoils everything that follows."}
     >
       <Wide><div className="flex flex-wrap gap-2"><Transport play="Watch a run" playing={p.playing && !end} onPlay={(playing) => set({ playing, at: end ? 0 : p.at })} onStep={() => set({ at: end ? 1 : p.at + 1 })} /><LabButton onClick={() => set({ seed: p.seed + 1 })}>Another run</LabButton></div></Wide>

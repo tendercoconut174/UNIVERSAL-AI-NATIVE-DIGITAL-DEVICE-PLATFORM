@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Challenges } from "@/components/challenge";
 import { CodeButton } from "@/components/code-button";
 import { Diagram } from "@/components/diagram";
 import { Experiments } from "@/components/experiments";
 import { Quiz } from "@/components/quiz";
 import { Paragraphs, Rich, Tex } from "@/components/text";
+import { challengesOf } from "@/curriculum/challenges";
 import { lesson, LESSONS, level } from "@/curriculum";
+import { leadsTo, related } from "@/lib/graph";
 import { hasCode } from "@/labs/code/list";
 import { LabProvider } from "@/labs/kit/params";
 import { Lab } from "@/labs/registry";
@@ -24,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** The four stages of every lesson, and the parts each one is made of. */
 const STAGES = [
   { name: "Understand", parts: [["intuition", "Intuition"], ["picture", "Picture it"], ["maths", "The maths"]] },
-  { name: "Experiment", parts: [["experiments", "Experiments"]] },
+  { name: "Experiment", parts: [["experiments", "Experiments"], ["challenge", "Challenge"]] },
   { name: "Implement", parts: [["hood", "Under the hood"], ["code", "In code"]] },
   { name: "Engineer", parts: [["practice", "In practice"], ["check", "Check yourself"], ["deeper", "Go deeper"]] },
 ] as const;
@@ -35,6 +38,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const l = lesson((await params).slug);
   if (!l) notFound();
   const lev = level(l.level)!;
+  const [onward, beside] = [leadsTo(LESSONS, l.slug), related(LESSONS, l.slug)];
+  const tasks = challengesOf(l.slug);
   const at = LESSONS.findIndex((x) => x.slug === l.slug);
   const [prev, next] = [LESSONS[at - 1], LESSONS[at + 1]];
 
@@ -63,7 +68,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               {STAGES.map((s) => (
                 <div key={s.name}>
                   <p className="border-t-2 border-brand pt-1.5 font-semibold">{s.name}</p>
-                  <ul>{s.parts.map(([id, name]) => <li key={id}><a href={`#in-${id}`} className="inline-block py-1 text-soft underline-offset-4 hover:text-ink hover:underline">{name}</a></li>)}</ul>
+                  <ul>{s.parts.filter(([id]) => id !== "challenge" || tasks.length > 0).map(([id, name]) => <li key={id}><a href={`#in-${id}`} className="inline-block py-1 text-soft underline-offset-4 hover:text-ink hover:underline">{name}</a></li>)}</ul>
                 </div>
               ))}
             </nav>
@@ -79,6 +84,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               </ol>
             </Part>
             <Part id="experiments"><Experiments items={l.experiments.map((x) => ({ try: <Rich>{x.try}</Rich>, see: <Rich>{x.see}</Rich>, set: x.set }))} /></Part>
+            {tasks.length > 0 && <Part id="challenge"><Challenges items={tasks} /></Part>}
             <Part id="hood">
               <div className="prose-lesson"><Paragraphs items={l.hood} /></div>
             </Part>
@@ -91,6 +97,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             <Part id="practice"><div className="prose-lesson"><Paragraphs items={l.practice} /></div></Part>
             <Part id="check"><Quiz slug={l.slug} questions={l.quiz.map((q) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich> }))} /></Part>
             <Part id="deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
+            {(onward.length > 0 || beside.length > 0) && (
+              <section aria-label="Connected lessons" className="grid gap-8 border-t pt-7 sm:grid-cols-2">
+                {([["This leads to", onward.slice(0, 5)], ["Related", beside]] as const).map(([name, slugs]) => slugs.length > 0 && (
+                  <div key={name}><h2 className="mb-2 text-lg font-bold">{name}</h2><ul>{slugs.map((s) => <li key={s}><Link href={`/learn/${s}`} className="inline-block py-1.5 underline underline-offset-4 hover:text-brand">{lesson(s)!.title}</Link></li>)}</ul></div>
+                ))}
+              </section>
+            )}
           </div>
         </div>
 

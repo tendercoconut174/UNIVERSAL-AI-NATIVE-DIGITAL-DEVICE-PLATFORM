@@ -9,7 +9,7 @@ export default function PathsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Learning paths</h1>
-      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal and take the short way there, or work through all six levels.</p>
+      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal and take the short way there, or work through all six levels. The <Link href="/map" className="text-ink underline underline-offset-4 hover:text-brand">knowledge map</Link> shows how everything hangs together.</p>
       <div className="mt-12 grid gap-12 lg:grid-cols-3">
         {PATHS.map((p) => (
           <section key={p.id} id={p.id}>

@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { BookmarkPlus, Code, RotateCcw, X } from "lucide-react";
+import { read } from "@/lib/challenge";
 import { dropRun, keepRun, runs, type Run } from "@/lib/runs";
 import { cn } from "@/lib/utils";
 import { hasCode } from "../code/list";
@@ -29,6 +30,9 @@ export function Bench({ stage, readout, say, children, p, steps }: {
   const { slug, reset, code, showCode } = useLab();
   const controls = useRef<HTMLDivElement>(null);
   const kept = runs.use()[slug] ?? [];
+  // Challenges are judged by what the bench shows, so it reports every change.
+  const now = JSON.stringify([p ?? {}, (readout ?? []).map((r) => [r.label, textOf(r.value)])]);
+  useEffect(() => { if (slug) { const [params, results] = JSON.parse(now); read(slug, params, results); } }, [slug, now]);
   const keep = () => {
     const settings = [...(controls.current?.querySelectorAll<HTMLElement>("[data-setting]") ?? [])].map((e) => [e.dataset.setting!, e.dataset.value!] as [string, string]);
     if (steps !== undefined) settings.push(["Steps run", String(steps)]);
