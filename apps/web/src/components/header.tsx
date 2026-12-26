@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { Search } from "./search";
 
-const PAGES = [["map", "Knowledge map"], ["courses", "Courses"], ["paths", "Paths"], ["labs", "Labs"], ["projects", "Projects"], ["challenges", "Challenges"], ["resources", "Resources"]] as const;
+const PAGES = [["courses", "Courses"], ["map", "Knowledge map"], ["paths", "Paths"], ["labs", "Labs"], ["projects", "Projects"], ["challenges", "Challenges"], ["resources", "Resources"]] as const;
 
 /** Outside a domain the menu lists the domains, inside one its pages. */
 export function Header({ domains }: { domains: { id: string; short: string }[] }) {

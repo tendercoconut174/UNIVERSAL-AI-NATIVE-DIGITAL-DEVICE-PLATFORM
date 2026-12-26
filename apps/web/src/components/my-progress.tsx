@@ -24,8 +24,8 @@ export function MyProgress({ challenges }: { /** Ids of this domain. */ challeng
     <div className="space-y-16">
       <NextStep />
       <section>
-        <dl className="flex flex-wrap gap-x-12 gap-y-5">{([["Mastered", count("mastered")], ["Learned", count("learned")], ["Learning", count("learning")], ["Ready", count("ready")], ["Challenges solved", `${challenges.filter((c) => solved[c]).length} of ${challenges.length}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
-        <p className="mt-4 max-w-2xl text-soft">A concept counts as learned when you have shown at least half of what its lesson asks, in two different ways: questions, a calculation, a prediction, code or a challenge. From 85% it is mastered. Reading alone does not count.</p>
+        <dl className="flex flex-wrap gap-x-12 gap-y-5">{([["Mastered", count("mastered")], ["Done", count("learned")], ["Begun", count("learning")], ["Ready", count("ready")], ["Challenges solved", `${challenges.filter((c) => solved[c]).length} of ${challenges.length}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
+        <p className="mt-4 max-w-2xl text-soft">A lesson is done when you have gone through it to the end. It is mastered when you have also solved most of its optional exercises.</p>
         <ul className="mt-8 space-y-4">
           {levels.map((l) => {
             const mine = g.places.filter((x) => x.group === l);

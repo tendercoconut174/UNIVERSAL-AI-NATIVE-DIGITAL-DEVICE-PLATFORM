@@ -9,7 +9,7 @@ export default async function MapPage(p: In) {
   return (
     <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Knowledge map</h1>
-      <p className="mt-4 mb-8 max-w-2xl text-xl text-soft">Where you are, what you are ready for, and why it comes next. Not a beginner? <Link href={`/${domain.id}/start`} className="text-ink underline underline-offset-4 hover:text-brand">Find your starting point</Link>.</p>
+      <p className="mt-4 mb-8 max-w-2xl text-xl text-soft">Where you are, what you are ready for, and why it comes next. Know some of this already? <Link href={`/${domain.id}/start`} className="text-ink underline underline-offset-4 hover:text-brand">Find your starting point</Link>.</p>
       <KnowledgeMap />
     </div>
   );

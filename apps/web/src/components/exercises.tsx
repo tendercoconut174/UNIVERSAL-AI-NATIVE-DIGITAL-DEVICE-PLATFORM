@@ -183,10 +183,10 @@ export function Mastery({ slug }: { slug: string }) {
   const percent = Math.round(me.mastery * 100);
   return (
     <div data-mastery={me.state}>
-      <p className="flex items-center gap-2 text-lg font-semibold"><StateIcon state={me.state} className="size-5" />{me.state === "mastered" ? "Mastered" : me.state === "learned" ? (me.assumed ? "Taken as known" : "Learned") : "Not shown yet"}<span className="font-normal text-soft">{percent}%</span></p>
+      <p className="flex items-center gap-2 text-lg font-semibold"><StateIcon state={me.state} className="size-5" />{me.state === "mastered" ? "Mastered" : me.state === "learned" ? "Done, not yet mastered" : "Not done yet"}<span className="font-normal text-soft">{percent}%</span></p>
       <div className="mt-2 h-2.5 overflow-hidden rounded bg-wash" role="img" aria-label={`Understanding shown: ${percent}%`}><div className="h-full bg-good" style={{ width: `${percent}%` }} /></div>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">{kinds.map((k) => <li key={k}><a href={`#${KIND[k].part}`} className="inline-flex min-h-8 items-center gap-1.5 underline-offset-4 hover:underline">{got(k) >= 0.6 ? <Check className="size-4 text-good" aria-label="Shown" /> : <span className="size-2 rounded-full border border-ink" aria-label="Open" />}{KIND[k].name}</a></li>)}</ul>
-      <p className="mt-3 text-[0.95rem] text-soft">Reading does not count, showing does. Half is enough to go on, from at least two kinds. {placed || me.state === "learned" || me.state === "mastered" ? (placed && <button type="button" onClick={() => setPlaced([slug], false)} className="underline underline-offset-4 hover:text-ink">Do not take it as known</button>) : <button type="button" onClick={() => setPlaced([slug])} className="underline underline-offset-4 hover:text-ink">I know this already</button>}</p>
+      <p className="mt-3 text-[0.95rem] text-soft">All of this is optional. From 85% on, the lesson counts as mastered. {placed || me.state === "learned" || me.state === "mastered" ? (placed && <button type="button" onClick={() => setPlaced([slug], false)} className="underline underline-offset-4 hover:text-ink">Do not take it as known</button>) : <button type="button" onClick={() => setPlaced([slug])} className="underline underline-offset-4 hover:text-ink">I know this already</button>}</p>
     </div>
   );
 }

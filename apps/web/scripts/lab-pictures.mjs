@@ -20,7 +20,7 @@ for (const d of DOMAINS) await mkdir(new URL(d.id, out), { recursive: true });
 async function worker() {
   const page = await context.newPage();
   for (let slug = slugs.shift(); slug; slug = slugs.shift()) {
-    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/")}`);
+    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/") + "#try"}`);
     await page.locator("#bench input, #bench button, #bench fieldset").first().waitFor();
     // Labs that learn over time look better once they have begun.
     const play = page.locator("#bench button:has(.lucide-play)");

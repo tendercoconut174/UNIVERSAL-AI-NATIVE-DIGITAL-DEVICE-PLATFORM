@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { visited } from "@/lib/evidence";
-import { known } from "@/lib/guide";
+import { known, resume } from "@/lib/guide";
 import { useSeen } from "@/lib/progress";
-import { explain, useGuideFor, type Atlas } from "./guide";
+import { useGuideFor, type Atlas } from "./guide";
 
 export interface Subject { id: string; title: string; bare: boolean }
 
@@ -32,15 +32,16 @@ function Begun({ subject }: { subject: Subject }) {
 }
 function Standing({ map }: { map: Atlas }) {
   const g = useGuideFor(map);
-  const next = explain(g);
   const own = g.places.filter((p) => p.home === map.domain.id);
+  const r = resume(own.filter((p) => p.kind === "lesson").map((p) => p.slug), g.st, g.seen);
+  const next = r ? { title: g.at(r.slug).title, href: g.at(r.slug).href, act: r.begun ? "Continue" : "Start" } : { title: "Build a project", href: `/${map.domain.id}/projects`, act: "Open the projects" };
   const n = own.filter((p) => known(g.st.get(p.slug))).length;
   const percent = Math.round((100 * n) / own.length);
   return (
     <div className="flex h-full flex-col">
       <p className="text-2xl font-bold tracking-tight"><Link href={`/${map.domain.id}`} className="hover:underline hover:underline-offset-4">{map.domain.title}</Link></p>
-      <p className="mt-1 text-soft">{n} of {own.length} concepts learned</p>
-      <div className="mt-2 h-2.5 overflow-hidden rounded bg-page" role="img" aria-label={`${percent}% learned`}><div className="h-full bg-good" style={{ width: `${percent}%` }} /></div>
+      <p className="mt-1 text-soft">{n} of {own.length} lessons and labs done</p>
+      <div className="mt-2 h-2.5 overflow-hidden rounded bg-page" role="img" aria-label={`${percent}% done`}><div className="h-full bg-good" style={{ width: `${percent}%` }} /></div>
       <p className="mt-4 mb-4 flex-1">Next: <b className="font-semibold">{next.title}</b></p>
       <div className="flex flex-wrap gap-3"><Link href={next.href} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">{next.act} <ArrowRight className="size-4" /></Link><Link href={`/${map.domain.id}/progress`} className="inline-flex min-h-11 items-center px-2 underline underline-offset-4">Details</Link></div>
     </div>

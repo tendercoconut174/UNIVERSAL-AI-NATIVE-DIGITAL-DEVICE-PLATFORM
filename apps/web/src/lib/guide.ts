@@ -15,6 +15,8 @@ export interface Evidence {
   seen: string[];
   /** Taken as known from the starting check. */
   placed: string[];
+  /** Lessons that somebody went through to the end. */
+  finished?: string[];
   /** Labs in which enough was tried. */
   tried: string[];
 }
@@ -40,9 +42,9 @@ export function mastery(p: Place, marks: Marks): number {
 }
 
 export type State = "mastered" | "learned" | "learning" | "ready" | "early";
-export const STATE: Record<State, string> = { mastered: "Mastered", learned: "Learned", learning: "Learning", ready: "Ready for you", early: "Needs more first" };
+export const STATE: Record<State, string> = { mastered: "Mastered", learned: "Done", learning: "Begun", ready: "Ready for you", early: "Needs more first" };
 
-export interface Standing { state: State; mastery: number; /** Known without proof here: from the starting check, or because something built on it is mastered. */ assumed: boolean; stuck: boolean; missing: string[] }
+export interface Standing { state: State; mastery: number; /** Known without proof here: finished, from the starting check, or because something built on it is mastered. */ assumed: boolean; stuck: boolean; missing: string[] }
 export type Standings = Map<string, Standing>;
 
 export function standings(places: Place[], e: Evidence): Standings {
@@ -61,6 +63,7 @@ export function standings(places: Place[], e: Evidence): Standings {
   for (const p of [...places].reverse()) {
     const sure = (shown(p.slug) && own.get(p.slug)! >= SOLID) || assumed.has(p.slug);
     if (sure) for (const n of p.needs) if (!shown(n) && !stuck(n)) assumed.add(n);
+    if (e.finished?.includes(p.slug) && !shown(p.slug)) assumed.add(p.slug);
     if (e.placed.includes(p.slug) && !shown(p.slug) && !stuck(p.slug)) assumed.add(p.slug);
   }
   const known = (s: string) => shown(s) || assumed.has(s);
@@ -72,6 +75,15 @@ export function standings(places: Place[], e: Evidence): Standings {
   }));
 }
 export const known = (s: Standing | undefined): boolean => s?.state === "mastered" || s?.state === "learned";
+
+/** Where to go on in a course: the lesson begun last, or else the next one that is not done. Null at the end. */
+export function resume(order: string[], st: Standings, seen: string[]): { slug: string; begun: boolean } | null {
+  const last = [...seen].reverse().find((s) => order.includes(s));
+  const open = order.filter((s) => !known(st.get(s)));
+  const begun = last !== undefined || open.length < order.length;
+  const slug = last && open.includes(last) ? last : (open.find((s) => order.indexOf(s) > order.indexOf(last ?? "")) ?? open[0]);
+  return slug ? { slug, begun } : null;
+}
 
 /** Everything still open on the way to the goals, in an order in which each step is prepared by the ones before. */
 export function route(places: Place[], st: Standings, goals: string[]): string[] {

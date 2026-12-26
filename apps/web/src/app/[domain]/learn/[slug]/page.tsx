@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Challenges } from "@/components/challenge";
 import { CodeButton } from "@/components/code-button";
 import { Diagram } from "@/components/diagram";
 import { Mastery } from "@/components/exercises";
-import { ConnectionList, NextStep, WhereYouAre } from "@/components/guide";
+import { ConnectionList, WhereYouAre } from "@/components/guide";
 import { Experiments } from "@/components/experiments";
+import { LessonSteps } from "@/components/lesson-steps";
 import { Quiz } from "@/components/quiz";
 import { Paragraphs, Rich, Tex } from "@/components/text";
 import { ownLessons, world, worlds } from "@/domains";
+import { keyOf } from "@/domains/compile";
 import { Exercises, Lab } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
-import { cn } from "@/lib/utils";
 import { spotOf, worldOf, type In } from "../../../of";
 
 export const dynamicParams = false;
@@ -25,16 +25,6 @@ export async function generateMetadata(p: In<{ slug: string }>): Promise<Metadat
   return { title: e?.lesson.title, description: e?.lesson.summary, alternates: { canonical: `/${e?.owner.id}/learn/${e?.lesson.slug}` } };
 }
 
-/** The four stages of every lesson, and the parts each one is made of. */
-const STAGES = [
-  { name: "Understand", parts: [["intuition", "Intuition"], ["picture", "Picture it"], ["maths", "The maths"]] },
-  { name: "Experiment", parts: [["experiments", "Experiments"], ["challenge", "Challenge"]] },
-  { name: "Implement", parts: [["hood", "Under the hood"], ["code", "In code"]] },
-  { name: "Engineer", parts: [["practice", "In practice"], ["check", "Show that you understand"], ["deeper", "Go deeper"], ["map", "On the map"]] },
-] as const;
-const PARTS = STAGES.flatMap((s) => s.parts.map(([id, name]) => ({ id, name, stage: s.name })));
-type PartId = (typeof PARTS)[number]["id"];
-
 export default async function LessonPage(p: In<{ slug: string }>) {
   const w = await worldOf(p);
   const e = w.lessons.get((await p.params).slug);
@@ -44,78 +34,71 @@ export default async function LessonPage(p: In<{ slug: string }>) {
   const course = owner.courses.find((c) => c.id === e.course)!;
   const tasks = world(owner.id)!.challenges.filter((c) => c.slug === key);
   const spot = spotOf(w, e, l.slug);
-  // A shared lesson has no neighbours here: the map says what comes next.
-  const [prev, next] = shared ? [] : [ownLessons(w)[e.at - 1]?.lesson, ownLessons(w)[e.at + 1]?.lesson];
+  const at = `/${w.domain.id}`;
+  // A shared lesson has no neighbours here. It leads back to what it was opened for.
+  const following = shared ? undefined : ownLessons(w)[e.at + 1]?.lesson;
+  const n = owner.courses.indexOf(course);
+  const after = owner.courses[n + 1];
+  const user = shared ? w.places.find((x) => x.home === w.domain.id && x.kind === "lesson" && x.needs.includes(key)) : undefined;
+  const next = following ? { title: following.title, href: `${at}/learn/${following.slug}` } : user ? { title: user.title, href: user.href } : null;
+  const back = shared ? { title: w.domain.title, href: at } : { title: course.title, href: `${at}/courses/${course.id}` };
 
   return (
     <LabProvider spot={spot}>
       <article className="mx-auto max-w-[90rem] px-4 sm:px-6">
-        <header className="py-6 lg:py-7">
-          <p className="text-sm text-soft"><Link href={`/${owner.id}/courses/${course.id}`} className="hover:text-ink hover:underline">{shared ? owner.title : course.title}</Link>, {shared ? "shared with this subject. What you learn here counts in both" : <>lesson {course.lessons.indexOf(l) + 1} of {course.lessons.length}</>} · {l.minutes} min</p>
-          <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{l.title}</h1>
-          <p className="mt-2 max-w-3xl text-lg text-soft">{l.summary}</p>
-          <WhereYouAre slug={key} />
+        <header className="pt-5">
+          <p className="text-sm text-soft"><Link href={back.href} className="hover:text-ink hover:underline">{back.title}</Link>, {shared ? `a lesson shared with ${owner.title}` : `lesson ${course.lessons.indexOf(l) + 1} of ${course.lessons.length}`} · {l.minutes} min</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
         </header>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-          <section id="bench" aria-label="Lab" className="bench -mx-4 scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
-            <p className="mb-4 text-[0.95rem]"><Rich>{l.bench}</Rich></p>
-            <Lab domain={owner.id} name={l.slug} />
-          </section>
-
-          <div className="min-w-0 space-y-14 lg:pt-1">
-            <nav aria-label="Parts of this lesson" className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-4">
-              {STAGES.map((s) => (
-                <div key={s.name}>
-                  <p className="border-t-2 border-brand pt-1.5 font-semibold">{s.name}</p>
-                  <ul>{s.parts.filter(([id]) => (id !== "challenge" || tasks.length > 0) && (id !== "code" || l.code || spot.code)).map(([id, name]) => <li key={id}><a href={`#in-${id}`} className="inline-block py-1 text-soft underline-offset-4 hover:text-ink hover:underline">{name}</a></li>)}</ul>
-                </div>
-              ))}
-            </nav>
-            <Part id="intuition"><div className="prose-lesson"><Paragraphs items={l.intuition} /></div></Part>
-            <Part id="picture">
-              <div className="space-y-8">
-                {l.picture.map((p, i) => <figure key={i}><Diagram d={p.d} /><figcaption className="prose-lesson mt-3"><Rich>{p.say}</Rich></figcaption></figure>)}
-              </div>
-            </Part>
-            <Part id="maths">
-              <ol className="space-y-6">
-                {l.maths.map((m, i) => <li key={i}><p className="prose-lesson"><Rich>{m.say}</Rich></p><div className="mt-2 rounded-lg bg-wash px-4 py-3 text-lg"><Tex block>{m.tex}</Tex></div></li>)}
-              </ol>
-            </Part>
-            <Part id="experiments"><Experiments items={l.experiments.map((x) => ({ try: <Rich>{x.try}</Rich>, see: <Rich>{x.see}</Rich>, set: x.set }))} /></Part>
-            {tasks.length > 0 && <Part id="challenge"><Challenges items={tasks} /></Part>}
-            <Part id="hood">
-              <div className="prose-lesson"><Paragraphs items={l.hood} /></div>
-            </Part>
-            {(l.code || spot.code) && (
-              <Part id="code">
-                {spot.code && <div className="prose-lesson"><p>The calculation behind the bench is a short program. Open it, move a control and watch the lime parts change. Then edit it and run your own version.</p><p><CodeButton /></p></div>}
-                {l.code && <><p className={cn("prose-lesson", spot.code && "mt-6")}>The same idea in Python, as you would write it in a project:</p><pre className="mt-3 overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></>}
+        <LessonSteps
+          slug={key} next={next} back={back}
+          course={shared ? undefined : { title: course.title, href: back.href, lessons: course.lessons.map((x) => keyOf(owner, x.slug)), goals: course.goals, after: after ? { label: "Next course", title: after.title, href: `${at}/courses/${after.id}` } : { label: "Next", title: "Build a project", href: `${at}/projects` } }}
+          bench={
+            <section id="bench" aria-label="Lab" className="bench -mx-4 min-h-[30rem] scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-6 lg:max-h-[calc(100vh-10.5rem)] lg:overflow-y-auto">
+              <p className="mb-4 text-[0.95rem]"><Rich>{l.bench}</Rich></p>
+              <Lab domain={owner.id} name={l.slug} />
+            </section>
+          }
+          idea={
+            <div className="space-y-8">
+              <p className="text-xl text-soft">{l.summary}</p>
+              <div className="prose-lesson"><Paragraphs items={l.intuition} /></div>
+              {l.picture.map((x, i) => <figure key={i}><Diagram d={x.d} /><figcaption className="prose-lesson mt-3"><Rich>{x.say}</Rich></figcaption></figure>)}
+              <WhereYouAre slug={key} />
+            </div>
+          }
+          experiments={<div id="in-experiments" className="scroll-mt-20"><Experiments items={l.experiments.map((x) => ({ try: <Rich>{x.try}</Rich>, see: <Rich>{x.see}</Rich>, set: x.set }))} /></div>}
+          how={
+            <div className="space-y-12">
+              <Part title="The maths">
+                <ol className="space-y-6">{l.maths.map((m, i) => <li key={i}><p className="prose-lesson"><Rich>{m.say}</Rich></p><div className="mt-2 rounded-lg bg-wash px-4 py-3 text-lg"><Tex block>{m.tex}</Tex></div></li>)}</ol>
               </Part>
-            )}
-            <Part id="practice"><div className="prose-lesson"><Paragraphs items={l.practice} /></div></Part>
-            <Part id="check"><div className="mb-9"><Mastery slug={key} /></div><Quiz slug={key} questions={l.quiz.map((q) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich> }))} /><div className="mt-10"><Exercises domain={owner.id} name={l.slug} slug={key} /></div></Part>
-            <NextStep />
-            <Part id="deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
-            <Part id="map"><ConnectionList slug={key} plain /></Part>
-          </div>
-        </div>
-
-        <nav aria-label="Neighbours in the order of the course" className="mt-16 grid gap-4 border-t pt-6 empty:hidden sm:grid-cols-2">
-          {prev ? <Link href={`/${w.domain.id}/learn/${prev.slug}`} className="group flex items-center gap-3 rounded-lg p-3 hover:bg-wash"><ArrowLeft className="size-5 shrink-0" /><span><span className="block text-sm text-soft">Before it in the course</span><span className="font-semibold">{prev.title}</span></span></Link> : next && <span />}
-          {next && <Link href={`/${w.domain.id}/learn/${next.slug}`} className="group flex items-center justify-end gap-3 rounded-lg p-3 text-right hover:bg-wash"><span><span className="block text-sm text-soft">After it in the course</span><span className="font-semibold">{next.title}</span></span><ArrowRight className="size-5 shrink-0" /></Link>}
-        </nav>
+              <Part title="Under the hood"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>
+              {l.code && <Part title="In Python"><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></Part>}
+              <Part title="In practice"><div className="prose-lesson"><Paragraphs items={l.practice} /></div></Part>
+            </div>
+          }
+          check={
+            <section id="in-check" className="scroll-mt-20">
+              <h2 className="text-2xl font-bold tracking-tight">{l.quiz.length === 1 ? "One quick question" : `${l.quiz.length} quick questions`}</h2>
+              <p className="mt-1 mb-7 text-soft">Only to help you remember. You can skip them and finish the lesson.</p>
+              <Quiz slug={key} questions={l.quiz.map((q) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich> }))} />
+            </section>
+          }
+          more={
+            <div className="space-y-12">
+              <Part title="Practise more"><Mastery slug={key} /></Part>
+              {tasks.length > 0 && <div id="in-challenge" className="scroll-mt-20"><Part title={tasks.length === 1 ? "Challenge" : "Challenges"}><Challenges items={tasks} /></Part></div>}
+              <Exercises domain={owner.id} name={l.slug} slug={key} />
+              {spot.code && <Part title="The program behind the bench"><div className="prose-lesson"><p>Open it, move a control and watch the lime parts change. Then edit it and run your own version.</p><p><CodeButton /></p></div></Part>}
+              <Part title="Go deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
+              <Part title="On the map"><ConnectionList slug={key} plain /></Part>
+            </div>
+          }
+        />
       </article>
     </LabProvider>
   );
 }
 
-function Part({ id, children }: { id: PartId; children: React.ReactNode }) {
-  return (
-    <section id={`in-${id}`} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="mb-4 text-2xl font-bold tracking-tight">{PARTS.find((p) => p.id === id)!.name}</h2>
-      {children}
-    </section>
-  );
-}
+const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section><h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>{children}</section>;

@@ -47,7 +47,7 @@ The engine knows no domain by name. It reads the definitions in `domains` and ma
 
 ## Add a lesson
 
-1. Add an entry to a file in `domains/<id>/lessons`. All eight parts are required.
+1. Add an entry to a file in `domains/<id>/lessons`. All eight parts are required. The page shows them in four steps: the idea, try it, how it works, finish. Whoever reaches the end has done the lesson. The exercises are optional and turn "done" into "mastered".
 2. Add its connections, and a calculation in `exercises.ts`. A prediction and a code task are optional. `node scripts/check-predictions.mjs http://localhost:3000 <id>/<slug>` plays a prediction on the real bench.
 3. Write its bench. `useParams` holds the settings, so that the lesson's experiments can set them. `Bench`, `Plot` and `Transport` give it the usual look. Register it under the lesson's slug in `labs/index.tsx`.
 4. Take its picture: `node scripts/lab-pictures.mjs http://localhost:3000 <id>/<slug>`.
