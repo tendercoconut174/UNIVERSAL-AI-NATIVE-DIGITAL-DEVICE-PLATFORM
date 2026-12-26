@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Experiments } from "@/components/experiments";
 import { ConnectionList, NextStep, WhereYouAre } from "@/components/guide";
+import { Crumbs } from "@/components/tally";
 import { Rich } from "@/components/text";
 import { worlds } from "@/domains";
 import { labName } from "@/domains/compile";
@@ -27,7 +28,7 @@ export default async function LabPage(p: In<{ lab: string }>) {
   return (
     <LabProvider spot={spotOf(w, { key, owner: domain }, labName(lab))}>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <p className="text-sm text-soft"><Link href={`/${domain.id}/labs`} className="hover:text-ink hover:underline">Interactive labs</Link></p>
+        <Crumbs trail={[[domain.title, `/${domain.id}`], ["Interactive labs", `/${domain.id}/labs`]]} />
         <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{lab.title}</h1>
         <p className="mt-2 max-w-3xl text-lg text-soft">{lab.summary}</p>
         <div className="mt-3"><WhereYouAre slug={key} /></div>

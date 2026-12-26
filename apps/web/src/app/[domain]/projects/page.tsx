@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProjectSteps } from "@/components/project-steps";
 import { keyOf } from "@/domains/compile";
 import { about, worldOf, type In } from "../../of";
+import { Crumbs } from "@/components/tally";
 
 export const generateMetadata = about("Projects", (w) => `Practical work in ${w.domain.title}, with a result to show.`);
 
@@ -11,6 +12,7 @@ export default async function ProjectsPage(p: In) {
   const link = "font-semibold underline underline-offset-4 hover:text-brand";
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [w.domain.title, `/${w.domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Projects</h1>
       <p className="mt-4 max-w-2xl text-xl text-soft">Larger pieces of work with a result to show. You tick off the steps yourself, so they do not count as proof on the map.</p>
       <div className="mt-10">

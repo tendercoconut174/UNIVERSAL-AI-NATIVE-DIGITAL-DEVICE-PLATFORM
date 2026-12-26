@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { MySubjects } from "@/components/my-subjects";
 import { ProgressFile } from "@/components/progress-file";
-import { worlds } from "@/domains";
+import { ownLessons, worlds } from "@/domains";
+import { Crumbs } from "@/components/tally";
 
 export const metadata: Metadata = { title: "My progress", description: "How far you have come in each subject, and your progress as a file." };
 
 export default function AllProgressPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mb-2"><Crumbs trail={[["All subjects", "/"]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">My progress</h1>
-      <MySubjects domains={worlds().map(({ domain: d }) => ({ id: d.id, title: d.title, bare: !!d.bareKeys }))} all />
+      <MySubjects domains={worlds().map((w) => ({ id: w.domain.id, title: w.domain.title, bare: !!w.domain.bareKeys, lessons: ownLessons(w).length }))} all />
       <div className="mt-16"><ProgressFile /></div>
     </div>
   );

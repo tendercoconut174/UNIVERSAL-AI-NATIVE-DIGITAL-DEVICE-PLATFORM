@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StartSubject } from "@/components/course";
+import { CourseShare } from "@/components/tally";
 import { ownLessons } from "@/domains";
+import { keyOf } from "@/domains/compile";
 import { Hero } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { worldOf, type In } from "../of";
@@ -40,11 +42,11 @@ export default async function DomainHome(p: In) {
           <ol className="mt-8">
             {domain.courses.map((c, i) => (
               <li key={c.id} className="border-t">
-                <Link href={at(`courses/${c.id}`)} className="group grid gap-x-8 gap-y-1.5 py-6 md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_auto] md:items-baseline">
+                <Link href={at(`courses/${c.id}`)} className="group grid gap-x-8 gap-y-1.5 py-6 md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_10rem] md:items-baseline">
                   <span className="hidden text-2xl font-bold text-soft tabular-nums md:block">{i + 1}</span>
                   <span className="text-2xl font-bold tracking-tight group-hover:text-brand">{c.title}</span>
                   <span><span className="block text-lg">{c.promise}</span><span className="mt-1 block text-[0.95rem] text-soft">{c.lessons.slice(0, 5).map((x) => x.title.replace("?", "")).join(", ")}{c.lessons.length > 5 && " and more"}</span></span>
-                  <span className="text-sm text-soft">{c.lessons.length} lessons</span>
+                  <span className="text-sm text-soft"><CourseShare title={c.title} slugs={c.lessons.map((l) => keyOf(domain, l.slug))} /></span>
                 </Link>
               </li>
             ))}

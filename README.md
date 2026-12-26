@@ -28,6 +28,7 @@ The engine knows no domain by name. It reads the definitions in `domains` and ma
 | `domains/compile.ts` | Turns the definitions into maps, paths and addresses. Stops the build if something points nowhere or builds on itself |
 | `domains/<id>/` | One domain: `index.ts`, `lessons`, `connections.ts`, `exercises.ts`, `challenges.ts`, its benches in `labs` and the maths behind them in `lib` |
 | `lib/guide.ts`, `lib/graph.ts` | The learning engine: mastery, next step, missing knowledge, the starting check, and the layout of the map |
+| `lib/tally.ts` | How much of a course, a domain or the whole site is done |
 | `lib/progress.ts`, `lib/backup.ts` | What the learner has shown, kept in local storage, and the progress file |
 | `labs/kit` | Shared by all benches: charts, controls, settings, the training loop, and programs that can be edited and run |
 | `app`, `components` | Pages and layout. Everything below `app/[domain]` works for every domain |
@@ -43,7 +44,9 @@ The engine knows no domain by name. It reads the definitions in `domains` and ma
 
 **Shared lessons.** To build on a lesson of another domain, name it with its domain: `"ai:probability"` or `"linux:services"`. It then appears on this domain's map together with everything it needs, opens inside this domain, and what is learned there counts in both. Under `near`, such a name is only a link.
 
-**Saved progress** is kept by domain and lesson, for example `networking:tcp`. The AI domain has `bareKeys`, because its progress is older than domains. No other domain should set it. Do not rename a lesson once it is published.
+**Saved progress** is kept by domain and lesson, for example `networking:tcp`. The AI domain has `bareKeys`, because its progress is older than domains. No other domain should set it. Do not rename a lesson once it is published. `tests/published.json` lists the names that are in use, and `npm test` fails if one of them disappears. Add new ones to it when they go live.
+
+**Counting.** `lib/tally.ts` works out every number and percentage, for a course, a domain and the whole site. It counts the lessons that exist now, so a new lesson is included by itself. Labs, projects and challenges are extras and do not change the percentage.
 
 ## Add a lesson
 

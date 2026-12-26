@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseOutline } from "@/components/course";
+import { Crumbs } from "@/components/tally";
 import { card, DOMAINS, ownLessons } from "@/domains";
 import { worldOf, type In } from "../../../of";
 
@@ -25,7 +26,7 @@ export default async function CoursePage(p: In<{ course: string }>) {
   const to = (x: typeof c) => <Link className="text-ink underline underline-offset-4" href={`/${domain.id}/courses/${x.id}`}>{x.title}</Link>;
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <p className="text-soft"><Link href={`/${domain.id}/courses`} className="hover:text-ink hover:underline">Course {n + 1} of {domain.courses.length}</Link></p>
+      <Crumbs trail={[[domain.title, `/${domain.id}`], ["Courses", `/${domain.id}/courses`]]}>Course {n + 1} of {domain.courses.length}</Crumbs>
       <h1 className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{c.title}</h1>
       <p className="mt-4 mb-8 max-w-2xl text-xl text-soft">{c.promise}</p>
       <CourseOutline goals={c.goals} rows={ownLessons(w).filter((e) => e.course === c.id).map((e) => { const { slug, title, summary, href } = card(w, e); return { slug, title, summary, href, minutes: e.lesson.minutes }; })} />

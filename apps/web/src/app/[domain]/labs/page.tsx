@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { labName } from "@/domains/compile";
 import { about, worldOf, type In } from "../../of";
+import { Crumbs } from "@/components/tally";
 
 export const generateMetadata = about("Interactive labs", (w) => `Every simulation in ${w.domain.title} in one place.`);
 
@@ -13,6 +14,7 @@ export default async function LabsPage(p: In) {
   const skills = domain.labs.filter((w) => w.skill);
   return (
     <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-6">
+      <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [domain.title, `/${domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Interactive labs</h1>
       <p className="mt-4 max-w-2xl text-xl text-soft">{domain.labs.length > 0 && <>{domain.labs.length === 1 ? "One large lab" : `${domain.labs.length} large labs`} where the pieces come together, and the </>}{count} benches of the lessons. Each runs the real calculation in your browser.</p>
       {big.length > 0 && <section id="large" className="mt-12 scroll-mt-20">

@@ -42,7 +42,7 @@ export function mastery(p: Place, marks: Marks): number {
 }
 
 export type State = "mastered" | "learned" | "learning" | "ready" | "early";
-export const STATE: Record<State, string> = { mastered: "Mastered", learned: "Done", learning: "Begun", ready: "Ready for you", early: "Needs more first" };
+export const STATE: Record<State, string> = { mastered: "Mastered", learned: "Done", learning: "In progress", ready: "Ready for you", early: "Needs more first" };
 
 export interface Standing { state: State; mastery: number; /** Known without proof here: finished, from the starting check, or because something built on it is mastered. */ assumed: boolean; stuck: boolean; missing: string[] }
 export type Standings = Map<string, Standing>;

@@ -3,20 +3,25 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useSolved } from "@/lib/challenge";
-import { known, STATE, type State } from "@/lib/guide";
+import type { Place } from "@/domains/compile";
+import { STATE, type State } from "@/lib/guide";
 import { dropRun, runs } from "@/lib/runs";
+import { tally } from "@/lib/tally";
 import { NextStep, useGuide } from "./guide";
 import { ProgressFile } from "./progress-file";
+import { Bar } from "./tally";
 
-const FILL: Record<State, string> = { mastered: "bg-good", learned: "bg-good/45", learning: "bg-brand/50", ready: "bg-ink/20", early: "bg-wash" };
+const FILL: Record<State, string> = { mastered: "bg-good", learned: "bg-good/45", learning: "bg-brand/50", ready: "bg-wash", early: "bg-wash" };
 const ORDER: State[] = ["mastered", "learned", "learning", "ready", "early"];
 
-export function MyProgress({ challenges }: { /** Ids of this domain. */ challenges: string[] }) {
+export function MyProgress({ challenges, courses }: { /** Ids of this domain. */ challenges: string[]; /** Title → id. */ courses: Record<string, string> }) {
   const g = useGuide();
   const solved = useSolved();
   const kept = runs.use();
   const levels = [...new Set(g.places.map((l) => l.group))];
-  const count = (k: State, of = g.places) => of.filter((l) => g.st.get(l.slug)!.state === k).length;
+  const lessons = g.places.filter((p) => p.home === g.domain.id && p.kind === "lesson");
+  const t = tally(lessons.map((p) => p.slug), g.st);
+  const count = (k: State, of: Place[]) => of.filter((l) => g.st.get(l.slug)!.state === k).length;
   const again = g.places.filter((l) => { const s = g.st.get(l.slug)!; return s.stuck || (s.state === "learned" && !s.assumed); }).sort((a, b) => g.st.get(a.slug)!.mastery - g.st.get(b.slug)!.mastery).slice(0, 4);
   const open = g.places.filter((p) => g.st.get(p.slug)!.state === "ready").slice(0, 6);
   const histories = Object.entries(kept).filter(([s]) => g.places.some((p) => p.slug === s));
@@ -24,12 +29,16 @@ export function MyProgress({ challenges }: { /** Ids of this domain. */ challeng
     <div className="space-y-16">
       <NextStep />
       <section>
-        <dl className="flex flex-wrap gap-x-12 gap-y-5">{([["Mastered", count("mastered")], ["Done", count("learned")], ["Begun", count("learning")], ["Ready", count("ready")], ["Challenges solved", `${challenges.filter((c) => solved[c]).length} of ${challenges.length}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
+        <h2 className="text-3xl font-bold tracking-tight">{t.percent}% of {g.domain.title}</h2>
+        <Bar t={t} label={g.domain.title} className="mt-4 h-4" />
+        <p className="mt-2 text-soft">{t.done} of {t.total} lessons done{t.done < t.total && `, ${t.total - t.done} left`}</p>
+        <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-5">{([["Done", t.done], ["In progress", t.begun], ["Not started", t.open], ["Mastered", count("mastered", lessons)], ["Challenges solved", `${challenges.filter((c) => solved[c]).length} of ${challenges.length}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
         <p className="mt-4 max-w-2xl text-soft">A lesson is done when you have gone through it to the end. It is mastered when you have also solved most of its optional exercises.</p>
         <ul className="mt-8 space-y-4">
           {levels.map((l) => {
             const mine = g.places.filter((x) => x.group === l);
-            return <li key={l} className="grid items-center gap-x-6 gap-y-1.5 sm:grid-cols-[14rem_1fr_5rem]"><span className="font-semibold">{l}</span><span className="flex h-4 overflow-hidden rounded bg-wash" role="img" aria-label={ORDER.map((k) => `${count(k, mine)} ${STATE[k].toLowerCase()}`).join(", ")}>{ORDER.map((k) => <span key={k} className={FILL[k]} style={{ width: `${(count(k, mine) / mine.length) * 100}%` }} />)}</span><span className="text-sm text-soft tabular-nums sm:text-right">{mine.filter((x) => known(g.st.get(x.slug))).length} of {mine.length}</span></li>;
+            const share = tally(mine.map((x) => x.slug), g.st);
+            return <li key={l} className="grid items-center gap-x-6 gap-y-1.5 sm:grid-cols-[14rem_1fr_8rem]"><span className="font-semibold">{courses[l] ? <Link href={`/${g.domain.id}/courses/${courses[l]}`} className="underline-offset-4 hover:text-brand hover:underline">{l}</Link> : l}</span><span className="flex h-4 overflow-hidden rounded bg-wash" role="img" aria-label={ORDER.map((k) => `${count(k, mine)} ${STATE[k].toLowerCase()}`).join(", ")}>{ORDER.map((k) => <span key={k} className={FILL[k]} style={{ width: `${(count(k, mine) / mine.length) * 100}%` }} />)}</span><span className="text-sm text-soft tabular-nums sm:text-right">{share.done} of {share.total}, {share.percent}%</span></li>;
           })}
         </ul>
       </section>

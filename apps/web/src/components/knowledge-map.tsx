@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Flag } from "lucide-react";
 import { basis, layout, reach } from "@/lib/graph";
@@ -13,13 +13,16 @@ const [W, H, GAP, TOP] = [204, 36, 62, 14];
 const LOOK: Record<State, string> = { mastered: "fill-good stroke-good", learned: "fill-good/20 stroke-good", learning: "fill-brand/15 stroke-brand", ready: "fill-sheet stroke-ink", early: "fill-page stroke-soft/60" };
 const ORDER: State[] = ["mastered", "learned", "learning", "ready", "early"];
 
+const listen = (cb: () => void) => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
 /** The whole curriculum as one picture. Choose a goal, see the way, open any place. */
 export function KnowledgeMap() {
   const g = useGuide();
   const [all, setAll] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const suggested = "slug" in g.next.advice && g.next.advice.slug ? g.next.advice.slug : g.goals.at(-1)!;
-  const at = picked ?? suggested;
+  // A lesson links to its own place here. Names need no decoding, and a broken link leads to the suggested place.
+  const linked = useSyncExternalStore(listen, () => window.location.hash.slice(1), () => "");
+  const at = picked ?? (g.places.some((p) => p.slug === linked) ? linked : suggested);
   const box = useRef<HTMLDivElement>(null);
   const nodes = useMemo(() => {
     if (all) return g.places;
