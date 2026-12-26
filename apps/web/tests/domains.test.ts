@@ -53,7 +53,7 @@ for (const w of worlds()) {
       const [idea, more] = [l.idea!, l.detail!];
       assert.ok(idea && more, `${l.slug} needs idea and detail`);
       const first = idea.what.split(/\. /)[0].toLowerCase(), word = l.title.replace(/^What /, "").split(/[\s:,]/)[0].toLowerCase().replace(/s$/, "");
-      assert.ok(first.includes(word) && / (is|means) /.test(first), `${l.slug}: the first sentence must say what it is`);
+      assert.ok(first.includes(word) && / (is|are|means) /.test(first), `${l.slug}: the first sentence must say what it is`);
       for (const t of [idea.example.table, more.compare]) if (t) for (const r of t.rows) assert.equal(r.length, t.head.length, l.slug);
       assert.ok(idea.example.table.rows.length >= 2 && idea.words.length >= 3 && more.use.length >= 2 && more.avoid.length >= 2 && more.mistakes.length >= 2, l.slug);
       assert.ok(l.maths.some((m) => m.where?.length), `${l.slug}: nobody explains the symbols`);

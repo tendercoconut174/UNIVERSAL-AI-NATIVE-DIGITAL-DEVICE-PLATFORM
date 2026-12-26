@@ -28,6 +28,7 @@ const applied = () => import("./applied");
 const clustering = () => import("./clustering");
 const maths = () => import("./maths");
 const methods = () => import("./methods");
+const deep = () => import("./deep");
 
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
@@ -115,19 +116,29 @@ export const LABS: Record<string, ComponentType> = {
   "activation-functions": from(networks, "Activations"),
   backpropagation: from(networks, "Backprop"),
   optimizers: from(networks, "Optimizers"),
+  "learning-rate-schedules": from(deep, "RatePlans"),
   "weight-initialization": from(networks, "WeightInit"),
   "batch-normalization": from(networks, "BatchNorm"),
+  "layer-normalization": from(deep, "NormTable"),
   "residual-connections": from(theory, "Residual"),
   dropout: from(networks, "Dropout"),
+  "data-augmentation": from(deep, "Augment"),
   "convolutional-networks": from(sequence, "Convolution"),
+  pooling: from(deep, "PoolingView"),
+  "cnn-architectures": from(deep, "Designs"),
+  "transfer-learning": from(deep, "Transfer"),
+  "object-detection": from(deep, "Detector"),
+  "image-segmentation": from(deep, "Masks"),
   "recurrent-networks": from(sequence, "Recurrent"),
   "lstm-gru": from(sequence, "Gates"),
   embeddings: from(sequence, "Embeddings"),
+  word2vec: from(deep, "WordGame"),
   "graph-neural-networks": from(applied, "Messages"),
   autoencoders: from(generative, "Autoencoder"),
   "variational-autoencoders": from(generative, "Vae"),
   gans: from(generative, "Gan"),
   "diffusion-models": from(applied, "Diffusion"),
+  "latent-diffusion": from(deep, "LatentDiffusion"),
   attention: from(sequence, "SoftLookup"),
 
   tokenization: from(language, "Tokenizer"),
