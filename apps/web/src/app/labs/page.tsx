@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { LEVELS, LESSONS } from "@/curriculum";
 import { WORKSHOPS } from "@/curriculum/workshops";
 
 export const metadata: Metadata = { title: "Interactive labs", description: "Every simulation on this site in one place." };
+
+const BESIDES = [
+  ["/labs/clinic", "Model clinic", "Eleven ways in which models go wrong. Cause them, find them and cure them."],
+  ["/playground/workbench", "Model workbench", "Train a real model on your own table of data and take it with you."],
+] as const;
 
 export default function LabsPage() {
   return (
@@ -25,6 +31,11 @@ export default function LabsPage() {
           ))}
         </ul>
       </section>
+      <ul className="mt-14 grid gap-x-10 md:grid-cols-2">
+        {BESIDES.map(([href, title, about]) => (
+          <li key={href} className="border-y max-md:first:border-b-0"><Link href={href} className="group flex h-full items-center justify-between gap-6 py-6"><span><span className="block text-2xl font-bold tracking-tight group-hover:text-brand">{title}</span><span className="mt-1 block text-lg text-soft">{about}</span></span><ArrowRight className="size-6 shrink-0 text-soft group-hover:text-brand" /></Link></li>
+        ))}
+      </ul>
       {LEVELS.map((l) => (
         <section key={l.id} id={l.id} className="mt-14 scroll-mt-20">
           <h2 className="mb-6 text-2xl font-bold tracking-tight">{l.title}</h2>

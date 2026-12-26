@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { LabProvider } from "@/labs/kit/params";
 import { Playground } from "@/labs/registry";
 
@@ -18,6 +19,10 @@ export default function PlaygroundPage() {
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Playground</h1>
       <p className="mt-3 mb-8 max-w-2xl text-xl text-soft">Build a network, train it and look inside. Nothing here is prepared: what you see is what your network computes.</p>
       <section aria-label="Network workbench" className="bench -mx-4 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-7"><LabProvider><Playground /></LabProvider></section>
+      <Link href="/playground/workbench" className="group mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-y py-6">
+        <span><span className="block text-2xl font-bold tracking-tight group-hover:text-brand">Model workbench</span><span className="mt-1 block text-lg text-soft">Train on a table of your own, test it, fine-tune it, shrink it and download the model.</span></span>
+        <ArrowRight className="size-6 shrink-0 text-soft group-hover:text-brand" />
+      </Link>
       <h2 className="mt-16 text-2xl font-bold tracking-tight">Four things to try</h2>
       <ol className="mt-5 grid gap-x-12 sm:grid-cols-2">
         {DARES.map(([dare, slug, title]) => (
