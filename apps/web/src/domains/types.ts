@@ -26,17 +26,48 @@ export interface Experiment {
 
 export interface Question { q: string; options: string[]; answer: number; why: string }
 
+export interface Table { head: string[]; rows: string[][] }
+
+/**
+ * The first step of a lesson, for somebody who has never heard the word. It says what the thing is before anything else.
+ * With it, `intuition` is the comparison with daily life, which comes last and may only use what was explained before.
+ */
+export interface Idea {
+  /** What it is, in one or two plain sentences. The first one names it. */
+  what: string;
+  /** A real situation in which it is needed. */
+  problem: string;
+  /** Worked through with numbers that can be checked by hand. */
+  example: { say: string; table: Table; then: string };
+  words: { term: string; means: string }[];
+}
+/** What somebody needs to know before using it for real. Shown in the third step. */
+export interface Detail {
+  use: string[];
+  avoid: string[];
+  mistakes: { see: string; fix: string }[];
+  /** Next to its alternatives. */
+  compare?: Table;
+}
+
 export interface Lesson {
   slug: string;
+  /** The name that books and courses use. */
   title: string;
-  /** One sentence that says what you will be able to see or do. */
+  /** Lessons in a row with the same chapter belong together: one topic, one idea per lesson. */
+  chapter?: string;
+  /** One plain line that says what it is, for somebody who does not know the name. */
   summary: string;
   minutes: number;
   /** Other names people search for. */
   also?: string[];
+  /** Every lesson of a chapter has both. */
+  idea?: Idea;
+  detail?: Detail;
   intuition: string[];
   picture: { d: Diagram; say: string }[];
-  maths: { tex: string; say: string }[];
+  /** `where` explains the symbols that are new. */
+  maths: { tex: string; say: string; where?: [symbol: string, means: string][] }[];
   /** What is on the bench, in a sentence. The lab itself is registered under the lesson's slug. */
   bench: string;
   experiments: Experiment[];

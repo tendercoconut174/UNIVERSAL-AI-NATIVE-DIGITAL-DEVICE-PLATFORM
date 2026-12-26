@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { Challenges } from "@/components/challenge";
 import { CodeButton } from "@/components/code-button";
 import { Diagram } from "@/components/diagram";
@@ -11,6 +12,7 @@ import { LessonSteps } from "@/components/lesson-steps";
 import { Quiz } from "@/components/quiz";
 import { Crumbs } from "@/components/tally";
 import { Paragraphs, Rich, Tex } from "@/components/text";
+import { LessonIdea, Sheet } from "@/components/lesson-idea";
 import { ownLessons, world, worlds } from "@/domains";
 import { keyOf } from "@/domains/compile";
 import { Exercises, Lab } from "@/domains/part";
@@ -45,6 +47,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
   const back = shared ? { title: w.domain.title, href: at } : { title: course.title, href: `${at}/courses/${course.id}` };
 
   const lessons = course.lessons.map((x) => keyOf(owner, x.slug));
+  const chapters = Object.fromEntries(course.lessons.flatMap((x) => (x.chapter ? [[keyOf(owner, x.slug), x.chapter]] : [])));
   const onward = after ? { label: "Next course", title: after.title, href: `${at}/courses/${after.id}` } : { label: "Next", title: "Build a project", href: `${at}/projects` };
   const previous = shared ? undefined : ownLessons(w)[e.at - 1]?.lesson;
 
@@ -54,7 +57,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
         <header className="pt-5">
           <Crumbs trail={[[w.domain.title, at], shared ? [`Shared with ${owner.title}`, `/${owner.id}`] : [course.title, back.href]]} />
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
-          <LessonPlace slug={key} minutes={l.minutes} course={shared ? undefined : { title: course.title, href: back.href, lessons }} />
+          <LessonPlace slug={key} minutes={l.minutes} line={l.summary} course={shared ? undefined : { title: course.title, href: back.href, lessons, chapters }} />
         </header>
         <LessonSteps
           slug={key} next={next} back={back}
@@ -67,20 +70,33 @@ export default async function LessonPage(p: In<{ slug: string }>) {
           }
           idea={
             <div className="space-y-8">
-              <p className="text-xl text-soft">{l.summary}</p>
-              <div className="prose-lesson"><Paragraphs items={l.intuition} /></div>
-              {l.picture.map((x, i) => <figure key={i}><Diagram d={x.d} /><figcaption className="prose-lesson mt-3"><Rich>{x.say}</Rich></figcaption></figure>)}
+              {l.idea ? <LessonIdea lesson={l} idea={l.idea} /> : <>
+                <div className="prose-lesson"><Paragraphs items={l.intuition} /></div>
+                {l.picture.map((x, i) => <figure key={i}><Diagram d={x.d} /><figcaption className="prose-lesson mt-3"><Rich>{x.say}</Rich></figcaption></figure>)}
+              </>}
               <WhereYouAre slug={key} />
             </div>
           }
           experiments={<div id="in-experiments" className="scroll-mt-20"><Experiments items={l.experiments.map((x) => ({ try: <Rich>{x.try}</Rich>, see: <Rich>{x.see}</Rich>, set: x.set }))} /></div>}
           how={
             <div className="space-y-12">
+              {l.detail && <Part title="Step by step"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>}
               <Part title="The maths">
-                <ol className="space-y-6">{l.maths.map((m, i) => <li key={i}><p className="prose-lesson"><Rich>{m.say}</Rich></p><div className="mt-2 rounded-lg bg-wash px-4 py-3 text-lg"><Tex block>{m.tex}</Tex></div></li>)}</ol>
+                <ol className="space-y-6">{l.maths.map((m, i) => (
+                  <li key={i}>
+                    <p className="prose-lesson"><Rich>{m.say}</Rich></p><div className="mt-2 rounded-lg bg-wash px-4 py-3 text-lg"><Tex block>{m.tex}</Tex></div>
+                    {m.where && <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">{m.where.map(([s, means]) => <Fragment key={s}><dt><Tex>{s}</Tex></dt><dd className="text-soft"><Rich>{means}</Rich></dd></Fragment>)}</dl>}
+                  </li>
+                ))}</ol>
               </Part>
-              <Part title="Under the hood"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>
+              {!l.detail && <Part title="Under the hood"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>}
               {l.code && <Part title="In Python"><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></Part>}
+              {l.detail && <>
+                <Part title="Good to know"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
+                {l.detail.compare && <Part title="Which method when"><Sheet {...l.detail.compare} /></Part>}
+                <Part title="When to use it"><List items={l.detail.use} /><h3 className="mt-6 mb-2 text-lg font-bold">When not to</h3><List items={l.detail.avoid} /></Part>
+                <Part title="What goes wrong"><dl className="space-y-4">{l.detail.mistakes.map((m) => <div key={m.see}><dt className="font-semibold"><Rich>{m.see}</Rich></dt><dd className="prose-lesson mt-1"><Rich>{m.fix}</Rich></dd></div>)}</dl></Part>
+              </>}
               <Part title="In practice"><div className="prose-lesson"><Paragraphs items={l.practice} /></div></Part>
             </div>
           }
@@ -97,7 +113,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
               {tasks.length > 0 && <div id="in-challenge" className="scroll-mt-20"><Part title={tasks.length === 1 ? "Challenge" : "Challenges"}><Challenges items={tasks} /></Part></div>}
               <Exercises domain={owner.id} name={l.slug} slug={key} />
               {spot.code && <Part title="The program behind the bench"><div className="prose-lesson"><p>Open it, move a control and watch the lime parts change. Then edit it and run your own version.</p><p><CodeButton /></p></div></Part>}
-              <Part title="Go deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
+              {!l.detail && <Part title="Go deeper"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>}
               <Part title="On the map"><ConnectionList slug={key} plain /></Part>
             </div>
           }
@@ -108,4 +124,5 @@ export default async function LessonPage(p: In<{ slug: string }>) {
   );
 }
 
+const List = ({ items }: { items: string[] }) => <ul className="prose-lesson list-disc space-y-2 pl-5">{items.map((x) => <li key={x}><Rich>{x}</Rich></li>)}</ul>;
 const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section><h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>{children}</section>;

@@ -1,3 +1,4 @@
+import * as clustering from "@/domains/ai/lib/clustering";
 import * as jepa from "@/domains/ai/lib/jepa";
 import * as ml from "@/domains/ai/lib/ml";
 import * as research from "@/domains/ai/lib/research";
@@ -10,4 +11,4 @@ import * as words from "@/domains/ai/lib/words";
 import { serve } from "@/labs/kit/serve";
 import * as pictures from "../pictures";
 
-serve({ ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...research, ...ml, ...words, ...story, ...pictures });
+serve({ ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...research, ...clustering, ...ml, ...words, ...story, ...pictures });

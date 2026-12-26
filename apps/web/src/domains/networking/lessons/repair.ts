@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const repair: Lesson[] = [
   {
-    slug: "hostapd", title: "Running it: hostapd and wpa_supplicant", minutes: 12, also: ["access point on linux", "raspberry pi access point", "wpa_supplicant.conf", "hostapd.conf", "ieee80211w", "key_mgmt", "sae", "soft ap", "bridge", "nat hotspot", "country code", "regulatory domain", "iw", "networkmanager"],
-    summary: "Set up both ends of a Wi-Fi link in two small files, break one line and read what the logs say.",
+    slug: "hostapd", title: "hostapd and wpa_supplicant", minutes: 12, also: ["access point on linux", "raspberry pi access point", "wpa_supplicant.conf", "hostapd.conf", "ieee80211w", "key_mgmt", "sae", "soft ap", "bridge", "nat hotspot", "country code", "regulatory domain", "iw", "networkmanager"],
+    summary: "The two Linux programs that run an access point and a Wi-Fi client.",
     intuition: [
       "Two people can only agree if they have something in common. One offers tea or coffee, the other drinks only juice, and the meeting is over before it began. They never even got to what they wanted to talk about.",
       "On Linux, **hostapd** plays the access point and **wpa_supplicant** the client. Each has a small text file with what it offers and accepts. A connection goes through four gates in a fixed order, and most trouble is one line that closes one of them.",
@@ -39,7 +39,7 @@ export const repair: Lesson[] = [
   },
   {
     slug: "reading-logs", title: "Reading Wi-Fi logs", minutes: 10, also: ["log analysis", "grep", "journalctl", "wireless troubleshooting", "disconnects", "deauth reason", "wifi drops", "reason code", "log level"],
-    summary: "Find the one troubled device in an hour of log lines, and name its trouble.",
+    summary: "What the messages of an access point tell you about a problem.",
     intuition: [
       "A doctor does not read a patient's life story line by line. They look for what repeats, and for what is different from healthy people. A single cough means nothing. The same cough every night at three means something.",
       "A log is read in the same way. Most lines are normal life: devices come, go and renew their keys. You look for the **device** that appears too often, and then for the **line** that keeps coming back.",
@@ -71,8 +71,8 @@ export const repair: Lesson[] = [
     deeper: ["With hundreds of access points, nobody reads lines. The logs go to one place, and a program counts events per device and hour and reports what is unusual. This only works if all clocks agree, so the first thing to set up in any network is time (NTP). Without it, you cannot tell what came first."],
   },
   {
-    slug: "diagnostics", title: "Finding the fault", minutes: 11, also: ["troubleshooting", "ping", "nslookup", "curl", "no internet", "connected without internet", "network diagnostics", "layers", "iperf3", "mtr", "tcpdump", "bufferbloat", "jitter", "snmp", "netflow", "monitoring", "speed test"],
-    summary: "Turn “the internet does not work” into one of seven faults, with six commands.",
+    slug: "diagnostics", title: "Network troubleshooting", minutes: 11, also: ["troubleshooting", "ping", "nslookup", "curl", "no internet", "connected without internet", "network diagnostics", "layers", "iperf3", "mtr", "tcpdump", "bufferbloat", "jitter", "snmp", "netflow", "monitoring", "speed test"],
+    summary: "Find out which part is broken when the internet does not work.",
     intuition: [
       "The lamp is dark. Is it the bulb, the switch, the fuse, or the power station? You do not open the wall first. You check whether other lamps work, because this one glance rules out half of the reasons.",
       "Networks are built in layers, and each needs the ones below. So there is an order: radio, address, router, internet, names, website. Go through it and stop at the first step that fails. Everything after it fails only as a consequence.",

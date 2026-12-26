@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const wireless: Lesson[] = [
   {
-    slug: "radio-signal", title: "Signal, noise and distance", minutes: 11, also: ["dbm", "decibel", "snr", "rssi", "2.4 ghz", "5 ghz", "6 ghz", "path loss", "modulation", "wifi range", "eirp", "antenna gain", "dbi", "fading", "multipath"],
-    summary: "Move away from an access point, put walls in between, and see when the speed drops.",
+    slug: "radio-signal", title: "Wi-Fi signal, noise and distance", minutes: 11, also: ["dbm", "decibel", "snr", "rssi", "2.4 ghz", "5 ghz", "6 ghz", "path loss", "modulation", "wifi range", "eirp", "antenna gain", "dbi", "fading", "multipath"],
+    summary: "Why Wi-Fi gets slower when you move away from the access point.",
     intuition: [
       "Somebody reads you a story across a room. In a quiet library you understand every word from far away. At a party you have to stand close, or they have to speak slowly. What matters is not how loud the voice is, but how far it stands out from the noise.",
       "Wi-Fi is the same. The signal fades with distance and with every wall. The device measures how far it is above the noise and chooses how finely to speak. Close by, it packs 10 bits into each symbol. Far away, it uses 1, repeated for safety.",
@@ -38,8 +38,8 @@ export const wireless: Lesson[] = [
     deeper: ["Shannon's law sets the limit for any radio: $C = B\\log_2(1 + \\text{SNR})$. More width counts fully, more power only through the logarithm. Several antennas can send different data at the same time and in the same channel, because the echoes in a room are different for each of them (MIMO). This multiplies the speed without more width or power."],
   },
   {
-    slug: "wifi-channels", title: "Channels and neighbours", minutes: 8, also: ["1 6 11", "co-channel interference", "adjacent channel", "channel width", "site survey", "wifi analyzer", "dfs"],
-    summary: "Choose a channel between two neighbours, and find out why half-way in between is the worst place.",
+    slug: "wifi-channels", title: "Wi-Fi channels and interference", minutes: 8, also: ["1 6 11", "co-channel interference", "adjacent channel", "channel width", "site survey", "wifi analyzer", "dfs"],
+    summary: "How networks nearby share the radio space, and which channel to choose.",
     intuition: [
       "Three groups sit in one room. If two of them share a table, they can hear each other and take turns. If they sit at tables that are half pushed together, each hears the other only as mumbling, does not wait, and is disturbed all the time.",
       "The 2.4 GHz band has 13 **channels**, but they are only 5 MHz apart, and a network needs 20. Neighbouring numbers overlap. Only three fit side by side: 1, 6 and 11.",
@@ -71,8 +71,8 @@ export const wireless: Lesson[] = [
     deeper: ["Some 5 GHz channels are shared with weather radar. An access point there has to listen for a minute before it starts, and must leave at once when it hears a radar. This is called DFS, and it explains why a network sometimes changes its channel for no visible reason. Many people avoid these channels, so they are often the quietest ones."],
   },
   {
-    slug: "wifi-generations", title: "From Wi-Fi 4 to Wi-Fi 7", minutes: 9, also: ["802.11n", "802.11ac", "802.11ax", "802.11be", "802.11bn", "wifi 6", "wifi 6e", "wifi 7", "wifi 8", "mimo", "mu-mimo", "ofdm", "ofdma", "qam", "beamforming", "multi-link operation", "mlo", "spatial streams"],
-    summary: "Take the number on the box apart into four factors, and see which of them your home really uses.",
+    slug: "wifi-generations", title: "Wi-Fi 4 to Wi-Fi 7: what makes it fast", minutes: 9, also: ["802.11n", "802.11ac", "802.11ax", "802.11be", "802.11bn", "wifi 6", "wifi 6e", "wifi 7", "wifi 8", "mimo", "mu-mimo", "ofdm", "ofdma", "qam", "beamforming", "multi-link operation", "mlo", "spatial streams"],
+    summary: "What the generations of Wi-Fi mean, and where their speed comes from.",
     intuition: [
       "A parcel service wants to deliver more. It can build a wider road, pack each van tighter, let more vans drive side by side, or cut the pauses between them. More has never been invented.",
       "Every generation of Wi-Fi turns the same four knobs: **wider** channels, **more bits** in each signal, **more streams** through more antennas, and less time wasted. The number on the box assumes that all four are at their maximum, at one metre distance, with nobody else there.",
@@ -104,8 +104,8 @@ export const wireless: Lesson[] = [
     deeper: ["How can two streams travel at the same time on the same tones? Each antenna hears a different mixture of both, because the signals bounce off walls on different ways. If the mixture is a matrix, the receiver solves a system of equations. This works only if the ways are different enough, and that is why streams are lost out in the open. The narrower tones since Wi-Fi 6 allow longer symbols, which suffer less from echoes. The price is that sender and receiver have to be tuned more exactly."],
   },
   {
-    slug: "sharing-the-air", title: "Sharing the air", minutes: 11, also: ["csma/ca", "collision", "backoff", "contention window", "hidden node", "rts cts", "airtime", "wifi congestion", "wmm", "edca", "target wake time", "twt", "power save", "aggregation", "a-mpdu"],
-    summary: "Let 20 stations fight for one channel, and discover how rolling dice keeps order.",
+    slug: "sharing-the-air", title: "How Wi-Fi devices take turns (CSMA/CA)", minutes: 11, also: ["csma/ca", "collision", "backoff", "contention window", "hidden node", "rts cts", "airtime", "wifi congestion", "wmm", "edca", "target wake time", "twt", "power save", "aggregation", "a-mpdu"],
+    summary: "The rules that stop devices from talking over each other.",
     intuition: [
       "People around a table all want to speak, and nobody leads the talk. When it is quiet, two begin at once, and nobody understands anything. So they agree: when it gets quiet, each silently counts down from a number they made up. Whoever reaches zero first may speak.",
       "Wi-Fi works like this, because a radio cannot listen while it sends. It cannot notice a **collision**, so it tries to avoid one. If it goes wrong anyway, the next number is drawn from a range twice as large.",
@@ -139,8 +139,8 @@ export const wireless: Lesson[] = [
     deeper: ["Wi-Fi 6 adds a second way: the access point divides a channel into small parts and tells several stations to send at the same time, each in its own part (OFDMA). This saves the countdown and helps most with many small packets. Calls and video draw from smaller ranges than downloads and so win more often, which is all that priority means on Wi-Fi."],
   },
   {
-    slug: "wifi-frames", title: "Inside a Wi-Fi frame", minutes: 10, also: ["802.11", "beacon", "probe", "association", "deauthentication", "bssid", "management frame", "wifi frame analysis", "authentication frame", "probe request", "ampdu"],
-    summary: "Read beacons, data frames and goodbyes byte by byte, and see what every stranger can read.",
+    slug: "wifi-frames", title: "Wi-Fi frames", minutes: 10, also: ["802.11", "beacon", "probe", "association", "deauthentication", "bssid", "management frame", "wifi frame analysis", "authentication frame", "probe request", "ampdu"],
+    summary: "What a Wi-Fi message contains, and which parts anyone can read.",
     intuition: [
       "A shop does more than sell. It hangs out a sign, opens the door, says goodbye. On the air it is the same: only some frames carry data. The rest is **management**: “here I am”, “may I come in?”, “please leave”. And after each frame comes a tiny “got it”.",
       "Everybody in the street can see the sign. In the same way, any radio nearby can read who talks to whom, even if the contents are encrypted.",
@@ -172,8 +172,8 @@ export const wireless: Lesson[] = [
     deeper: ["Since addresses are visible, a phone could be followed through a city. Modern phones therefore invent a new MAC address for each network. This breaks everything that recognises devices by their address, such as filters or fixed DHCP addresses. A filter for MAC addresses was never a protection anyway: a valid address can be read from the air and copied."],
   },
   {
-    slug: "roaming", title: "Walking through the building", minutes: 8, also: ["roaming", "802.11r", "802.11k", "802.11v", "fast transition", "sticky client", "mesh", "ess", "bss transition", "site survey", "voice over wifi"],
-    summary: "Walk from one access point to the next with a phone call running, and hear how long the silence is.",
+    slug: "roaming", title: "Wi-Fi roaming", minutes: 8, also: ["roaming", "802.11r", "802.11k", "802.11v", "fast transition", "sticky client", "mesh", "ess", "bss transition", "site survey", "voice over wifi"],
+    summary: "How a phone changes from one access point to the next.",
     intuition: [
       "You walk through a long building with a torch and look for the lamp that lights your book. When do you go over to the next lamp? If you wait until you can hardly read, you strain your eyes for a long time. If you change at every flicker, you run back and forth.",
       "This is **roaming**. Several access points share one name, and the phone passes from one to the next. What surprises most people: **the phone decides**, not the network. The network can only advise.",

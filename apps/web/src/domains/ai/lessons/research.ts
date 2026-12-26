@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const research: Lesson[] = [
   {
-    slug: "mechanistic-interpretability", title: "Looking inside a model", minutes: 14, also: ["mechanistic interpretability", "induction head", "circuits", "ablation", "activation patching", "reverse engineering", "explainability"],
-    summary: "Train a small transformer to copy, then switch off its parts one by one until you know how it does it.",
+    slug: "mechanistic-interpretability", title: "Mechanistic interpretability", minutes: 14, also: ["mechanistic interpretability", "induction head", "circuits", "ablation", "activation patching", "reverse engineering", "explainability"],
+    summary: "Find out which parts of a model do what.",
     intuition: [
       "A trained model is like a machine found in a cellar. It works, and there is no manual. You can describe what it does. Or you can open it, pull out one cable at a time, and note what stops working.",
       "**Mechanistic interpretability** does the second with networks. It looks for the parts that do a job and for the way in which they work together. Such a team of parts is called a **circuit**.",
@@ -38,7 +38,7 @@ export const research: Lesson[] = [
   },
   {
     slug: "sparse-autoencoders", title: "Sparse autoencoders", minutes: 13, also: ["sae", "superposition", "dictionary learning", "features", "monosemantic", "polysemantic", "interpretability"],
-    summary: "A model packs more ideas than it has numbers. Train a second network to unpack them again.",
+    summary: "Split the activity inside a model into single ideas that people can name.",
     intuition: [
       "Look at a single unit in a language model and you may find that it reacts to Korean text, to DNA and to legal phrases. It seems to mean nothing. But perhaps you are looking at the wrong thing.",
       "A model knows far more ideas than it has units. Most ideas are absent from any given sentence, so it can afford to let them share. Each idea becomes a **direction**, not a unit. This is called **superposition**. A **sparse autoencoder** searches for those directions.",
@@ -70,7 +70,7 @@ export const research: Lesson[] = [
   },
   {
     slug: "continual-learning", title: "Continual learning", minutes: 12, also: ["catastrophic forgetting", "ewc", "elastic weight consolidation", "replay", "rehearsal", "lifelong learning", "stability plasticity", "machine unlearning"],
-    summary: "Teach one network three jobs in a row and find out what it takes to keep the first.",
+    summary: "Teach a model new things without making it forget the old ones.",
     intuition: [
       "You learn to drive, and later to cycle, and you can still drive. For a neural network that is not a matter of course. It stores everything in the same weights. When it learns something new, it simply overwrites them.",
       "This is **catastrophic forgetting**. Two ideas help: **practise the old** now and then, or **hold on to** the weights that the old job depends on.",
@@ -104,8 +104,8 @@ export const research: Lesson[] = [
     ],
   },
   {
-    slug: "planning-search", title: "Planning and reasoning", minutes: 13, also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead", "thinking tokens", "best of n", "reasoning effort"],
-    summary: "Play against a program that knows only the rules, and give it more or less time to think.",
+    slug: "planning-search", title: "Planning and search", minutes: 13, also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead", "thinking tokens", "best of n", "reasoning effort"],
+    summary: "Think several moves ahead before choosing an action.",
     intuition: [
       "A chess beginner plays the first move that looks good. A master asks: and then what? Planning means trying things **in your head** first, where mistakes cost nothing.",
       "But you cannot follow every line to its end. You need a feeling for which ones deserve more attention. **Monte Carlo tree search** gets that feeling from play itself: it plays many quick games in its head and looks more often at moves that went well.",
@@ -140,7 +140,7 @@ export const research: Lesson[] = [
   },
   {
     slug: "world-models", title: "World models", minutes: 13, also: ["model-based reinforcement learning", "dreamer", "model predictive control", "mpc", "imagination", "simulation", "robotics", "dynamics model"],
-    summary: "Let a puck explore a draughty room, learn how it moves, and find its goal by dreaming ahead.",
+    summary: "Models that learn how their surroundings behave, so that they can plan in imagination.",
     intuition: [
       "Close your eyes and imagine pushing a glass over the edge of a table. You know what happens without trying. You carry a small model of the world in your head, and it saves you many glasses.",
       "A **world model** is a network that has learned just that: given the present and an action, what comes next? With it, a machine can try out plans in imagination and carry out only the best.",
@@ -171,8 +171,8 @@ export const research: Lesson[] = [
     deeper: ["Against that last problem, people train several models and distrust plans on which they disagree. The same disagreement tells an explorer where to look next. Is a language model a world model? It can predict what follows from many actions described in words, and some studies find maps and board positions inside such models. How reliable these are for planning is an open question."],
   },
   {
-    slug: "ai-chips", title: "Inside an AI chip", minutes: 11, also: ["tpu", "npu", "systolic array", "hardware", "accelerator", "dataflow", "neural engine", "asic", "hardware-aware"],
-    summary: "Run a matrix product through a grid of multipliers, one clock tick at a time.",
+    slug: "ai-chips", title: "How AI chips work", minutes: 11, also: ["tpu", "npu", "systolic array", "hardware", "accelerator", "dataflow", "neural engine", "asic", "hardware-aware"],
+    summary: "Special hardware that multiplies large tables of numbers.",
     intuition: [
       "Imagine a bucket chain. Nobody runs to the well with an own bucket. Each person takes one from the left and hands it on to the right. The water moves, the people stand still.",
       "The heart of many AI chips works like this. Numbers are fetched from memory once and then handed from multiplier to multiplier. Such a grid is called a **systolic array**, because the data pulses through it like blood.",
@@ -205,8 +205,8 @@ export const research: Lesson[] = [
     deeper: ["There are other ways to let data flow: the totals can stay in place while weights and inputs move, or the inputs can stay. Which one fetches least depends on the shapes. **Sparse** weights are hard for such a grid, since a zero still occupies a cell for a tick. That is why removing whole rows or units speeds up a model and scattered zeros often do not."],
   },
   {
-    slug: "benchmarking", title: "Benchmarks you can trust", minutes: 11, also: ["leaderboard", "contamination", "confidence interval", "statistical significance", "bootstrap", "mmlu", "test set leakage", "best of n"],
-    summary: "Let two models sit the same exam 400 times and see how often the worse one wins.",
+    slug: "benchmarking", title: "Benchmarking models", minutes: 11, also: ["leaderboard", "contamination", "confidence interval", "statistical significance", "bootstrap", "mmlu", "test set leakage", "best of n"],
+    summary: "Compare models with tests, and tell a real difference from luck.",
     intuition: [
       "Two pupils take one test with ten questions. One gets 8 right, the other 7. Is the first one better? You would want to see more tests. With AI models, a table with one number each is often all you get.",
       "A result can be wrong for three reasons: **luck**, because there are too few questions; **leaks**, because a model has seen the questions before; and **picking**, because only the best of many attempts is shown.",

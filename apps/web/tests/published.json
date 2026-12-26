@@ -147,5 +147,10 @@
  "networking:roaming",
  "networking:enterprise-wifi",
  "linux:files",
- "linux:processes"
+ "linux:processes",
+ "clustering",
+ "choosing-k",
+ "hierarchical-clustering",
+ "dbscan",
+ "gaussian-mixtures"
 ]

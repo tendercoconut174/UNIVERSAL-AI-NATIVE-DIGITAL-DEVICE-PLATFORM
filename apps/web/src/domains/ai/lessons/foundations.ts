@@ -3,7 +3,7 @@ import type { Lesson } from "../../types.ts";
 export const foundations: Lesson[] = [
   {
     slug: "vectors", title: "Vectors", minutes: 13, also: ["linear algebra", "dot product", "projection", "cosine similarity", "norm", "basis", "orthogonal", "span", "l1 norm", "unit vector"],
-    summary: "Turn anything into an arrow, then measure how much two arrows agree.",
+    summary: "Lists of numbers that describe things, so that a computer can compare them.",
     intuition: [
       "A vector is a list of numbers. A song could be [fast, loud, sad]. A house could be [rooms, area, age]. Once something is a list of numbers, you can draw it as an arrow and treat it as a place in space.",
       "That is the trick underneath all of AI: **turn things into arrows, and similar things point the same way**. The rest is arithmetic on arrows.",
@@ -40,7 +40,7 @@ export const foundations: Lesson[] = [
   },
   {
     slug: "matrices", title: "Matrices", minutes: 15, also: ["matrix multiplication", "linear transformation", "determinant", "rank", "transpose", "inverse", "identity matrix", "singular", "tensor"],
-    summary: "A matrix is a machine that moves space. Bend a grid with one and see what multiplying means.",
+    summary: "Tables of numbers that turn one vector into another.",
     intuition: [
       "Imagine a rubber sheet with a grid drawn on it. You may stretch it, turn it, slant it or flip it, as long as straight lines stay straight and the centre stays put. Every such move is a **matrix**.",
       "To describe the move, you only need to say where two arrows land: one step right and one step up. Every other point follows from those two.",
@@ -79,7 +79,7 @@ export const foundations: Lesson[] = [
   },
   {
     slug: "eigenvectors", title: "Eigenvectors and SVD", minutes: 10, also: ["eigenvalue", "eigenvector", "eigendecomposition", "singular value decomposition", "svd", "rank", "diagonalisation", "power iteration", "covariance matrix", "positive definite"],
-    summary: "Find the few directions that a matrix does not turn, and see why they decide what happens in the long run.",
+    summary: "The directions that a matrix only stretches, and how they simplify large tables.",
     intuition: [
       "Spin a globe. Every place on it moves, except the two poles. If you want to describe the spin, name the axis and you are done.",
       "Most matrices turn most arrows. But many have a few directions in which an arrow only gets longer or shorter. These are the **eigenvectors**, and the factor is the **eigenvalue**. Know them, and you know the matrix: along each of them, a complicated move is plain multiplication.",
@@ -121,7 +121,7 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
   },
   {
     slug: "derivatives", title: "Derivatives", minutes: 10, also: ["slope", "tangent", "calculus", "rate of change", "power rule", "product rule", "taylor series", "second derivative"],
-    summary: "Slide two points together on a curve and catch the moment a ratio becomes a slope.",
+    summary: "How fast a result changes when you change its input a little.",
     intuition: [
       "You turn the tap a little. How much hotter does the water get? That ratio, **change out for change in**, is a derivative.",
       "Learning needs exactly this question. If I nudge this number inside the model a little, does the mistake get bigger or smaller, and how fast?",
@@ -154,7 +154,7 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
   },
   {
     slug: "gradients", title: "Gradients", minutes: 13, also: ["partial derivatives", "gradient vector", "saddle point", "contour", "hessian", "jacobian"],
-    summary: "Stand on a hillside, measure the slope two ways, and combine them into an arrow that points straight up.",
+    summary: "The slope in every direction at once, which shows how to make a result larger or smaller.",
     intuition: [
       "You are on a foggy hillside and can only feel the ground under your feet. Test the slope going east. Test it going north. Those two numbers tell you which way is steepest, even in between.",
       "A model has millions of numbers to adjust, so it stands on a landscape with millions of directions. The recipe does not change: one slope per direction, collected in a list. That list is the **gradient**.",
@@ -188,7 +188,7 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
   },
   {
     slug: "chain-rule", title: "The chain rule", minutes: 10, also: ["composition", "backprop maths"],
-    summary: "Nudge the start of a chain and follow the nudge to the end.",
+    summary: "How to find the slope of a calculation that is made of several steps.",
     intuition: [
       "Three gears in a row. The first turns the second twice as fast, and the second turns the third three times as fast. Turn the first once and the third turns six times. **Rates along a chain multiply.**",
       "A deep network is a long chain of simple steps. This rule is how a mistake at the very end can tell a number at the very beginning what to do.",
@@ -218,7 +218,7 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
   },
   {
     slug: "probability", title: "Probability", minutes: 12, also: ["statistics", "bayes theorem", "conditional probability", "base rate", "independence", "expected value", "random variable", "joint probability", "sum rule", "product rule"],
-    summary: "Test 1,000 people for a rare illness and find out why a positive result often means nothing.",
+    summary: "Numbers for how likely something is, and how new evidence changes them.",
     intuition: [
       "Probability is counting with imagination. “A 1% chance” means: picture 100 worlds, and it happens in one of them.",
       "The useful question is usually a conditional one. Not “how likely is it?” but “how likely is it **now that I have seen this**?” New evidence rules some of the worlds out, and you count again among those that are left.",
@@ -250,8 +250,8 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
     deeper: ["Learning itself can be seen this way. Training by minimising the usual losses is the same as finding the weights under which your data was most probable. That is **maximum likelihood**. Adding a belief that weights are probably small gives you regularization, which you will meet in the next level."],
   },
   {
-    slug: "distributions", title: "Distributions", minutes: 13, also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics", "binomial", "poisson", "categorical", "bernoulli", "covariance", "correlation", "uniform"],
-    summary: "Roll dice thousands of times and watch a bell curve appear out of nothing.",
+    slug: "distributions", title: "Probability distributions", minutes: 13, also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics", "binomial", "poisson", "categorical", "bernoulli", "covariance", "correlation", "uniform"],
+    summary: "How the possible values of something are spread, from dice to the bell curve.",
     intuition: [
       "One roll of a die tells you nothing. A thousand rolls have a shape. A **distribution** is that shape: every possible value, and how often it turns up.",
       "Two numbers describe most of it. The **mean** is where it balances. The **standard deviation** is how far a typical value lies from the mean.",
@@ -284,8 +284,8 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
     ],
   },
   {
-    slug: "estimation", title: "Estimates and tests", minutes: 11, also: ["maximum likelihood", "mle", "map estimate", "confidence interval", "hypothesis testing", "p-value", "statistical significance", "statistical power", "standard error", "inference", "type i error"],
-    summary: "Toss a coin a few times and find out what you may, and may not, conclude.",
+    slug: "estimation", title: "Estimates and hypothesis tests", minutes: 11, also: ["maximum likelihood", "mle", "map estimate", "confidence interval", "hypothesis testing", "p-value", "statistical significance", "statistical power", "standard error", "inference", "type i error"],
+    summary: "What a small sample can tell you about the whole, and how sure you can be.",
     intuition: [
       "A coin shows heads 13 times in 20 tosses. Is it unfair? You cannot look inside the coin. You only have the tosses, and another 20 would have looked different.",
       "Statistics answers three questions here. What is the **best guess**? What **range** of values is still believable? And could a perfectly fair coin have done this **by luck**? A new model that wins by 2 points on a test raises exactly the same questions.",
@@ -318,8 +318,8 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
     deeper: ["If you have no formula for the uncertainty, use the **bootstrap**: draw new samples from the one you have, with repetition, and see how much the estimate moves. **Bayesian** statistics goes another way. It starts with a belief, updates it with the likelihood, and ends with a whole distribution over the unknown value. Then “with a chance of 95%, it lies between these two numbers” is the right way to say it."],
   },
   {
-    slug: "information-theory", title: "Information theory", minutes: 14, also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
-    summary: "Measure surprise in bits, and see what a wrong belief costs.",
+    slug: "information-theory", title: "Information theory: entropy and cross-entropy", minutes: 14, also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
+    summary: "Measure surprise in bits, and the price of a wrong belief.",
     intuition: [
       "“The sun rose this morning” tells you nothing. “It snowed in Chennai” tells you a lot. Rare events carry more information, and we can measure how much. One **bit** is the surprise of a fair coin toss.",
       "The average surprise of a source is its **entropy**. It is the uncertainty that is really there. If you hold a wrong belief about the source, you are surprised more often than necessary. That extra is what training a model tries to remove.",
@@ -352,7 +352,7 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
   },
   {
     slug: "optimization", title: "Optimization", minutes: 12, also: ["local minimum", "global minimum", "convex", "cost function", "constraint", "lagrange multiplier", "convexity", "grid search", "bayesian optimization"],
-    summary: "Let a ball look for the lowest point using only the slope beneath it, then trap it.",
+    summary: "Find the input that gives the lowest cost, step by step.",
     intuition: [
       "Nearly all of machine learning comes down to one sentence: **write down how bad things are as a single number, then change the settings to make that number small**.",
       "Finding the settings is like finding the lowest point of a landscape in the dark. You cannot see the valley. You can only feel the slope and take a step down.",
@@ -386,8 +386,8 @@ rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
     ],
   },
   {
-    slug: "numerical-computation", title: "Numerical computation", minutes: 13, also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],
-    summary: "See correct formulas give wrong answers, because computers round.",
+    slug: "numerical-computation", title: "Numerical computation: rounding errors", minutes: 13, also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],
+    summary: "Why computers round numbers, and how that breaks correct formulas.",
     intuition: [
       "On paper, numbers have endless digits. A computer keeps about 3, 7 or 16 of them, depending on the format, and rounds away the rest. It also has a largest number. Beyond it there is only “infinity”.",
       "Most of the time this does no harm. It hurts when you subtract two nearly equal numbers, or raise e to a large power. Both happen all the time in machine learning.",

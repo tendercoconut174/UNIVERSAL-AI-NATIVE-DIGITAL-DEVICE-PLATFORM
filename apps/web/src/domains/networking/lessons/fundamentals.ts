@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const fundamentals: Lesson[] = [
   {
-    slug: "packets", title: "Packets and layers", minutes: 10, also: ["ethernet frame", "ip header", "encapsulation", "osi model", "tcp/ip", "ttl", "checksum", "packet analysis", "udp", "port", "icmp", "socket", "application layer", "seven layers"],
-    summary: "Take a real packet apart, byte by byte, and see why it is wrapped three times.",
+    slug: "packets", title: "Packets and network layers", minutes: 10, also: ["ethernet frame", "ip header", "encapsulation", "osi model", "tcp/ip", "ttl", "checksum", "packet analysis", "udp", "port", "icmp", "socket", "application layer", "seven layers"],
+    summary: "How data is cut into small parcels, and what is written on each one.",
     intuition: [
       "You put a letter into an envelope and write the address of a person on it. The post office puts the envelope into a sack for the next city. At the sorting centre the sack is opened, and the envelope goes into another sack. The envelope stays closed all the way.",
       "Networks do the same. Your data is cut into **packets**. Each packet gets an envelope for the program that should read it, one for the computer at the far end, and one for the next stop on the way. Every stop opens only the outermost one.",
@@ -38,7 +38,7 @@ export const fundamentals: Lesson[] = [
   },
   {
     slug: "ip-addresses", title: "IP addresses and subnets", minutes: 11, also: ["subnetting", "subnet mask", "cidr", "prefix", "ipv4", "subnet calculator", "broadcast address", "private address", "rfc 1918", "loopback"],
-    summary: "Switch the 32 bits of an address and see which computers are neighbours.",
+    summary: "The numbers that computers use to find each other, and how they are grouped.",
     intuition: [
       "A telephone number has a part for the city and a part for the phone. If the first part is the same as yours, the call stays in the city. If not, it goes to the exchange.",
       "An **IP address** works like this, with one difference: the border between the two parts can be anywhere. A number after a slash says where it is. In `192.168.10.77/26` the first 26 bits name the network, and the remaining 6 name the device in it.",
@@ -73,7 +73,7 @@ export const fundamentals: Lesson[] = [
   },
   {
     slug: "switching", title: "Switches and MAC addresses", minutes: 8, also: ["ethernet switch", "mac table", "hub", "arp", "lan", "broadcast", "flooding", "port security", "arp spoofing"],
-    summary: "Watch a switch learn where everybody is, without being told by anybody.",
+    summary: "How devices in the same building reach each other.",
     intuition: [
       "A new receptionist does not know who sits where. When a parcel comes for Mira, they call through every room. But when Mira brings a parcel down, the receptionist remembers which door she came from. After a day, the calling stops.",
       "A **switch** does exactly this. It reads the sender of each frame and notes the port. If it knows the receiver, the frame leaves through one port. If not, it leaves through all the others.",
@@ -108,7 +108,7 @@ export const fundamentals: Lesson[] = [
   },
   {
     slug: "routing", title: "Routing", minutes: 11, also: ["router", "routing table", "ospf", "dijkstra", "default gateway", "routing loop", "topology", "traceroute", "bgp", "autonomous system", "distance vector", "rip", "link state", "ecmp", "anycast"],
-    summary: "Cut links in a network of seven routers and watch the packets find another way, or run in circles.",
+    summary: "How packets find their way from network to network.",
     intuition: [
       "Nobody at a crossroads knows your whole journey. A sign only says: this way to Delhi. You follow it to the next sign. If all signs are right, you arrive, although no sign knew the way.",
       "A **router** is such a crossroads. For every destination, its table holds only the next step. The interesting question is how the signs get there, and what happens when a road is closed and only some signs have been changed.",
@@ -144,7 +144,7 @@ export const fundamentals: Lesson[] = [
   },
   {
     slug: "ipv6", title: "IPv6", minutes: 9, also: ["ipv6", "128 bit", "slaac", "link-local", "neighbour discovery", "router advertisement", "dual stack", "prefix delegation", "fe80", "unique local address", "privacy extensions"],
-    summary: "Read an address of 128 bits, shorten it correctly, and see what the second half gives away.",
+    summary: "The newer, much longer kind of internet address.",
     intuition: [
       "A town plans its phone numbers with seven digits. Then everybody has a phone, a tablet, a watch and a doorbell. The numbers run out, and families begin to share one. It works somehow, but nobody can be called directly any more.",
       "This happened to the internet. IPv4 has about four billion addresses, fewer than there are people. **IPv6** has so many that every single home network gets more than the whole of IPv4. Sharing is no longer needed. The addresses look frightening, but they follow a simpler plan.",
@@ -182,8 +182,8 @@ $ ping -6 fe80::1%wlan0        # a link address needs the name of the port`,
     deeper: ["How do networks with only IPv6 reach old servers? The router translates (**NAT64**), and a DNS server invents an IPv6 address for names that have none (DNS64). Many mobile networks work like this. Private addresses exist as well (fd00::/8), for things that should never be seen outside. A prefix from the provider may change, and then all addresses at home change with it. So use names, not addresses."],
   },
   {
-    slug: "vlans", title: "Several networks on one cable", minutes: 9, also: ["vlan", "802.1q", "trunk", "tagged", "untagged", "access port", "spanning tree", "stp", "rstp", "broadcast storm", "network segmentation", "inter-vlan routing", "loop"],
-    summary: "Keep cameras, guests and offices apart although they share switches, and see what a second cable can do.",
+    slug: "vlans", title: "VLANs", minutes: 9, also: ["vlan", "802.1q", "trunk", "tagged", "untagged", "access port", "spanning tree", "stp", "rstp", "broadcast storm", "network segmentation", "inter-vlan routing", "loop"],
+    summary: "Several separate networks on the same cables and switches.",
     intuition: [
       "An office block has one lift for three firms. Each person wears a coloured badge, and the lift stops for them only at floors of their colour. One lift, three separate firms.",
       "A **VLAN** does this with a switch. Each port gets a number, and frames only come out at ports with the same number. On the cable between two switches, a small label with the number is stuck on each frame, so that the other side knows where it belongs.",
@@ -223,8 +223,8 @@ bridge vlan show`,
     deeper: ["In large data centres, 4,094 numbers are not enough, and trees that block cables are a waste. There, Ethernet frames are packed into UDP packets (**VXLAN**, with 24 bits for the number), and all cables are used through routing. A separation is only as good as its settings: on ports for users, switch off trunking, and do not use VLAN 1, to which many devices belong by default."],
   },
   {
-    slug: "tcp", title: "TCP: reliable and fast", minutes: 12, also: ["transmission control protocol", "congestion control", "window", "retransmission", "bandwidth delay product", "slow start", "latency", "throughput", "udp", "flow control", "syn", "fin", "time wait"],
-    summary: "Find out why a fast line can be slow: distance, losses and a small window.",
+    slug: "tcp", title: "TCP: reliable delivery", minutes: 12, also: ["transmission control protocol", "congestion control", "window", "retransmission", "bandwidth delay product", "slow start", "latency", "throughput", "udp", "flow control", "syn", "fin", "time wait"],
+    summary: "How data arrives complete and in order, although packets get lost.",
     intuition: [
       "You send a friend a book by post, one page per letter, over a road that sometimes loses letters. You number the pages, and your friend writes back what has arrived. If you wait for each answer before you send the next page, it takes for ever. So you keep many pages on their way at once.",
       "How many? This number is the **window**, and TCP has to guess it. It starts small, sends more each time, and treats a lost packet as a sign of a jam. Then it halves the window and starts to climb again.",
@@ -260,7 +260,7 @@ bridge vlan show`,
   },
   {
     slug: "nat-firewalls", title: "NAT and firewalls", minutes: 9, also: ["nat", "network address translation", "port forwarding", "stateful firewall", "connection tracking", "nftables", "iptables", "cgnat", "upnp", "stun", "vpn", "wireguard", "dmz"],
-    summary: "Look into the router's memory, and find out why answers come in and strangers do not.",
+    summary: "How a home shares one internet address, and how unwanted traffic is kept out.",
     intuition: [
       "A firm has one phone number for all. When Priya calls somebody, the front desk notes: “If they call back, it is for Priya.” If a stranger calls and asks for nobody in particular, the desk does not know what to do and hangs up.",
       "Your router is this front desk. At home all devices have private addresses that mean nothing outside. The router puts its own public address on each packet and remembers, by the port number, who asked. This is **NAT**. The hanging up is a side effect of it. A **firewall** does it on purpose.",
@@ -306,8 +306,8 @@ table ip nat {
     deeper: ["A firewall sees addresses and ports, and since nearly everything is encrypted, not much more. It cannot tell a good visit on port 443 from a bad one. Hence the newer idea of **zero trust**: being inside the network proves nothing, and each service checks who is asking. Look also at what goes **out**: a camera that sends data abroad at night is stopped by a rule for outgoing packets, which most homes do not have."],
   },
   {
-    slug: "dhcp", title: "DHCP: getting an address", minutes: 9, also: ["dynamic host configuration", "lease", "discover offer request", "169.254", "ip address assignment", "dora", "dhcp relay", "reservation", "static address"],
-    summary: "Run a café for a day and see why guests are sent away although the tables are empty.",
+    slug: "dhcp", title: "DHCP: getting an IP address", minutes: 9, also: ["dynamic host configuration", "lease", "discover offer request", "169.254", "ip address assignment", "dora", "dhcp relay", "reservation", "static address"],
+    summary: "How a device gets its address automatically when it joins a network.",
     intuition: [
       "At a swimming pool you get a key for a locker. You did not have to know which one was free, and at the end of the day you give it back. If people take their keys home, the pool soon has no lockers left, although nobody is swimming.",
       "**DHCP** hands out IP addresses like this. A new device calls into the network, and the router lends it an address for a certain time, the **lease**. Most guests leave without giving it back.",
@@ -340,7 +340,7 @@ table ip nat {
   },
   {
     slug: "dns", title: "DNS: from names to addresses", minutes: 10, also: ["domain name system", "resolver", "nameserver", "ttl", "cache", "nslookup", "dig", "propagation", "cname", "mx", "txt", "ns", "ptr", "reverse dns", "spf", "split dns", "cdn"],
-    summary: "Follow a question through three name servers, and see what a memory saves and what it costs.",
+    summary: "How a name such as example.com is turned into an address.",
     intuition: [
       "You need the number of a colleague in another company. The information desk does not know it, but knows who runs that company. Its reception does not know it either, but knows the department. The department tells you. Next time you look at your own note.",
       "**DNS** finds addresses for names in this way. A **resolver** asks the root, then the servers for `.org`, then those of `example.org`. Then it keeps the answer for as long as the owner allows.",
@@ -375,8 +375,8 @@ table ip nat {
     ],
   },
   {
-    slug: "tls", title: "TLS: the lock in the browser", minutes: 10, also: ["https", "ssl", "certificate", "certificate authority", "public key", "diffie-hellman", "handshake", "quic", "http/3", "mtls", "let's encrypt", "post-quantum", "man in the middle", "encryption"],
-    summary: "Agree on a secret in front of everybody, check who is on the other side, and be the attacker once.",
+    slug: "tls", title: "TLS and HTTPS", minutes: 10, also: ["https", "ssl", "certificate", "certificate authority", "public key", "diffie-hellman", "handshake", "quic", "http/3", "mtls", "let's encrypt", "post-quantum", "man in the middle", "encryption"],
+    summary: "How a connection is encrypted, and how you know who is on the other side.",
     intuition: [
       "Two people want to share a secret colour, but everybody can hear them. They agree in public on yellow. Each mixes in a secret colour of their own and shows the result. Each adds their secret to the mixture of the other. Both now have the same colour, and nobody who only saw the mixtures can make it.",
       "That solves half of the problem. The other half: **with whom** did you mix colours? For this the server shows a **certificate**, a kind of passport, signed by somebody whom your device already trusts. TLS does both, and all of it before the first page is sent.",

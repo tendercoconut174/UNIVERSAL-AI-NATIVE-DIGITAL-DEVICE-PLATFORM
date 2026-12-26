@@ -46,6 +46,22 @@ for (const w of worlds()) {
     }
   });
 
+  test(name("a lesson of a chapter says what it is before anything else, and has the whole depth"), () => {
+    lessons.forEach((l, i) => {
+      assert.ok(l.summary.length < 130, `${l.slug}: the line below the name is too long`);
+      if (!l.chapter) return assert.ok(!l.idea && !l.detail, `${l.slug} has a full idea but no chapter`);
+      const [idea, more] = [l.idea!, l.detail!];
+      assert.ok(idea && more, `${l.slug} needs idea and detail`);
+      const first = idea.what.split(/\. /)[0].toLowerCase(), word = l.title.replace(/^What /, "").split(/[\s:]/)[0].toLowerCase();
+      assert.ok(first.includes(word) && / (is|means) /.test(first), `${l.slug}: the first sentence must say what it is`);
+      for (const t of [idea.example.table, more.compare]) if (t) for (const r of t.rows) assert.equal(r.length, t.head.length, l.slug);
+      assert.ok(idea.example.table.rows.length >= 2 && idea.words.length >= 3 && more.use.length >= 2 && more.avoid.length >= 2 && more.mistakes.length >= 2, l.slug);
+      assert.ok(l.maths.some((m) => m.where?.length), `${l.slug}: nobody explains the symbols`);
+      const all = lessons.flatMap((x, k) => (x.chapter === l.chapter ? [k] : []));
+      assert.ok(all.length > 1 && all.at(-1)! - all[0] === all.length - 1 && all.includes(i), `${l.chapter} is not in one piece`);
+    });
+  });
+
   test(name("every large lab has a bench, a picture and real lessons behind it"), () => {
     for (const x of d.labs) {
       benched(labName(x));
@@ -122,7 +138,7 @@ for (const w of worlds()) {
     for (const n of d.resources.notation) typeset(n.tex);
     for (const l of lessons) {
       for (const m of l.maths) { assert.ok(m.tex, `${l.slug}: empty formula`); typeset(m.tex); }
-      const text = [...l.intuition, ...l.hood, ...l.practice, ...l.deeper, ...l.maths.map((m) => m.say), ...l.picture.map((p) => p.say), ...l.experiments.flatMap((e) => [e.try, e.see]), ...l.quiz.flatMap((q) => [q.q, q.why, ...q.options])];
+      const text = [...l.intuition, ...l.hood, ...l.practice, ...l.deeper, ...l.maths.map((m) => m.say), ...l.picture.map((p) => p.say), ...(l.idea ? [l.idea.what, l.idea.problem, l.idea.example.say, l.idea.example.then, ...l.idea.example.table.rows.flat(), ...l.idea.words.map((x) => x.means)] : []), ...(l.detail ? [...l.detail.use, ...l.detail.avoid, ...l.detail.mistakes.flatMap((x) => [x.see, x.fix]), ...(l.detail.compare?.rows.flat() ?? [])] : []), ...l.maths.flatMap((m) => (m.where ?? []).flatMap(([t, x]) => [`$${t}$`, x])), ...l.experiments.flatMap((e) => [e.try, e.see]), ...l.quiz.flatMap((q) => [q.q, q.why, ...q.options])];
       for (const t of text) {
         assert.equal((t.match(/\$/g) ?? []).length % 2, 0, `${l.slug}: unpaired $ in “${t}”`);
         for (const [, tex] of t.matchAll(/\$([^$]+)\$/g)) typeset(tex);
