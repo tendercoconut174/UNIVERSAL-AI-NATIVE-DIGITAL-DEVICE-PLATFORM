@@ -1,0 +1,77 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from "react";
+
+export type ParamValue = number | string | boolean;
+export type Params = Record<string, ParamValue>;
+
+interface Shared { params: Params; set: (p: Params) => void; run: number; setUp: (p: Params) => void }
+const Ctx = createContext<Shared>({ params: {}, set: () => {}, run: 0, setUp: () => {} });
+
+/** Holds a lab's settings, so that buttons in the lesson text can change them too. */
+export function LabProvider({ children }: { children: React.ReactNode }) {
+  const [params, setParams] = useState<Params>({});
+  const set = useCallback((p: Params) => setParams((old) => ({ ...old, ...p })), []);
+  const [run, setRun] = useState(0);
+  /** Apply an experiment: change settings and start any simulation from the beginning. */
+  const setUp = useCallback((p: Params) => { set(p); setRun((n) => n + 1); }, [set]);
+  return <Ctx.Provider value={useMemo(() => ({ params, set, run, setUp }), [params, set, run, setUp])}>{children}</Ctx.Provider>;
+}
+
+export const useLab = () => useContext(Ctx);
+
+/** `false` as a starting value means "a boolean", not "always false". */
+type Loose<T> = { [K in keyof T]: T[K] extends boolean ? boolean : T[K] };
+
+/** A lab's settings: its own starting values, overridden by whatever was changed since. */
+export function useParams<T extends Params>(defaults: T): [Loose<T>, (p: Partial<Loose<T>>) => void] {
+  const { params, set } = useContext(Ctx);
+  return [{ ...defaults, ...params } as Loose<T>, set as (p: Partial<Loose<T>>) => void];
+}
+
+/** Calls `fn` up to `fps` times a second while `on`. Stops by itself when the tab is hidden. */
+export function useTicker(on: boolean, fn: () => void, fps = 30) {
+  const tick = useEffectEvent(fn);
+  useEffect(() => {
+    if (!on) return;
+    let last = 0;
+    let id = requestAnimationFrame(function loop(now) {
+      if (now - last >= 1000 / fps - 2) {
+        last = now;
+        tick();
+      }
+      id = requestAnimationFrame(loop);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [on, fps]);
+}
+
+/**
+ * State for a simulation that starts again whenever `name` changes, or an experiment is set up.
+ * `step` may change the value in place; returning it (or nothing) redraws.
+ */
+export function useSim<T>(name: string, init: () => T): [T, (step: (s: T) => T | void) => void, () => void] {
+  const key = `${useContext(Ctx).run}|${name}`;
+  const [box, setBox] = useState(() => ({ key, value: init() }));
+  let current = box;
+  if (box.key !== key) {
+    current = { key, value: init() };
+    setBox(current);
+  }
+  const step = (fn: (s: T) => T | void) => setBox({ key, value: fn(current.value) ?? current.value });
+  const restart = () => setBox({ key, value: init() });
+  return [current.value, step, restart];
+}
+
+const query = "(prefers-reduced-motion: reduce)";
+export function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => true,
+  );
+}

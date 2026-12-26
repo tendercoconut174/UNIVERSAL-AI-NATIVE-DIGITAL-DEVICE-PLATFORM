@@ -1,0 +1,102 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+
+const loading = () => <div className="flex h-96 items-center justify-center text-sm text-bench-soft">Setting up the bench…</div>;
+/** Each family of labs is its own download, fetched only by the lessons that use it. */
+const from = <M extends Record<string, ComponentType>>(load: () => Promise<M>, name: keyof M & string) =>
+  dynamic(() => load().then((m) => m[name]), { ssr: false, loading });
+
+const algebra = () => import("./algebra");
+const chance = () => import("./chance");
+const learning = () => import("./learning");
+const classifiers = () => import("./classifiers");
+const networks = () => import("./networks");
+const sequence = () => import("./sequence");
+const language = () => import("./language");
+const modern = () => import("./modern");
+const engineering = () => import("./engineering");
+const behaviour = () => import("./behaviour");
+
+const play = () => import("./play");
+export const FirstNetwork = from(play, "FirstNetwork");
+export const Playground = from(play, "Playground");
+
+/** Lesson slug → its lab. */
+export const LABS: Record<string, ComponentType> = {
+  vectors: from(algebra, "Vectors"),
+  matrices: from(algebra, "Matrices"),
+  derivatives: from(algebra, "Derivatives"),
+  gradients: from(algebra, "Gradients"),
+  "chain-rule": from(algebra, "ChainRule"),
+  probability: from(chance, "Bayes"),
+  distributions: from(chance, "Distributions"),
+  optimization: from(algebra, "Optimization"),
+
+  "what-is-machine-learning": from(learning, "RuleOrLearned"),
+  "supervised-unsupervised": from(learning, "LabelsOrNot"),
+  "linear-regression": from(learning, "LinearRegression"),
+  "loss-functions": from(learning, "LossFunctions"),
+  "gradient-descent": from(learning, "GradientDescent"),
+  "logistic-regression": from(learning, "LogisticRegression"),
+  "train-test": from(learning, "WinnersCurse"),
+  overfitting: from(learning, "Overfitting"),
+  "bias-variance": from(learning, "BiasVariance"),
+  regularization: from(learning, "Regularization"),
+  "nearest-neighbours": from(classifiers, "NearestNeighbours"),
+  "decision-trees": from(classifiers, "DecisionTree"),
+  "random-forests": from(classifiers, "RandomForest"),
+  "support-vector-machines": from(classifiers, "SupportVectors"),
+  "k-means": from(learning, "KMeans"),
+  "reinforcement-learning": from(learning, "GridWorld"),
+
+  perceptron: from(networks, "Perceptron"),
+  "neural-networks": from(networks, "NeuralNetwork"),
+  "activation-functions": from(networks, "Activations"),
+  backpropagation: from(networks, "Backprop"),
+  optimizers: from(networks, "Optimizers"),
+  "weight-initialization": from(networks, "WeightInit"),
+  "batch-normalization": from(networks, "BatchNorm"),
+  dropout: from(networks, "Dropout"),
+  "convolutional-networks": from(sequence, "Convolution"),
+  "recurrent-networks": from(sequence, "Recurrent"),
+  "lstm-gru": from(sequence, "Gates"),
+  embeddings: from(sequence, "Embeddings"),
+  attention: from(sequence, "SoftLookup"),
+
+  tokenization: from(language, "Tokenizer"),
+  "self-attention": from(language, "SelfAttention"),
+  "multi-head-attention": from(language, "MultiHead"),
+  "positional-encoding": from(language, "Positional"),
+  transformers: from(language, "TransformerBlock"),
+  "encoder-decoder": from(language, "EncoderDecoder"),
+  "language-models": from(language, "LanguageModel"),
+  "fine-tuning": from(language, "FineTune"),
+  distillation: from(modern, "Distillation"),
+  quantization: from(modern, "Quantization"),
+  rag: from(modern, "Retrieval"),
+  "mixture-of-experts": from(modern, "Experts"),
+  "vision-transformers": from(modern, "VisionTransformer"),
+  "multimodal-models": from(modern, "Multimodal"),
+  jepa: from(modern, "Jepa"),
+
+  "self-supervised-learning": from(behaviour, "MaskedWords"),
+  "contrastive-learning": from(behaviour, "Contrastive"),
+  "synthetic-data": from(behaviour, "Synthetic"),
+  rlhf: from(behaviour, "Rlhf"),
+  evaluation: from(behaviour, "Evaluation"),
+  "gpu-computation": from(engineering, "GpuTime"),
+  "distributed-training": from(engineering, "Distributed"),
+  lora: from(engineering, "Lora"),
+  "model-compression": from(engineering, "Pruning"),
+  "inference-optimization": from(engineering, "Inference"),
+  "edge-ai": from(engineering, "EdgeAi"),
+  deployment: from(engineering, "Deployment"),
+  agents: from(behaviour, "Agents"),
+};
+
+export function Lab({ slug }: { slug: string }) {
+  const Bench = LABS[slug];
+  return Bench ? <Bench /> : null;
+}

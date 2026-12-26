@@ -1,78 +1,66 @@
 import Link from "next/link";
-import { PublicHeader } from "@/components/public-header";
-import { Verdict } from "@/components/rehearsal-report";
-import { StartButton } from "@/components/start-button";
-import { Button } from "@/components/ui/button";
-import { SAMPLE } from "@/lib/sample";
+import { ArrowRight } from "lucide-react";
+import { LESSONS, LEVELS, PATHS } from "@/curriculum";
+import { LabProvider } from "@/labs/kit/params";
+import { FirstNetwork } from "@/labs/registry";
 
-const STEPS = [
-  ["Write down the change", "An update, a new package, an edited setting. Add any command that has to keep working."],
-  ["Run one line on the device", "It layers an empty scratch disk over your real system and makes the change there, for real, as root."],
-  ["Read what would break", "Services, packages, settings and your own checks, compared before and after. Then the copy is deleted."],
-];
+const TASTE = [
+  ["linear-regression", "Move a line by hand, then let gradient descent do it"],
+  ["convolutional-networks", "Draw a picture and slide a filter over it"],
+  ["transformers", "Watch two layers of attention continue a pattern"],
+  ["rlhf", "Vote on answers until an assistant copies your taste"],
+] as const;
 
-export default function LandingPage() {
+export default function Home() {
   return (
     <>
-      <PublicHeader />
-      <main className="mx-auto max-w-5xl px-5 pb-20">
-        <section className="grid items-center gap-10 py-10 md:grid-cols-2 md:py-20">
+      <section className="bench bg-bench text-bench-ink">
+        <div className="mx-auto grid max-w-[90rem] items-center gap-x-14 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16">
           <div>
-            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl">
-              Find out what an update breaks before you run it
-            </h1>
-            <p className="mt-5 text-lg text-muted-foreground">
-              Rehearse a change on a throwaway copy of your Raspberry Pi or Linux box. The copy lives on the device itself, and the real system stays as it was.
-            </p>
+            <h1 className="text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-6xl">Learn how AI works by moving the parts.</h1>
+            <p className="mt-5 max-w-lg text-lg text-bench-soft">{LESSONS.length} lessons take you from a single arrow to transformers and agents. Each one has a working model that you can change, break and understand.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <StartButton />
-              <Button asChild size="lg" variant="outline"><Link href="/sample">See a real report</Link></Button>
+              <Link href={`/learn/${PATHS[0].slugs[0]}`} className="inline-flex min-h-12 items-center rounded-md bg-goal px-6 font-semibold text-bench hover:bg-goal/85">Start from zero</Link>
+              <Link href="/paths" className="inline-flex min-h-12 items-center rounded-md bg-bench-raise px-6 font-semibold hover:bg-bench-line">Choose a path</Link>
             </div>
           </div>
-          <figure>
-            <div className="rounded-t-xl border border-b-0 bg-card px-5 py-3 font-mono text-sm">$ {SAMPLE.change}</div>
-            <Verdict report={SAMPLE.report} className="rounded-t-none" />
-            <figcaption className="mt-3 text-sm text-muted-foreground">
-              A routine clean-up. It would have removed a library that a sensor script still needed.
-            </figcaption>
-          </figure>
-        </section>
+          <div>
+            <p className="mb-3 text-[0.95rem] text-bench-soft">This network is learning right now, in your browser. Give it new points and it changes its mind.</p>
+            <div className="min-h-[34rem] sm:min-h-[25rem]"><LabProvider><FirstNetwork /></LabProvider></div>
+          </div>
+        </div>
+      </section>
 
-        <section className="border-t py-12">
-          <h2 className="text-2xl font-semibold tracking-tight">How a rehearsal goes</h2>
-          <ol className="mt-6 grid gap-8 md:grid-cols-3">
-            {STEPS.map(([title, text], i) => (
-              <li key={title}>
-                <div className="font-mono text-sm text-primary">{i + 1}</div>
-                <h3 className="mt-1 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
+        <section className="mt-16 lg:mt-24">
+          <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Five levels, each built on the one before</h2>
+          <ol className="mt-8">
+            {LEVELS.map((l, i) => (
+              <li key={l.id} className="border-t">
+                <Link href={`/level/${l.id}`} className="group grid gap-x-8 gap-y-1.5 py-6 md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_auto] md:items-baseline">
+                  <span className="hidden text-2xl font-bold text-soft tabular-nums md:block">{i + 1}</span>
+                  <span className="text-2xl font-bold tracking-tight group-hover:text-brand">{l.title}</span>
+                  <span><span className="block text-lg">{l.promise}</span><span className="mt-1 block text-[0.95rem] text-soft">{l.lessons.slice(0, 5).map((x) => x.title.replace("?", "")).join(", ")} and more</span></span>
+                  <span className="text-sm text-soft">{l.lessons.length} lessons</span>
+                </Link>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="grid gap-10 border-t py-12 md:grid-cols-2">
+        <section className="mt-16 grid gap-x-14 gap-y-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight">What a copy cannot tell you</h2>
-            <p className="mt-3 text-muted-foreground">
-              It has no GPIO pins, no attached sensors and no running services, and it cannot be booted. When a change touches the kernel, the boot files or a service restart, the report says so, so you know what is still a guess.
-            </p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Or start in the middle</h2>
+            <p className="mt-4 max-w-md text-lg text-soft">Every lesson names what it builds on, so you can jump in where you are curious and go back when you need to.</p>
           </div>
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">Who is in control</h2>
-            <p className="mt-3 text-muted-foreground">
-              You are. This website cannot reach your device. You start each rehearsal there yourself, and it asks before it begins. <a className="text-primary underline underline-offset-4" href="/rehearse.py">Read the program</a> first if you like: it is one Python file.
-            </p>
-          </div>
+          <ul>
+            {TASTE.map(([slug, line]) => (
+              <li key={slug} className="border-t"><Link href={`/learn/${slug}`} className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand">{line}<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>
+            ))}
+            <li className="border-t"><Link href="/playground" className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand">Build your own network in the playground<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>
+          </ul>
         </section>
-
-        <section className="border-t pt-12">
-          <h2 className="text-xl font-semibold tracking-tight">What you need</h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            A device running Raspberry Pi OS, Debian or Ubuntu, with sudo, Python 3.9 or newer and about 1 GB free. Docker containers are not included in the copy.
-          </p>
-        </section>
-      </main>
+      </div>
     </>
   );
 }
