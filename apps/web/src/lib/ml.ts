@@ -260,7 +260,7 @@ export type InitScheme = "zero" | "small" | "xavier" | "he" | "large";
 export const initScale = (s: InitScheme, fanIn: number): number =>
   ({ zero: 0, small: 0.01, xavier: Math.sqrt(1 / fanIn), he: Math.sqrt(2 / fanIn), large: 1 })[s];
 
-export interface Net { sizes: number[]; act: Activation; W: Mat[]; B: Vec[] }
+export interface Net { sizes: number[]; act: Activation; /** One activation per hidden layer, if they differ. */ acts?: Activation[]; W: Mat[]; B: Vec[] }
 /** W[l][j][i] is the weight from unit i of layer l to unit j of layer l+1. */
 export function makeNet(sizes: number[], act: Activation, seed: number, scheme: InitScheme = act === "relu" ? "he" : "xavier"): Net {
   const r = rng(seed);
@@ -277,7 +277,7 @@ export function forward(net: Net, x: Vec, mask?: Vec[]): Trace {
     const zl = W.map((row, j) => dot(row, a[l]) + net.B[l][j]);
     const last = l === net.W.length - 1;
     z.push(zl);
-    a.push(last ? zl : zl.map((v, j) => ACT[net.act].f(v) * (mask ? mask[l][j] : 1)));
+    a.push(last ? zl : zl.map((v, j) => ACT[net.acts?.[l] ?? net.act].f(v) * (mask ? mask[l][j] : 1)));
   });
   return { z, a };
 }
@@ -292,7 +292,7 @@ export function backward(net: Net, t: Trace, out: Vec, mask?: Vec[]): Grads {
     delta[l] = t.z[l].map((z, j) => {
       let s = 0;
       for (let k = 0; k < delta[l + 1].length; k++) s += net.W[l + 1][k][j] * delta[l + 1][k];
-      return s * ACT[net.act].d(z) * (mask ? mask[l][j] : 1);
+      return s * ACT[net.acts?.[l] ?? net.act].d(z) * (mask ? mask[l][j] : 1);
     });
   }
   return { delta, B: delta, W: delta.map((d, l) => d.map((dj) => t.a[l].map((ai) => dj * ai))) };

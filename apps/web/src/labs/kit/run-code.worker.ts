@@ -1,4 +1,9 @@
 import * as ml from "@/lib/ml";
+import * as jepa from "@/lib/jepa";
+import * as robot from "@/lib/robot";
+import * as tensor from "@/lib/tensor";
+import * as texts from "@/lib/texts";
+import * as transformer from "@/lib/transformer";
 import * as words from "@/lib/words";
 import * as story from "@/lib/story";
 import { fmt } from "@/lib/utils";
@@ -21,7 +26,7 @@ self.onmessage = ({ data }: MessageEvent<string>) => {
   const rows: Reply["rows"] = [];
   const show = (label: string, value: unknown) => { if (rows.length < 200) rows.push({ label, value: text(value) }); };
   const scope = {
-    ...ml, ...words, ...story, ...pictures, fmt, show,
+    ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...ml, ...words, ...story, ...pictures, fmt, show,
     pct: (v: number) => `${fmt(v * 100, 0)}%`,
     console: { log: (...a: unknown[]) => show("", a.map(text).join(" ")) },
   };

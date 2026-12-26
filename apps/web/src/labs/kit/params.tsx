@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
@@ -56,14 +56,21 @@ export function useTicker(on: boolean, fn: () => void, fps = 30) {
  */
 export function useSim<T>(name: string, init: () => T): [T, (step: (s: T) => T | void) => void, () => void] {
   const key = `${useContext(Ctx).run}|${name}`;
-  const [box, setBox] = useState(() => ({ key, value: init() }));
+  const begin = () => ({ key, start: {}, value: init() });
+  const [box, setBox] = useState(begin);
   let current = box;
   if (box.key !== key) {
-    current = { key, value: init() };
+    current = begin();
     setBox(current);
   }
-  const step = (fn: (s: T) => T | void) => setBox({ key, value: fn(current.value) ?? current.value });
-  const restart = () => setBox({ key, value: init() });
+  // A slow device may ask for a second step before the first is on screen. It then has to continue from the first.
+  const newest = useRef(box);
+  const put = (b: typeof box) => { newest.current = b; setBox(b); };
+  const step = (fn: (s: T) => T | void) => {
+    const from = newest.current.start === current.start ? newest.current : current;
+    put({ ...from, value: fn(from.value) ?? from.value });
+  };
+  const restart = () => put(begin());
   return [current.value, step, restart];
 }
 
