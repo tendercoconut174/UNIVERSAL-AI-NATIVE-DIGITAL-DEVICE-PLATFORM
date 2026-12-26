@@ -19,6 +19,10 @@ const modern = () => import("./modern");
 const engineering = () => import("./engineering");
 const behaviour = () => import("./behaviour");
 
+const play = () => import("./play");
+export const FirstNetwork = from(play, "FirstNetwork");
+export const Playground = from(play, "Playground");
+
 /** Lesson slug → its lab. */
 export const LABS: Record<string, ComponentType> = {
   vectors: from(algebra, "Vectors"),

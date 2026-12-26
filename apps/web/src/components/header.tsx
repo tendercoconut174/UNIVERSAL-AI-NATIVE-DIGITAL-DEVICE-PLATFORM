@@ -14,7 +14,7 @@ const NAV = [
   ["/level/machine-learning", "Machine learning"],
   ["/level/deep-learning", "Deep learning"],
   ["/level/modern-ai", "Modern AI"],
-  ["/labs", "Labs"],
+  ["/labs", "Interactive labs"],
   ["/playground", "Playground"],
   ["/resources", "Resources"],
 ] as const;

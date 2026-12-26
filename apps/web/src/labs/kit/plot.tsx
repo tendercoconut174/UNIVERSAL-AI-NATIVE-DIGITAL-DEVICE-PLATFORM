@@ -20,7 +20,7 @@ export const HUES = [C.pos, C.neg, C.goal, "#e79bff", "#ffd84d", "#7fe3c4"];
 interface Frame {
   x: [number, number]; y: [number, number]; w: number; h: number;
   sx: (v: number) => number; sy: (v: number) => number;
-  at: (e: React.PointerEvent) => { x: number; y: number };
+  at: (e: React.MouseEvent) => { x: number; y: number };
 }
 const FrameCtx = createContext<Frame | null>(null);
 export function useFrame(): Frame {
@@ -67,7 +67,8 @@ export function Plot({ x, y, w = 560, h = 350, label, xLabel, yLabel, axes = tru
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`} role="group" aria-label={label} className={cn("block h-auto w-full rounded-lg bg-bench-deep select-none", onPress && "cursor-crosshair", className)}
-      onPointerDown={onPress && ((e) => onPress(frame.at(e)))}
+      // A click, not a touch: scrolling past the chart must not count, and neither does letting go of a handle.
+      onClick={onPress && ((e) => { if (!(e.target as Element).closest(".handle")) onPress(frame.at(e)); })}
     >
       <clipPath id={clip}><rect x={l} y={t} width={w - l - r} height={h - t - b} /></clipPath>
       {axes && (

@@ -47,7 +47,7 @@ export function Surface({ f, lim, top, turn = 35, paths, label, w = 420, h = 300
 
 /** A small line chart of something that changes over time. */
 export function Trend({ series, label, max, min = 0, w = 560, h = 120, xName }: { series: { v: number[]; color: string; name?: string }[]; label: string; max?: number; min?: number; w?: number; h?: number; xName?: string }) {
-  const top = max ?? (Math.max(...series.flatMap((s) => s.v), 1e-9) * 1.1);
+  const top = max ?? ((Math.max(0, ...series.flatMap((s) => s.v)) || 1) * 1.1);
   const n = Math.max(2, ...series.map((s) => s.v.length));
   const x = (i: number) => 38 + (i / (n - 1)) * (w - 48);
   const y = (v: number) => h - 20 - ((Math.min(Math.max(v, min), top) - min) / (top - min)) * (h - 32);

@@ -41,7 +41,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           )}
         </header>
 
-        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
           <section id="bench" aria-label="Lab" className="bench -mx-4 scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
             <p className="mb-4 text-[0.95rem]"><Rich>{l.bench}</Rich></p>
             <Lab slug={l.slug} />
