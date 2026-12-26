@@ -222,6 +222,38 @@ export const foundations: Lesson[] = [
     deeper: ["Not everything averages out nicely. Wealth, city sizes and word frequencies have **heavy tails**: a few enormous values dominate the mean. In text, a handful of words makes up half of everything written, and most words are rare. This shapes tokenizers, and it is why models struggle with rare facts."],
   },
   {
+    slug: "information-theory", title: "Information theory", minutes: 14, needs: ["probability"], also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
+    summary: "Measure surprise in bits, and see what a wrong belief costs.",
+    intuition: [
+      "“The sun rose this morning” tells you nothing. “It snowed in Chennai” tells you a lot. Rare events carry more information, and we can measure how much. One **bit** is the surprise of a fair coin toss.",
+      "The average surprise of a source is its **entropy**. It is the uncertainty that is really there. If you hold a wrong belief about the source, you are surprised more often than necessary. That extra is what training a model tries to remove.",
+    ],
+    picture: [
+      { d: { kind: "curve", x: [0.01, 1], y: [0, 7], xName: "chance", yName: "surprise in bits", lines: [{ f: (x) => -Math.log2(x), tone: "goal" }], dots: [{ x: 0.5, y: 1, name: "coin" }, { x: 0.125, y: 3, name: "1 in 8" }] }, say: "Half as likely means one bit more surprise. A certain event carries none." },
+    ],
+    maths: [
+      { say: "The surprise of an event with chance $p$, in bits:", tex: "-\\log_2 p" },
+      { say: "Entropy is the average surprise when your beliefs are right:", tex: "H(p) = -\\sum_i p_i \\log_2 p_i" },
+      { say: "Cross-entropy is the average surprise when the world follows $p$ but you believe $q$:", tex: "H(p,q) = -\\sum_i p_i \\log_2 q_i" },
+      { say: "The difference is the price of being wrong. It is called the **KL divergence**, and it is never negative:", tex: "D_{KL}(p\\,\\|\\,q) = H(p,q) - H(p) = \\sum_i p_i \\log_2\\frac{p_i}{q_i}" },
+    ],
+    bench: "The weather follows the orange shares. A forecaster believes the blue ones.",
+    experiments: [
+      { try: "Start with a forecaster who thinks all four are equally likely.", set: { p0: 8, p1: 4, p2: 3, p3: 1, q0: 4, q1: 4, q2: 4, q3: 4 }, see: "Every day costs exactly 2 bits, because each of four equal options does. The weather's own entropy is only 1.70 bits, so 0.30 bits a day are wasted." },
+      { try: "Give the forecaster the right belief.", set: { p0: 8, p1: 4, p2: 3, p3: 1, q0: 8, q1: 4, q2: 3, q3: 1 }, see: "The extra cost is zero. The remaining 1.70 bits cannot be removed by anyone who sees only these shares." },
+      { try: "Let the forecaster be sure that it never snows.", set: { p0: 8, p1: 4, p2: 3, p3: 1, q0: 8, q1: 4, q2: 4, q3: 0 }, see: "One snowy day is infinitely surprising. This is why language models never give any word a chance of exactly zero." },
+      { try: "Make the weather certain: sun every day.", set: { p0: 16, p1: 0, p2: 0, p3: 0, q0: 8, q1: 4, q2: 3, q3: 1 }, see: "Entropy falls to zero, since there is nothing left to learn from a day. All of the forecaster's 1 bit is now waste." },
+    ],
+    hood: ["Classifiers and language models are trained with cross-entropy. $H(p)$ belongs to the data and does not depend on the model, so lowering the cross-entropy and lowering the KL divergence are the same thing. Libraries use the natural logarithm, which measures in **nats**. One nat is about 1.44 bits."],
+    code: "p = np.array([8, 4, 3, 1]) / 16\nq = np.full(4, 0.25)\n\nentropy = -(p * np.log2(p)).sum()        # 1.70 bits\ncross   = -(p * np.log2(q)).sum()        # 2.00 bits\nkl      = cross - entropy                # 0.30 bits",
+    practice: ["Language models are compared by **perplexity**, which is 2 to the power of the cross-entropy. A perplexity of 8 means the model is as unsure as if it chose among 8 equally likely words. Compression is the same idea: a file cannot be made smaller, on average, than its entropy."],
+    quiz: [
+      { q: "A model gives the right word a chance of 1 in 16. How large is its surprise?", options: ["4 bits", "16 bits", "1/16 bit"], answer: 0, why: "Halving four times gets you from 1 to 1/16, and each halving is one bit." },
+      { q: "Can cross-entropy be lower than entropy?", options: ["Yes, with a very confident model", "No, never"], answer: 1, why: "The difference is the KL divergence, which is zero for a perfect belief and positive for any other." },
+    ],
+    deeper: ["KL divergence is not a distance: $D_{KL}(p\\,\\|\\,q)$ and $D_{KL}(q\\,\\|\\,p)$ differ. The first punishes $q$ for missing something that happens. The second punishes $q$ for inventing something that does not. Distillation, variational autoencoders and preference optimization each contain one of the two, and the choice shapes what the model does when it cannot get everything right."],
+  },
+  {
     slug: "optimization", title: "Optimization", minutes: 11, needs: ["derivatives"], also: ["local minimum", "global minimum", "convex", "cost function"],
     summary: "Let a ball look for the lowest point using only the slope beneath it, then trap it.",
     intuition: [
@@ -251,5 +283,36 @@ export const foundations: Lesson[] = [
       { q: "On a convex cost, two people start in different places and both walk downhill carefully. They…", options: ["may end up at different heights", "reach the same lowest cost"], answer: 1, why: "A convex curve has a single lowest level, wherever you begin." },
     ],
     deeper: ["Even where a perfect minimum exists, you might not want it. Minima found in **wide, flat** valleys tend to work better on new data than sharp narrow ones, because a small shift in the data does not throw you up the wall. The noise of training on small batches seems to help find the wide ones."],
+  },
+  {
+    slug: "numerical-computation", title: "Numerical computation", minutes: 13, needs: ["derivatives", "optimization"], also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],
+    summary: "See correct formulas give wrong answers, because computers round.",
+    intuition: [
+      "On paper, numbers have endless digits. A computer keeps about 3, 7 or 16 of them, depending on the format, and rounds away the rest. It also has a largest number. Beyond it there is only “infinity”.",
+      "Most of the time this does no harm. It hurts when you subtract two nearly equal numbers, or raise e to a large power. Both happen all the time in machine learning.",
+    ],
+    picture: [
+      { d: { kind: "bars", items: [{ t: "16 bits", v: 3.3, note: "about 3 digits", tone: "pos" }, { t: "32 bits", v: 7.2, note: "about 7 digits" }, { t: "64 bits", v: 16, note: "about 16 digits", tone: "neg" }] }, say: "How many decimal digits each format keeps. Fewer bits mean less memory and faster training, and less room for mistakes." },
+    ],
+    maths: [
+      { say: "Measure a slope with a step $h$. There is an error because the curve bends, and one because each value is rounded by about $\\varepsilon$:", tex: "\\text{error} \\approx \\underbrace{\\tfrac{h}{2}\\,|f''(x)|}_{\\text{bending}} + \\underbrace{\\frac{2\\varepsilon}{h}}_{\\text{rounding}}" },
+      { say: "One shrinks with $h$ and the other grows, so there is a best step in between:", tex: "h_{\\text{best}} \\approx \\sqrt{\\varepsilon}" },
+      { say: "Softmax does not change if you subtract the same number from all scores. Subtract the largest, and nothing can overflow:", tex: "\\frac{e^{z_i}}{\\sum_j e^{z_j}} = \\frac{e^{z_i-\\max z}}{\\sum_j e^{z_j-\\max z}}" },
+    ],
+    bench: "Two everyday calculations, done with real rounding in three number formats.",
+    experiments: [
+      { try: "Measure the slope of a sine curve in 32 bits with a tiny step.", set: { mode: "slope", bits: 32, log: -7.5 }, see: "The step disappears: 1 + h is stored as exactly 1. The measured slope is 0 instead of 0.54." },
+      { try: "Use the best step for 32 bits.", set: { mode: "slope", bits: 32, log: -3.5 }, see: "The bottom of the valley. The error is about one ten-thousandth. A smaller step would be better on paper and worse in the machine." },
+      { try: "Now softmax in 16 bits with fairly small scores.", set: { mode: "softmax", bits: 16, scale: 3, shift: false }, see: "e to the power 15 is above 65,504, the largest number 16 bits can hold. It becomes infinity, infinity divided by infinity is NaN, and the answer is gone." },
+      { try: "Subtract the largest score first.", set: { mode: "softmax", bits: 16, scale: 3, shift: true }, see: "The same format now gives the right shares. The formula is mathematically identical. Only the order of the work has changed." },
+    ],
+    hood: ["Rounding also hides small updates. In 16 bits, adding 0.0004 to 1 changes nothing. If a weight is near 1 and the updates are that small, training silently stops. **Mixed precision** training therefore does the heavy multiplications in 16 bits and keeps a 32-bit master copy of the weights to add the updates to."],
+    code: "x = np.float16(15)\nnp.exp(x)                       # inf\n\ndef softmax(z):\n    z = z - z.max()             # the whole trick\n    e = np.exp(z)\n    return e / e.sum()",
+    practice: ["Large models are trained in **bfloat16**. It has the range of 32 bits but only about 3 digits, which suits deep learning: overflow is rarely a problem, and a little rounding acts like harmless noise. When your loss suddenly shows NaN, look for an overflowing exponential, a logarithm of zero or a division by zero."],
+    quiz: [
+      { q: "You make the step for a numerical slope a million times smaller. The answer gets worse. Why?", options: ["The curve bends too much", "The two values are nearly equal, so their difference is mostly rounding"], answer: 1, why: "Subtracting nearly equal numbers cancels the correct digits and leaves the rounding error, which is then divided by a tiny h." },
+      { q: "Why does subtracting the largest score not change softmax?", options: ["The same factor appears above and below the fraction", "It does change it, but only slightly"], answer: 0, why: "Every exponential is divided by the same number, so it cancels." },
+    ],
+    deeper: ["Differentiation by backpropagation has no step size at all, so it avoids the valley. Numerical slopes remain useful as a check: work in 64 bits, use $(f(x+h)-f(x-h))/2h$, whose bending error shrinks with $h^2$, and compare with what backpropagation says. Every hand-written gradient on this site is tested that way."],
   },
 ];

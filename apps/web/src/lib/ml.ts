@@ -517,3 +517,158 @@ export function kmeansStep(pts: Vec[], centres: Vec[]): Vec[] {
     return mine.length ? [mean(mine.map((p) => p[0])), mean(mine.map((p) => p[1]))] : c;
   });
 }
+
+/* ---------------------------------------------------- number formats */
+/** What is left of a number when it is stored in 16, 32 or 64 bits. */
+export function store(v: number, bits: number): number {
+  if (bits >= 64 || v === 0 || !Number.isFinite(v)) return v;
+  if (bits === 32) return Math.fround(v);
+  if (Math.abs(v) >= 65520) return v > 0 ? Infinity : -Infinity;
+  const step = 2 ** (Math.max(-14, Math.floor(Math.log2(Math.abs(v)))) - 10);
+  return Math.round(v / step) * step;
+}
+
+/* ---------------------------------------------- fewer dimensions */
+/** Principal components of the rows of X. With fewer rows than columns it works on the small table of row products instead. */
+export function pca(X: Mat, k: number): { mid: Vec; axes: Mat; spread: Vec; total: number } {
+  const mid = transpose(X).map(mean);
+  const Z = X.map((x) => x.map((v, j) => v - mid[j]));
+  const total = sum(Z.map((z) => dot(z, z))) / X.length;
+  const wide = X[0].length > X.length;
+  const T = transpose(Z);
+  const eig = topEigen((wide ? matmul(Z, T) : matmul(T, Z)).map((r) => r.map((v) => v / X.length)), k);
+  const axes = eig.map((e) => {
+    if (!wide) return e.vector;
+    const v = matvec(T, e.vector);
+    const n = norm(v) || 1;
+    return v.map((x) => x / n);
+  });
+  return { mid, axes, spread: eig.map((e) => Math.max(0, e.value)), total };
+}
+
+/* --------------------------------------------- networks in a chain */
+/** The slope of the loss for the network's own input: what a network placed in front of it needs. */
+export const inputBlame = (net: Net, g: Grads): Vec => transpose(net.W[0]).map((col) => dot(col, g.delta[0]));
+/** Take one optimizer step from the summed slopes of a batch. */
+export function update(net: Net, s: OptState, total: Vec, opt: OptName, lr: number): void {
+  const w = flatten(net);
+  optStep(opt, w, total, s, lr);
+  unflatten(net, w);
+}
+const add = (into: Vec, g: Grads, scale: number) => flatten(g).forEach((v, i) => (into[i] += v * scale));
+
+export interface Coder { enc: Net; dec: Net; se: OptState; sd: OptState }
+export function makeCoder(inputs: number, hidden: number, code: number, sampled: boolean, seed: number): Coder {
+  const enc = makeNet([inputs, hidden, sampled ? 2 * code : code], "tanh", seed);
+  const dec = makeNet([code, hidden, inputs], "tanh", seed + 1);
+  return { enc, dec, se: optInit(flatten(enc).length), sd: optInit(flatten(dec).length) };
+}
+export const encode = (c: Coder, x: Vec): Vec => forward(c.enc, x).a[2].slice(0, c.dec.sizes[0]);
+export const decode = (c: Coder, z: Vec): Vec => forward(c.dec, z).a[2].map(sigmoid);
+/**
+ * One pass over X: squeeze each row to a short code, rebuild it, and correct both networks.
+ * With `beta` set, the encoder gives a mean and a log-variance, the code is drawn at random from them,
+ * and codes are pulled towards a standard bell curve (a variational autoencoder).
+ */
+export function coderEpoch(c: Coder, X: Mat, o: { lr: number; noise?: number; beta?: number; batch?: number }, r: () => number): { miss: number; pull: number } {
+  const k = c.dec.sizes[0];
+  const size = o.batch ?? 16;
+  let miss = 0;
+  let pull = 0;
+  const order = shuffle(X, r);
+  for (let i = 0; i < order.length; i += size) {
+    const chunk = order.slice(i, i + size);
+    const ge: Vec = new Array(c.se.m.length).fill(0);
+    const gd: Vec = new Array(c.sd.m.length).fill(0);
+    for (const x of chunk) {
+      const te = forward(c.enc, o.noise ? x.map((v) => v + normal(r, 0, o.noise)) : x);
+      const out = te.a[2];
+      const mu = out.slice(0, k);
+      const half = out.slice(k).map((s) => Math.exp(clamp(s, -12, 6) / 2));
+      const luck = half.map(() => normal(r));
+      const td = forward(c.dec, o.beta === undefined ? mu : mu.map((m, j) => m + half[j] * luck[j]));
+      const seen = td.a[2].map(sigmoid);
+      miss += mean(seen.map((p, j) => (p - x[j]) ** 2));
+      const back = backward(c.dec, td, seen.map((p, j) => p - x[j]));
+      const gz = inputBlame(c.dec, back);
+      const b = o.beta ?? 0;
+      const blame = o.beta === undefined ? gz : [...gz.map((g, j) => g + b * mu[j]), ...gz.map((g, j) => 0.5 * g * half[j] * luck[j] + b * 0.5 * (half[j] ** 2 - 1))];
+      if (o.beta !== undefined) pull += 0.5 * sum(mu.map((m, j) => m * m + half[j] ** 2 - 2 * Math.log(half[j]) - 1));
+      add(gd, back, 1 / chunk.length);
+      add(ge, backward(c.enc, te, blame), 1 / chunk.length);
+    }
+    update(c.dec, c.sd, gd, "adam", o.lr);
+    update(c.enc, c.se, ge, "adam", o.lr);
+  }
+  return { miss: miss / X.length, pull: pull / X.length };
+}
+
+/** One step of a generator (noise in, points out) and its critic (points in, "is it real?" out). */
+export function ganStep(g: Net, d: Net, sg: OptState, sd: OptState, real: Mat, o: { lrG: number; lrD: number; critic: number; batch: number }, r: () => number): void {
+  const n = o.batch;
+  const noise = () => range(g.sizes[0]).map(() => normal(r));
+  for (let k = 0; k < o.critic; k++) {
+    const total: Vec = new Array(sd.m.length).fill(0);
+    for (let i = 0; i < n; i++) {
+      const t = forward(d, real[Math.floor(r() * real.length)]);
+      add(total, backward(d, t, [sigmoid(t.a[t.a.length - 1][0]) - 1]), 0.5 / n);
+      const f = forward(d, forward(g, noise()).a[g.W.length]);
+      add(total, backward(d, f, [sigmoid(f.a[f.a.length - 1][0])]), 0.5 / n);
+    }
+    update(d, sd, total, "rmsprop", o.lrD);
+  }
+  const total: Vec = new Array(sg.m.length).fill(0);
+  for (let i = 0; i < n; i++) {
+    const tg = forward(g, noise());
+    const td = forward(d, tg.a[g.W.length]);
+    const back = backward(d, td, [sigmoid(td.a[td.a.length - 1][0]) - 1]);
+    add(total, backward(g, tg, inputBlame(d, back)), 1 / n);
+  }
+  update(g, sg, total, "rmsprop", o.lrG);
+}
+
+/* ------------------------------------------------- very deep networks */
+export interface Deep { skip: boolean; net: Net }
+/** Many equal tanh layers, with or without a shortcut around each. Layer 0 widens the input, the last one gives a single score. */
+export function makeDeep(depth: number, width: number, skip: boolean, seed: number): Deep {
+  return { skip, net: makeNet([2, ...range(depth + 1).map(() => width), 1], "tanh", seed) };
+}
+export function deepForward(m: Deep, x: Vec): Trace {
+  const a = [x];
+  const z: Vec[] = [];
+  const last = m.net.W.length - 1;
+  m.net.W.forEach((W, l) => {
+    const zl = W.map((row, j) => dot(row, a[l]) + m.net.B[l][j]);
+    z.push(zl);
+    a.push(l === last ? zl : zl.map((v, j) => Math.tanh(v) + (m.skip && l > 0 ? a[l][j] : 0)));
+  });
+  return { z, a };
+}
+export function deepBackward(m: Deep, t: Trace, out: number): Grads {
+  const L = m.net.W.length;
+  const delta: Vec[] = new Array(L);
+  delta[L - 1] = [out];
+  let blame = m.net.W[L - 1][0].map((w) => w * out);
+  for (let l = L - 2; l >= 0; l--) {
+    delta[l] = t.z[l].map((z, j) => blame[j] * (1 - Math.tanh(z) ** 2));
+    const through = transpose(m.net.W[l]).map((col) => dot(col, delta[l]));
+    blame = through.map((v, j) => v + (m.skip && l > 0 ? blame[j] : 0));
+  }
+  return { delta, B: delta, W: delta.map((d, l) => d.map((dj) => t.a[l].map((ai) => dj * ai))) };
+}
+/** One full-batch step. Returns the loss and how strong the gradient is in every layer. */
+export function deepStep(m: Deep, s: OptState, pts: { x: Vec; y: number }[], lr: number): { loss: number; strength: Vec } {
+  const total: Vec = new Array(s.m.length).fill(0);
+  let loss = 0;
+  const strength = m.net.W.map(() => 0);
+  for (const q of pts) {
+    const t = deepForward(m, q.x);
+    const p = sigmoid(t.a[t.a.length - 1][0]);
+    loss += crossEntropy(p, q.y) / pts.length;
+    const g = deepBackward(m, t, p - q.y);
+    g.delta.forEach((d, l) => (strength[l] += norm(d) / pts.length));
+    add(total, g, 1 / pts.length);
+  }
+  update(m.net, s, total, "sgd", lr);
+  return { loss, strength };
+}

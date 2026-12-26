@@ -263,6 +263,58 @@ export function Rlhf() {
   );
 }
 
+/* -------------------------------------------------- preference optimization */
+const VOTES = 80;
+export function Preference() {
+  const [p, set] = useParams({ voter: "careful" as string, beta: 1, votes: 40, playing: false });
+  const taste = TASTES[p.voter as "careful"] as unknown as Vec;
+  const prefers = (a: number, b: number) => sigmoid(dot(taste, ANSWERS[a].f.map((v, k) => v - ANSWERS[b].f[k])));
+  const all = useMemo(() => { const r = rng(8); return range(VOTES).map((i) => { const [a, b] = pairFor(i); const like = sigmoid(dot(TASTES[p.voter as "careful"] as unknown as Vec, ANSWERS[a].f.map((v, k) => v - ANSWERS[b].f[k]))); return (r() < like ? [a, b] : [b, a]) as Vote; }); }, [p.voter]);
+  const votes = all.slice(0, p.votes);
+  const start = ANSWERS.map((a) => a.base);
+  const [s, step, restart] = useSim(`${p.voter}|${p.beta}|${p.votes}`, () => ({ t: 0, z: start, log: [] as number[] }));
+  // How much more the model now favours the winner than the starting model did.
+  const margin = (z: Vec, [w, l]: Vote) => z[w] - z[l] - (start[w] - start[l]);
+  const loss = (z: Vec) => mean(votes.map((v) => -Math.log(sigmoid(p.beta * margin(z, v)))));
+  // The slope is β × (1 − σ). Dividing the step size by β lets every setting move at the same pace.
+  const go = () => step((o) => {
+    const z = [...o.z];
+    for (const v of votes) { const push = (1 - sigmoid(p.beta * margin(o.z, v))) / votes.length; z[v[0]] += push; z[v[1]] -= push; }
+    return { t: o.t + 1, z, log: [...o.log, loss(z)] };
+  });
+  const done = s.t >= 300;
+  useTicker(p.playing && !done, go, 30);
+  const [before, after] = [softmax(start), softmax(s.z)];
+  const correct = (q: Vec) => sum(q.map((v, i) => v * ANSWERS[i].f[0]));
+  const drift = sum(after.map((v, i) => v * Math.log2(v / before[i])));
+  const agree = mean(range(8).flatMap((a) => range(8).filter((b) => b !== a && prefers(a, b) > 0.5).map((b) => +(s.z[a] > s.z[b]))));
+  return (
+    <Bench p={p} steps={s.t}
+      stage={
+        <>
+          <p className="rounded-lg bg-bench-raise p-3 text-sm">Someone asks: <b>“How long do I hard-boil an egg?”</b></p>
+          <ul className="space-y-2">{ANSWERS.map((x, i) => (
+            <li key={x.t} className="grid grid-cols-[1fr_7rem_2.6rem] items-center gap-3 text-sm sm:grid-cols-[1fr_12rem_2.6rem]">
+              <span className="leading-snug">{x.t}</span>
+              <span className="space-y-0.5"><span className="block h-1.5 rounded-sm bg-bench-soft" style={{ width: pct(before[i]), opacity: 0.5 }} /><span className="block h-3 rounded-sm" style={{ width: pct(after[i]), background: x.f[0] ? C.goal : C.pos }} /></span>
+              <span className="text-right tabular-nums">{pct(after[i])}</span>
+            </li>
+          ))}</ul>
+          <p className="text-xs text-bench-soft">Grey: the model before. Green and orange: now. Green answers are correct.</p>
+          <Trend h={100} series={[{ v: s.log, color: C.neg, name: "loss on the votes" }]} max={0.75} label="Loss while training" xName={`${s.t} steps`} />
+        </>
+      }
+      readout={[{ label: "Agrees with the voters' taste", value: pct(agree), tone: "neg" }, { label: "Correct answers", value: pct(correct(after)), tone: "goal" }, { label: "Correct before training", value: pct(correct(before)) }, { label: "Drift from the starting model", value: `${fmt(drift)} bits`, tone: "pos" }]}
+      say={s.t === 0 ? `${p.votes} votes of the form “this answer rather than that one”. No reward model is built. The votes will push the answers up and down directly.` : p.voter === "charmed" ? "The method follows the voters faithfully, and these voters like charm. Nothing in the votes says that two minutes is wrong." : p.beta < 0.4 ? "A small β trusts the votes more than the starting model, so it drifts further before the push fades." : "Each vote pushes the winner up and the loser down. The push fades once the winner is clearly ahead of where it started, and that keeps the model near its old self."}
+    >
+      <Wide><Transport play="Learn from the votes" playing={p.playing && !done} onPlay={(playing) => set({ playing })} onStep={go} onReset={() => { restart(); set({ playing: false }); }} disabled={done} /></Wide>
+      <Wide><Choice label="Who voted?" value={p.voter} options={[["careful", "People who check"], ["charmed", "People who like charm"]] as const} onChange={(voter) => set({ voter })} /></Wide>
+      <Slider label="Loyalty to the starting model (β)" min={0.1} max={5} step={0.1} value={p.beta} onChange={(beta) => set({ beta })} />
+      <Slider label="Votes" min={2} max={VOTES} step={2} value={p.votes} onChange={(v) => set({ votes: v })} />
+    </Bench>
+  );
+}
+
 /* ------------------------------------------------------------ evaluation */
 /** Chance that a standard normal value is above z. */
 function above(z: number): number {

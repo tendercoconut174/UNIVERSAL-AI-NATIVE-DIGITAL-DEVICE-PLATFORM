@@ -226,6 +226,36 @@ export const deepLearning: Lesson[] = [
     deeper: ["The original paper explained the benefit by “internal covariate shift”, the drifting of inputs. Later experiments added drift on purpose after the normalisation, and training was still fast. The better explanation seems to be the one on the bench: normalisation makes the landscape smoother, so larger steps are safe."],
   },
   {
+    slug: "residual-connections", title: "Residual connections", minutes: 13, needs: ["backpropagation", "weight-initialization"], also: ["resnet", "skip connections", "shortcut", "residual stream", "vanishing gradient"],
+    summary: "Give each layer a shortcut and watch a network of 24 layers learn what its twin cannot.",
+    intuition: [
+      "Pass a message through 24 people and it arrives garbled. Now let each person pass on the original note and only add a remark. The message survives, however long the chain.",
+      "A **residual connection** does this. A layer's input is added to its output, so the layer only has to learn a correction. If it has nothing to add, it can stay near zero and do no harm.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "x", s: "comes in" }, { t: "layer", s: "works out a correction", tone: "pos" }, { t: "x + layer(x)", s: "goes on", tone: "goal" }] }, say: "The input takes two roads: through the layer, and straight past it. The two are added." },
+    ],
+    maths: [
+      { say: "Without and with the shortcut:", tex: "h_{l+1} = f(W h_l) \\qquad h_{l+1} = h_l + f(W h_l)" },
+      { say: "Going back, the slope of a plain chain is a product of many factors. Below 1, they shrink it to nothing:", tex: "\\frac{\\partial h_L}{\\partial h_0} = \\prod_l J_l" },
+      { say: "The shortcut adds a 1 to every factor, so there is always one road on which nothing is lost:", tex: "\\frac{\\partial h_L}{\\partial h_0} = \\prod_l (I + J_l) = I + \\sum_l J_l + \\dots" },
+    ],
+    bench: "Two networks with the same weights and the same data. Only the second one has shortcuts.",
+    experiments: [
+      { try: "Train both with 24 layers.", set: { depth: 24, lr: 0.05, playing: true }, see: "At the start, the gradient that reaches the plain network's first layer is hundreds of times weaker. The one with shortcuts gets every point right. The plain one is still far behind after 300 steps." },
+      { try: "Now only 2 layers.", set: { depth: 2, lr: 0.05, playing: true }, see: "Hardly any difference. The problem is depth." },
+      { try: "Go to 30 layers with a larger learning rate.", set: { depth: 30, lr: 0.15, playing: true }, see: "The plain network learns nothing at all. Its loss stops at 0.69, the value of a coin toss, and almost no gradient reaches the first layer. The other one hardly notices the extra depth." },
+    ],
+    hood: ["Before 2015, networks with more than about 20 layers got worse, even on their own training data. That could not be overfitting. The extra layers were simply hard to train. **ResNet** added shortcuts and reached 152 layers. Dimensions must match for the addition, so most networks keep the same width for long stretches."],
+    code: "class Block(nn.Module):\n    def __init__(self, d):\n        super().__init__()\n        self.norm = nn.LayerNorm(d)\n        self.layer = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))\n\n    def forward(self, x):\n        return x + self.layer(self.norm(x))     # the shortcut is this plus sign",
+    practice: ["Every transformer block has two of them, one around attention and one around the small network. Seen from the side, a transformer is one long road, the **residual stream**, on which each layer reads and to which it adds."],
+    quiz: [
+      { q: "What must a layer with a shortcut learn if the best thing is to change nothing?", options: ["To copy its input exactly", "To output zero"], answer: 1, why: "The input travels past the layer anyway, so an output of zero leaves it unchanged. That is far easier than learning to copy." },
+      { q: "Why do shortcuts help the gradient?", options: ["They make it larger in every layer", "They give it a path that is not multiplied by the layers' small slopes"], answer: 1, why: "An addition passes the blame on unchanged." },
+    ],
+    deeper: ["A residual network can be read as an ensemble: with $L$ blocks there are $2^L$ routes from input to output, and most of the gradient travels along short ones. Taking out a single block from a trained ResNet hardly hurts, whereas taking a layer out of a plain network destroys it. Another view treats each block as a small step in time, and leads to networks described by differential equations."],
+  },
+  {
     slug: "dropout", title: "Dropout", minutes: 7, needs: ["overfitting", "neural-networks"], also: ["regularization", "co-adaptation", "ensemble"],
     summary: "Switch off random units while training, and get a network that memorises less.",
     intuition: [
@@ -285,6 +315,100 @@ export const deepLearning: Lesson[] = [
       { q: "The cat moves ten pixels to the right. What happens to the feature map?", options: ["The pattern moves ten pixels to the right", "It changes completely"], answer: 0, why: "Same filter everywhere, so the response moves along. This is called **equivariance**." },
     ],
     deeper: ["Very deep convolutional networks were hard to train until **residual connections** (ResNet, 2015): each block computes a correction and adds it to its input, $x + f(x)$. The gradient then always has a direct road back. This trick made networks of 150 layers trainable, and transformers use it too."],
+  },
+  {
+    slug: "autoencoders", title: "Autoencoders", minutes: 14, needs: ["neural-networks", "backpropagation", "dimensionality-reduction"], also: ["bottleneck", "latent space", "denoising", "representation learning", "compression"],
+    summary: "Force a network through a bottleneck of two numbers and see what it decides to keep.",
+    intuition: [
+      "Describe a painting over the phone so well that a friend can paint it again, but use only two numbers. You would have to find out what really distinguishes one painting from the next.",
+      "An **autoencoder** is trained to give back its own input. That would be trivial, if there were not a narrow gap in the middle. The first half, the **encoder**, has to squeeze the picture into a few numbers. The second half, the **decoder**, has to rebuild it from them.",
+    ],
+    picture: [
+      { d: { kind: "net", layers: [{ n: 6, name: "picture" }, { n: 4, name: "encoder" }, { n: 2, name: "code" }, { n: 4, name: "decoder" }, { n: 6, name: "rebuilt" }] }, say: "Everything the decoder knows about the picture has to pass through the two numbers in the middle." },
+    ],
+    maths: [
+      { say: "Encoder $e$ and decoder $d$, one after the other:", tex: "z = e(x) \\qquad \\hat{x} = d(z)" },
+      { say: "The loss compares the result with the input itself. No labels are needed:", tex: "\\mathcal{L} = \\frac1n\\sum_i \\lVert x_i - d(e(x_i))\\rVert^2" },
+      { say: "In a **denoising** autoencoder, the input is spoiled first and the clean picture is the target:", tex: "\\mathcal{L} = \\frac1n\\sum_i \\lVert x_i - d(e(x_i+\\text{noise}))\\rVert^2" },
+    ],
+    bench: "Each picture shows a ball somewhere on a square of 8 × 8 pixels. The network is never told that.",
+    experiments: [
+      { try: "Train with two code numbers.", set: { k: 2, noise: 0, playing: true }, see: "After 80 rounds the new pictures come back almost unchanged. In the map, colours are sorted: the network has invented coordinates." },
+      { try: "Leave it only one number.", set: { k: 1, noise: 0, playing: true }, see: "The error stays several times higher. A square cannot be laid out along a line without tearing neighbours apart." },
+      { try: "Give it five.", set: { k: 5, noise: 0, playing: true }, see: "Better again, but the big step was from one to two. A ball on a square has two degrees of freedom. The extra numbers mostly make the code easier to learn." },
+      { try: "Spoil the input with noise.", set: { k: 2, noise: 0.3, playing: true }, see: "The rebuilt pictures are cleaner than what went in. Noise does not fit through the bottleneck, but the position of the ball does." },
+    ],
+    hood: ["The bench trains two real networks: 64 → 20 → code and code → 20 → 64, about 2,700 weights for a code of two. The slope of the loss travels back through the decoder, comes out at the code and goes on into the encoder. That is ordinary backpropagation. The two halves are one network with a narrow waist."],
+    code: "encoder = nn.Sequential(nn.Linear(64, 20), nn.Tanh(), nn.Linear(20, 2))\ndecoder = nn.Sequential(nn.Linear(2, 20), nn.Tanh(), nn.Linear(20, 64), nn.Sigmoid())\n\nfor x in batches:                       # pictures only, no labels\n    loss = F.binary_cross_entropy(decoder(encoder(x)), x)\n    loss.backward(); opt.step(); opt.zero_grad()",
+    practice: ["Banks and factories train autoencoders on normal cases only. Something unusual is then rebuilt badly, and a large error raises the alarm. Image generators such as Stable Diffusion do their work inside the code of an autoencoder, because it is far smaller than the picture."],
+    quiz: [
+      { q: "What would an autoencoder without a bottleneck learn?", options: ["To copy its input", "A very good code"], answer: 0, why: "If everything fits through, copying is the easiest answer and nothing has to be understood." },
+      { q: "Why is there no need for labels?", options: ["The input is also the right answer", "The decoder produces the labels"], answer: 0, why: "This makes it self-supervised: the question and the answer come from the same data." },
+    ],
+    deeper: ["The bottleneck does not have to be narrow. A **sparse** autoencoder has a very wide middle, but only a few units may be active at a time. Applied to the inside of a language model, its units often turn out to stand for ideas people can name. That is one of the main tools for looking into these models."],
+  },
+  {
+    slug: "variational-autoencoders", title: "Variational autoencoders", minutes: 15, needs: ["autoencoders", "information-theory", "distributions"], also: ["vae", "latent variable", "elbo", "reparameterization trick", "generative model", "beta-vae"],
+    summary: "Fill the gaps in the code, so that any random point turns into a sensible picture.",
+    intuition: [
+      "An autoencoder's code is like a city map with houses here and there. Drop a pin at random and you usually hit an empty field. If you want to invent new pictures, you want a city without empty fields.",
+      "A **variational autoencoder** gives each picture a small cloud instead of a point, and gently pulls all clouds towards the middle. They have to overlap, and so neighbours must mean similar things. Now any point near the middle decodes to something sensible.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "picture" }, { t: "middle and width", s: "of a cloud", tone: "pos" }, { t: "draw a point", s: "at random", tone: "goal" }, { t: "picture", s: "rebuilt" }] }, say: "The encoder answers with a small bell curve. The decoder gets a random draw from it, so it must cope with every point of the cloud." },
+    ],
+    maths: [
+      { say: "The encoder gives a mean and a spread. The code is a random draw:", tex: "z = \\mu(x) + \\sigma(x)\\cdot\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,1)" },
+      { say: "Written like this, the luck $\\varepsilon$ comes from outside, and slopes can flow through $\\mu$ and $\\sigma$. This is the **reparameterization trick**." , tex: "\\frac{\\partial z}{\\partial\\mu}=1 \\qquad \\frac{\\partial z}{\\partial\\sigma}=\\varepsilon" },
+      { say: "The loss has two parts: rebuild the picture, and keep the cloud near a standard bell curve:", tex: "\\mathcal{L} = \\text{rebuilding error} + \\beta\\, D_{KL}\\big(\\mathcal{N}(\\mu,\\sigma^2)\\,\\|\\,\\mathcal{N}(0,1)\\big)" },
+      { say: "For bell curves the second part has a simple form:", tex: "D_{KL} = \\tfrac12\\sum_j\\big(\\mu_j^2+\\sigma_j^2-\\ln\\sigma_j^2-1\\big)" },
+    ],
+    bench: "The same pictures of a ball as in the last lesson, now with clouds and a pull.",
+    experiments: [
+      { try: "Train without any pull.", set: { beta: 0, playing: true }, see: "The codes drift far apart. New pictures are rebuilt well, but most invented ones are smears, because random points land between the clouds." },
+      { try: "Train with a moderate pull.", set: { beta: 0.5, playing: true }, see: "The clouds fill the dashed circle, and most invented pictures show one clean ball. Rebuilding is a little less exact. That is the price." },
+      { try: "Drag the white point slowly across the middle.", set: { beta: 0.5 }, see: "The ball glides over the square. Every step in the code is a small step in the picture." },
+      { try: "Pull far too hard.", set: { beta: 5, playing: true }, see: "All clouds become the same standard bell curve and say nothing about the picture. The decoder answers with one grey average. This is called **posterior collapse**." },
+    ],
+    hood: ["The encoder's last layer has twice as many outputs as there are code numbers: a mean and a log-variance for each. Using the logarithm keeps the spread positive without any special rule. During training each picture is drawn from its cloud once per round. When you only want the code, you take the mean."],
+    code: "mu, log_var = encoder(x).chunk(2, dim=-1)\nz = mu + torch.exp(0.5 * log_var) * torch.randn_like(mu)\nx_hat = decoder(z)\n\nrebuild = F.binary_cross_entropy(x_hat, x, reduction='sum')\nkl = 0.5 * (mu**2 + log_var.exp() - log_var - 1).sum()\nloss = rebuild + beta * kl",
+    practice: ["VAEs alone give slightly blurred pictures, since they average over what they are unsure about. Their strength is a smooth, well-behaved code. Image generators use one to shrink pictures before a diffusion model does the creative work. Chemists search the code of a VAE for new molecules."],
+    quiz: [
+      { q: "Why does a plain autoencoder make a poor generator?", options: ["Its decoder is too small", "Random codes fall into regions the decoder has never seen"], answer: 1, why: "Nothing in its training says what should happen between the codes of real pictures." },
+      { q: "You raise β. What happens to the rebuilt pictures?", options: ["They become less exact", "They become sharper"], answer: 0, why: "More pull means more overlap between clouds, so the decoder knows less precisely which picture is meant." },
+    ],
+    deeper: ["The loss is not an invention. It is a bound: the negative loss with $\\beta=1$ is always at most the logarithm of the probability the model gives to the data, so lowering it raises that probability from below (the **evidence lower bound**). In terms of information, the KL part counts how many nats the code carries about the picture. β sets the price per nat."],
+  },
+  {
+    slug: "gans", title: "Generative adversarial networks", minutes: 14, needs: ["neural-networks", "backpropagation", "logistic-regression"], also: ["gan", "generator", "discriminator", "critic", "mode collapse", "adversarial training"],
+    summary: "Let a forger and a critic train each other, and watch the forger take the easy way out.",
+    intuition: [
+      "A forger paints fakes. A critic tries to tell them from real paintings. Each mistake of the critic teaches the critic, and each fake that is caught teaches the forger. If both keep improving, the fakes end up as good as the originals.",
+      "In a **generative adversarial network** both are neural networks. The **generator** turns random numbers into data. The **discriminator**, or critic, says “real” or “fake”. The generator never sees real data. It only feels which direction would have fooled the critic a bit more.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "random numbers" }, { t: "generator", tone: "goal" }, { t: "fake" }, { t: "critic", s: "also sees real data", tone: "neg" }, { t: "real or fake?" }], back: "which way would have fooled it more?" }, say: "The slope of the critic's verdict travels back through the critic into the generator." },
+    ],
+    maths: [
+      { say: "The critic $D$ wants to say 1 for real data and 0 for fakes. That is ordinary logistic regression with a deeper network:", tex: "\\mathcal{L}_D = -\\ln D(x) - \\ln\\big(1-D(G(z))\\big)" },
+      { say: "The generator $G$ wants its fakes to be called real:", tex: "\\mathcal{L}_G = -\\ln D(G(z))" },
+      { say: "If the generator were perfect, the best critic could only guess:", tex: "D^*(x) = \\frac{p_{\\text{real}}(x)}{p_{\\text{real}}(x)+p_{\\text{fake}}(x)} = \\tfrac12" },
+    ],
+    bench: "Real points lie in a few crowds on a ring. Two small networks compete in front of you.",
+    experiments: [
+      { try: "Two crowds, equal learning rates.", set: { k: 2, lrG: 0.003, lrD: 0.003, critic: 1, playing: true }, see: "Both crowds are covered evenly, and the critic ends up right only about half the time. It is guessing." },
+      { try: "Now five crowds.", set: { k: 5, lrG: 0.003, lrD: 0.003, critic: 1, playing: true }, see: "Slower and less even, with some points on the way between crowds. The generator chases, and the critic keeps moving." },
+      { try: "Give the generator a much higher learning rate than the critic.", set: { k: 5, lrG: 0.01, lrD: 0.001, critic: 1, playing: true }, see: "The generator throws its points at whatever the critic likes just now, then jumps elsewhere. Most crowds are never covered at the same time: **mode collapse**." },
+      { try: "Give the critic three lessons for each one of the generator.", set: { k: 5, lrG: 0.002, lrD: 0.004, critic: 3, playing: true }, see: "The critic stays ahead and is right far more often than chance. The generator still settles on some crowds and neglects others. Balance is hard, and no loss curve tells you that you have it." },
+    ],
+    hood: ["Each step on the bench has two halves. First the critic gets 24 real and 24 fake points and one update. Then the generator makes 24 new ones. Their blame is computed at the critic's output, passed back through the critic without changing it, and used to update the generator only."],
+    code: "# critic\nloss_d = bce(D(real), ones) + bce(D(G(z).detach()), zeros)\nloss_d.backward(); opt_d.step(); opt_d.zero_grad()\n\n# generator: same critic, opposite wish\nloss_g = bce(D(G(z)), ones)\nloss_g.backward(); opt_g.step(); opt_g.zero_grad()",
+    practice: ["From about 2015 to 2021, GANs made the most convincing artificial faces. Diffusion models have since replaced them for most pictures, because their training is a plain regression that does not wobble. GANs remain useful where speed counts, since they need a single pass: for enlarging pictures, for example, or as an extra critic in other models."],
+    quiz: [
+      { q: "The critic is right 50% of the time. What does that mean?", options: ["The critic is broken", "It cannot tell fakes from real data any more", "Either is possible, so look at the fakes"], answer: 2, why: "Guessing is the goal, but an untrained or collapsed critic guesses too. The number alone does not tell you which." },
+      { q: "Why does mode collapse happen?", options: ["The generator is only asked to fool the critic, not to cover everything", "There is too little noise at the input"], answer: 0, why: "A few convincing fakes satisfy the loss. Nothing in it counts what is missing." },
+    ],
+    deeper: ["With a perfect critic, the original loss measures the **Jensen–Shannon divergence** between real and fake data. If the two do not overlap, that is flat, and the generator gets no slope. The **Wasserstein** version measures instead how far the fakes would have to be moved, which has a useful slope everywhere, provided the critic is kept smooth, for instance with a gradient penalty."],
   },
   {
     slug: "recurrent-networks", title: "Recurrent networks", minutes: 10, needs: ["neural-networks", "chain-rule"], also: ["rnn", "hidden state", "sequence", "backpropagation through time", "vanishing gradients"],

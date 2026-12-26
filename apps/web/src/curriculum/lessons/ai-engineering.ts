@@ -126,6 +126,37 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Humans are slow and cannot judge everything. In **constitutional AI**, a model judges answers against a written set of principles, so people write the rules and not each vote. An open question is **scalable oversight**: how do you give feedback on work that you could no longer check yourself?"],
   },
   {
+    slug: "preference-optimization", title: "Preference optimization", minutes: 13, needs: ["rlhf", "information-theory"], also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
+    summary: "Teach a model your taste straight from comparisons, without a reward model in between.",
+    intuition: [
+      "To teach a cook your taste, you could first train a food critic on your opinions and then let the cook please the critic. Or you could say directly: “this dish rather than that one”, again and again.",
+      "**Direct preference optimization** (DPO) does the second. For every pair of answers it makes the preferred one more likely and the other one less likely, and it stops pushing once the model is clearly further in favour of the winner than it was at the start.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "pair of answers", s: "winner and loser" }, { t: "starting model", s: "how much did it favour the winner?" }, { t: "model now", s: "how much does it now?", tone: "goal" }, { t: "push the difference", tone: "pos" }] }, say: "What counts is the change compared with the starting model, not how likely an answer is in itself." },
+    ],
+    maths: [
+      { say: "How much more the model favours an answer $y$ than the starting model did. This takes the place of a reward:", tex: "r(y) = \\beta\\,\\ln\\frac{\\pi(y)}{\\pi_{\\text{start}}(y)}" },
+      { say: "The loss for a pair with winner $w$ and loser $l$ is a logistic regression on the difference:", tex: "\\mathcal{L} = -\\ln\\sigma\\big(r(y_w)-r(y_l)\\big)" },
+      { say: "Its slope fades as the winner pulls ahead, so pairs that are already settled stop pushing:", tex: "\\text{push} = \\beta\\,\\big(1-\\sigma(r(y_w)-r(y_l))\\big)" },
+    ],
+    bench: "The eight answers from the last lesson. This time the votes change the model directly.",
+    experiments: [
+      { try: "Learn from 40 votes by people who check the facts.", set: { voter: "careful", beta: 1, votes: 40, playing: true }, see: "Correct answers become much more frequent. No reward model was trained, and no answer had to be sampled." },
+      { try: "The same with voters who like charm.", set: { voter: "charmed", beta: 1, votes: 40, playing: true }, see: "The friendly, confident and wrong answer rises. The method is only as good as the votes." },
+      { try: "Loosen the tie to the starting model.", set: { voter: "careful", beta: 0.2, votes: 40, playing: true }, see: "The drift is larger. With a small β the winner has to be far ahead before the push fades." },
+      { try: "Tighten it.", set: { voter: "careful", beta: 5, votes: 40, playing: true }, see: "The push fades early. The model changes less and keeps more of its old habits, good and bad." },
+    ],
+    hood: ["On the bench the model is simply a list of eight scores, so each vote moves two of them. In a language model $\\ln\\pi(y)$ is the sum of the log-chances of all words in the answer, and the same loss is sent back through the whole network. You need two copies: the one being trained and the frozen starting model. That is still simpler than classic RLHF, which can need four."],
+    code: "def dpo_loss(model, start, prompt, win, lose, beta=0.1):\n    now   = logp(model, prompt, win) - logp(model, prompt, lose)\n    with torch.no_grad():\n        before = logp(start, prompt, win) - logp(start, prompt, lose)\n    return -F.logsigmoid(beta * (now - before)).mean()",
+    practice: ["DPO is popular for open models because it needs only a list of pairs and an ordinary training loop. The usual order is: pretrain, fine-tune on good examples, then a round or two of DPO. Keep some pairs aside to measure agreement, and also test general skills, since the drift you do not look at is the one that surprises you."],
+    quiz: [
+      { q: "What does DPO leave out, compared with RLHF?", options: ["The human preferences", "The separate reward model and the reinforcement learning", "The starting model"], answer: 1, why: "The preferences go straight into the loss. The starting model stays, as the point of reference." },
+      { q: "The loss is falling, but answers get worse. What is a likely reason?", options: ["The votes reward something other than quality", "β is exactly right"], answer: 0, why: "The loss measures agreement with the votes. If voters prefer length or charm, the model learns that." },
+    ],
+    deeper: ["The formula is not a guess. The best policy for a reward with a KL penalty has the closed form $\\pi^*(y) \\propto \\pi_{\\text{start}}(y)\\,e^{r(y)/\\beta}$. Solve it for $r$, put it into the usual model for pairwise votes, and the unknown normaliser cancels. A known weakness: the loss looks only at the difference, so the chance of the winner may fall as well, as long as the loser falls faster. Variants such as **IPO** and **KTO** change the shape of the loss or do without pairs."],
+  },
+  {
     slug: "evaluation", title: "Model evaluation", minutes: 11, needs: ["logistic-regression", "probability"], also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics"],
     summary: "Drag a cut-off through 10,000 patients and decide which mistakes you can live with.",
     intuition: [
