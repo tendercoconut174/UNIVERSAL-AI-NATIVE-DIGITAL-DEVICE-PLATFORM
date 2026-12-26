@@ -27,4 +27,5 @@ const part = (labs: () => Promise<Labs>, tasks: () => Promise<Tasks>, programs?:
 export const CLIENT: Record<string, ReturnType<typeof part>> = {
   ai: part(() => import("./ai/labs"), () => import("./ai/exercises"), () => import("./ai/labs/code")),
   networking: part(() => import("./networking/labs"), () => import("./networking/exercises")),
+  linux: part(() => import("./linux/labs"), () => import("./linux/exercises")),
 };

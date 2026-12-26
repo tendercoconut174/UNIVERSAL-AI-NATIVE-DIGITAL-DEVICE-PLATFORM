@@ -1,0 +1,15 @@
+import type { Calculation, CodeTask, Prediction } from "../types.ts";
+
+export const CALCULATIONS: Record<string, Calculation> = {
+  pipelines: { sets: [[40, 12], [60, 25], [100, 37]], ask: (n, k) => `A log has ${n} lines, and ${k} of them contain “error”. How many lines does “grep -v error | wc -l” count?`, answer: (n, k) => n - k, how: (n, k) => `-v keeps the lines without the word: ${n} − ${k} = ${n - k}.` },
+  permissions: { sets: [[7, 5, 0], [6, 4, 4], [5, 1, 0]], ask: (a, b, c) => `The owner has ${[4, 2, 1].map((v, i) => (a & v ? "rwx"[i] : "-")).join("")}, the group ${[4, 2, 1].map((v, i) => (b & v ? "rwx"[i] : "-")).join("")} and others ${[4, 2, 1].map((v, i) => (c & v ? "rwx"[i] : "-")).join("")}. Which mode is that, as three digits?`, answer: (a, b, c) => a * 100 + b * 10 + c, how: (a, b, c) => `r is 4, w is 2 and x is 1. Add them for each class: ${a}, ${b} and ${c}.` },
+  services: { sets: [[95, 5], [45, 5], [18, 2]], ask: (t, p) => `A program runs for ${t} seconds on average, then crashes and needs ${p} seconds to come back. For how many percent of the time does it run?`, answer: (t, p) => (100 * t) / (t + p), how: (t, p) => `${t} of every ${t + p} seconds: ${(100 * t) / (t + p)}%.` },
+};
+export const PREDICTIONS: Record<string, Prediction> = {
+  pipelines: { ask: "The first “sort” is left out before “uniq -c”. What does the number of lines at the end do?", what: "Lines at the end", start: { line: "cat access.log | cut -d ' ' -f 1 | sort | uniq -c", step: 9 }, change: { line: "cat access.log | cut -d ' ' -f 1 | uniq -c" }, because: "uniq joins only equal lines that follow each other. Unsorted, the same address begins a new count each time." },
+  services: { ask: "The service no longer waits for the network. What does the share of time in which it does its work do?", what: "Doing its work", start: { after: true, restart: "on-failure", wait: 0.1, life: 120, clean: false, day: 1 }, change: { after: false }, because: "Five starts are used up before the network is there. After that, systemd does not try again." },
+};
+export const CODE_TASKS: Record<string, CodeTask> = {
+  pipelines: { name: "uniqCount", task: "Do what “uniq -c” does: return a list of [count, line], joining only equal lines that follow each other.", start: "function uniqCount(lines) {\n  // your code\n}", tests: [[[["a", "a", "b", "a"]], [[2, "a"], [1, "b"], [1, "a"]]], [[["x"]], [[1, "x"]]], [[[]], []]], solution: "function uniqCount(lines) {\n  const out = [];\n  for (const line of lines) {\n    const last = out.at(-1);\n    if (last && last[1] === line) last[0]++;\n    else out.push([1, line]);\n  }\n  return out;\n}" },
+  permissions: { name: "may", task: "mode is a list of three digits, for example [6, 4, 0]. who is 0 for the owner, 1 for the group and 2 for others. want is 4 for read, 2 for write and 1 for run. Return true or false.", start: "function may(mode, who, want) {\n  // your code\n}", tests: [[[[6, 4, 0], 1, 4], true], [[[6, 4, 0], 1, 2], false], [[[7, 5, 5], 2, 1], true], [[[0, 4, 0], 0, 4], false]], solution: "function may(mode, who, want) {\n  return (mode[who] & want) !== 0;\n}" },
+};

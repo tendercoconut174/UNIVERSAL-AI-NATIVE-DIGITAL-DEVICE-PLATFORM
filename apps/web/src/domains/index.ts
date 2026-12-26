@@ -1,10 +1,11 @@
 import { ai } from "./ai/index.ts";
 import { compile, type Entry, type LabEntry, type World } from "./compile.ts";
+import { linux } from "./linux/index.ts";
 import { networking } from "./networking/index.ts";
 import type { Domain } from "./types.ts";
 
 /** Every domain on the platform, in the order of the front page. Its benches are registered in client.tsx. */
-export const DOMAINS: Domain[] = [ai, networking];
+export const DOMAINS: Domain[] = [ai, networking, linux];
 
 const WORLDS = compile(DOMAINS);
 export const world = (id: string): World | undefined => WORLDS.get(id);
