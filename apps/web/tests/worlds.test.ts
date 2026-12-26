@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mean, range, rng, std, transpose } from "../src/lib/ml.ts";
-import { apart, jepaStep, known, look, makeJepa, move, picture, readPlace, type Rules } from "../src/lib/jepa.ts";
-import { average, deliver, HOUSES, type Part, type Robot } from "../src/lib/robot.ts";
-import { backprop, weights } from "../src/lib/tensor.ts";
+import { mean, range, rng, std, transpose } from "../src/domains/ai/lib/ml.ts";
+import { apart, jepaStep, known, look, makeJepa, move, picture, readPlace, type Rules } from "../src/domains/ai/lib/jepa.ts";
+import { average, deliver, HOUSES, type Part, type Robot } from "../src/domains/ai/lib/robot.ts";
+import { backprop, weights } from "../src/domains/ai/lib/tensor.ts";
 
 test("the guard passes back the right slopes", () => {
   const z = weights(6, 3, rng(2), 0.7);

@@ -1,0 +1,128 @@
+"use client";
+
+import type { ComponentType } from "react";
+import { from } from "@/labs/kit/from";
+
+
+const algebra = () => import("./algebra");
+const chance = () => import("./chance");
+const learning = () => import("./learning");
+const classifiers = () => import("./classifiers");
+const networks = () => import("./networks");
+const sequence = () => import("./sequence");
+const language = () => import("./language");
+const modern = () => import("./modern");
+const engineering = () => import("./engineering");
+const behaviour = () => import("./behaviour");
+
+const theory = () => import("./theory");
+const generative = () => import("./generative");
+
+const builder = () => import("./builder");
+const gpt = () => import("./gpt");
+const research = () => import("./research");
+const worlds = () => import("./worlds");
+
+const play = () => import("./play");
+/** On the front page of the domain. */
+export const Hero = from(play, "FirstNetwork");
+
+/** Lesson slug → its lab. The large labs under /labs start with "lab-". */
+export const LABS: Record<string, ComponentType> = {
+  vectors: from(algebra, "Vectors"),
+  matrices: from(algebra, "Matrices"),
+  derivatives: from(algebra, "Derivatives"),
+  gradients: from(algebra, "Gradients"),
+  "chain-rule": from(algebra, "ChainRule"),
+  probability: from(chance, "Bayes"),
+  distributions: from(chance, "Distributions"),
+  "information-theory": from(theory, "Information"),
+  optimization: from(algebra, "Optimization"),
+  "numerical-computation": from(theory, "Precision"),
+
+  "what-is-machine-learning": from(learning, "RuleOrLearned"),
+  "supervised-unsupervised": from(learning, "LabelsOrNot"),
+  "linear-regression": from(learning, "LinearRegression"),
+  "loss-functions": from(learning, "LossFunctions"),
+  "gradient-descent": from(learning, "GradientDescent"),
+  "logistic-regression": from(learning, "LogisticRegression"),
+  "train-test": from(learning, "WinnersCurse"),
+  overfitting: from(learning, "Overfitting"),
+  "bias-variance": from(learning, "BiasVariance"),
+  regularization: from(learning, "Regularization"),
+  "nearest-neighbours": from(classifiers, "NearestNeighbours"),
+  "decision-trees": from(classifiers, "DecisionTree"),
+  "random-forests": from(classifiers, "RandomForest"),
+  "support-vector-machines": from(classifiers, "SupportVectors"),
+  "k-means": from(learning, "KMeans"),
+  "dimensionality-reduction": from(theory, "Components"),
+  "reinforcement-learning": from(learning, "GridWorld"),
+
+  perceptron: from(networks, "Perceptron"),
+  "neural-networks": from(networks, "NeuralNetwork"),
+  "activation-functions": from(networks, "Activations"),
+  backpropagation: from(networks, "Backprop"),
+  optimizers: from(networks, "Optimizers"),
+  "weight-initialization": from(networks, "WeightInit"),
+  "batch-normalization": from(networks, "BatchNorm"),
+  "residual-connections": from(theory, "Residual"),
+  dropout: from(networks, "Dropout"),
+  "convolutional-networks": from(sequence, "Convolution"),
+  "recurrent-networks": from(sequence, "Recurrent"),
+  "lstm-gru": from(sequence, "Gates"),
+  embeddings: from(sequence, "Embeddings"),
+  autoencoders: from(generative, "Autoencoder"),
+  "variational-autoencoders": from(generative, "Vae"),
+  gans: from(generative, "Gan"),
+  attention: from(sequence, "SoftLookup"),
+
+  tokenization: from(language, "Tokenizer"),
+  "self-attention": from(language, "SelfAttention"),
+  "multi-head-attention": from(language, "MultiHead"),
+  "positional-encoding": from(language, "Positional"),
+  transformers: from(language, "TransformerBlock"),
+  "encoder-decoder": from(language, "EncoderDecoder"),
+  "language-models": from(language, "LanguageModel"),
+  "fine-tuning": from(language, "FineTune"),
+  distillation: from(modern, "Distillation"),
+  quantization: from(modern, "Quantization"),
+  rag: from(modern, "Retrieval"),
+  "mixture-of-experts": from(modern, "Experts"),
+  "state-space-models": from(theory, "StateSpace"),
+  "vision-transformers": from(modern, "VisionTransformer"),
+  "multimodal-models": from(modern, "Multimodal"),
+  jepa: from(modern, "Jepa"),
+
+  "self-supervised-learning": from(behaviour, "MaskedWords"),
+  "contrastive-learning": from(behaviour, "Contrastive"),
+  "synthetic-data": from(behaviour, "Synthetic"),
+  rlhf: from(behaviour, "Rlhf"),
+  "preference-optimization": from(behaviour, "Preference"),
+  evaluation: from(behaviour, "Evaluation"),
+  "gpu-computation": from(engineering, "GpuTime"),
+  "distributed-training": from(engineering, "Distributed"),
+  lora: from(engineering, "Lora"),
+  "model-compression": from(engineering, "Pruning"),
+  "inference-optimization": from(engineering, "Inference"),
+  "edge-ai": from(engineering, "EdgeAi"),
+  deployment: from(engineering, "Deployment"),
+  agents: from(behaviour, "Agents"),
+
+  "mechanistic-interpretability": from(research, "InsideAModel"),
+  "sparse-autoencoders": from(research, "SparseAutoencoder"),
+  "continual-learning": from(research, "ContinualLearning"),
+  "planning-search": from(research, "Planning"),
+  "world-models": from(research, "WorldModel"),
+  "ai-chips": from(research, "ChipLab"),
+  benchmarking: from(research, "Benchmarks"),
+
+  "lab-network-builder": from(builder, "NetworkBuilder"),
+  "lab-transformer": from(gpt, "TransformerLab"),
+  "lab-language-model": from(gpt, "LanguageLab"),
+  "lab-mixture-of-experts": from(gpt, "ExpertsLab"),
+  "lab-jepa": from(worlds, "JepaLab"),
+  "lab-agent": from(worlds, "AgentLab"),
+  "lab-clinic": from(() => import("./clinic"), "Clinic"),
+  "lab-playground": from(play, "Playground"),
+  workbench: from(() => import("./workbench"), "Workbench"),
+};

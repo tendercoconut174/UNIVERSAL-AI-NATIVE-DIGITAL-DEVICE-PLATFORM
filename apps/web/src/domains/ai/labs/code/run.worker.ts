@@ -1,0 +1,13 @@
+import * as jepa from "@/domains/ai/lib/jepa";
+import * as ml from "@/domains/ai/lib/ml";
+import * as research from "@/domains/ai/lib/research";
+import * as robot from "@/domains/ai/lib/robot";
+import * as story from "@/domains/ai/lib/story";
+import * as tensor from "@/domains/ai/lib/tensor";
+import * as texts from "@/domains/ai/lib/texts";
+import * as transformer from "@/domains/ai/lib/transformer";
+import * as words from "@/domains/ai/lib/words";
+import { serve } from "@/labs/kit/serve";
+import * as pictures from "../pictures";
+
+serve({ ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...research, ...ml, ...words, ...story, ...pictures });

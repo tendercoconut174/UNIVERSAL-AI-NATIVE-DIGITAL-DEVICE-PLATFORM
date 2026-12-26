@@ -1,6 +1,6 @@
 "use client";
 
-import { range, type Point } from "@/lib/ml";
+import { range, type Point } from "@/lib/num";
 import { C, classColor, useFrame } from "./plot";
 
 /** Two-class points. Class 1 is an orange circle and class 0 a blue square, so colour is never the only difference. */

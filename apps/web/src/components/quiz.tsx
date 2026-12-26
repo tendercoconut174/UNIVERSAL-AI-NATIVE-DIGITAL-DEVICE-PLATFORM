@@ -5,16 +5,18 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { setMark } from "@/lib/marks";
 import { setSeen } from "@/lib/progress";
 import { scoreAfter } from "@/lib/guide";
+import { useLab } from "@/labs/kit/params";
 import { cn } from "@/lib/utils";
 
 /** Questions arrive with their text already typeset. */
 export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode }[] }) {
+  const { spot } = useLab();
   const [picked, setPicked] = useState<Record<number, number[]>>({});
 
   function choose(i: number, k: number) {
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
     setPicked(next);
-    setSeen(slug);
+    setSeen(spot.trail);
     if (questions.every((x, j) => next[j]?.includes(x.answer))) {
       const wrong = questions.map((_, j) => next[j].length - 1);
       setMark(slug, "questions", wrong.reduce((s, w) => s + scoreAfter(w), 0) / questions.length, wrong.reduce((a, b) => a + b, 0));

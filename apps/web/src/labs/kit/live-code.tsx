@@ -2,18 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Play, Undo2 } from "lucide-react";
-import { CODE, plain } from "../code";
+import { CLIENT, type Programs } from "@/domains/client";
 import { LabButton } from "./controls";
-import type { Params } from "./params";
+import type { Params, Spot } from "./params";
+import { plain } from "./program";
 import { runCode } from "./run-code";
-import type { Reply } from "./run-code.worker";
+import type { Reply } from "./serve";
 
 /** Lessons finish in a moment. The large labs repeat their whole training, which takes longer. */
-const limit = (slug: string) => (slug.startsWith("lab-") ? 60 : 10);
+const limit = (name: string) => (name.startsWith("lab-") ? 60 : 10);
+
+interface Props { spot: Spot; p: Params; idle: boolean }
+/** Fetches the programs of the domain when somebody asks for the code. */
+export function LiveCode(props: Props) {
+  const { domain } = props.spot;
+  const [all, setAll] = useState<Programs | null>(null);
+  useEffect(() => { let on = true; CLIENT[domain].programs?.().then((m) => { if (on) setAll(m); }); return () => { on = false; }; }, [domain]);
+  return all ? <Program {...props} all={all} /> : <p className="text-sm text-bench-soft">Fetching the code…</p>;
+}
 
 /** The calculation behind the bench as a short program. Lime parts follow the controls. It can be edited and really runs. */
-export function LiveCode({ slug, p, idle }: { slug: string; p: Params; idle: boolean }) {
-  const parts = CODE[slug](p);
+function Program({ spot, p, idle, all }: Props & { all: Programs }) {
+  const parts = all.CODE[spot.name](p);
   const live = plain(parts);
   const [mine, setMine] = useState<string | null>(null);
   const [out, setOut] = useState<Reply | "running" | null>(null);
@@ -26,7 +36,7 @@ export function LiveCode({ slug, p, idle }: { slug: string; p: Params; idle: boo
     stop.current?.();
     setOut("running");
     setRan(code);
-    stop.current = runCode(code, limit(slug), setOut);
+    stop.current = runCode(code, limit(spot.name), setOut, all.worker);
   };
 
   return (
@@ -53,17 +63,17 @@ export function LiveCode({ slug, p, idle }: { slug: string; p: Params; idle: boo
         </div>
       )}
       <p className="text-xs leading-relaxed text-bench-soft" data-idle={idle}>{mine === null && idle && "The bench has not run yet. The code runs the simulation to its end. "}{mine === null ? "JavaScript. The lime parts change with the controls above." : "This is your copy. It no longer follows the controls."} It runs on your device with the same functions the bench uses.</p>
-      <Functions code={code} />
+      <Functions code={code} domain={spot.domain} />
     </div>
   );
 }
 
 /** The source of every library function the program calls, straight from the file the bench runs. */
-function Functions({ code }: { code: string }) {
+function Functions({ code, domain }: { code: string; domain: string }) {
   const [all, setAll] = useState<Record<string, string> | null>(null);
   const used = all ? Object.keys(all).filter((n) => new RegExp(`\\b${n}\\b`).test(code)) : [];
   return (
-    <details className="text-sm" onToggle={(e) => { if (e.currentTarget.open && !all) fetch("/library.json").then((r) => r.json()).then(setAll, () => {}); }}>
+    <details className="text-sm" onToggle={(e) => { if (e.currentTarget.open && !all) fetch(`/${domain}/library.json`).then((r) => r.json()).then(setAll, () => {}); }}>
       <summary className="cursor-pointer font-semibold">How those functions are written</summary>
       <div className="mt-3 space-y-3">{used.map((n) => <pre key={n} className="overflow-x-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.76rem] leading-relaxed">{all![n]}</pre>)}</div>
     </details>

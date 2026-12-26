@@ -1,0 +1,57 @@
+import type { Domain } from "../types.ts";
+import { CHALLENGES } from "./challenges.ts";
+import { CONNECTIONS } from "./connections.ts";
+import { CALCULATIONS, CODE_TASKS, PREDICTIONS } from "./exercises.ts";
+import { GLOSSARY, NOTATION, READING } from "./glossary.ts";
+import { aiEngineering } from "./lessons/ai-engineering.ts";
+import { deepLearning } from "./lessons/deep-learning.ts";
+import { foundations } from "./lessons/foundations.ts";
+import { machineLearning } from "./lessons/machine-learning.ts";
+import { modernAi } from "./lessons/modern-ai.ts";
+import { research } from "./lessons/research.ts";
+import { PROJECTS } from "./projects.ts";
+import { WITH_CODE } from "./with-code.ts";
+import { WORKSHOPS } from "./workshops.ts";
+
+export const ai: Domain = {
+  id: "ai", title: "AI and machine learning", short: "AI",
+  promise: "From a single arrow to transformers and agents, with a working model in every lesson.",
+  intro: "You need school maths. Everything else is built up from there, one working model at a time.",
+  headline: "Learn how AI works by moving the parts.",
+  goals: ["Explain what happens inside a neural network and a language model", "Train, test and shrink models of your own", "Find out why a model fails, and fix it"],
+  icon: "M5 7a2 2 0 1 0 0-.01M5 17a2 2 0 1 0 0-.01M12 12a2 2 0 1 0 0-.01M19 12a2 2 0 1 0 0-.01M6.7 8.2l3.7 2.6M6.7 15.8l3.7-2.6M14 12h3",
+  accent: { light: "#b4470b", dark: "#ff9a4d" },
+  courses: [
+    { id: "foundations", title: "Mathematical foundations", promise: "The handful of ideas everything else is built from: arrows, slopes and chance.", goals: ["Compare two things as arrows", "Say how a result changes when an input does", "Work with chance without fooling yourself"], lessons: foundations },
+    { id: "machine-learning", title: "Machine learning", promise: "How a program improves from examples, and how it fools itself.", goals: ["Choose a model that fits the data", "Train it and judge it honestly", "Notice when it has only learned by heart"], lessons: machineLearning },
+    { id: "deep-learning", title: "Deep learning", promise: "From one artificial neuron to networks that see, remember and pay attention.", goals: ["Follow a signal forwards and an error backwards", "Pick layers, optimizers and safeguards", "Read what a trained network has learned"], lessons: deepLearning },
+    { id: "modern-ai", title: "Modern AI", promise: "Open up a language model and watch each part do its job.", goals: ["Follow a sentence through a transformer", "Compare the ways of adapting a model", "Say what newer designs change, and why"], lessons: modernAi },
+    { id: "ai-engineering", title: "AI engineering", promise: "Train it, shrink it, measure it, run it and give it tools.", goals: ["Estimate memory, time and cost", "Make a model small and fast", "Run it for real people and measure whether it helps"], lessons: aiEngineering },
+    { id: "research", title: "Research frontier", promise: "Look inside models, let them plan and dream, and judge results like a scientist.", goals: ["Look for causes inside a model", "Test a claim before believing it"], lessons: research },
+  ],
+  connections: CONNECTIONS,
+  paths: [
+    { id: "from-zero", title: "Start from zero", who: "You know school maths and want to train your first network.", goals: ["overfitting", "activation-functions", "backpropagation"] },
+    { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "rlhf", "agents"] },
+    { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["variational-autoencoders", "gans"] },
+    { id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.", goals: ["distributed-training", "lora", "model-compression", "edge-ai", "deployment"] },
+    { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["sparse-autoencoders", "world-models", "continual-learning", "benchmarking"] },
+  ],
+  labs: WORKSHOPS,
+  projects: PROJECTS,
+  exercises: { calculations: CALCULATIONS, predictions: PREDICTIONS, code: CODE_TASKS },
+  challenges: CHALLENGES,
+  resources: { glossary: GLOSSARY, notation: NOTATION, reading: READING },
+  hero: "This network is learning right now, in your browser. Give it new points and it changes its mind.",
+  tastes: [
+    { lesson: "linear-regression", line: "Move a line by hand, then let gradient descent do it" },
+    { lesson: "convolutional-networks", line: "Draw a picture and slide a filter over it" },
+    { lesson: "transformers", line: "Watch two layers of attention continue a pattern" },
+    { lesson: "rlhf", line: "Vote on answers until an assistant copies your taste" },
+    { lab: "transformer", line: "Train a whole transformer and look inside it" },
+    { lab: "playground", line: "Build your own network in the playground" },
+  ],
+  withCode: WITH_CODE,
+  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
+  bareKeys: true,
+};

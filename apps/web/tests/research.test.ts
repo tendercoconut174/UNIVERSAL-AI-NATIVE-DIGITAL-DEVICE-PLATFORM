@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matmul, mean, range, rng } from "../src/lib/ml.ts";
-import { contest, copierStep, copyScore, cyclesFor, dreamStep, GOAL, headHabits, imagine, learnerPass, makeChip, makeCopier, makeDream, makeLearner, makeSparse, match, matches, mixtures, PASSES, phrase, plan, sparseStep, think, tick, world, type Keep, type State } from "../src/lib/research.ts";
+import { matmul, mean, range, rng } from "../src/domains/ai/lib/ml.ts";
+import { contest, copierStep, copyScore, cyclesFor, dreamStep, GOAL, headHabits, imagine, learnerPass, makeChip, makeCopier, makeDream, makeLearner, makeSparse, match, matches, mixtures, PASSES, phrase, plan, sparseStep, think, tick, world, type Keep, type State } from "../src/domains/ai/lib/research.ts";
 
 test("two layers learn to copy, and need both of their heads for it", () => {
   const c = makeCopier(2, 1, 1);

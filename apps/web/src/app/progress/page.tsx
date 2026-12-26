@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import { MyProgress } from "@/components/my-progress";
-import { LESSONS } from "@/curriculum";
-import { CHALLENGES } from "@/curriculum/challenges";
-import { WORKSHOPS } from "@/curriculum/workshops";
+import { MySubjects } from "@/components/my-subjects";
+import { ProgressFile } from "@/components/progress-file";
+import { worlds } from "@/domains";
 
-export const metadata: Metadata = { title: "My progress", description: "What you have mastered, what comes next, and your kept experiments." };
+export const metadata: Metadata = { title: "My progress", description: "How far you have come in each subject, and your progress as a file." };
 
-export default function ProgressPage() {
-  const places = Object.fromEntries([
-    ...LESSONS.map((l) => [l.slug, { title: l.title, href: `/learn/${l.slug}#bench` }]),
-    ...WORKSHOPS.map((w) => [`lab-${w.slug}`, { title: w.title, href: `/labs/${w.slug}` }]),
-    ["workbench", { title: "Model workbench", href: "/playground/workbench" }],
-    ["lab-clinic", { title: "Model clinic", href: "/labs/clinic" }],
-  ]);
+export default function AllProgressPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="mb-10 text-4xl font-bold tracking-tight sm:text-5xl">My progress</h1>
-      <MyProgress places={places} challenges={CHALLENGES.length} />
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">My progress</h1>
+      <MySubjects domains={worlds().map(({ domain: d }) => ({ id: d.id, title: d.title, bare: !!d.bareKeys }))} all />
+      <div className="mt-16"><ProgressFile /></div>
     </div>
   );
 }
