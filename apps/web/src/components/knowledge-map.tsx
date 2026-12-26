@@ -85,7 +85,7 @@ export function KnowledgeMap() {
           })}
         </svg>
       </div>
-      <p className="mt-2 text-sm text-soft">Orange lines: what it builds on. Dashed: where it leads. Dotted: related. The orange dot marks your next step. Round boxes are labs and engineering skills.{shared.length > 0 && ` A bar on the left marks lessons shared with ${named(shared)}.`}</p>
+      <p className="mt-2 text-sm text-soft">Coloured lines: what it builds on. Dashed: where it leads. Dotted: related. The dot marks your next step. Round boxes are labs and engineering skills.{shared.length > 0 && ` A bar on the left marks lessons shared with ${named(shared)}.`}</p>
 
       <section aria-live="polite" className="mt-9">
         <h2 className="flex flex-wrap items-center gap-x-3 text-3xl font-bold tracking-tight">{me.title}<span className="inline-flex items-center gap-1.5 text-base font-semibold text-soft"><StateIcon state={st.state} />{STATE[st.state]}{me.shows.length > 0 && st.mastery > 0 && `, ${Math.round(st.mastery * 100)}% shown`}</span></h2>

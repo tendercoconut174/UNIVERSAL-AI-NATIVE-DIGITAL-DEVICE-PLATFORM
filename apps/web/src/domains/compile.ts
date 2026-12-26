@@ -35,7 +35,7 @@ export interface Entry { key: string; owner: Domain; lesson: Lesson; course: str
 export interface LabEntry { key: string; lab: Workshop }
 export interface World {
   domain: Domain;
-  /** In teaching order: whatever a place needs stands before it. Shared lessons of other domains stand first. */
+  /** In teaching order: whatever a place needs stands before it. Shared lessons of other domains stand right before the first place that needs them. */
   places: Place[];
   outside: Record<string, Outside>;
   paths: (Path & { who: string; slugs: string[] })[];
@@ -92,13 +92,15 @@ export function compile(domains: Domain[]): Map<string, World> {
       order.push(n);
     };
     own.forEach(visit);
-    // Shared lessons first, as far as possible in the order of their own courses. Then the domain's places, exactly in the order of its courses.
+    // The domain's places stay exactly in the order of its courses. Shared lessons come right before the first place that needs them, in the order of their own courses.
     const borrowed = new Set(order.filter((n) => n.owner !== d));
     state.clear();
     order.length = 0;
     for (const n of nodes.values()) if (borrowed.has(n)) visit(n);
-    const guests = order;
-    const shown = [...guests, ...own];
+    const guests = [...order];
+    const shown: Node[] = [];
+    const under = (n: Node, all = new Set<Node>()): Set<Node> => { for (const k of Object.keys(n.needs)) { const m = nodes.get(k)!; if (!all.has(m)) under(m, all.add(m)); } return all; };
+    for (const n of own) { const below = under(n); shown.push(...guests.filter((g) => below.has(g) && !shown.includes(g)), n); }
     const places = shown.map((n): Place => {
       const o = n.owner;
       const { calculations: calc, predictions: guess, code } = o.exercises;

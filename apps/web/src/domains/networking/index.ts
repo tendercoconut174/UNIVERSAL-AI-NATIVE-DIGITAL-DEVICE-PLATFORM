@@ -11,7 +11,7 @@ import { GLOSSARY, NOTATION, READING } from "./resources.ts";
 import { WORKSHOPS } from "./workshops.ts";
 
 export const networking: Domain = {
-  id: "networking", title: "Wi-Fi and networking", short: "Wi-Fi & networks",
+  id: "networking", title: "Wi-Fi and networking", short: "Networks",
   promise: "From a single packet to WPA3 and real faults, with a working network in every lesson.",
   intro: "You need no experience. You start with the bytes of one packet and end with finding faults in a real network.",
   headline: "Learn how networks work by breaking them.",

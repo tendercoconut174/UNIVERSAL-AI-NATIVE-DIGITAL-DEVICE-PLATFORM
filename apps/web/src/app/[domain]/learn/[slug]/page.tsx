@@ -51,7 +51,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
     <LabProvider spot={spot}>
       <article className="mx-auto max-w-[90rem] px-4 sm:px-6">
         <header className="py-6 lg:py-7">
-          <p className="text-sm text-soft"><Link href={`/${owner.id}/courses/${course.id}`} className="hover:text-ink hover:underline">{course.title}</Link>, {shared ? <>a lesson shared with <Link href={`/${owner.id}`} className="hover:text-ink hover:underline">{owner.title}</Link>. What you learn here counts in both</> : <>lesson {course.lessons.indexOf(l) + 1} of {course.lessons.length}</>} · {l.minutes} min</p>
+          <p className="text-sm text-soft"><Link href={`/${owner.id}/courses/${course.id}`} className="hover:text-ink hover:underline">{shared ? owner.title : course.title}</Link>, {shared ? "shared with this subject. What you learn here counts in both" : <>lesson {course.lessons.indexOf(l) + 1} of {course.lessons.length}</>} · {l.minutes} min</p>
           <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{l.title}</h1>
           <p className="mt-2 max-w-3xl text-lg text-soft">{l.summary}</p>
           <WhereYouAre slug={key} />
@@ -68,7 +68,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
               {STAGES.map((s) => (
                 <div key={s.name}>
                   <p className="border-t-2 border-brand pt-1.5 font-semibold">{s.name}</p>
-                  <ul>{s.parts.filter(([id]) => id !== "challenge" || tasks.length > 0).map(([id, name]) => <li key={id}><a href={`#in-${id}`} className="inline-block py-1 text-soft underline-offset-4 hover:text-ink hover:underline">{name}</a></li>)}</ul>
+                  <ul>{s.parts.filter(([id]) => (id !== "challenge" || tasks.length > 0) && (id !== "code" || l.code || spot.code)).map(([id, name]) => <li key={id}><a href={`#in-${id}`} className="inline-block py-1 text-soft underline-offset-4 hover:text-ink hover:underline">{name}</a></li>)}</ul>
                 </div>
               ))}
             </nav>

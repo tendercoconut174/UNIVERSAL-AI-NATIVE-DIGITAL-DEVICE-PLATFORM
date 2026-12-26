@@ -143,10 +143,10 @@ test("a domain nobody has heard of gets a map, shares lessons of others and chan
   const before = compile(DOMAINS);
   const after = compile([...DOMAINS, made("optics", { light: {}, lenses: { light: "It bends.", "ai:gradients": "The way of least time." } })]);
   const w = after.get("optics")!;
-  assert.deepEqual(w.places.map((p) => p.slug), ["vectors", "derivatives", "gradients", "optics:light", "optics:lenses"]);
+  assert.deepEqual(w.places.map((p) => p.slug), ["optics:light", "vectors", "derivatives", "gradients", "optics:lenses"]);
   assert.deepEqual(w.paths[0].slugs, w.places.map((p) => p.slug));
   assert.equal(w.lessons.get("gradients")!.lesson, DOMAINS[0].courses[0].lessons.find((l) => l.slug === "gradients"));
-  assert.equal(w.places[2].href, "/optics/learn/gradients");
+  assert.equal(w.places[3].href, "/optics/learn/gradients");
   for (const d of DOMAINS) assert.deepEqual(after.get(d.id)!.places.map((p) => [p.slug, p.needs]), before.get(d.id)!.places.map((p) => [p.slug, p.needs]));
   assert.equal(after.get("ai")!.outside["optics:lenses"].href, "/optics/learn/lenses");
 });
