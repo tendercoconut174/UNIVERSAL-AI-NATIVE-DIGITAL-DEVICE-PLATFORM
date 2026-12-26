@@ -1,22 +1,36 @@
 import type { Metadata } from "next";
+import { Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
+import "katex/dist/katex.min.css";
 import "./globals.css";
-import { AuthProvider } from "@/lib/auth";
+import { Header } from "@/components/header";
+import { card, LESSONS, LEVELS } from "@/curriculum";
+import Link from "next/link";
+
+const ui = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-ui" });
+const read = Source_Serif_4({ subsets: ["latin"], variable: "--font-read" });
 
 export const metadata: Metadata = {
-  title: "Rehearse: try a change on a copy of your Raspberry Pi first",
-  description: "Find out what an update breaks before you run it. Rehearse changes on a throwaway copy of your Raspberry Pi or Linux device.",
+  title: { default: "Nudge: learn how AI works by moving the parts", template: "%s · Nudge" },
+  description: "Machine learning, deep learning and modern AI from first principles. Every lesson has a working model you can change, break and understand.",
 };
 
 const themeScript = `try{if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="min-h-screen">
-        <AuthProvider>{children}</AuthProvider>
+    <html lang="en" suppressHydrationWarning className={`${ui.variable} ${read.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body>
+        <Header cards={LESSONS.map(card)} />
+        <main id="main">{children}</main>
+        <footer className="mt-24 border-t">
+          <div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-x-10 gap-y-4 px-4 py-8 text-sm text-soft sm:px-6">
+            <p className="max-w-md">Everything runs in your browser. There is no account, and your progress stays on this device.</p>
+            <nav aria-label="Levels" className="flex flex-wrap gap-x-5 gap-y-2">
+              {LEVELS.map((l) => <Link key={l.id} href={`/level/${l.id}`} className="hover:text-ink hover:underline">{l.title}</Link>)}
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );
