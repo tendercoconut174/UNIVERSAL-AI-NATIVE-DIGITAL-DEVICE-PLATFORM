@@ -192,5 +192,17 @@
  "object-detection",
  "image-segmentation",
  "word2vec",
- "latent-diffusion"
+ "latent-diffusion",
+ "efficient-attention",
+ "rotary-embeddings",
+ "transformer-size",
+ "sampling",
+ "training-data",
+ "chain-of-thought",
+ "structured-output",
+ "hnsw",
+ "chunking",
+ "reranking",
+ "rag-evaluation",
+ "speech-recognition"
 ]
