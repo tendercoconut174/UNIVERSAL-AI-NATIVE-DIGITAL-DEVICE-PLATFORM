@@ -23,7 +23,7 @@ export function RuleOrLearned() {
   const score = (f: (q: Point) => boolean) => mean(FRESH.map((q) => +(f(q) === !!q.c)));
   const [me, it] = [score((q) => mine(q.x, q.y)), score((q) => m.w[0] * q.x + m.w[1] * q.y + m.b > 0)];
   return (
-    <Bench
+    <Bench p={p} steps={m.t}
       stage={
         <Plot {...BOX} axes={false} label="Mangoes placed by softness and colour, with your line and the learned line">
           <Points pts={seen} />
@@ -79,7 +79,7 @@ export function LabelsOrNot() {
   const match = (f: (q: Point) => number) => { const a = mean(pts.map((q) => +(f(q) === q.c))); return sup ? a : Math.max(a, 1 - a); };
   const acc = match((q) => (sup ? +(m.l.w[0] * q.x + m.l.w[1] * q.y + m.l.b > 0) : nearest(m.cs, [q.x, q.y])));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot {...BOX} axes={false} label="Customers as points">
           {sup ? <Field f={(x, y) => 2 * sigmoid(m.l.w[0] * x + m.l.w[1] * y + m.l.b) - 1} opacity={0.45} /> : <Regions centres={m.cs} />}
@@ -130,7 +130,7 @@ export function GridWorld() {
   const S = 78;
   const recent = w.scores.slice(-20);
   return (
-    <Bench
+    <Bench p={p} steps={w.episodes}
       stage={
         <>
           <svg viewBox={`0 0 ${COLS * S} ${ROWS * S}`} role="img" aria-label="A small maze with a goal and a pit. Each square is coloured by how promising the robot believes it is." className="w-full rounded-lg bg-bench-deep">
@@ -166,47 +166,50 @@ export function GridWorld() {
 }
 
 /* ------------------------------------------------------- linear regression */
-const HOMES = (() => { const r = rng(21); return range(18).map((i) => { const x = -2.7 + (i * 5.4) / 17 + normal(r, 0, 0.15); return { x, y: 5 + 1.1 * x + normal(r, 0, 0.75) }; }); })();
-const mse = (w: number, b: number) => mean(HOMES.map((h) => (w * h.x + b - h.y) ** 2));
-const BEST = robustLine(HOMES.map((h) => h.x), HOMES.map((h) => h.y), () => 1);
+const houses = (n: number, noise: number) => { const r = rng(21); return range(n).map((i) => { const x = -2.7 + (i * 5.4) / (n - 1) + normal(r, 0, 0.15); return { x, y: 5 + 1.1 * x + normal(r, 0, noise) }; }); };
+const mse = (homes: { x: number; y: number }[], w: number, b: number) => mean(homes.map((h) => (w * h.x + b - h.y) ** 2));
 export function LinearRegression() {
-  const [p, set] = useParams({ w: -0.6, b: 3, lr: 0.05, show: "squares" as string, playing: false });
-  const cost = mse(p.w, p.b);
-  const grad = [mean(HOMES.map((h) => 2 * (p.w * h.x + p.b - h.y) * h.x)), mean(HOMES.map((h) => 2 * (p.w * h.x + p.b - h.y)))];
+  const [p, set] = useParams({ w: -0.6, b: 3, lr: 0.05, n: 18, noise: 0.75, show: "squares" as string, playing: false });
+  const homes = useMemo(() => houses(p.n, p.noise), [p.n, p.noise]);
+  const best = useMemo(() => robustLine(homes.map((h) => h.x), homes.map((h) => h.y), () => 1), [homes]);
+  const cost = mse(homes, p.w, p.b);
+  const grad = [mean(homes.map((h) => 2 * (p.w * h.x + p.b - h.y) * h.x)), mean(homes.map((h) => 2 * (p.w * h.x + p.b - h.y)))];
   const [path, step, restart] = useSim("path", () => [] as [number, number][]);
   const done = Math.hypot(...grad) < 0.003;
   const wild = cost > 1e5;
   const learn = () => { step((o) => [...o, [p.w, p.b] as [number, number]].slice(-300)); set({ w: p.w - p.lr * grad[0], b: p.b - p.lr * grad[1] }); };
   useTicker(p.playing && !done && !wild, learn, 14);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-3 sm:grid-cols-[1.45fr_1fr]">
           <Plot x={[-3.3, 3.3]} y={[0, 10]} label="House sizes and prices with a line through them" xLabel="size, compared with average" yLabel="price">
-            {HOMES.map((h, i) => {
+            {homes.map((h, i) => {
               const y = p.w * h.x + p.b;
               return p.show === "squares" ? <Box key={i} x={h.x} y={h.y} to={y} /> : <Seg key={i} a={[h.x, h.y]} b={[h.x, y]} color={y > h.y ? C.pos : C.neg} width={2} />;
             })}
             <Curve f={(x) => p.w * x + p.b} color={C.goal} width={3} />
-            {HOMES.map((h, i) => <Dot key={i} x={h.x} y={h.y} />)}
+            {homes.map((h, i) => <Dot key={i} x={h.x} y={h.y} />)}
             <Handle x={0} y={Math.max(0, Math.min(10, p.b))} label="Height of the line" onMove={(q) => { restart(); set({ b: q.y, playing: false }); }} />
             <Handle x={2.6} y={Math.max(0, Math.min(10, p.b + 2.6 * p.w))} label="Tilt of the line" onMove={(q) => { restart(); set({ w: (q.y - p.b) / 2.6, playing: false }); }} />
           </Plot>
           <Plot x={[-2.5, 3.5]} y={[0, 10]} w={380} h={345} xLabel="slope w" yLabel="intercept b" label="The error for every possible line">
-            <Field f={(w, b) => 1 - Math.log10(1 + mse(w, b)) * 1.1} bands={8} n={80} />
+            <Field f={(w, b) => 1 - Math.log10(1 + mse(homes, w, b)) * 1.1} bands={8} n={80} />
             <Curve pts={[...path, [p.w, p.b]]} color={C.ink} width={2} />
-            <Dot x={BEST.w} y={BEST.b} r={4} color={C.goal} />
+            <Dot x={best.w} y={best.b} r={4} color={C.goal} />
             <Handle x={Math.max(-2.5, Math.min(3.5, p.w))} y={Math.max(0, Math.min(10, p.b))} label="This line" onMove={(q) => { restart(); set({ w: q.x, b: q.y, playing: false }); }} />
           </Plot>
         </div>
       }
-      readout={[{ label: "Average squared error", value: wild ? "exploding" : fmt(cost), tone: "pos" }, { label: "Best possible", value: fmt(mse(BEST.w, BEST.b)), tone: "goal" }, { label: "Line", value: `${fmt(p.w)}x + ${fmt(p.b)}` }]}
+      readout={[{ label: "Average squared error", value: wild ? "exploding" : fmt(cost), tone: "pos" }, { label: "Best possible", value: fmt(mse(homes, best.w, best.b)), tone: "goal" }, { label: "Line", value: `${fmt(p.w)}x + ${fmt(p.b)}` }]}
       say={wild ? "Each step overshot by more than the last. The learning rate is too large. Move the line back and try a smaller one." : done ? "The slope of the error is zero in both directions. No nudge to the line makes it better." : "Left: one line through the houses. Right: a map of every possible line, orange where the error is low. One point on the right is one whole line on the left."}
     >
       <Wide><Transport play="Descend" playing={p.playing && !done && !wild} onPlay={(playing) => set({ playing })} onStep={learn} onReset={() => { restart(); set({ w: -0.6, b: 3, playing: false }); }} disabled={wild} /></Wide>
       <Slider label="Slope w" min={-2.5} max={3.5} value={p.w} onChange={(w) => { restart(); set({ w, playing: false }); }} />
       <Slider label="Intercept b" min={0} max={10} value={p.b} onChange={(b) => { restart(); set({ b, playing: false }); }} />
       <Slider label="Learning rate" min={0.005} max={0.4} step={0.005} value={p.lr} onChange={(lr) => set({ lr })} show={(v) => v.toFixed(3)} />
+      <Slider label="Houses" min={3} max={60} step={1} value={p.n} onChange={(n) => { restart(); set({ n, playing: false }); }} />
+      <Slider label="Luck in the prices (noise)" min={0} max={2} step={0.05} value={p.noise} onChange={(noise) => { restart(); set({ noise, playing: false }); }} />
       <Choice label="Draw each error as" value={p.show} options={[["lines", "A line"], ["squares", "A square"]]} onChange={(show) => set({ show })} />
     </Bench>
   );
@@ -218,10 +221,11 @@ function Box({ x, y, to }: { x: number; y: number; to: number }) {
 }
 
 /* ---------------------------------------------------------- loss functions */
-const CALM = (() => { const r = rng(6); return range(13).map((i) => { const x = 0.5 + i * 0.68; return { x, y: 1.4 + 0.55 * x + normal(r, 0, 0.35) }; }); })();
+const steady = (noise: number) => { const r = rng(6); return range(13).map((i) => { const x = 0.5 + i * 0.68; return { x, y: 1.4 + 0.55 * x + normal(r, 0, noise) }; }); };
 export function LossFunctions() {
-  const [p, set] = useParams({ ox: 8.6, oy: 1, delta: 1, on: "all" as string });
-  const pts = [...CALM, { x: p.ox, y: p.oy }];
+  const [p, set] = useParams({ ox: 8.6, oy: 1, delta: 1, noise: 0.35, on: "all" as string });
+  const calm = useMemo(() => steady(p.noise), [p.noise]);
+  const pts = [...calm, { x: p.ox, y: p.oy }];
   const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
   const kinds = [
     { id: "mse", name: "Squared", color: C.pos, f: (e: number) => e * e, ...robustLine(xs, ys, () => 1) },
@@ -230,12 +234,12 @@ export function LossFunctions() {
   ];
   const seen = kinds.filter((k) => p.on === "all" || p.on === k.id);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-3 sm:grid-cols-[1.45fr_1fr]">
           <Plot x={[0, 10]} y={[0, 10]} label="Points and the best line under each loss">
             {seen.map((k) => <Curve key={k.id} f={(x) => k.w * x + k.b} color={k.color} width={3} />)}
-            {CALM.map((q, i) => <Dot key={i} x={q.x} y={q.y} />)}
+            {calm.map((q, i) => <Dot key={i} x={q.x} y={q.y} />)}
             <Handle x={p.ox} y={p.oy} color={C.ink} label="The odd point out" onMove={(q) => set({ ox: q.x, oy: q.y })} />
           </Plot>
           <Plot x={[-4, 4]} y={[0, 6]} w={380} h={345} xLabel="size of the error" yLabel="cost" label="The cost each loss charges for an error">
@@ -248,6 +252,7 @@ export function LossFunctions() {
     >
       <Choice label="Show" value={p.on} options={[["all", "All three"], ["mse", "Squared"], ["mae", "Absolute"], ["huber", "Huber"]]} onChange={(on) => set({ on })} />
       <Slider label="Huber: errors above this count as outliers" min={0.1} max={4} step={0.1} value={p.delta} onChange={(delta) => set({ delta })} />
+      <Slider label="Noise in the other points" min={0} max={1.5} step={0.05} value={p.noise} onChange={(noise) => set({ noise })} />
     </Bench>
   );
 }
@@ -264,7 +269,7 @@ export function GradientDescent() {
   useTicker(p.playing && !wild && !done, move, 8);
   const limit = 4 / p.stretch;
   return (
-    <Bench
+    <Bench p={p} steps={path.length - 1}
       stage={
         <div className="grid gap-3 sm:grid-cols-2">
           <Plot x={[-3, 3]} y={[-2.4, 2.4]} w={420} h={330} xLabel="w₁" yLabel="w₂" label="The landscape from above with the path walked so far">
@@ -289,26 +294,27 @@ export function GradientDescent() {
 }
 
 /* ----------------------------------------------------- logistic regression */
-const EXAM = (() => { const r = rng(17); return range(26).map((i) => { const x = 0.4 + i * 0.36; return { x, y: +(r() < sigmoid(1.3 * (x - 5))) }; }); })();
+const students = (clear: number) => { const r = rng(17); return range(26).map((i) => { const x = 0.4 + i * 0.36; return { x, y: +(r() < sigmoid(clear * (x - 5))) }; }); };
 export function LogisticRegression() {
-  const [p, set] = useParams({ w: 0.2, b: -0.2, cut: 0.5, playing: false });
+  const [p, set] = useParams({ w: 0.2, b: -0.2, cut: 0.5, clear: 1.3, playing: false });
+  const exam = useMemo(() => students(p.clear), [p.clear]);
   const f = (x: number) => sigmoid(p.w * (x - 5) + p.b);
-  const cost = mean(EXAM.map((e) => crossEntropy(f(e.x), e.y)));
-  const next = logisticStep({ w: [p.w], b: p.b }, EXAM.map((e) => [e.x - 5]), EXAM.map((e) => e.y), 0.6);
+  const cost = mean(exam.map((e) => crossEntropy(f(e.x), e.y)));
+  const next = logisticStep({ w: [p.w], b: p.b }, exam.map((e) => [e.x - 5]), exam.map((e) => e.y), 0.6);
   const still = Math.abs(next.w[0] - p.w) + Math.abs(next.b - p.b) < 2e-4;
   const learn = () => set({ w: next.w[0], b: next.b });
   useTicker(p.playing && !still, learn, 20);
-  const right = mean(EXAM.map((e) => +(f(e.x) >= p.cut === !!e.y)));
+  const right = mean(exam.map((e) => +(f(e.x) >= p.cut === !!e.y)));
   const edge = 5 + (Math.log(p.cut / (1 - p.cut)) - p.b) / p.w;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot x={[0, 10]} y={[-0.08, 1.08]} label="Hours studied against the chance of passing" xLabel="hours studied" yLabel="chance of passing">
-          {EXAM.map((e, i) => <Seg key={i} a={[e.x, e.y]} b={[e.x, f(e.x)]} color={e.y ? C.pos : C.neg} opacity={0.6} width={2} />)}
+          {exam.map((e, i) => <Seg key={i} a={[e.x, e.y]} b={[e.x, f(e.x)]} color={e.y ? C.pos : C.neg} opacity={0.6} width={2} />)}
           <Curve f={f} color={C.goal} width={3.5} />
           <Seg a={[0, p.cut]} b={[10, p.cut]} dash="4 5" />
           {p.w !== 0 && edge > 0 && edge < 10 && <><Seg a={[edge, -0.1]} b={[edge, 1.1]} color={C.ink} dash="4 5" /><Note x={edge} y={0.03} dx={6} dy={-10}>{`predict ${p.w > 0 ? "pass" : "fail"} from here`}</Note></>}
-          {EXAM.map((e, i) => <Dot key={i} x={e.x} y={e.y} color={e.y ? C.pos : C.neg} />)}
+          {exam.map((e, i) => <Dot key={i} x={e.x} y={e.y} color={e.y ? C.pos : C.neg} />)}
         </Plot>
       }
       readout={[{ label: "Average surprise (cross-entropy)", value: fmt(cost, 3), tone: "pos" }, { label: "Correct", value: pct(right), tone: "goal" }]}
@@ -318,6 +324,7 @@ export function LogisticRegression() {
       <Slider label="Steepness w" min={-3} max={6} step={0.05} value={p.w} onChange={(w) => set({ w, playing: false })} />
       <Slider label="Shift b" min={-6} max={6} step={0.05} value={p.b} onChange={(b) => set({ b, playing: false })} />
       <Slider label="Say “pass” above" min={0.05} max={0.95} step={0.05} value={p.cut} onChange={(cut) => set({ cut })} show={pct} />
+      <Slider label="How much the hours really decide" min={0} max={5} step={0.1} value={p.clear} onChange={(clear) => set({ clear, playing: false })} />
     </Bench>
   );
 }
@@ -332,7 +339,7 @@ export function WinnersCurse() {
   }, [p.tried, p.size, p.skill]);
   const win = all.reduce((a, b) => (b.v > a.v ? b : a));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <Plot x={[0.2, 1]} y={[0.2, 1]} label="Each model's score on the validation set and on the test set" xLabel="score on the validation set (used to choose)" yLabel="score on the test set">
           <Seg a={[0, 0]} b={[1, 1]} dash="5 5" />
@@ -368,7 +375,7 @@ export function Overfitting() {
   const now = fits[p.degree - 1];
   const best = fits.reduce((b, f, i) => (f.b < fits[b].b ? i : b), 0) + 1;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-1, 1]} y={[-2.2, 2.2]} h={310} label="Points with a curve fitted through them">
@@ -410,7 +417,7 @@ export function BiasVariance() {
   const now = parts[p.degree - 1];
   const top = 0.8;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-1, 1]} y={[-2.2, 2.2]} h={300} label="Forty curves, each fitted to its own small sample">
@@ -434,12 +441,12 @@ export function BiasVariance() {
 }
 
 export function Regularization() {
-  const [p, set] = useParams({ kind: "ridge" as string, log: -9 });
+  const [p, set] = useParams({ kind: "ridge" as string, log: -9, n: 14, noise: 0.3 });
   const D = 12;
   const low = p.kind === "ridge" ? -9 : -5;
   const { train, all } = useMemo(() => {
-    const train = sample(14, 0.3, 5);
-    const test = sample(60, 0.3, 77);
+    const train = sample(p.n, p.noise, 5);
+    const test = sample(60, p.noise, 77);
     const X = train.x.map((x) => range(D).map((k) => x ** (k + 1)));
     const mid = transpose(X).map(mean);
     const y0 = mean(train.y);
@@ -449,14 +456,14 @@ export function Regularization() {
       return { w, a: rmse(w, train), b: rmse(w, test) };
     });
     return { train, all };
-  }, [p.kind, low]);
+  }, [p.kind, low, p.n, p.noise]);
   const at = Math.max(low, p.log);
   const i = Math.round((at - low) * 2);
   const now = all[i];
   const big = Math.max(3, ...now.w.slice(1).map(Math.abs));
   const zeros = now.w.slice(1).filter((v) => Math.abs(v) < 1e-6).length;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <Plot x={[-1, 1]} y={[-2.2, 2.2]} h={280} label="A flexible curve held back by a penalty">
@@ -480,36 +487,40 @@ export function Regularization() {
     >
       <Slider label="Penalty strength λ" min={low} max={1} step={0.5} value={at} onChange={(log) => set({ log })} show={(v) => (10 ** v).toPrecision(1)} />
       <Choice label="Penalty on" value={p.kind} options={[["ridge", "Squares (ridge, L2)"], ["lasso", "Sizes (lasso, L1)"]]} onChange={(kind) => set({ kind })} />
+      <Slider label="Training points" min={13} max={60} step={1} value={p.n} onChange={(n) => set({ n })} />
+      <Slider label="Noise" min={0} max={0.8} step={0.05} value={p.noise} onChange={(noise) => set({ noise })} />
     </Bench>
   );
 }
 
 /* ----------------------------------------------------------------- k-means */
-const CROWD = (() => { const r = rng(14); return shuffle(range(150).map((i) => { const c = [[-0.6, 0.5], [0.55, 0.6], [0.1, -0.05], [-0.55, -0.6], [0.7, -0.55]][i % 5]; return [c[0] + normal(r, 0, 0.13), c[1] + normal(r, 0, 0.13)]; }), r); })();
+const crowds = (spread: number) => { const r = rng(14); return shuffle(range(150).map((i) => { const c = [[-0.6, 0.5], [0.55, 0.6], [0.1, -0.05], [-0.55, -0.6], [0.7, -0.55]][i % 5]; return [c[0] + normal(r, 0, spread), c[1] + normal(r, 0, spread)]; }), r); };
 export function KMeans() {
-  const [p, set] = useParams({ k: 5, seed: 1, playing: false });
-  const [s, step, restart] = useSim(`${p.k}|${p.seed}`, () => ({ cs: shuffle(CROWD, rng(p.seed * 31 + 1)).slice(0, p.k), half: false, t: 0, still: false, home: CROWD.map(() => -1) }));
+  const [p, set] = useParams({ k: 5, seed: 1, spread: 0.13, playing: false });
+  const crowd = useMemo(() => crowds(p.spread), [p.spread]);
+  const [s, step, restart] = useSim(`${p.k}|${p.seed}|${p.spread}`, () => ({ cs: shuffle(crowd, rng(p.seed * 31 + 1)).slice(0, p.k), half: false, t: 0, still: false, home: crowd.map(() => -1) }));
   const move = () => step((o) => {
-    if (!o.half) return { ...o, home: CROWD.map((q) => nearest(o.cs, q)), half: true };
-    const cs = kmeansStep(CROWD, o.cs);
+    if (!o.half) return { ...o, home: crowd.map((q) => nearest(o.cs, q)), half: true };
+    const cs = kmeansStep(crowd, o.cs);
     return { ...o, cs, half: false, t: o.t + 1, still: cs.every((c, i) => Math.hypot(c[0] - o.cs[i][0], c[1] - o.cs[i][1]) < 1e-9) };
   });
   useTicker(p.playing && !s.still, move, 2.5);
-  const spread = mean(CROWD.map((q) => { const c = s.cs[nearest(s.cs, q)]; return (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2; }));
+  const far = mean(crowd.map((q) => { const c = s.cs[nearest(s.cs, q)]; return (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2; }));
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <Plot {...BOX} axes={false} label="Points being sorted into groups">
           <Regions centres={s.cs} />
-          {CROWD.map((q, i) => <Dot key={i} x={q[0]} y={q[1]} r={4} color={s.home[i] < 0 ? C.soft : HUES[s.home[i]]} />)}
+          {crowd.map((q, i) => <Dot key={i} x={q[0]} y={q[1]} r={4} color={s.home[i] < 0 ? C.soft : HUES[s.home[i]]} />)}
           {s.cs.map((c, i) => <Centre key={i} x={c[0]} y={c[1]} color={HUES[i]} />)}
         </Plot>
       }
-      readout={[{ label: "Rounds", value: s.t }, { label: "Average squared distance to centre", value: fmt(spread, 4), tone: "goal" }]}
-      say={s.still ? (spread > 0.05 && p.k === 5 ? "It settled, but badly: two crosses share one crowd while another serves two. Try a different start." : "Nothing moves any more. It has settled.") : s.half ? "Every point has joined its nearest cross. Next, each cross moves to the middle of its points." : "Crosses are the group centres. Next, every point joins the nearest one."}
+      readout={[{ label: "Rounds", value: s.t }, { label: "Average squared distance to centre", value: fmt(far, 4), tone: "goal" }]}
+      say={s.still ? (far > 0.05 && p.k === 5 && p.spread < 0.2 ? "It settled, but badly: two crosses share one crowd while another serves two. Try a different start." : "Nothing moves any more. It has settled.") : s.half ? "Every point has joined its nearest cross. Next, each cross moves to the middle of its points." : "Crosses are the group centres. Next, every point joins the nearest one."}
     >
       <Wide><Transport play="Run" playing={p.playing && !s.still} onPlay={(playing) => set({ playing })} onStep={move} onReset={() => { restart(); set({ playing: false }); }} disabled={s.still} /></Wide>
       <Slider label="Number of groups k" min={1} max={6} step={1} value={p.k} onChange={(k) => set({ k })} />
+      <Slider label="How wide each crowd is" min={0.03} max={0.35} value={p.spread} onChange={(spread) => set({ spread })} />
       <Slider label="Starting positions" min={1} max={12} step={1} value={p.seed} onChange={(seed) => set({ seed })} show={(v) => `no. ${v}`} />
     </Bench>
   );

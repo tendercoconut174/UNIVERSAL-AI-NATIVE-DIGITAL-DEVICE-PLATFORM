@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { useLab } from "./kit/params";
 
 const loading = () => <div className="flex h-96 items-center justify-center text-sm text-bench-soft">Setting up the bench…</div>;
 /** Each family of labs is its own download, fetched only by the lessons that use it. */
@@ -97,6 +98,7 @@ export const LABS: Record<string, ComponentType> = {
 };
 
 export function Lab({ slug }: { slug: string }) {
+  const { fresh } = useLab();
   const Bench = LABS[slug];
-  return Bench ? <Bench /> : null;
+  return Bench ? <Bench key={fresh} /> : null;
 }

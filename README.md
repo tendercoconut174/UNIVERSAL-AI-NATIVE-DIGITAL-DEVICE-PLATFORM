@@ -26,6 +26,7 @@ Needs Node 22 or later. Vercel builds and publishes `main`, with `apps/web` as t
 | `lib/ml.ts` | The maths behind the labs: networks, optimizers, trees, attention and so on. No libraries, tested |
 | `labs` | The simulations. `labs/kit` has the shared charts, controls and training loop |
 | `labs/registry.tsx` | Which lab belongs to which lesson |
+| `labs/code` | The program behind each bench, written from the current settings. Learners can edit and run it in a worker |
 | `app`, `components` | Pages and layout |
 
 ## Add a lesson
@@ -34,6 +35,7 @@ Needs Node 22 or later. Vercel builds and publishes `main`, with `apps/web` as t
 2. Write its lab in `labs`. `useParams` holds the settings, so that the lesson's experiments can set them. `Bench`, `Plot` and `Transport` give it the usual look.
 3. Register the lab under the lesson's slug in `labs/registry.tsx`.
 4. With the site running, take its picture for the labs page: `node scripts/lab-pictures.mjs http://localhost:3000 your-slug` (needs Playwright).
+5. If the calculation fits in a short program, add it to `labs/code` and `labs/code/list.ts`. `node scripts/check-code.mjs http://localhost:3000 your-slug` runs it in a browser and compares its output with the bench.
 5. Run `npm test`. It checks links, prerequisites, questions and formulas.
 
 Menus, search, paths and the previous and next links follow from the data.

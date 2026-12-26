@@ -18,7 +18,7 @@ export function Tokenizer() {
   const letters = new Set(FULL.vocab.filter((v) => [...v].length === 1)).size;
   const last = m.slice(-6).reverse();
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <label className="block text-sm text-bench-soft">Type anything
@@ -62,7 +62,7 @@ export function SelfAttention() {
   useTicker(p.playing, () => (p.at >= 4 ? set({ playing: false }) : set({ at: p.at + 1 })), 0.5);
   const box = (on: boolean, title: string, body: React.ReactNode) => <figure className={cn("min-w-0 transition-opacity duration-500", !on && "opacity-15")}><figcaption className="mb-1 text-sm font-semibold">{title}</figcaption>{body}</figure>;
   return (
-    <Bench
+    <Bench p={{ ...p, ...x }}
       stage={
         <div className="space-y-4 rounded-lg bg-bench-deep p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -120,7 +120,7 @@ export function MultiHead() {
   const X = (i: number) => 28 + i * 50.5;
   const i = Math.min(p.word, s.length - 1);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <svg viewBox="0 0 560 190" role="group" aria-label={`Where the word ${s[i]} looks, one colour per head`} className="w-full rounded-lg bg-bench-deep select-none">
@@ -162,7 +162,7 @@ export function Positional() {
   const enc = order.map((w, i) => (p.use ? E[w].map((v, k) => v + 0.9 * positional(i, 4)[k]) : E[w]));
   const out = attention(enc, enc, enc).out[order.indexOf("bites")];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="relative">
@@ -218,7 +218,7 @@ export function TransformerBlock() {
   const best = r.p.indexOf(Math.max(...r.p));
   const names = seq.map((s, i) => `${SYM[s]}${i + 1}`);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -262,7 +262,7 @@ export function EncoderDecoder() {
   const sees = (i: number, j: number) => p.kind === "enc" ? 1 : p.kind === "dec" ? +(j <= i) : i < 5 ? +(j < 5) : j < 5 ? 0.45 : +(j <= i);
   const labels = p.kind === "both" ? [...SRC, ...OUT.slice(0, 4)] : all.slice(0, 6).map((w, i) => (i === 5 ? "soundly" : w));
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <svg viewBox="0 0 560 230" role="img" aria-label={`While writing ${OUT[p.at]}, the decoder looks at the English words`} className="w-full rounded-lg bg-bench-deep">
@@ -302,7 +302,7 @@ export function LanguageModel() {
   const add = (w: string) => set({ text: `${p.text} ${w}` });
   useTicker(p.playing && ctx.length < 70, () => add(choice), 5);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <p className="min-h-24 rounded-lg bg-bench-deep p-4 font-serif text-lg leading-relaxed" aria-live="off">{pretty(ctx)} <span className="inline-block h-5 w-2 animate-pulse bg-goal align-middle motion-reduce:animate-none" /></p>
@@ -341,7 +341,7 @@ export function FineTune() {
   while (said.length < 24) { const t = nextToken(models[i].m, [...start, ...said])[0].token; if (t === "done") break; said.push(t); }
   const [a0, b0] = [models[0].a, models[0].b];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="space-y-2 rounded-lg bg-bench-deep p-4 font-serif text-lg leading-relaxed">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ACT, backward, clamp, crossEntropy, dataset, dot, flatten, forward, makeNet, matmul, matvec, mean, normal, optInit, optStep, predict, range, rng, sigmoid, solve, std, topEigen, trainEpoch, transpose, unflatten, type Activation, type Net, type OptName, type Point, type Vec } from "@/lib/ml";
+import { ACT, backward, clamp, crossEntropy, dataset, dot, flatten, forward, makeNet, matmul, matvec, mean, normal, optInit, optStep, predict, range, rng, sigmoid, solve, std, topEigen, trainEpoch, transpose, unflatten, type Activation, type Net, type OptName, type Point, type Shape, type Vec } from "@/lib/ml";
 import { fmt } from "@/lib/utils";
 import { actName, Bench, C, Choice, copyNet, Curve, Dot, Field, Handle, HUES, NetGraph, Note, Plot, Points, Seg, Slider, Surface, Transport, Trend, Wide, useParams, useSim, useTicker, type Picked } from "./kit";
 
@@ -27,7 +27,7 @@ export function Perceptron() {
   const now = CASES[p.i];
   const total = z(now[0], now[1]);
   return (
-    <Bench
+    <Bench p={p} steps={ticks}
       stage={
         <div className="grid gap-3 sm:grid-cols-2">
           <svg viewBox="0 0 380 330" role="img" aria-label="One artificial neuron with two inputs" className="w-full rounded-lg bg-bench-deep">
@@ -67,9 +67,9 @@ export function Perceptron() {
 /* ---------------------------------------------- a network you can open up */
 const START = { w0: -0.8, w1: 0.4, w2: 0.3, w3: -0.3, w4: 0.9, w5: 0.1, w6: 0.4, w7: -0.8, w8: -1, w9: 0, w10: 0, w11: 0, w12: 0 };
 const at = (k: Picked) => (k.i < 0 ? (k.l ? 12 : 9 + k.j) : k.l ? 6 + k.i : k.j * 2 + k.i);
-const CORNERS = dataset("xor", 100, 0.02, 6);
 export function NeuralNetwork() {
-  const [p, set] = useParams({ ...START, act: "tanh" as Activation, x: 0.6, y: -0.5, view: "forward" as string, target: 1, reveal: 99, playing: false, train: false, pl: 0, pj: 0, pi: 0 });
+  const [p, set] = useParams({ ...START, data: "xor" as Shape, act: "tanh" as Activation, x: 0.6, y: -0.5, view: "forward" as string, target: 1, reveal: 99, playing: false, train: false, pl: 0, pj: 0, pi: 0 });
+  const dots = useMemo(() => dataset(p.data, 100, p.data === "xor" ? 0.02 : 0.05, 6), [p.data]);
   const w = range(13).map((k) => p[`w${k}` as keyof typeof START]);
   const net = makeNet([2, 3, 1], p.act, 1);
   unflatten(net, w);
@@ -81,16 +81,16 @@ export function NeuralNetwork() {
   const [mem, learnt] = useSim(p.act, () => ({ s: optInit(13), r: rng(5) }));
   useTicker(p.playing, () => (p.reveal >= 3 ? set({ playing: false, reveal: 99 }) : set({ reveal: p.reveal + 1 })), 1.4);
   const learn = () => {
-    learnt((m) => { trainEpoch(net, m.s, CORNERS.map((q) => ({ x: [q.x, q.y], y: q.c })), { opt: "adam", lr: 0.05 }, m.r); return { ...m }; });
+    learnt((m) => { trainEpoch(net, m.s, dots.map((q) => ({ x: [q.x, q.y], y: q.c })), { opt: "adam", lr: 0.05 }, m.r); return { ...m }; });
     set(Object.fromEntries(flatten(net).map((v, k) => [`w${k}`, v])));
   };
   useTicker(p.train, learn, 20);
-  const right = mean(CORNERS.map((q) => +(predict(net, [q.x, q.y]) > 0.5 === !!q.c)));
+  const right = mean(dots.map((q) => +(predict(net, [q.x, q.y]) > 0.5 === !!q.c)));
   const backing = p.view === "backward";
   const name = picked.i < 0 ? `Bias of ${picked.l ? "the output" : `hidden unit ${picked.j + 1}`}` : picked.l ? `Weight from hidden unit ${picked.i + 1} to the output` : `Weight from ${picked.i ? "x₂" : "x₁"} to hidden unit ${picked.j + 1}`;
   const grad = picked.i < 0 ? back.B[picked.l][picked.j] : back.W[picked.l][picked.j][picked.i];
   return (
-    <Bench
+    <Bench p={p} steps={mem.s.t}
       stage={
         <>
           <NetGraph net={net} trace={trace} delta={backing ? back.delta : undefined} reveal={p.reveal} picked={picked} onPick={(k) => set({ pl: k.l, pj: k.j, pi: k.i })} />
@@ -99,7 +99,7 @@ export function NeuralNetwork() {
               <figure key={j}>
                 <Plot {...BOX} axes={false} w={200} h={190} label={j < 3 ? `What hidden unit ${j + 1} responds to` : "What the network answers"}>
                   <Field f={(x, y) => { const t = forward(net, [x, y]); return j < 3 ? t.a[1][j] : 2 * sigmoid(t.a[2][0]) - 1; }} n={36} opacity={0.8} />
-                  {j === 3 && <Points pts={CORNERS} r={4} faint />}
+                  {j === 3 && <Points pts={dots} r={4} faint />}
                   <Handle x={p.x} y={p.y} color={C.ink} r={8} label="The input" onMove={(q) => set({ x: +q.x.toFixed(2), y: +q.y.toFixed(2) })} />
                 </Plot>
                 <figcaption className="mt-1 text-xs text-bench-soft">{j < 3 ? `Hidden unit ${j + 1}` : "Output"}</figcaption>
@@ -114,6 +114,7 @@ export function NeuralNetwork() {
       <Wide><div className="rounded-lg bg-bench-raise p-3"><Slider label={`${name} (tap any line or unit)`} min={-6} max={6} step={0.1} value={p[key]} onChange={(v) => set({ [key]: v, train: false })} /><p className="mt-1 text-xs text-bench-soft">Slope of the loss here: {fmt(grad, 3)}. {Math.abs(grad) < 0.005 ? "Changing it would hardly matter for this input." : grad > 0 ? "Turning it down would help." : "Turning it up would help."}</p></div></Wide>
       <Choice label="Signals" value={p.view} options={[["forward", "Forward: the answer"], ["backward", "Backward: the blame"]]} onChange={(view) => set({ view, reveal: 0, playing: true })} />
       <Choice label="Activation" value={p.act} options={(["tanh", "relu", "sigmoid", "linear"] as const).map((a) => [a, actName[a]] as const)} onChange={(act) => set({ act, train: false })} />
+      <Choice label="Dots to learn" value={p.data} options={[["xor", "Four corners"], ["circle", "Ring"], ["moons", "Moons"], ["blobs", "Two crowds"]]} onChange={(data) => set({ data, train: false })} />
       <Transport play="Learn from the dots" playing={p.train} onPlay={(train) => set({ train, reveal: 99, playing: false })} onReset={() => { learnt(() => ({ s: optInit(13), r: rng(5) })); set({ ...START, train: false }); }} />
       <Choice label="True colour of the white dot" value={String(p.target)} options={[["1", "Orange"], ["0", "Blue"]]} onChange={(t) => set({ target: +t })} />
       {mem.s.t > 0 && <Wide><p className="text-xs text-bench-soft">{mem.s.t} small corrections made so far.</p></Wide>}
@@ -136,7 +137,7 @@ export function Activations() {
     return (x: number) => dot(w, row(x));
   }, [p.act, p.units]);
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <div className="grid gap-3 sm:grid-cols-2">
           <Plot x={[-4, 4]} y={[-1.3, 2.6]} w={400} h={300} xLabel="z, the unit's sum" label="The activation function and its slope">
@@ -188,7 +189,7 @@ export function Backprop() {
   useTicker(p.playing, next, 1.6);
   const SAY = ["Set the inputs. Nothing has been worked out yet.", "Multiply. Each box knows only its own small sum.", "Add the bias.", "Bend it with tanh.", "Compare with the target. This one number is the loss.", "Now turn round. How much does the loss change if a changes? That is the slope of the square: 2(a − y).", "Pass it through tanh: multiply by the slope of tanh at this point.", "An addition passes the blame on unchanged, to both sides.", "A multiplication hands each side the blame times the value of the other side. Now w and b know which way to move."];
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <svg viewBox="0 0 560 262" role="img" aria-label="A calculation as a graph" className="w-full rounded-lg bg-bench-deep">
           {LINKS.map(([s, t, local]) => {
@@ -251,7 +252,7 @@ export function Optimizers() {
   useTicker(p.playing && !over, go, 20);
   const shown = RACERS.map((r, i) => ({ ...r, ...s.run[i], color: HUES[i] })).filter((r) => p.only === "all" || p.only === r.id);
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -306,7 +307,7 @@ export function WeightInit() {
   const last = spread[LAYERS - 1];
   const good = p.act === "relu" ? 1.41 : 1;
   return (
-    <Bench
+    <Bench p={p}
       stage={
         <>
           <div className="grid grid-cols-5 gap-2">
@@ -361,7 +362,7 @@ export function BatchNorm() {
   const both = [["As it arrives", m.raw, C.pos], ["Normalised first", m.fixed, C.goal]] as const;
   const wide = Math.max(3.4, p.scale * 2.5 + Math.abs(p.offset));
   return (
-    <Bench
+    <Bench p={p} steps={t}
       stage={
         <>
           <div className="grid grid-cols-2 gap-3">
@@ -387,20 +388,20 @@ export function BatchNorm() {
 }
 
 /* ----------------------------------------------------------------- dropout */
-const FEW = dataset("moons", 50, 0.24, 5);
-const NEW = dataset("moons", 400, 0.24, 77);
 const SIZE = [2, 24, 24, 1];
 export function Dropout() {
-  const [p, set] = useParams({ rate: 0.4, playing: false });
-  const [s, step, restart] = useSim(String(p.rate), () => ({ t: 0, r: rng(3), nets: [0, 1].map(() => { const net = makeNet(SIZE, "relu", 2); return { net, o: optInit(flatten(net).length) }; }), log: [[], []] as number[][] }));
+  const [p, set] = useParams({ rate: 0.4, n: 50, noise: 0.24, playing: false });
+  const few = useMemo(() => dataset("moons", p.n, p.noise, 5), [p.n, p.noise]);
+  const fresh = useMemo(() => dataset("moons", 400, p.noise, 77), [p.noise]);
+  const [s, step, restart] = useSim(`${p.rate}|${p.n}|${p.noise}`, () => ({ t: 0, r: rng(3), nets: [0, 1].map(() => { const net = makeNet(SIZE, "relu", 2); return { net, o: optInit(flatten(net).length) }; }), log: [[], []] as number[][] }));
   const right = (net: Net, pts: Point[]) => mean(pts.map((q) => +(predict(net, [q.x, q.y]) >= 0.5 === !!q.c)));
   const train = (n: number) => step((o) => {
     const nets = o.nets.map((q, k) => {
       const net = copyNet(q.net);
-      for (let i = 0; i < n; i++) trainEpoch(net, q.o, FEW.map((d) => ({ x: [d.x, d.y], y: d.c })), { opt: "adam", lr: 0.01, dropout: k ? p.rate : 0 }, o.r);
+      for (let i = 0; i < n; i++) trainEpoch(net, q.o, few.map((d) => ({ x: [d.x, d.y], y: d.c })), { opt: "adam", lr: 0.01, dropout: k ? p.rate : 0 }, o.r);
       return { ...q, net };
     });
-    return { ...o, t: o.t + n, nets, log: o.log.map((l, k) => [...l, right(nets[k].net, NEW)]) };
+    return { ...o, t: o.t + n, nets, log: o.log.map((l, k) => [...l, right(nets[k].net, fresh)]) };
   });
   const done = s.t >= 600;
   useTicker(p.playing && !done, () => train(3), 20);
@@ -408,7 +409,7 @@ export function Dropout() {
   const off = range(2).map(() => range(24).map(() => coin() < p.rate));
   const small = makeNet([2, 8, 8, 1], "relu", 4);
   return (
-    <Bench
+    <Bench p={p} steps={s.t}
       stage={
         <>
           <div className="grid grid-cols-2 gap-3">
@@ -416,18 +417,20 @@ export function Dropout() {
               <div key={k}>
                 <p className="mb-1.5 text-sm font-semibold" style={{ color: k ? C.goal : C.pos }}>{k ? "With dropout" : "Without"}</p>
                 <NetGraph net={small} h={130} w={280} off={k ? (l, j) => off[l][j] : undefined} />
-                <div className="mt-2"><Plot {...BOX} axes={false} w={300} h={260} label={k ? "Decision map with dropout" : "Decision map without dropout"}><Field f={(x, y) => 2 * predict(q.net, [x, y]) - 1} n={44} /><Points pts={FEW} r={5} /></Plot></div>
-                <p className="mt-1.5 text-sm text-bench-soft">Seen <b className="text-bench-ink">{pct(right(q.net, FEW))}</b>, new <b className="text-bench-ink">{pct(right(q.net, NEW))}</b></p>
+                <div className="mt-2"><Plot {...BOX} axes={false} w={300} h={260} label={k ? "Decision map with dropout" : "Decision map without dropout"}><Field f={(x, y) => 2 * predict(q.net, [x, y]) - 1} n={44} /><Points pts={few} r={5} /></Plot></div>
               </div>
             ))}
           </div>
           <Trend h={100} min={0.6} max={0.95} series={s.log.map((v, k) => ({ v, color: k ? C.goal : C.pos }))} label="Accuracy on new points while training" xName={`correct on new points, ${s.t} rounds`} />
         </>
       }
-      say={s.t < 60 ? "Two identical networks with 24 + 24 hidden units and only 50 noisy points. In the right one, random units are switched off at every step (the drawing shows 8 + 8 of them)." : "Without dropout, the borders creep around single noisy points. With it, no unit can rely on any other, and the map stays plainer."}
+      readout={s.nets.flatMap((q, k) => [{ label: `${k ? "With" : "Without"}: points it saw`, value: pct(right(q.net, few)) }, { label: `${k ? "With" : "Without"}: new points`, value: pct(right(q.net, fresh)), tone: k ? ("goal" as const) : ("pos" as const) }])}
+      say={s.t < 60 ? `Two identical networks with 24 + 24 hidden units and only ${p.n} noisy points. In the right one, random units are switched off at every step (the drawing shows 8 + 8 of them).` : "Without dropout, the borders creep around single noisy points. With it, no unit can rely on any other, and the map stays plainer."}
     >
       <Wide><Transport play="Train both" playing={p.playing && !done} onPlay={(playing) => set({ playing })} onStep={() => train(3)} onReset={() => { restart(); set({ playing: false }); }} disabled={done} /></Wide>
       <Slider label="Share of units switched off" min={0.1} max={0.9} step={0.1} value={p.rate} onChange={(rate) => set({ rate })} show={pct} />
+      <Slider label="Training points" min={20} max={200} step={10} value={p.n} onChange={(n) => set({ n })} />
+      <Slider label="Noise" min={0} max={0.4} value={p.noise} onChange={(noise) => set({ noise })} />
     </Bench>
   );
 }

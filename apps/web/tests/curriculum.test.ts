@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import katex from "katex";
 import { LESSONS, LEVELS, PATHS } from "../src/curriculum/index.ts";
+import { CODE, plain } from "../src/labs/code/index.ts";
+import { hasCode } from "../src/labs/code/list.ts";
 import { GLOSSARY, NOTATION } from "../src/curriculum/glossary.ts";
 
 const slugs = new Set(LESSONS.map((l) => l.slug));
@@ -49,4 +51,12 @@ test("all formulas can be typeset, in text too", () => {
       for (const [, tex] of t.matchAll(/\$([^$]+)\$/g)) typeset(tex);
     }
   }
+});
+
+test("benches that offer their code have it, and the other way round", () => {
+  for (const s of Object.keys(CODE)) assert.ok(slugs.has(s) && hasCode(s), `${s}: add it to src/labs/code/list.ts`);
+  for (const s of slugs) assert.equal(hasCode(s), s in CODE, s);
+  const parts = CODE.vectors({ ax: 3, ay: 1, bx: 1, by: 3 });
+  assert.match(plain(parts), /const a = \[3, 1\];/);
+  assert.deepEqual(parts.filter((x) => x.live).map((x) => x.t), ["3", "1", "1", "3"]);
 });
