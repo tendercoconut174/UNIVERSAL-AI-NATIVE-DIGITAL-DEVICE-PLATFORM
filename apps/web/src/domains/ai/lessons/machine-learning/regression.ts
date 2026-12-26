@@ -1,0 +1,310 @@
+import type { Lesson } from "../../../types.ts";
+
+const chapter = "Regression (predicting a number)";
+
+export const REGRESSION: Lesson[] = [
+  {
+    slug: "linear-regression", title: "Linear regression", chapter, minutes: 13, also: ["least squares", "slope and intercept", "mean squared error", "fit a line", "r squared", "residuals", "normal equation"],
+    summary: "Predict a number by drawing the best straight line through the data.",
+    idea: {
+      what: "Linear regression is a way to predict a number with a straight line. You draw the data as points, and the method finds the line that lies closest to all of them. To predict, you read the line at a new place.",
+      problem: "You know the size and the price of 50 flats that were sold. A new flat has a size that is not on the list. What should it cost? A line through the known flats gives an answer for every size.",
+      example: {
+        say: "Three flats have a size of 1, 2 and 3 (in hundreds of square metres) and cost 2, 4 and 5 million. The best line is price = 1.5 × size + 0.67. Compare it with another line, 1 × size + 2.",
+        table: { head: ["Size", "Real price", "Best line says", "Error", "Squared", "Other line says", "Squared"], rows: [["1", "2", "2.17", "+0.17", "0.03", "3", "1"], ["2", "4", "3.67", "−0.33", "0.11", "4", "0"], ["3", "5", "5.17", "+0.17", "0.03", "5", "0"]] },
+        then: "The average squared error is 0.06 for the best line and 0.33 for the other one, although that one hits two flats exactly. For a flat of size 2.5, the best line predicts 1.5 × 2.5 + 0.67 = 4.4 million.",
+      },
+      words: [
+        { term: "Slope (w)", means: "how much the prediction rises when the input grows by 1." },
+        { term: "Intercept (b)", means: "what the line says at an input of 0. It sets the height." },
+        { term: "Error (residual)", means: "prediction minus the real value, for one example." },
+        { term: "Mean squared error", means: "square every error and take the average. The best line has the smallest one." },
+      ],
+    },
+    intuition: ["Hold a ruler over the dots and shift it until no dot feels too far away. Linear regression does the same, but “feels too far away” is replaced by a number: the average squared gap."],
+    picture: [
+      { d: { kind: "curve", x: [-3, 3], y: [0, 10], xName: "size", yName: "price", lines: [{ f: (x) => 5 + 1.1 * x, name: "the model", tone: "goal" }], dots: [{ x: -2, y: 3.6, tone: "neg", name: "line too low" }, { x: 1.2, y: 5.1, tone: "pos", name: "line too high" }, { x: 2.3, y: 7.9 }, { x: -0.5, y: 4.2 }] }, say: "Every house has an error: how far the line is above it or below it." },
+      { d: { kind: "flow", nodes: [{ t: "One line", s: "$w$ and $b$" }, { t: "One number", s: "average squared error", tone: "neg" }, { t: "One point on a map", s: "of all possible lines", tone: "goal" }] }, say: "Because each line is just two numbers, you can draw all lines at once as a map. The best line is the lowest spot." },
+    ],
+    bench: "Move the line by its two handles, or move the lime dot on the map of all lines. They are the same thing.",
+    experiments: [
+      { try: "Get the error as low as you can by hand. Then press **Descend**.", set: { w: -0.6, b: 3, lr: 0.05, playing: true }, see: "It walks into the valley and stops where the squares have the smallest total area. It cannot reach zero: no line passes through all the houses." },
+      { try: "Start again with a learning rate of 0.4.", set: { w: -0.6, b: 3, lr: 0.4, playing: true }, see: "Each step jumps over the valley and lands higher on the other side. The line swings wildly and the error explodes. This happens to real models too." },
+      { try: "Try a tiny learning rate.", set: { w: -0.6, b: 3, lr: 0.005, playing: true }, see: "Perfectly safe, and painfully slow." },
+    ],
+    hood: [
+      "**1. Start with any line**, for example slope 0 and intercept 0.",
+      "**2. Measure the errors.** For every example, subtract the real value from the prediction.",
+      "**3. Find the gradient.** It says how the average squared error changes when you nudge the slope or the intercept.",
+      "**4. Nudge both** a little against the gradient, and repeat until nothing improves.",
+      "**5. Or jump straight to the answer.** For a line, a formula gives the best values at once. Libraries use it. Most other models have no such formula, which is why step 4 matters so much.",
+      "**6. Look at what is left over.** Plot the errors against the prediction. They should look like noise. A bend means that a straight line is wrong here. A funnel means that the errors grow with the price.",
+      "**Why centre the input?** On the bench, sizes are measured from the average size. Without this, slope and intercept fight each other and training crawls.",
+    ],
+    maths: [
+      { say: "The model has two parameters:", tex: "\\hat y = wx + b", where: [["x", "the input, for example the size"], ["w", "the slope"], ["b", "the intercept"], ["\\hat y", "the prediction"]] },
+      { say: "The loss is the average squared error:", tex: "L(w,b) = \\frac1n\\sum_{i=1}^n (wx_i + b - y_i)^2", where: [["n", "the number of examples"], ["y_i", "the real value of example $i$"]] },
+      { say: "Its gradient tells you how to improve each parameter:", tex: "\\frac{\\partial L}{\\partial w} = \\frac2n\\sum_i (\\hat y_i - y_i)\\,x_i \\qquad \\frac{\\partial L}{\\partial b} = \\frac2n\\sum_i(\\hat y_i - y_i)" },
+      { say: "The formula for the best slope and intercept. In the example it gives $3 / 2 = 1.5$ and $3.67 - 1.5 \\times 2 = 0.67$:", tex: "w = \\frac{\\sum_i (x_i-\\bar x)(y_i-\\bar y)}{\\sum_i (x_i-\\bar x)^2} \\qquad b = \\bar y - w\\,\\bar x", where: [["\\bar x, \\bar y", "the averages"]] },
+      { say: "How good is the line? **R²** is the share of the ups and downs that it explains. 1 is perfect, 0 is no better than always saying the average:", tex: "R^2 = 1 - \\frac{\\sum_i (y_i-\\hat y_i)^2}{\\sum_i (y_i-\\bar y)^2}" },
+    ],
+    code: "import numpy as np\n\nx = np.array([1, 2, 3])\ny = np.array([2, 4, 5])\n\nw, b = 0.0, 0.0\nfor step in range(2000):\n    error = w * x + b - y\n    w -= 0.05 * 2 * (error * x).mean()\n    b -= 0.05 * 2 * error.mean()\nprint(w, b)                  # 1.5  0.667\n\nnp.polyfit(x, y, 1)          # the same, by formula",
+    detail: {
+      use: ["The value rises or falls steadily with the input.", "You want to explain the result: “each extra square metre adds 40,000 rupees”.", "You need a first mark that every cleverer model has to beat."],
+      avoid: ["The relation bends or jumps. Add a feature such as $x^2$, or use trees.", "The answer is yes or no. Logistic regression, in the next chapter, is made for that.", "You want to predict far outside the data. The line goes on for ever, and reality does not."],
+      mistakes: [
+        { see: "A single odd point pulls the whole line towards it.", fix: "Squaring makes large errors dominate. Check whether the point is a mistake, or use another loss, which is the topic of a later lesson." },
+        { see: "The errors form a curve instead of noise.", fix: "The line is too simple. Add a squared feature, or take the logarithm of the price." },
+        { see: "Training explodes into huge numbers.", fix: "The learning rate is too large, or the input is not scaled." },
+      ],
+    },
+    practice: ["This is still the most used model in the world: prices, demand, doses, energy use. It is quick, it needs little data, and you can read it. “Each extra square metre adds 40,000 rupees” is a sentence a client understands."],
+    quiz: [
+      { q: "All your predictions are exactly 2 too high. Which gradient notices?", options: ["Only the one for $b$, when the $x$ values are centred", "Neither, because the errors are equal"], answer: 0, why: "The average error is +2, so b gets a push downwards. For w the pushes cancel out, because the x values average to zero." },
+      { q: "Why square the errors instead of just adding them?", options: ["Squaring is faster", "Otherwise errors above and below would cancel out"], answer: 1, why: "A line that is 100 too high for one house and 100 too low for another would look perfect. Squaring also punishes big misses more." },
+    ],
+    deeper: ["With many features the model is $\\hat y = \\mathbf{w}\\cdot\\mathbf{x} + b$: a dot product. A neuron in a neural network computes exactly this and then bends the result. So this lesson is one neuron without its bend.", "Squared error is not arbitrary. If the noise around the line follows a bell curve, then the line with the smallest squared error is the one under which the data was most probable."],
+  },
+  {
+    slug: "multiple-regression", title: "Regression with many features", chapter, minutes: 11, also: ["multiple linear regression", "multicollinearity", "multivariate regression", "polynomial regression", "regression coefficients", "interaction", "adjusted r squared", "confounding"],
+    summary: "Predict a number from several inputs, each with its own weight.",
+    idea: {
+      what: "Regression with many features is linear regression in which several inputs work together. Each input gets a weight of its own. The prediction is every input times its weight, added up, plus a constant.",
+      problem: "Two flats have the same size, but one is new and the other 20 years old. A line that knows only the size gives both the same price. With the age as a second input, the model can tell them apart.",
+      example: {
+        say: "A model has learned: price = 10 + 0.8 × square metres − 0.5 × years. Prices are in lakh rupees.",
+        table: { head: ["Flat", "Square metres", "Years", "Calculation", "Price"], rows: [["A", "50", "0", "10 + 40 − 0", "50"], ["B", "50", "20", "10 + 40 − 10", "40"], ["C", "80", "20", "10 + 64 − 10", "64"]] },
+        then: "A and B differ only in age, and their prices differ by 20 × 0.5 = 10. B and C differ only in size, and their prices differ by 30 × 0.8 = 24. Each weight says what one feature does while the others stay the same.",
+      },
+      words: [
+        { term: "Weight (coefficient)", means: "how much the prediction changes when this feature grows by 1 and all others stay the same." },
+        { term: "Multicollinearity", means: "two or more features say nearly the same thing, so nobody can tell which of them does the work." },
+        { term: "Polynomial feature", means: "a feature made from another one, such as size squared. It lets a linear model bend." },
+        { term: "Interaction", means: "two features multiplied, for cases in which the effect of one depends on the other." },
+      ],
+    },
+    intuition: ["A bill in a restaurant works like this: number of teas times the price of tea, plus number of cakes times the price of cake, plus a service charge. Regression is given a pile of bills and finds out the prices. If everybody always orders one tea with every cake, it can find the price of the pair, but not what each one costs alone."],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Features", s: "size, age, rooms" }, { t: "× weights", s: "one for each", tone: "neg" }, { t: "Add up", s: "plus a constant", tone: "pos" }, { t: "Price", tone: "goal" }] }, say: "This is a dot product plus a constant. A neuron in a network does the same and then bends the result." },
+    ],
+    bench: "The price of a flat depends on size and age. The number of rooms has no effect of its own, but it follows the size. Each dot is a flat that the model has not seen.",
+    experiments: [
+      { try: "Start with the size only.", set: { use: "size", tie: 0.6, n: 40 }, see: "R² on new flats is 0.68. The dots scatter widely around the dashed line, because the model cannot see the age." },
+      { try: "Add the age.", set: { use: "both", tie: 0.6, n: 40 }, see: "R² on new flats rises to 0.88. The weight of the age is negative: older flats cost less." },
+      { try: "Add the rooms, and let them follow the size almost exactly.", set: { use: "copy", tie: 0.99, n: 40 }, see: "The forecast is as good as before. But the weight of the size fell from 11.2 to 4.5, and rooms got 6.7, although rooms do nothing. From one sample to the next, the weight swings by 6.4." },
+      { try: "Collect 400 flats.", set: { use: "copy", tie: 0.99, n: 400 }, see: "The size is back at 10.0 and the swing falls to 2.2. More data helps to separate features that are nearly twins, but only slowly." },
+    ],
+    hood: [
+      "**1. Write the data as a table.** One row for each example, one column for each feature, and an extra column of ones for the constant.",
+      "**2. Choose the weights with the smallest average squared error.** The recipe is that of the single line. A formula gives them directly, or gradient descent finds them.",
+      "**3. Read the weights with care.** “0.8 per square metre” holds only while all other features in the model stay the same. Add or remove a feature, and the weight changes.",
+      "**4. To compare weights, scale the features first.** Otherwise a feature measured in metres gets a weight a thousand times as large as the same one in millimetres.",
+      "**5. Bend the line if necessary.** Add size squared as another column. The model is now a curve in size, but it is still linear in its weights, so nothing else changes.",
+      "**6. Check on new data.** On known data, R² never falls when you add a feature, even a random one. Only new data shows whether it helped.",
+    ],
+    maths: [
+      { say: "With several features, the model is a dot product and a constant:", tex: "\\hat y = \\mathbf{w}\\cdot\\mathbf{x} + b = w_1x_1 + w_2x_2 + \\dots + w_dx_d + b", where: [["d", "the number of features"], ["w_j", "the weight of feature $j$"], ["x_j", "the value of feature $j$"]] },
+      { say: "Flat C from the example:", tex: "0.8 \\times 80 + (-0.5) \\times 20 + 10 = 64" },
+      { say: "All predictions at once, and the best weights by formula (the **normal equation**):", tex: "\\hat{\\mathbf{y}} = X\\mathbf{w}, \\qquad \\mathbf{w}^* = (X^\\top X)^{-1}X^\\top\\mathbf{y}", where: [["X", "the table: one row per example, one column per feature"], ["X^\\top", "the same table with rows and columns swapped"], ["(\\cdot)^{-1}", "the inverse matrix"]] },
+      { say: "If two columns are nearly the same, $X^\\top X$ can hardly be inverted, and the weights become unstable. How much the uncertainty of a weight grows is called the variance inflation factor:", tex: "\\text{VIF}_j = \\frac{1}{1-R_j^2}", where: [["R_j^2", "how well feature $j$ can be predicted from the other features. At 0.98, the factor is 50"]] },
+    ],
+    code: "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nX = np.array([[50, 0], [50, 20], [80, 20], [120, 5]])   # square metres, years\ny = np.array([50, 40, 64, 103.5])\n\nmodel = LinearRegression().fit(X, y)\nprint(model.coef_, model.intercept_)     # [ 0.8 -0.5]  10.0\nprint(model.predict([[100, 10]]))        # [85.]",
+    detail: {
+      use: ["Several things influence the result, and their effects roughly add up.", "You want to separate the effect of one thing from that of another, for example age from size.", "You have clearly more rows than columns, ten times as many or more."],
+      avoid: ["More columns than rows. The model can then fit anything. Use a penalty (see regularization) or drop columns.", "The effects depend on each other in complicated ways. Trees find this by themselves.", "You want to prove a cause. A weight shows what goes together, not what brings about what."],
+      mistakes: [
+        { see: "A weight has the wrong sign: more rooms make the flat cheaper.", fix: "Another feature says nearly the same, and the two share the effect by chance. Drop one of them, or use ridge regression." },
+        { see: "R² rises with every feature that you add.", fix: "On known data it always does. Judge on data that was held back." },
+        { see: "A feature that you left out makes another one look important.", fix: "This is called confounding. Ice cream “causes” sunburn as long as the sunshine is missing from the table. Add what drives both." },
+      ],
+    },
+    practice: ["Medical studies use it to separate the effect of a drug from age and weight. Insurers and banks like it because every weight can be shown to a regulator. In a survey of salaries, it answers how much of a difference remains between people with the same job, hours and experience."],
+    quiz: [
+      { q: "The weight of “years of experience” is 3,000. What does that say?", options: ["Each extra year goes with 3,000 more, if the other features in the model stay the same", "Experience is the most important feature"], answer: 0, why: "The size of a weight depends on the unit of the feature, so it does not rank features by importance." },
+      { q: "Two features are nearly the same. What suffers?", options: ["The single weights", "The forecast for similar data"], answer: 0, why: "Many combinations of the two weights give the same forecast, so the single ones are left to chance." },
+    ],
+    deeper: ["**How to choose features.** Start with those that make sense. Then drop one at a time and see whether the score on held-back data falls. The lasso, in the lesson on regularization, does this automatically.", "**Generalised linear models** keep the weighted sum, but allow other kinds of answers: logistic regression for yes or no, Poisson regression for counts such as calls per hour."],
+  },
+  {
+    slug: "loss-functions", title: "Loss functions", chapter, minutes: 10, also: ["mse", "mae", "huber", "cost function", "outliers", "quantile loss", "pinball loss", "mean absolute error"],
+    summary: "The formula that says how wrong a model is.",
+    idea: {
+      what: "A loss function is a formula that turns the errors of a model into one number. Training makes this number as small as possible, so the loss decides what the model regards as a good answer.",
+      problem: "Two models forecast deliveries. One is nearly always right, but once it was 10 minutes off. The other is always 4 minutes off. Which one is better? It depends on what hurts you more. The loss is where you write that down.",
+      example: {
+        say: "Model A has the errors 1, 1 and 10. Model B has 4, 4 and 4. We judge both with three different losses.",
+        table: { head: ["Loss", "What it does", "Model A", "Model B"], rows: [["Squared", "square, then average", "(1 + 1 + 100) ÷ 3 = 34", "(16 + 16 + 16) ÷ 3 = 16"], ["Absolute", "average of the sizes", "(1 + 1 + 10) ÷ 3 = 4", "(4 + 4 + 4) ÷ 3 = 4"], ["Right within 2?", "count the misses", "1 of 3", "3 of 3"]] },
+        then: "Squared error prefers B, because it punishes the one large miss. Absolute error sees no difference. Counting misses prefers A. The models are the same in all three rows. Only the question changed.",
+      },
+      words: [
+        { term: "Mean squared error (MSE)", means: "average of the squared errors. Large errors dominate." },
+        { term: "Mean absolute error (MAE)", means: "average size of the errors. Twice as wrong costs twice as much." },
+        { term: "Huber loss", means: "squared for small errors, absolute for large ones. You set the limit." },
+        { term: "Outlier", means: "a value far away from the others. It may be a mistake or a rare truth." },
+      ],
+    },
+    intuition: ["Ten friends choose a place to meet. Do you make the average walk short, or do you make sure that nobody walks very far? Both are fair, and they lead to different places. Choosing a loss is this kind of choice."],
+    picture: [
+      { d: { kind: "curve", x: [-3, 3], y: [0, 6], xName: "error", yName: "cost", lines: [{ f: (x) => x * x, name: "squared", tone: "pos" }, { f: Math.abs, name: "absolute", tone: "neg" }] }, say: "Squared error is gentle on small misses and merciless on large ones. An error of 10 costs 100 times as much as an error of 1. Absolute error charges 10 times as much." },
+    ],
+    bench: "Three lines, fitted to the same points under three different losses. Drag the white point.",
+    experiments: [
+      { try: "Put the odd point far below the rest.", set: { ox: 9.4, oy: 0.3, on: "all", delta: 1 }, see: "The squared line drops to chase it. The absolute line barely moves. One typing mistake in your data can do this." },
+      { try: "Put it back among the others.", set: { ox: 8.6, oy: 6.1, on: "all", delta: 1 }, see: "All three agree. With clean data the choice hardly matters." },
+      { try: "With the point far out, move the Huber limit from 0.1 to 4.", set: { ox: 9.4, oy: 0.3, on: "huber", delta: 4 }, see: "Huber turns from absolute to squared as the limit grows. It lets you say what counts as an outlier." },
+    ],
+    hood: [
+      "**1. Ask what an error costs you.** Is an error of 10 ten times as bad as an error of 1, or a hundred times?",
+      "**2. Look at your outliers.** If they are mistakes in the data, take a loss that shrugs them off. If they are the cases that matter most, take one that cares.",
+      "**3. Pick the loss** and train. Only the **slope** of the loss drives learning. With squared error, the slope grows with the error, so big misses shout and small ones whisper. With absolute error, every miss pushes equally hard.",
+      "**4. Report something people understand.** You may train with squared error and still report the average miss in rupees.",
+      "**What does each one aim for?** If a model may give only a single number for everybody, squared error leads to the **mean** and absolute error to the **median**.",
+      "**For categories** there is another standard loss, cross-entropy. It has a part in the lesson on logistic regression.",
+    ],
+    maths: [
+      { say: "Mean squared error. The best constant guess is the mean:", tex: "\\text{MSE} = \\frac1n\\sum_i(\\hat y_i - y_i)^2", where: [["\\hat y_i - y_i", "the error of example $i$: prediction minus truth"]] },
+      { say: "Mean absolute error. The best constant guess is the median:", tex: "\\text{MAE} = \\frac1n\\sum_i|\\hat y_i - y_i|", where: [["|\\cdot|", "the size without the sign"]] },
+      { say: "Huber is squared near zero and straight farther out, and the two pieces meet smoothly:", tex: "H(e) = \\begin{cases}\\tfrac12e^2 & |e|\\le\\delta\\\\ \\delta\\,(|e|-\\tfrac12\\delta) & \\text{otherwise}\\end{cases}", where: [["e", "the error"], ["\\delta", "the limit (delta) above which an error counts as an outlier"]] },
+      { say: "If being too low costs more than being too high, use the **quantile loss**. With $q = 0.9$, the model learns a value that is exceeded in only one of ten cases:", tex: "Q(e) = \\max\\big(q\\,(y-\\hat y),\\ (q-1)\\,(y-\\hat y)\\big)", where: [["q", "a share between 0 and 1"]] },
+    ],
+    code: "import numpy as np\n\nerror = np.array([1, 1, 10])           # model A\nprint((error ** 2).mean())              # 34.0\nprint(np.abs(error).mean())             # 4.0\n\nd = 1.0\nhuber = np.where(np.abs(error) <= d, 0.5 * error ** 2, d * (np.abs(error) - 0.5 * d))\nprint(huber.mean())                     # 3.5",
+    detail: {
+      use: ["Squared error: the usual start. Good if large errors are really worse, and the data is clean.", "Absolute error: a typical value matters, and there are wild outliers.", "Huber: you want the smooth training of squared error, but a few bad rows must not decide."],
+      avoid: ["Squared error on data with typing mistakes. One price with an extra zero can bend the whole model.", "Accuracy as a training loss. It does not change for small steps, so it gives no direction. Train with a smooth loss and report accuracy.", "A loss that nobody on the team can explain in one sentence."],
+      mistakes: [
+        { see: "The model always predicts a bit too low for the largest values.", fix: "With absolute error or logged values it aims for the median. If you need totals to be right, use squared error." },
+        { see: "The loss looks good, and the users are unhappy.", fix: "The loss does not measure what bothers them. Ask what the worst cases have in common, and put that into the loss." },
+      ],
+      compare: { head: ["Loss", "Aims for", "One large error", "Typical use"], rows: [["Squared", "the mean", "dominates", "prices, demand"], ["Absolute", "the median", "counts like ten small ones", "data with outliers"], ["Huber", "in between", "is limited", "robust training"], ["Quantile", "a chosen quantile", "depends on its side", "stock levels, delivery times"]] },
+    },
+    practice: ["Delivery apps often use a lopsided loss: arriving 10 minutes late annoys people far more than arriving 10 minutes early. For yes-or-no questions the standard choice is cross-entropy, which you will see in the logistic regression lesson. Language models use it too."],
+    quiz: [
+      { q: "You predict incomes, and a few billionaires are in the data. Which loss describes a typical person better?", options: ["Squared error", "Absolute error"], answer: 1, why: "Absolute error aims for the median, which a billionaire cannot move. Squared error aims for the mean." },
+      { q: "For a bridge, one huge error is far worse than many tiny ones. Which loss fits?", options: ["Squared error", "Absolute error"], answer: 0, why: "Here you want big misses to dominate." },
+    ],
+    deeper: ["Every common loss is a statement about noise. Squared error assumes bell-shaped noise. Absolute error assumes noise with heavy tails (a Laplace distribution). Cross-entropy assumes labels drawn with the predicted probabilities. Minimising the loss is then the same as maximising the likelihood."],
+  },
+  {
+    slug: "gradient-descent", title: "Gradient descent", chapter, minutes: 12, also: ["learning rate", "convergence", "divergence", "loss landscape", "condition number", "training"],
+    summary: "How models learn: change the numbers a little in the direction that lowers the error, and repeat.",
+    idea: {
+      what: "Gradient descent is the method by which most models learn. It works out which small change to the weights would lower the loss, makes that change, and repeats. The size of each step is set by the **learning rate**.",
+      problem: "For a straight line, a formula gives the best weights. For nearly every other model there is none, and a model may have millions of weights. Trying them all is impossible. Gradient descent gets there step by step, and needs only the slope at the place where it stands.",
+      example: {
+        say: "The model is y = w × x. The data are the points (1, 2) and (2, 4), so the best w is 2. We start at w = 0. The gradient is the average of 2 × error × x, and the learning rate is 0.1.",
+        table: { head: ["Step", "w", "Errors", "Loss", "Gradient", "New w"], rows: [["1", "0", "−2 and −4", "10", "−10", "0 + 0.1 × 10 = 1"], ["2", "1", "−1 and −2", "2.5", "−5", "1 + 0.1 × 5 = 1.5"], ["3", "1.5", "−0.5 and −1", "0.63", "−2.5", "1.75"], ["4", "1.75", "−0.25 and −0.5", "0.16", "−1.25", "1.88"]] },
+        then: "The loss falls from 10 to 0.16 in three steps. The steps get shorter by themselves, because the gradient shrinks near the best place.",
+      },
+      words: [
+        { term: "Gradient", means: "for every weight, how much the loss rises if you raise that weight a little. Going against it lowers the loss." },
+        { term: "Learning rate", means: "the number that the gradient is multiplied by. It sets the length of the steps." },
+        { term: "Converge", means: "settle down at a place where the loss no longer falls." },
+        { term: "Diverge", means: "the opposite: the steps get longer and longer, and the loss explodes." },
+      ],
+    },
+    intuition: ["You are on a hillside in thick fog and want to get down. You feel the slope under your feet, take a step downhill, and repeat. Too timid, and you are still walking tomorrow. Too bold, and you leap across the valley and land higher up on the other side."],
+    picture: [
+      { d: { kind: "bars", items: [{ t: "Too small", v: 0.15, tone: "neg", note: "safe, takes forever" }, { t: "About right", v: 0.55, tone: "goal", note: "arrives quickly" }, { t: "A bit too big", v: 0.85, tone: "pos", note: "zigzags down" }, { t: "Over the limit", v: 1, tone: "pos", note: "climbs and explodes" }] }, say: "There is a sharp limit, and the best setting lies uncomfortably close to it." },
+    ],
+    bench: "Drag the start, set the learning rate and let it walk. Left is the map from above, right is the same place in 3D.",
+    experiments: [
+      { try: "Start with a learning rate of 0.3.", set: { lr: 0.3, stretch: 4, x: -2.5, y: 1.8, playing: true }, see: "It reaches the valley floor within a few steps and then strolls along it. The steep direction is finished long before the flat one." },
+      { try: "Raise it to 0.9, just under the limit.", set: { lr: 0.9, stretch: 4, x: -2.5, y: 1.8, playing: true }, see: "It bounces from wall to wall, but each bounce is a little lower." },
+      { try: "Go to 1.04, just over the limit.", set: { lr: 1.04, stretch: 4, x: -2.5, y: 1.8, playing: true }, see: "The same bouncing, but now each one is higher than the last. The line between learning and exploding is thin." },
+      { try: "Now make the valley much narrower.", set: { lr: 0.24, stretch: 15, x: -2.5, y: 1.8, playing: true }, see: "The steep walls force tiny steps, so progress along the floor crawls. This is the problem that momentum and Adam were invented for." },
+    ],
+    hood: [
+      "**1. Start** with some weights, usually small random numbers.",
+      "**2. Predict and measure the loss** on the training data.",
+      "**3. Work out the gradient:** one slope for each weight.",
+      "**4. Step:** new weight = old weight − learning rate × slope.",
+      "**5. Repeat** until the loss stops falling, or until the loss on held-back data starts to rise.",
+      "**How to find the learning rate.** Try powers of ten: 0.1, 0.01, 0.001. Take the largest one that still falls smoothly, and go a little lower.",
+      "**Why is a narrow valley hard?** Its steep walls allow only tiny steps, and along the flat floor those tiny steps get nowhere. Features on one common scale make the valley rounder. Momentum and Adam, in the deep learning course, attack the same problem.",
+    ],
+    maths: [
+      { say: "Step against the gradient, scaled by the learning rate:", tex: "\\mathbf{w} \\leftarrow \\mathbf{w} - \\eta\\,\\nabla L(\\mathbf{w})", where: [["\\mathbf{w}", "all weights as one list"], ["\\eta", "the learning rate (eta)"], ["\\nabla L", "the gradient: the slope of the loss for each weight"]] },
+      { say: "The first step of the example:", tex: "w = 0 - 0.1 \\times \\frac{2(-2)(1) + 2(-4)(2)}{2} = 0 + 0.1 \\times 10 = 1" },
+      { say: "In a simple valley the slope is $aw$, so every step multiplies the distance to the bottom by the same factor:", tex: "w \\leftarrow w - \\eta a w = (1-\\eta a)\\,w", where: [["a", "how strongly the valley bends (its curvature)"]] },
+      { say: "It shrinks only if this factor lies between −1 and 1. So the steepest direction sets the limit for all of them:", tex: "\\eta < \\frac{2}{a_{\\max}}" },
+    ],
+    code: "import numpy as np\n\nx, y = np.array([1, 2]), np.array([2, 4])\nw, lr = 0.0, 0.1\nfor step in range(20):\n    error = w * x - y\n    loss = (error ** 2).mean()\n    gradient = (2 * error * x).mean()\n    w = w - lr * gradient\nprint(w)             # 1.999998",
+    detail: {
+      use: ["The loss changes smoothly when the weights change a little.", "There is no formula for the best weights, or the formula would need too much memory.", "You have very many weights. The cost of a step grows only in proportion to them."],
+      avoid: ["Small linear problems. The formula is exact and quicker.", "Choices that come in jumps, such as the number of layers. There is no slope to follow.", "Trees. They are built by trying out questions."],
+      mistakes: [
+        { see: "The loss grows, or becomes NaN.", fix: "The learning rate is too large. Divide it by 10." },
+        { see: "The loss falls, but painfully slowly.", fix: "The learning rate is too small, or the features have very different scales. Scale them first." },
+        { see: "The loss falls and then jumps up and down around the same value.", fix: "You are close, but the steps are too long for the last stretch. Lower the learning rate during training." },
+      ],
+    },
+    practice: ["The learning rate is the first thing to tune in any project. Large runs begin with a short **warm-up** from nearly zero and then lower the rate slowly towards the end. That is called a learning rate schedule."],
+    quiz: [
+      { q: "The loss goes 2.1, 3.8, 9.5, 41, NaN. What should you do first?", options: ["Train longer", "Lower the learning rate", "Get more data"], answer: 1, why: "Growing loss is the signature of steps that are too large. You have just seen it on the bench." },
+      { q: "Why do steps get smaller near the bottom, even with a fixed learning rate?", options: ["Because the slope gets smaller", "Because the algorithm slows down on purpose"], answer: 0, why: "Step = learning rate × slope. Flat ground, small steps." },
+    ],
+    deeper: ["The ratio of steepest to flattest curvature is called the **condition number**. For plain gradient descent the number of steps grows in proportion to it, and with momentum only to its square root. Much of deep learning's craft (normalisation layers, careful starting weights, skip connections) can be read as ways of making this ratio smaller."],
+  },
+  {
+    slug: "stochastic-gradient-descent", title: "Mini-batches and stochastic gradient descent", chapter, minutes: 10, also: ["sgd", "batch size", "mini-batch", "epoch", "stochastic gradient descent", "batch", "iteration", "shuffling"],
+    summary: "Learn from a few examples at a time instead of from all of them at once.",
+    idea: {
+      what: "Training with mini-batches means taking each step after looking at only a small random portion of the data. **Stochastic gradient descent** (SGD) is gradient descent done in this way: look at one portion, take a step, go on to the next. It does not wait until it has seen all the data.",
+      problem: "One exact step of gradient descent needs every example. With a billion examples, a single step would take hours, and you need thousands of steps. But a few examples already point in roughly the right direction, and they cost almost nothing.",
+      example: {
+        say: "Take the data of the last lesson, the points (1, 2) and (2, 4), with the best w = 2. The learning rate is 0.1, and we start at w = 0. Compare one pass over the data in both ways.",
+        table: { head: ["Method", "Looks at", "Gradient", "New w"], rows: [["All at once", "both points", "−10", "1.00"], ["One at a time, step 1", "(1, 2)", "2 × (0 − 2) × 1 = −4", "0.40"], ["One at a time, step 2", "(2, 4)", "2 × (0.8 − 4) × 2 = −12.8", "1.68"]] },
+        then: "Both read the same two examples. The exact method took one step and is at 1.00. The other one took two rougher steps and is at 1.68, much closer to 2.",
+      },
+      words: [
+        { term: "Batch size", means: "how many examples are looked at for one step. Often 32 to 1,024." },
+        { term: "Epoch", means: "one pass over the whole training data." },
+        { term: "Step (iteration)", means: "one change of the weights. An epoch has as many steps as there are batches." },
+        { term: "Gradient noise", means: "the difference between the direction from one batch and the direction from all the data." },
+      ],
+    },
+    intuition: ["You cook soup for a hundred guests. To check the salt, you do not drink the whole pot. A spoonful tells you nearly as much, and you can taste again after every pinch. One spoonful may mislead you a little, but twenty tastings with corrections beat a single perfect one."],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Shuffle the data" }, { t: "Take the next batch", s: "for example 32 rows", tone: "neg" }, { t: "Gradient from the batch", tone: "pos" }, { t: "Step", tone: "goal" }], back: "until all rows were used, then shuffle again" }, say: "One full round is an epoch. With 32,000 rows and batches of 32, an epoch has 1,000 steps." },
+    ],
+    bench: "512 examples and a model with two weights. The line shows the way to the lowest loss. The number of examples read is the same for each batch size, so the comparison is fair.",
+    experiments: [
+      { try: "Use all 512 examples for each step, and read 2,048 in total.", set: { batch: 512, lr: 0.1, read: 2048 }, see: "That is only 4 steps. The direction is perfect, but the loss is still 3.9, far above the lowest possible 0.914." },
+      { try: "Take 32 at a time.", set: { batch: 32, lr: 0.1, read: 2048 }, see: "The same reading gives 64 steps, and the loss is down to 0.914. The way wobbles a little and arrives." },
+      { try: "Take one at a time.", set: { batch: 1, lr: 0.1, read: 2048 }, see: "2,048 steps. It gets close quickly and then keeps jumping around the lowest point. The loss stays at 0.97." },
+      { try: "Still one at a time, with a tenth of the learning rate.", set: { batch: 1, lr: 0.01, read: 2048 }, see: "The jumping calms down, and the loss is 0.916. This is why training usually ends with a lower learning rate than it began with." },
+      { try: "One at a time, with a learning rate of 0.6.", set: { batch: 1, lr: 0.6, read: 2048 }, see: "It explodes. A single example can have a very steep slope, so small batches need smaller steps." },
+    ],
+    hood: [
+      "**1. Shuffle** the examples, so that a batch is a fair sample. If all cats come first and all dogs later, the model forgets the cats.",
+      "**2. Cut** the data into batches, for example of 32.",
+      "**3. For each batch,** predict, measure the loss, find the gradient and take a step.",
+      "**4. After the last batch,** one epoch is done. Shuffle again and start over.",
+      "**5. Lower the learning rate** towards the end, so that the jumping dies down.",
+      "**What the batch size costs.** A graphics card handles 32 examples nearly as fast as one, because it works on them at the same time. So a batch of 1 wastes the machine. A very large batch needs a lot of memory, and its extra precision brings less and less.",
+      "**A rule of thumb:** if you double the batch size, you can raise the learning rate too, up to a point.",
+    ],
+    maths: [
+      { say: "The gradient of a batch is an average over its examples:", tex: "\\mathbf{g} = \\frac{1}{B}\\sum_{i\\in\\text{batch}} \\nabla L_i(\\mathbf{w})", where: [["B", "the batch size"], ["\\nabla L_i", "the gradient of the loss for example $i$ alone"]] },
+      { say: "On average over all batches it is exactly the true gradient. That is why it works at all:", tex: "\\mathbb{E}[\\mathbf{g}] = \\nabla L(\\mathbf{w})", where: [["\\mathbb{E}", "the average over many random batches"]] },
+      { say: "Its noise shrinks only with the root of the batch size. Four times the work gives half the noise:", tex: "\\text{noise} \\approx \\frac{\\sigma}{\\sqrt{B}}", where: [["\\sigma", "how much the gradients of single examples differ"]] },
+      { say: "Steps in one epoch, with $n$ examples:", tex: "\\frac{n}{B} = \\frac{2048}{32} = 64" },
+    ],
+    code: "import numpy as np\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(512, 2))\ny = X @ [1.2, -0.8] + rng.normal(size=512)\n\nw = np.zeros(2)\nfor epoch in range(5):\n    order = rng.permutation(512)                # shuffle\n    for start in range(0, 512, 32):             # one batch after the other\n        i = order[start:start + 32]\n        error = X[i] @ w - y[i]\n        w -= 0.1 * 2 * X[i].T @ error / len(i)\nprint(w)                                        # close to [1.2, -0.8]",
+    detail: {
+      use: ["Practically every neural network is trained this way.", "The data does not fit into memory, or arrives as a stream.", "Many examples say nearly the same, so a sample tells you almost everything."],
+      avoid: ["Small data and few weights. The exact method or the formula is simpler.", "You need the exact optimum to many digits. The noise keeps you from it unless the learning rate goes to zero."],
+      mistakes: [
+        { see: "The loss zigzags wildly from step to step.", fix: "That is normal for single batches. Look at an average over the last 100 steps, or at the loss on held-back data." },
+        { see: "Out of memory.", fix: "Halve the batch size. If you need the effect of a large batch, add up the gradients of several small ones before you step." },
+        { see: "The model does worse after you made the batch larger.", fix: "There are now fewer steps per epoch. Raise the learning rate or train for more epochs." },
+      ],
+    },
+    practice: ["Language models are trained on batches that are spread over thousands of chips, each working on its share. Then the gradients are averaged, and all copies take the same step. In small projects, the batch size is often simply the largest one that fits on the graphics card."],
+    quiz: [
+      { q: "You have 10,000 examples and a batch size of 100. How many steps does an epoch have?", options: ["100", "10,000", "1"], answer: 0, why: "10,000 ÷ 100 = 100 batches, and each of them gives one step." },
+      { q: "Why can a rough direction be better than an exact one?", options: ["Rough directions are more accurate", "They are so cheap that you can take many more steps"], answer: 1, why: "In the time of one exact step you can take hundreds of rough ones, and on average they point the right way." },
+    ],
+    deeper: ["**Noise can help.** Small jumps let the model escape from narrow dips and tend to lead to wide, flat valleys. Models found there often do better on new data. With very large batches this effect fades.", "**The names are used loosely.** Strictly, “stochastic” gradient descent means one example per step, and “mini-batch” means several. In practice everybody says SGD for both."],
+  },
+];

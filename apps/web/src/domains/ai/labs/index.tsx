@@ -27,6 +27,7 @@ const classical = () => import("./classical");
 const applied = () => import("./applied");
 const clustering = () => import("./clustering");
 const maths = () => import("./maths");
+const methods = () => import("./methods");
 
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
@@ -68,20 +69,30 @@ export const LABS: Record<string, ComponentType> = {
   "what-is-machine-learning": from(learning, "RuleOrLearned"),
   "supervised-unsupervised": from(learning, "LabelsOrNot"),
   "linear-regression": from(learning, "LinearRegression"),
+  "multiple-regression": from(methods, "ManyFeatures"),
   "loss-functions": from(learning, "LossFunctions"),
   "gradient-descent": from(learning, "GradientDescent"),
+  "stochastic-gradient-descent": from(methods, "MiniBatches"),
   "logistic-regression": from(learning, "LogisticRegression"),
+  "softmax-regression": from(methods, "ManyClasses"),
   "naive-bayes": from(classical, "SpamWords"),
   "train-test": from(learning, "WinnersCurse"),
-  "feature-engineering": from(classical, "Features"),
+  "cross-validation": from(methods, "Folds"),
+  "data-leakage": from(methods, "Leaks"),
+  "hyperparameter-tuning": from(methods, "Tuning"),
   overfitting: from(learning, "Overfitting"),
   "bias-variance": from(learning, "BiasVariance"),
   regularization: from(learning, "Regularization"),
+  "feature-engineering": from(classical, "Features"),
+  "feature-scaling": from(methods, "Scales"),
+  "encoding-categories": from(methods, "Towns"),
+  "missing-values": from(methods, "Holes"),
   "nearest-neighbours": from(classifiers, "NearestNeighbours"),
   "decision-trees": from(classifiers, "DecisionTree"),
   "random-forests": from(classifiers, "RandomForest"),
   "gradient-boosting": from(classical, "Boosting"),
   "support-vector-machines": from(classifiers, "SupportVectors"),
+  "kernel-trick": from(methods, "Kernels"),
   clustering: from(clustering, "Clustering"),
   "k-means": from(learning, "KMeans"),
   "choosing-k": from(clustering, "ChoosingK"),
@@ -89,9 +100,14 @@ export const LABS: Record<string, ComponentType> = {
   dbscan: from(clustering, "Dbscan"),
   "gaussian-mixtures": from(clustering, "GaussianMixture"),
   "dimensionality-reduction": from(theory, "Components"),
-  "recommender-systems": from(classical, "Recommend"),
-  "time-series": from(classical, "Forecasting"),
-  "reinforcement-learning": from(learning, "GridWorld"),
+  "t-sne-umap": from(methods, "NeighbourMap"),
+  "recommender-systems": from(methods, "SimilarTaste"),
+  "matrix-factorization": from(classical, "Recommend"),
+  "time-series": from(methods, "SeriesParts"),
+  forecasting: from(classical, "Forecasting"),
+  "reinforcement-learning": from(methods, "Policies"),
+  "multi-armed-bandits": from(methods, "Adverts"),
+  "q-learning": from(learning, "GridWorld"),
   "policy-gradients": from(classical, "Policy"),
 
   perceptron: from(networks, "Perceptron"),

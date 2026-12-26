@@ -167,5 +167,20 @@
  "maximum-likelihood",
  "hypothesis-tests",
  "cross-entropy",
- "constrained-optimization"
+ "constrained-optimization",
+ "multiple-regression",
+ "stochastic-gradient-descent",
+ "softmax-regression",
+ "cross-validation",
+ "data-leakage",
+ "hyperparameter-tuning",
+ "feature-scaling",
+ "encoding-categories",
+ "missing-values",
+ "kernel-trick",
+ "t-sne-umap",
+ "matrix-factorization",
+ "forecasting",
+ "multi-armed-bandits",
+ "q-learning"
 ]
