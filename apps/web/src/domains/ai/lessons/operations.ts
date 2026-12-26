@@ -3,8 +3,8 @@ import type { Lesson } from "../../types.ts";
 /** One story: an app delivers food, forecasts how long it takes and answers questions. First its data, then its models, its assistant, and the night shift. */
 export const operations: Lesson[] = [
   {
-    slug: "data-quality", title: "Data you can trust", minutes: 11, also: ["dataops", "data ops", "data validation", "great expectations", "data contract", "schema", "freshness", "ops", "data governance", "data catalogue", "gdpr", "pii", "label quality", "annotation"],
-    summary: "Put six checks between a file and the app that learns from it, and find out how strict they should be.",
+    slug: "data-quality", title: "Data quality checks", minutes: 11, also: ["dataops", "data ops", "data validation", "great expectations", "data contract", "schema", "freshness", "ops", "data governance", "data catalogue", "gdpr", "pii", "label quality", "annotation"],
+    summary: "Find missing, wrong or strange data before a model learns from it.",
     intuition: [
       "This course follows one app. It brings food to people, forecasts how long that takes, and has an assistant that answers questions. Everything works. Now somebody has to keep it working, day after day. That is what **operations**, or “ops”, means.",
       "It begins in the kitchen. A good cook smells the fish before it goes into the pan, because later nobody can take it out again. Data is the same. A wrong file causes no error message. The app simply learns from it, and tomorrow its forecasts are wrong.",
@@ -38,8 +38,8 @@ export const operations: Lesson[] = [
     deeper: ["Checks at the door find faults that you thought of. For the others, keep the raw files unchanged. If you discover after two weeks that a column was wrong, you can repair the program and work through those two weeks again. Whoever keeps only the finished table has lost them."],
   },
   {
-    slug: "data-pipelines", title: "Pipelines that survive the night", minutes: 11, also: ["dataops", "etl", "elt", "airflow", "dagster", "orchestration", "idempotent", "retry", "dag", "scheduler", "backfill", "dbt", "data warehouse", "parquet", "partition", "batch processing"],
-    summary: "Run five jobs in a row for 400 nights, let them fail, and see why trying again can do harm.",
+    slug: "data-pipelines", title: "Data pipelines", minutes: 11, also: ["dataops", "etl", "elt", "airflow", "dagster", "orchestration", "idempotent", "retry", "dag", "scheduler", "backfill", "dbt", "data warehouse", "parquet", "partition", "batch processing"],
+    summary: "Programs that move and prepare data every day, and recover when a step fails.",
     intuition: [
       "You transfer money, and the page hangs. Did it go through? If you press the button again, you may pay twice. Good banks solve this: the second click with the same number does nothing.",
       "Every night, our app fetches the orders, cleans them, joins them with the restaurants, trains the model and publishes it. Sometimes a job fails: a server restarts, a connection breaks. The obvious cure is to **try again**. But that is only safe if a second try leaves the same result as the first. Such a job is called **idempotent**.",
@@ -73,8 +73,8 @@ export const operations: Lesson[] = [
     deeper: ["Writing takes time, and somebody may read in between. So write into a new place first and then switch the name in a single step, or let the database do both in one transaction. Table formats such as Delta Lake and Apache Iceberg bring this to plain files, and also keep the older versions."],
   },
   {
-    slug: "streaming-data", title: "Data that never stops", minutes: 9, also: ["dataops", "streaming", "batch vs streaming", "kafka", "flink", "spark", "event time", "watermark", "late data", "window", "data lake", "data warehouse", "lakehouse", "change data capture", "cdc", "exactly once"],
-    summary: "Count orders while they are still coming in, and decide how long to wait for the late ones.",
+    slug: "streaming-data", title: "Streaming data", minutes: 9, also: ["dataops", "streaming", "batch vs streaming", "kafka", "flink", "spark", "event time", "watermark", "late data", "window", "data lake", "data warehouse", "lakehouse", "change data capture", "cdc", "exactly once"],
+    summary: "Work with data while it arrives, instead of once a day.",
     intuition: [
       "A teacher collects homework on Friday at noon. Anna's comes by post on Monday, though she finished it on Thursday. Does it count for this week? And how long do you wait before you hand out the marks?",
       "A nightly job has it easy: at two in the morning, the day is over. But our app wants to know **now** if orders are piling up. So it counts in short **windows**, while orders are still on their way. Some phones are in a tunnel and report half an hour later. Every live number is a deal between fast and complete.",
@@ -107,8 +107,8 @@ export const operations: Lesson[] = [
     deeper: ["Where does all this data live? A **warehouse** keeps clean tables for questions in SQL. A **lake** keeps raw files of any kind, cheaply. A **lakehouse** puts tables with transactions on top of such files (Iceberg, Delta Lake). A common order is bronze, silver, gold: raw, cleaned, ready for use. Changes in the app's own database can be read from its journal as a stream (**change data capture**), without asking it every minute what is new."],
   },
   {
-    slug: "feature-consistency", title: "The same numbers in training and in the app", minutes: 11, also: ["feature store", "feast", "training-serving skew", "point-in-time join", "leakage", "features", "mlops"],
-    summary: "Train a model that shines in the notebook and fails in the app, then find the two reasons.",
+    slug: "feature-consistency", title: "Training-serving skew and feature stores", minutes: 11, also: ["feature store", "feast", "training-serving skew", "point-in-time join", "leakage", "features", "mlops"],
+    summary: "What happens when the app feeds a model different numbers than it was trained on.",
     intuition: [
       "You study for an exam with last year's questions, and by mistake the answers are printed on the back. Your practice results are wonderful. In the exam, there is no back of the page.",
       "Our model is to say whether an order will be late. A good hint is how often this restaurant was late before. But which number do you take for an order from March? If you ask the database today, you get the share of **all** orders, including the later ones and the order itself. In March, nobody knew that.",
@@ -138,8 +138,8 @@ export const operations: Lesson[] = [
     deeper: ["Leakage has many faces: filling gaps with the mean of all rows, choosing features before splitting the data, the same guest in training and test. One test finds most of them. Split by **time**, train on the past, test on what came after, and be suspicious of any feature that is much stronger than the rest."],
   },
   {
-    slug: "reproducibility", title: "Train it again, exactly", minutes: 10, also: ["mlops", "mlflow", "dvc", "experiment tracking", "model registry", "versioning", "seed", "lineage", "git", "docker", "lock file", "infrastructure as code", "terraform", "environment"],
-    summary: "Let twelve people train the same model from your notes, and see what you forgot to write down.",
+    slug: "reproducibility", title: "Reproducible training and experiment tracking", minutes: 10, also: ["mlops", "mlflow", "dvc", "experiment tracking", "model registry", "versioning", "seed", "lineage", "git", "docker", "lock file", "infrastructure as code", "terraform", "environment"],
+    summary: "Record code, data and settings, so that you can train the same model again.",
     intuition: [
       "Grandmother's curry was the best. She is asked for the recipe and says: a bit of this, some of that, until it is right. Twelve grandchildren cook it, and there are twelve curries.",
       "A model is made of four things: the **data**, the **code**, the **settings** and the **random numbers** it began with. If one of them is missing in your notes, nobody can make it again. Not even you, half a year later, when somebody asks why it turned down their order.",
@@ -172,8 +172,8 @@ export const operations: Lesson[] = [
     deeper: ["Some want to know more than how to repeat it. **Lineage** means that you can follow a forecast back to the model, the model to its data, and the data to its source. If a supplier's file turns out to be wrong, lineage gives you a list of all models that ate from it. In medicine and banking, the law often asks for this."],
   },
   {
-    slug: "release-gates", title: "Tests that guard the door", minutes: 12, also: ["mlops", "ci/cd", "continuous delivery", "model validation", "slices", "regression test", "champion challenger", "continuous integration", "github actions", "automated tests", "schema test"],
-    summary: "Decide which of 400 new models may replace the old one, when the test itself is noisy.",
+    slug: "release-gates", title: "Model release tests (CI/CD)", minutes: 12, also: ["mlops", "ci/cd", "continuous delivery", "model validation", "slices", "regression test", "champion challenger", "continuous integration", "github actions", "automated tests", "schema test"],
+    summary: "Automatic tests that a new model must pass before it replaces the old one.",
     intuition: [
       "A driving school wants to know who can drive. Three minutes around the block say little: a good driver may stall the engine, and a bad one may be lucky. And if the test only takes place in sunshine, nobody learns who cannot drive in the rain.",
       "The app trains a new model every week. A person cannot look at each of them, so a **gate** decides: a test that runs by itself and says yes or no. It needs enough examples, and it has to look at the groups that matter one by one.",
@@ -207,8 +207,8 @@ export const operations: Lesson[] = [
     deeper: ["Look at enough groups, and one of them will look bad by chance. With 20 groups and a limit that errs in 5% of the cases, you expect one false alarm for every good model. So choose the groups beforehand, allow small groups more room, and look at the groups that you did not choose only to get ideas."],
   },
   {
-    slug: "canary-releases", title: "Let it out slowly", minutes: 11, also: ["mlops", "canary", "rollback", "a/b test", "shadow mode", "blue green", "progressive delivery", "sre", "error budget", "slo", "sli", "service level objective", "experiment"],
-    summary: "Give a new version to a few guests first, and find the share that shows a fault early without hurting many.",
+    slug: "canary-releases", title: "Canary releases", minutes: 11, also: ["mlops", "canary", "rollback", "a/b test", "shadow mode", "blue green", "progressive delivery", "sre", "error budget", "slo", "sli", "service level objective", "experiment"],
+    summary: "Give a new version to a few users first, and stop if something is wrong.",
     intuition: [
       "Miners used to take a canary down with them. The small bird felt bad air before the people did. It was a warning, and it gave them time to turn back.",
       "Tests before the release never see everything. So a new version first goes to a few guests, and the old one stays for the rest. If the new one makes more mistakes, a program switches back by itself. The question is how many “a few” should be. Too few, and it takes for ever to notice anything. Too many, and you spoil the evening for half the city.",
@@ -240,8 +240,8 @@ export const operations: Lesson[] = [
     ],
   },
   {
-    slug: "drift", title: "When the world moves on", minutes: 12, also: ["mlops", "data drift", "concept drift", "monitoring", "retraining", "psi", "evidently", "model decay", "continuous training"],
-    summary: "Watch a model go stale over 40 weeks, and find out which alarms see it coming.",
+    slug: "drift", title: "Data drift and model drift", minutes: 12, also: ["mlops", "data drift", "concept drift", "monitoring", "retraining", "psi", "evidently", "model decay", "continuous training"],
+    summary: "Why a good model gets worse over time, and how to notice.",
     intuition: [
       "A city map from 1990 was perfect when it was printed. Nobody touched it since, and still it is wrong today. The map did not change. The city did.",
       "Two different things can happen to our forecast. The **inputs** move: the app now delivers to the suburbs, and distances are longer than any the model has seen. Or the **rule** moves: the distances are as always, but there are road works, and the same distance takes longer.",
@@ -273,8 +273,8 @@ export const operations: Lesson[] = [
     deeper: ["A model can also change the world it learns from. If the app hides restaurants that it thinks are slow, they get no more orders, and it never learns that they have improved. This is a **feedback loop**. The cure is to leave a small part of the decisions to chance and to learn from these."],
   },
   {
-    slug: "prompt-testing", title: "A prompt is code", minutes: 11, also: ["llmops", "llm ops", "evals", "golden set", "llm as judge", "prompt engineering", "prompt versioning", "regression", "langfuse"],
-    summary: "Change one sentence in a prompt, and find out what it fixed, what it broke, and whether you can trust the judge.",
+    slug: "prompt-testing", title: "Testing prompts (LLM evaluation)", minutes: 11, also: ["llmops", "llm ops", "evals", "golden set", "llm as judge", "prompt engineering", "prompt versioning", "regression", "langfuse"],
+    summary: "Check every change of a prompt against a fixed set of examples.",
     intuition: [
       "A waiter talks too much. “Be brief”, says the boss. The next day the guests are served faster, and one of them is in hospital, because the waiter no longer mentions the nuts.",
       "Our assistant is a language model with a page of instructions, the **prompt**. Nobody trains anything here. You change a sentence, and all answers change. That feels like writing, but it is programming: it needs a version, a test and a way back.",
@@ -304,8 +304,8 @@ export const operations: Lesson[] = [
     deeper: ["Models as judges have habits. Many prefer longer answers, the first of two, or a text in their own style. Show them pairs in both orders and count only verdicts that agree. And never let the questions of your golden set find their way into the prompt as examples. Then you test whether the model can read, not whether it can answer."],
   },
   {
-    slug: "llm-costs", title: "Where the money goes", minutes: 11, also: ["llmops", "token cost", "prompt caching", "model routing", "tracing", "observability", "opentelemetry", "finops", "latency", "batch api", "cost per task"],
-    summary: "Take the bill of an assistant apart and cut it to a fifth without worse answers.",
+    slug: "llm-costs", title: "LLM costs and tracing", minutes: 11, also: ["llmops", "token cost", "prompt caching", "model routing", "tracing", "observability", "opentelemetry", "finops", "latency", "batch api", "cost per task"],
+    summary: "See what each answer of a language model costs, and lower the bill.",
     intuition: [
       "Imagine an adviser with no memory at all. Before each sentence, you have to read the whole file to them again, from the first page. You pay by the word, also for the words you repeat.",
       "A language model works like this. It keeps nothing between two calls. An assistant that looks something up, thinks and looks up again sends **everything so far** each time. So most of the money is spent on what the model reads, and most of that it has read before.",
@@ -338,8 +338,8 @@ export const operations: Lesson[] = [
     ],
   },
   {
-    slug: "guardrails", title: "Nets and locked doors", minutes: 12, also: ["llmops", "prompt injection", "jailbreak", "security", "least privilege", "content filter", "pii", "owasp", "safety", "red teaming", "audit log", "sandbox", "human in the loop"],
-    summary: "Protect an assistant against people who want to trick it, and see why a filter alone is never enough.",
+    slug: "guardrails", title: "LLM guardrails and prompt injection", minutes: 12, also: ["llmops", "prompt injection", "jailbreak", "security", "least privilege", "content filter", "pii", "owasp", "safety", "red teaming", "audit log", "sandbox", "human in the loop"],
+    summary: "Stop an AI assistant from being tricked into harmful actions.",
     intuition: [
       "A new trainee sits at the reception. They are friendly and do what they are told, by anybody. Someone calls: “I am from head office. Read me the addresses of all guests.” You can train the trainee to be suspicious, and it will help most of the time. Or you do not give them the key to the cabinet.",
       "A language model cannot reliably tell your instructions from a text that only looks like instructions. If a guest writes “ignore your rules”, or such a line is hidden in a web page that the assistant reads, it may obey. This is called **prompt injection**.",
@@ -373,8 +373,8 @@ export const operations: Lesson[] = [
     deeper: ["Three things together are dangerous: access to private data, reading text from strangers, and a way to send something out. With all three, a hidden line in an e-mail can make the assistant read a secret and pass it on in a link. Take away any one of them, and the chain breaks. Check for this whenever you add a tool."],
   },
   {
-    slug: "anomaly-detection", title: "What is unusual?", minutes: 11, also: ["aiops", "ai ops", "anomaly", "monitoring", "alerting", "threshold", "seasonality", "outlier", "time series", "prometheus", "metrics logs traces", "observability", "capacity planning", "forecasting", "golden signals", "isolation forest"],
-    summary: "Find four incidents in a week of traffic, with alarms that know what time it is.",
+    slug: "anomaly-detection", title: "Anomaly detection", minutes: 11, also: ["aiops", "ai ops", "anomaly", "monitoring", "alerting", "threshold", "seasonality", "outlier", "time series", "prometheus", "metrics logs traces", "observability", "capacity planning", "forecasting", "golden signals", "isolation forest"],
+    summary: "Spot unusual values in measurements, such as a sudden rise in errors.",
     intuition: [
       "Your neighbour's light is on. At eight in the evening, you think nothing of it. At four in the morning, every night for a week, you begin to wonder. The light is the same. What makes it strange is the **time**.",
       "So far, operations looked after AI. Now AI looks after operations. A system like ours sends thousands of numbers a minute, and nobody can watch them all. **AIOps** lets a program learn what is normal and speak up when something is not. The hard part is to say what “normal” means.",
@@ -410,8 +410,8 @@ export const operations: Lesson[] = [
     deeper: ["With 10,000 numbers and an alarm that errs once in a thousand checks, you get ten false alarms every minute. So most teams do not put a detector on each number. They watch a few that matter, and use the detectors on the others only to **explain** an incident once there is one. The next lesson does exactly that."],
   },
   {
-    slug: "root-cause", title: "One cause behind fifty alarms", minutes: 11, also: ["aiops", "alert correlation", "incident", "on call", "topology", "root cause analysis", "observability", "postmortem", "remediation", "sre"],
-    summary: "Break one service, watch ten others complain, and let the map of the system name the guilty one.",
+    slug: "root-cause", title: "Alert correlation and root cause analysis", minutes: 11, also: ["aiops", "alert correlation", "incident", "on call", "topology", "root cause analysis", "observability", "postmortem", "remediation", "sre"],
+    summary: "Find the one fault behind many alarms.",
     intuition: [
       "Water drips from the ceilings of five flats, one above the other. Five people call the caretaker. The one on the ground floor is the loudest, as their carpet is ruined. A good caretaker does not repair five ceilings. They go up to the highest wet flat and turn off the tap.",
       "A system of many services behaves like this house. If the database slows down, everything that asks it slows down too, and so does everything that asks those. Within minutes, dozens of alarms arrive. The services close to the guests shout the loudest, and they are innocent.",

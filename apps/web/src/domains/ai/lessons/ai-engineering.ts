@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const aiEngineering: Lesson[] = [
   {
-    slug: "self-supervised-learning", title: "Self-supervised and representation learning", minutes: 10, also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data", "bert"],
-    summary: "Hide words, guess them, and find that meaning appears as a by-product.",
+    slug: "self-supervised-learning", title: "Self-supervised learning", minutes: 10, also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data", "bert"],
+    summary: "Learn from data without labels by hiding a part and predicting it.",
     intuition: [
       "Labels are expensive. Somebody has to look at each photo and type “cat”. But the world is full of puzzles that contain their own solution. Cover a word in a newspaper and guess it. To check yourself, lift your thumb.",
       "**Self-supervised learning** makes such puzzles by the billion. Nobody really cares about the puzzle. What we want is what the model must learn to solve it: a good **representation**, a way of describing things in which similar things look similar.",
@@ -36,7 +36,7 @@ export const aiEngineering: Lesson[] = [
   },
   {
     slug: "contrastive-learning", title: "Contrastive learning", minutes: 9, also: ["simclr", "infonce", "triplet loss", "negatives", "representation collapse"],
-    summary: "Pull matching pairs together, push the rest apart, and see what happens if you forget to push.",
+    summary: "Learn by pulling matching pairs together and pushing others apart.",
     intuition: [
       "Show a child two photos of the same dog, one from the front and one from behind: “same”. Then a photo of a cat: “different”. After enough of this the child knows what matters about a dog, and what is only lighting or angle.",
       "Contrastive learning plays this game without a teacher. It takes one photo and makes two versions of it: cropped, turned, recoloured. These **must** be the same thing. Any other photo is assumed to be something else.",
@@ -66,7 +66,7 @@ export const aiEngineering: Lesson[] = [
   },
   {
     slug: "synthetic-data", title: "Synthetic data", minutes: 9, also: ["model collapse", "data augmentation", "generated data", "self-instruct"],
-    summary: "Train a model on its own output, generation after generation, and watch rare things die out.",
+    summary: "Training data made by a program or a model, and what can go wrong with it.",
     intuition: [
       "Photocopy a photocopy of a photocopy. Each copy looks fine next to the last one. After twenty rounds the fine lines are gone. The rare details vanish first, the bold shapes last.",
       "Still, invented data can be very useful. A pilot learns emergencies in a simulator, because nobody wants to wait for real ones. The difference: the simulator is **checked against reality**. The photocopier is not.",
@@ -95,8 +95,8 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Does the growing amount of AI text on the web doom future models? Studies that **replace** real data in each round see collapse. Studies that let real data **accumulate** next to the synthetic data mostly do not. The practical lesson is dull and important: know where your data came from."],
   },
   {
-    slug: "rlhf", title: "Learning from human feedback", minutes: 13, also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking", "grpo", "rlvr", "verifiable rewards"],
-    summary: "Vote on answers, watch a model learn your taste, then see how taste can lead it astray.",
+    slug: "rlhf", title: "Learning from human feedback (RLHF)", minutes: 13, also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking", "grpo", "rlvr", "verifiable rewards"],
+    summary: "Train a model to give the answers that people prefer.",
     intuition: [
       "It is hard to write the perfect answer. It is easy to say which of two answers is better. That is the idea: do not ask people for solutions, ask them for **comparisons**.",
       "From many comparisons, a second model learns to predict what people like. It becomes the judge (the **reward model**). The assistant then practises against the judge, thousands of times faster than any human could vote.",
@@ -129,8 +129,8 @@ export const aiEngineering: Lesson[] = [
     ],
   },
   {
-    slug: "preference-optimization", title: "Preference optimization", minutes: 13, also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
-    summary: "Teach a model your taste straight from comparisons, without a reward model in between.",
+    slug: "preference-optimization", title: "Preference optimization (DPO)", minutes: 13, also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
+    summary: "Teach a model from pairs of better and worse answers, without a separate reward model.",
     intuition: [
       "To teach a cook your taste, you could first train a food critic on your opinions and then let the cook please the critic. Or you could say directly: “this dish rather than that one”, again and again.",
       "**Direct preference optimization** (DPO) does the second. For every pair of answers it makes the preferred one more likely and the other one less likely, and it stops pushing once the model is clearly further in favour of the winner than it was at the start.",
@@ -160,8 +160,8 @@ export const aiEngineering: Lesson[] = [
     deeper: ["The formula is not a guess. The best policy for a reward with a KL penalty has the closed form $\\pi^*(y) \\propto \\pi_{\\text{start}}(y)\\,e^{r(y)/\\beta}$. Solve it for $r$, put it into the usual model for pairwise votes, and the unknown normaliser cancels. A known weakness: the loss looks only at the difference, so the chance of the winner may fall as well, as long as the loser falls faster. Variants such as **IPO** and **KTO** change the shape of the loss or do without pairs."],
   },
   {
-    slug: "evaluation", title: "Model evaluation", minutes: 12, also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics", "precision-recall curve", "average precision", "macro f1", "micro f1", "mean absolute error", "rmse", "ndcg", "calibration"],
-    summary: "Drag a cut-off through 10,000 patients and decide which mistakes you can live with.",
+    slug: "evaluation", title: "Model evaluation: precision, recall and more", minutes: 12, also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics", "precision-recall curve", "average precision", "macro f1", "micro f1", "mean absolute error", "rmse", "ndcg", "calibration"],
+    summary: "Measure how good a model is, and which mistakes it makes.",
     intuition: [
       "“Our test is 99% accurate!” For an illness that 1 in 100 people has, a test that always says “healthy” is also 99% accurate. So one number is rarely enough. You must ask **which** mistakes it makes.",
       "There are two kinds: missing someone who is ill, and alarming someone who is healthy. You can nearly always have fewer of one by accepting more of the other.",
@@ -199,8 +199,8 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Look at **groups**, not only at the average. A face recogniser with 99% accuracy overall can be far worse for people with darker skin, and such gaps have been measured in commercial systems. Check also whether probabilities are **calibrated**: of all cases to which the model gives 80%, do about 80% come true?"],
   },
   {
-    slug: "explaining-predictions", title: "Explaining a prediction", minutes: 9, also: ["explainability", "shap", "shapley values", "lime", "feature importance", "permutation importance", "counterfactual", "interpretable", "xai", "partial dependence", "saliency map"],
-    summary: "Split one decision of a model into the shares of its inputs, so that the parts add up exactly.",
+    slug: "explaining-predictions", title: "Explaining predictions with SHAP", minutes: 9, also: ["explainability", "shap", "shapley values", "lime", "feature importance", "permutation importance", "counterfactual", "interpretable", "xai", "partial dependence", "saliency map"],
+    summary: "Work out how much each input contributed to one decision.",
     intuition: [
       "Three friends share a taxi. Alone, each trip would have cost something else. How do you split the fare fairly? One answer: let them get in one after the other, in every possible order, and note each time how much the fare grows. Everybody pays their average.",
       "A model that refuses a loan can be taken apart in the same way. The inputs “get in” one after another, and we note how much the answer moves each time. The averages are called **Shapley values**. They come from game theory, and they add up exactly to the difference between this person and the average.",
@@ -237,8 +237,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["If inputs belong together, drawing them independently creates people who do not exist: a 20-year-old with 30 years in the job. The model is then asked about cases it has never seen. For pictures and text, one uses slopes (**saliency**, integrated gradients), but some of these maps hardly change if the network is replaced by a random one. When a decision matters a lot, consider a model that needs no explanation: a small tree, or a sum of simple curves. On tables, it is often almost as good."],
   },
   {
-    slug: "fairness", title: "Fairness", minutes: 9, also: ["bias", "discrimination", "responsible ai", "ai ethics", "equal opportunity", "demographic parity", "calibration", "disparate impact", "eu ai act", "model card"],
-    summary: "Judge two groups with one score, try three ideas of what is fair, and find that you cannot have all three.",
+    slug: "fairness", title: "Fairness in machine learning", minutes: 9, also: ["bias", "discrimination", "responsible ai", "ai ethics", "equal opportunity", "demographic parity", "calibration", "disparate impact", "eu ai act", "model card"],
+    summary: "Check whether a model treats groups of people differently, and what “fair” can mean.",
     intuition: [
       "Two schools send pupils to the same exam. In one of them, fewer had good teachers. Is it fair to use the same pass mark for all? To admit equally many from both? To make sure that every talented pupil has the same chance? Each of these sounds right. Together, they contradict each other.",
       "A model learns from the past, with everything that was unfair in it. Even an honest score can treat groups differently. Arithmetic cannot say what is fair. But it can show **what each choice costs, and whom**.",
@@ -271,8 +271,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["You can act at three places. **Before** training: collect more data from the group that is missing, or weigh the rows. **During** training: add the demand to the loss. **After** it: set the limits per group, as here. The last is the easiest, and in some countries it is not allowed. For language models, fairness has further sides: whose language is understood, how people are described, and who appears in a story about a doctor."],
   },
   {
-    slug: "adversarial-examples", title: "Fooling a model", minutes: 8, also: ["adversarial examples", "adversarial attack", "fgsm", "pgd", "robustness", "adversarial training", "data poisoning", "backdoor", "security", "evasion"],
-    summary: "Change every point of a picture by an amount nobody notices, and make the model sure of the opposite.",
+    slug: "adversarial-examples", title: "Adversarial examples", minutes: 8, also: ["adversarial examples", "adversarial attack", "fgsm", "pgd", "robustness", "adversarial training", "data poisoning", "backdoor", "security", "evasion"],
+    summary: "Tiny changes to an input that make a model give a wrong answer.",
     intuition: [
       "A hundred people push a car. One of them alone would not move it by a millimetre. But if all push in the same direction at the same moment, it rolls.",
       "A picture has thousands of points. Change each of them by a tiny amount, too little to see. If the changes are random, they cancel out. But if each goes in exactly the direction that pushes the model's score, they add up, and a ring becomes a cross.",
@@ -304,8 +304,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["Why does this exist at all? One view is that such hints are not faults. Fine patterns really do go along with the class in the data, so a model that wants to be right uses them, although people do not see them. Many defences have been published and broken soon after, often because they only hid the slope. A few methods give a **proof** for small changes, for example by averaging over many noisy copies (randomised smoothing)."],
   },
   {
-    slug: "gpu-computation", title: "GPU computation", minutes: 11, also: ["cuda", "roofline", "memory bandwidth", "mixed precision", "simd", "cache", "tpu"],
-    summary: "Find out why a chip with 60 trillion operations a second so often sits and waits.",
+    slug: "gpu-computation", title: "How GPUs compute", minutes: 11, also: ["cuda", "roofline", "memory bandwidth", "mixed precision", "simd", "cache", "tpu"],
+    summary: "Why graphics chips are so fast for AI, and what slows them down.",
     intuition: [
       "A processor in a laptop is a few brilliant chefs. Each can cook anything. A GPU is a hall with ten thousand assistants who can only chop, but all chop at the same time. If you have a mountain of carrots, take the hall.",
       "But somebody has to bring the carrots. Very often the assistants stand idle, because the delivery cannot keep up. In AI, **moving numbers** costs more time and energy than calculating with them.",
@@ -337,7 +337,7 @@ shap.plots.beeswarm(values)               # all people at once`,
   },
   {
     slug: "distributed-training", title: "Distributed training", minutes: 12, also: ["data parallel", "fsdp", "zero", "pipeline parallelism", "tensor parallelism", "all-reduce", "multi-gpu", "federated learning", "differential privacy", "gradient accumulation", "checkpointing"],
-    summary: "Spread a training run over 64 GPUs and find the point where they only talk to each other.",
+    summary: "Train one model on many GPUs at the same time.",
     intuition: [
       "One person needs a week to mark 1,000 exams. Ten people need less than a day, if they agree on the marking scheme. That agreement takes time. With 500 people, the meeting would last longer than the marking.",
       "Training is the same. Each GPU works out a gradient from its own share of the data. Then all of them must **average** their results before anyone may take the next step.",
@@ -372,7 +372,7 @@ shap.plots.beeswarm(values)               # all people at once`,
   },
   {
     slug: "lora", title: "LoRA and QLoRA", minutes: 10, also: ["low-rank adaptation", "peft", "adapter", "qlora", "parameter-efficient fine-tuning"],
-    summary: "Replace a huge update by two thin matrices, and tune a 70-billion model on a single card.",
+    summary: "Adapt a large model cheaply by training a small add-on.",
     intuition: [
       "You want to adapt a thick book for a new audience. You could reprint it. Or you add a slim leaflet: “wherever it says X, think Y”. The book stays untouched, and you can swap leaflets.",
       "LoRA is the leaflet. The large weight matrix is frozen. Beside it, we train two very thin matrices whose product is a small correction. It works because the change that fine-tuning needs is usually **simple**, even when the matrix is huge.",
@@ -402,8 +402,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["Which layers to adapt, and how large the rank and the learning rate should be, matters more than the exact variant. **DoRA** separates length and direction of the weights and often gives slightly better results. For small and medium datasets, a well-set LoRA matches full fine-tuning in many tests. For very large ones, full tuning wins."],
   },
   {
-    slug: "model-compression", title: "Model compression and optimisation", minutes: 10, also: ["pruning", "sparsity", "lottery ticket", "model optimization", "low-rank factorisation"],
-    summary: "Cut away the connections of a trained network until it breaks, then see how far retraining brings it back.",
+    slug: "model-compression", title: "Model compression and pruning", minutes: 10, also: ["pruning", "sparsity", "lottery ticket", "model optimization", "low-rank factorisation"],
+    summary: "Make a trained model smaller by removing what it hardly needs.",
     intuition: [
       "A baby's brain has far more connections than an adult's. The unused ones disappear, and the brain works better for it. A trained network has many connections that hardly matter, too. You can cut them.",
       "This lesson puts the whole toolbox together. You can **prune** (fewer weights), **quantize** (fewer bits per weight), **distil** (a smaller network learns from a larger one) and **factorise** (one big matrix becomes two thin ones). They can be combined.",
@@ -434,8 +434,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["The **lottery ticket** hypothesis: inside a large untrained network there is a small one which, trained alone from the same starting weights, would do just as well. You only find out which one after training the large one. It suggests that large networks learn well partly because they contain so many lottery tickets."],
   },
   {
-    slug: "inference-optimization", title: "Fast inference", minutes: 11, also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization", "prefix caching"],
-    summary: "Speed up a chatbot with a cache, then share it between 256 people.",
+    slug: "inference-optimization", title: "Fast inference: KV cache and batching", minutes: 11, also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization", "prefix caching"],
+    summary: "Make a language model answer faster and serve more people at once.",
     intuition: [
       "Imagine you had to re-read the entire letter from the beginning before writing each new word. That is how a transformer works if you program it naively. Taking notes fixes it: remember what you worked out about the earlier words.",
       "The second trick is a bus. For each new word, all the weights must be fetched from memory. This costs the same for one passenger as for fifty. So let fifty people ride together.",
@@ -466,7 +466,7 @@ shap.plots.beeswarm(values)               # all people at once`,
   },
   {
     slug: "edge-ai", title: "Edge and on-device AI", minutes: 9, also: ["on-device", "mobile", "raspberry pi", "npu", "local llm", "tinyml", "offline", "onnx", "tflite", "litert", "core ml", "executorch", "webgpu", "model conversion"],
-    summary: "Work out which model fits on a phone, a laptop or a small board, and how fast it will talk.",
+    summary: "Run models on phones, laptops and small boards instead of in a data centre.",
     intuition: [
       "You could phone a distant expert for every question, or keep a good handbook in your pocket. The handbook knows less. But it answers at once, works in a tunnel, costs nothing per question and tells nobody what you asked.",
       "Running a model on the device itself means living with little memory, little power and slow memory chips. Whether it works at all comes down to two divisions, and you can do them in your head.",
@@ -499,7 +499,7 @@ shap.plots.beeswarm(values)               # all people at once`,
   },
   {
     slug: "deployment", title: "Model deployment", minutes: 11, also: ["mlops", "monitoring", "latency", "queueing", "autoscaling", "canary", "drift", "rest api", "docker", "container", "kubernetes", "batch prediction", "cold start", "streaming response", "slo"],
-    summary: "Run a service with random visitors, and learn why 95% busy is not efficient but dangerous.",
+    summary: "Offer a trained model as a service that people can rely on.",
     intuition: [
       "A café with one barista serves 30 coffees an hour, and 29 guests come per hour. That sounds fine. In reality, there is a queue out of the door, because guests do not arrive on a timetable. They come in clumps.",
       "A model that works in a notebook is a coffee machine, not yet a café. Deployment is everything else: queues, crowds, broken machines, new recipes, and noticing when the coffee turns bad.",
@@ -533,8 +533,8 @@ shap.plots.beeswarm(values)               # all people at once`,
     deeper: ["In **shadow mode**, a new model receives a copy of the real traffic, but nobody sees its answers. You learn how fast it is and where it differs without any risk. For language models, also plan for **abuse**: limits for each user, filters for input and output, and no more access rights than the task needs."],
   },
   {
-    slug: "agents", title: "AI agents and autonomous systems", minutes: 13, also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent", "model context protocol", "memory", "subagents", "agent evaluation", "tool schema"],
-    summary: "Give a model tools and a goal, and find out why long tasks fail and what checking is worth.",
+    slug: "agents", title: "AI agents", minutes: 13, also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent", "model context protocol", "memory", "subagents", "agent evaluation", "tool schema"],
+    summary: "Language models that use tools and take several steps to reach a goal.",
     intuition: [
       "A chatbot tells you how to book a train. An **agent** books it. The difference is a loop: think, do something, look at what happened, think again, until it is done.",
       "The doing happens through **tools**: a search, a calculator, a calendar, a command line. The model writes down which tool it wants and with what input. An ordinary program runs it and pastes the result back into the text. The model itself still only predicts the next word.",

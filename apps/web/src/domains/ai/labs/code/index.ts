@@ -1,3 +1,4 @@
+import { clustering } from "./clustering.ts";
 import { engineering } from "./engineering.ts";
 import { generative } from "./generative.ts";
 import { labs } from "./labs.ts";
@@ -9,5 +10,5 @@ import { research } from "./research.ts";
 import type { Code } from "../../../../labs/kit/program.ts";
 
 /** Lesson slug → the program behind its bench, written from the current settings. */
-export const CODE: Record<string, Code> = { ...maths, ...learning, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
+export const CODE: Record<string, Code> = { ...maths, ...learning, ...clustering, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
 export const worker = () => new Worker(new URL("./run.worker.ts", import.meta.url), { type: "module" });

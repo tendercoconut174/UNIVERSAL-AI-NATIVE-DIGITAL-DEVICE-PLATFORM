@@ -25,6 +25,7 @@ const worlds = () => import("./worlds");
 
 const classical = () => import("./classical");
 const applied = () => import("./applied");
+const clustering = () => import("./clustering");
 
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
@@ -65,7 +66,12 @@ export const LABS: Record<string, ComponentType> = {
   "random-forests": from(classifiers, "RandomForest"),
   "gradient-boosting": from(classical, "Boosting"),
   "support-vector-machines": from(classifiers, "SupportVectors"),
+  clustering: from(clustering, "Clustering"),
   "k-means": from(learning, "KMeans"),
+  "choosing-k": from(clustering, "ChoosingK"),
+  "hierarchical-clustering": from(clustering, "Hierarchical"),
+  dbscan: from(clustering, "Dbscan"),
+  "gaussian-mixtures": from(clustering, "GaussianMixture"),
   "dimensionality-reduction": from(theory, "Components"),
   "recommender-systems": from(classical, "Recommend"),
   "time-series": from(classical, "Forecasting"),

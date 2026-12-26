@@ -28,7 +28,7 @@ export function StartSubject({ courses }: { courses: number }) {
   );
 }
 
-export interface Row { slug: string; title: string; summary: string; href: string; minutes: number }
+export interface Row { slug: string; title: string; summary: string; href: string; minutes: number; chapter?: string }
 /** A course from its first lesson to its end, with one button that always leads to the right lesson. */
 export function CourseOutline({ rows, goals }: { rows: Row[]; goals: string[] }) {
   const g = useGuide();
@@ -50,7 +50,8 @@ export function CourseOutline({ rows, goals }: { rows: Row[]; goals: string[] })
         {rows.map((x, i) => {
           const ok = known(g.st.get(x.slug));
           return (
-            <li key={x.slug}>
+            <li key={x.slug} className={cn(x.chapter && "border-l-4 border-rule pl-4")}>
+              {x.chapter && x.chapter !== rows[i - 1]?.chapter && <h2 className="border-t pt-4 pb-3 font-semibold text-soft">Chapter: {x.chapter}</h2>}
               <Link href={x.href} className={cn("group flex gap-4 border-t py-4", i === now && "-mx-4 rounded-xl border-t-0 bg-wash px-4")}>
                 <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full font-bold tabular-nums", ok ? "bg-good text-page" : i === now ? "bg-ink text-page" : "border text-soft")}>{ok ? <Check className="size-5" aria-label="Done" /> : i + 1}</span>
                 <span className="min-w-0 flex-1"><span className="block text-lg font-semibold group-hover:underline group-hover:underline-offset-4">{x.title}</span><span className="block text-soft">{x.summary}</span>{i === now && <span className="mt-1 block text-sm font-semibold">{to?.begun ? "You are here" : "Start here"}</span>}</span>

@@ -1,6 +1,6 @@
 # Nudge
 
-Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (110 lessons), Wi-Fi and networking (23) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
+Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (115 lessons), Wi-Fi and networking (23) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
 
 The site is a static Next.js app in `apps/web`. There is no server, no database and no account. All simulations run in the visitor's browser, and progress is kept in the browser's own storage.
 
@@ -51,6 +51,8 @@ The engine knows no domain by name. It reads the definitions in `domains` and ma
 ## Add a lesson
 
 1. Add an entry to a file in `domains/<id>/lessons`. All eight parts are required. The page shows them in four steps: the idea, try it, how it works, finish. Whoever reaches the end has done the lesson. The exercises are optional and turn "done" into "mastered".
+   - `title` is the name that books use. `summary` is one plain line that says what it is, for somebody who does not know the name.
+   - One lesson, one idea. Give lessons that belong to one topic the same `chapter`, and give each of them an `idea` (what it is, what problem it solves, an example with numbers, the words) and a `detail` (when to use it, when not, what goes wrong). `domains/ai/lessons/clustering.ts` is the pattern. Older lessons without a chapter are still to be rewritten this way.
 2. Add its connections, and a calculation in `exercises.ts`. A prediction and a code task are optional. `node scripts/check-predictions.mjs http://localhost:3000 <id>/<slug>` plays a prediction on the real bench.
 3. Write its bench. `useParams` holds the settings, so that the lesson's experiments can set them. `Bench`, `Plot` and `Transport` give it the usual look. Register it under the lesson's slug in `labs/index.tsx`.
 4. Take its picture: `node scripts/lab-pictures.mjs http://localhost:3000 <id>/<slug>`.

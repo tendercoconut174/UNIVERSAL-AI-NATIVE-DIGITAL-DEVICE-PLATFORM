@@ -3,7 +3,7 @@ import type { Lesson } from "../../types.ts";
 export const security: Lesson[] = [
   {
     slug: "wpa2-handshake", title: "WPA2: the four-way handshake", minutes: 13, also: ["psk", "pmk", "ptk", "mic", "nonce", "pbkdf2", "802.11i", "wifi password", "4-way handshake", "wpa2-personal", "wep", "tkip", "ccmp", "aes", "wps"],
-    summary: "Watch a phone prove that it knows the password without ever saying it, and find the weak spot.",
+    summary: "How a phone and an access point agree on secret keys when you join.",
     intuition: [
       "Two people want to check that they know the same secret, in a room full of listeners. One says: “Take my number 48 and your number 15, stir in the secret, and tell me the result.” The other does the same sum. If the results agree, both know the secret. The listeners have heard only two numbers and a result.",
       "The **four-way handshake** does this. Both sides also get a fresh key for this visit out of it. But a listener who guesses the secret can do the same sum at home, and check the guess against the result.",
@@ -39,8 +39,8 @@ export const security: Lesson[] = [
     ],
   },
   {
-    slug: "wpa3-sae", title: "WPA3: a password nobody can test", minutes: 13, also: ["sae", "dragonfly", "simultaneous authentication of equals", "forward secrecy", "zero knowledge", "wpa3-personal", "diffie-hellman", "pmf", "owe", "enhanced open", "transition mode"],
-    summary: "See why a recording of a WPA3 login fits every password equally well.",
+    slug: "wpa3-sae", title: "WPA3 and the SAE handshake", minutes: 13, also: ["sae", "dragonfly", "simultaneous authentication of equals", "forward secrecy", "zero knowledge", "wpa3-personal", "diffie-hellman", "pmf", "owe", "enhanced open", "transition mode"],
+    summary: "The newer login, in which a recorded connection does not help to guess the password.",
     intuition: [
       "Two people each mix a colour from a shared secret colour and a private one of their own, and swap the mixtures across the room. Each adds their private colour again. Both end up with the same shade. The listeners saw two mixtures, but they cannot take them apart.",
       "**SAE**, the login of WPA3, does this with numbers. The password picks the starting colour. Whoever starts from another one gets another result. And here is the trick: for a listener, each password explains the mixtures equally well.",
@@ -75,8 +75,8 @@ export const security: Lesson[] = [
     deeper: ["Theory and practice differ. In 2019, the Dragonblood work showed that the first way of turning a password into a point took a different amount of time for different passwords, and this time could be measured. A listener with a stopwatch could test guesses after all. The newer way, “hash to element”, always takes the same time, and it is required on 6 GHz."],
   },
   {
-    slug: "enterprise-wifi", title: "Wi-Fi at work", minutes: 9, also: ["wpa2-enterprise", "wpa3-enterprise", "802.1x", "eap", "eap-tls", "peap", "radius", "freeradius", "evil twin", "eduroam", "certificate", "network access control"],
-    summary: "Replace the one password for all by a login for each person, and set up a false access point.",
+    slug: "enterprise-wifi", title: "Enterprise Wi-Fi (802.1X)", minutes: 9, also: ["wpa2-enterprise", "wpa3-enterprise", "802.1x", "eap", "eap-tls", "peap", "radius", "freeradius", "evil twin", "eduroam", "certificate", "network access control"],
+    summary: "A login for each person instead of one password for everybody.",
     intuition: [
       "A house with one key for sixty people. One of them loses it. Now you change the lock and hand out sixty new keys, and you never learn who had the old one.",
       "With a doorman it is different. Each person shows a pass. If one is lost, exactly this one is cancelled. In Wi-Fi the doorman is a **login server**. The access point is only the door: it carries messages back and forth and opens when the server says so.",

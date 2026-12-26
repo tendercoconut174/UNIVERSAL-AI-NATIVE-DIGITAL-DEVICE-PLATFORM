@@ -1,3 +1,4 @@
+import { CLUSTERING } from "./clustering.ts";
 import type { Lesson } from "../../types.ts";
 
 const sig = (z: number) => 1 / (1 + Math.exp(-z));
@@ -5,7 +6,7 @@ const sig = (z: number) => 1 / (1 + Math.exp(-z));
 export const machineLearning: Lesson[] = [
   {
     slug: "what-is-machine-learning", title: "What is machine learning?", minutes: 9, also: ["features and labels", "examples", "model", "generalisation", "data quality"],
-    summary: "Draw your own rule for spotting a ripe mango. Then let a program find one from examples, and compare.",
+    summary: "Programs that find a rule from examples, instead of being told the rule.",
     intuition: [
       "How do you know a mango is ripe? You press it and look at it. Now write that down as an exact rule. It is surprisingly hard, and yet you can do it, because you have held a hundred mangoes.",
       "Ordinary programming writes the rule. **Machine learning shows examples and lets the program find the rule.** It pays off when examples are easy to collect and the rule is hard to say.",
@@ -35,8 +36,8 @@ export const machineLearning: Lesson[] = [
     deeper: ["Why should a rule learned from past examples hold for new ones at all? Only because we assume both come from the same source. That assumption is easy to break: train on summer mangoes, use it in winter. When a model gets worse after launch, this **distribution shift** is the first thing to suspect."],
   },
   {
-    slug: "supervised-unsupervised", title: "Supervised and unsupervised", minutes: 8, also: ["unsupervised learning", "supervised learning", "clustering", "self-supervised"],
-    summary: "Hide the answers from the program and see what it can still discover, and what it cannot.",
+    slug: "supervised-unsupervised", title: "Supervised and unsupervised learning", minutes: 8, also: ["unsupervised learning", "supervised learning", "clustering", "self-supervised"],
+    summary: "Learning from examples with the right answers, and from examples without them.",
     intuition: [
       "Give a child a box of photos with names on the back, and they learn who is who. That is **supervised** learning: the answers come with the questions.",
       "Now give them a box without names. They can still make piles of people who look alike. That is **unsupervised** learning. But they cannot tell you that one pile is “cousins”. You never said cousins mattered.",
@@ -67,7 +68,7 @@ export const machineLearning: Lesson[] = [
   },
   {
     slug: "linear-regression", title: "Linear regression", minutes: 14, also: ["least squares", "slope and intercept", "mean squared error", "fit a line", "r squared", "multicollinearity", "residuals", "normal equation", "polynomial regression"],
-    summary: "Fit a line through house prices by hand, then watch the same line learn by itself.",
+    summary: "Predict a number by drawing the best straight line through the data.",
     intuition: [
       "Bigger houses cost more. If you had to draw one straight line through the prices, where would it go? You would hold a ruler over the dots and shift it until no dot feels too far away.",
       "“Feels too far away” is the part we need to pin down. Measure the gap at every house, square it, and take the average. Now there is a number for how bad a line is, and learning means making it small.",
@@ -103,7 +104,7 @@ export const machineLearning: Lesson[] = [
   },
   {
     slug: "loss-functions", title: "Loss functions", minutes: 9, also: ["mse", "mae", "huber", "cross entropy", "outliers", "cost function"],
-    summary: "Drag one bad data point and see which definition of “wrong” lets it ruin everything.",
+    summary: "The formula that says how wrong a model is.",
     intuition: [
       "Ten friends pick a place to meet. Do you minimise the **average** walk, or do you make sure **nobody** walks very far? Both are fair, and they lead to different places.",
       "A loss function is that kind of choice. It says what counts as bad, and how bad. The model will do exactly what you ask for, so ask carefully.",
@@ -133,7 +134,7 @@ export const machineLearning: Lesson[] = [
   },
   {
     slug: "gradient-descent", title: "Gradient descent", minutes: 12, also: ["learning rate", "convergence", "divergence", "batch", "stochastic gradient descent", "loss landscape"],
-    summary: "Walk down a valley, find the speed limit, then break it.",
+    summary: "How models learn: change the numbers a little in the direction that lowers the error, and repeat.",
     intuition: [
       "You are on a hillside in thick fog and want to get down. Feel the slope under your feet, take a step downhill, and repeat. That is gradient descent, and it trains nearly every AI model in use.",
       "The only setting is **how far to step**. Too timid, and you are still walking tomorrow. Too bold, and you leap across the valley and land higher up on the other side.",
@@ -166,7 +167,7 @@ export const machineLearning: Lesson[] = [
   },
   {
     slug: "logistic-regression", title: "Logistic regression", minutes: 11, also: ["classification", "sigmoid", "cross entropy", "decision boundary", "threshold", "log loss", "softmax regression", "multiclass", "multinomial", "one-vs-rest"],
-    summary: "Turn hours of study into a chance of passing, and learn why confident mistakes cost the most.",
+    summary: "Predict the chance of a yes or a no.",
     intuition: [
       "Will this student pass? The answer is yes or no, so a straight line is a poor fit: it would happily predict 140% or −20%. We want a **chance**, somewhere between 0 and 1.",
       "So take the straight line and bend it into an S. Far to the left it says “almost surely not”, far to the right “almost surely”, and in the middle “could go either way”.",
@@ -198,7 +199,7 @@ export const machineLearning: Lesson[] = [
   },
   {
     slug: "naive-bayes", title: "Naive Bayes", minutes: 8, also: ["spam filter", "bag of words", "text classification", "laplace smoothing", "generative classifier", "bayes classifier"],
-    summary: "Build a spam filter by counting words, and watch each word pull the verdict to one side.",
+    summary: "A simple classifier that adds up the evidence of each word, as in a spam filter.",
     intuition: [
       "A detective finds a muddy boot, a train ticket and a red scarf. Each clue points a little towards one of the two suspects. The detective weighs them one by one and adds up.",
       "**Naive Bayes** does this with words. “Win” turns up in spam far more often than in normal mail, so it counts as evidence. It is called naive because it treats every clue as if it had nothing to do with the others. That is wrong, since “click” and “here” go together, and it works surprisingly well anyway.",
@@ -237,8 +238,8 @@ print(model.predict_proba(["free lunch today"]))`,
     deeper: ["Naive Bayes models how each class **produces** its data, $P(x\\mid y)$, and turns that round. Such models are called **generative**. Logistic regression models the border directly, $P(y\\mid x)$, and is called **discriminative**. Both end in a weighted sum of the inputs. With few examples the generative one is often ahead, and with many the discriminative one overtakes it, because its weights may take into account that words go together."],
   },
   {
-    slug: "train-test", title: "Training, validation and test", minutes: 9, also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout", "k-fold", "stratified", "group split", "hyperparameter tuning", "random search"],
-    summary: "Try 100 models, keep the best, and find out that you mostly picked the luckiest.",
+    slug: "train-test", title: "Training, validation and test data", minutes: 9, also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout", "k-fold", "stratified", "group split", "hyperparameter tuning", "random search"],
+    summary: "Split your data so that you can tell whether a model really learned.",
     intuition: [
       "If the exam questions were in the homework, a good mark means nothing. So a model is judged on examples it did not learn from. That much is common sense.",
       "The trap is subtler. If you sit 100 practice exams and report only your best mark, that mark is flattering too, even though you never cheated. **Choosing is a form of learning**, and it needs its own honest check at the end.",
@@ -270,8 +271,8 @@ print(model.predict_proba(["free lunch today"]))`,
     ],
   },
   {
-    slug: "feature-engineering", title: "Preparing the data", minutes: 10, also: ["feature engineering", "preprocessing", "feature scaling", "standardization", "normalization", "one-hot encoding", "categorical features", "missing values", "imputation", "class imbalance", "outliers"],
-    summary: "Give the same model the same people in different ways, and see it go from useless to good.",
+    slug: "feature-engineering", title: "Feature engineering: preparing the data", minutes: 10, also: ["feature engineering", "preprocessing", "feature scaling", "standardization", "normalization", "one-hot encoding", "categorical features", "missing values", "imputation", "class imbalance", "outliers"],
+    summary: "Turn raw columns into numbers that a model can use.",
     intuition: [
       "You ask a colleague who has never left the office to judge a customer. You hand over a sheet: “43, 58000, 3”. What is the 3? It means Kochi, but to them it is just a number, one more than 2.",
       "A model is this colleague. It knows nothing but the numbers you write down. **Feature engineering** means to write them so that their size means something: on one scale, with categories as categories, and with an honest mark where something is missing.",
@@ -315,7 +316,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "overfitting", title: "Overfitting and underfitting", minutes: 10, also: ["underfitting", "generalization", "model complexity", "polynomial"],
-    summary: "Give a curve more and more freedom, and watch it get better, then perfect, then useless.",
+    summary: "When a model learns the examples by heart, or is too simple to learn them.",
     intuition: [
       "One student understands the method. Another memorises every past question with its answer. On old questions the second does better. On a new exam they are lost.",
       "A model with too little freedom cannot follow the pattern: it **underfits**. With too much, it memorises the noise as well: it **overfits**. The training error alone cannot tell you which student you have.",
@@ -345,7 +346,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "bias-variance", title: "Bias and variance", minutes: 9, also: ["bias variance tradeoff", "ensemble"],
-    summary: "Repeat the same experiment forty times with fresh data, and see two different ways of being wrong.",
+    summary: "Two reasons why a model is wrong: too simple, or too sensitive to its examples.",
     intuition: [
       "Two archers. One hits the same spot every time, a hand's width to the left. The other is all over the target, though centred on it. Both miss, for different reasons, and they need different advice.",
       "**Bias** is missing in the same way every time. **Variance** is missing in a different way each time. You cannot tell them apart from a single shot, so we shoot forty times.",
@@ -373,7 +374,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "regularization", title: "Regularization", minutes: 11, also: ["ridge", "lasso", "l1", "l2", "weight decay", "penalty", "sparsity", "elastic net", "early stopping"],
-    summary: "Put a price on large weights and turn a wild curve into a sensible one.",
+    summary: "Keep a model simple by making large weights cost something.",
     intuition: [
       "“You may use any explanation you like, but complicated ones cost extra.” With that rule, people only reach for a complicated story when the facts demand it.",
       "Regularization puts that rule into the loss. The model pays for its mistakes **and** for the size of its weights. A weight stays large only if it earns its keep.",
@@ -408,7 +409,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "nearest-neighbours", title: "K-nearest neighbours", minutes: 7, also: ["knn", "nearest neighbors", "vector search", "instance based"],
-    summary: "Classify a point by asking who lives nearby, with no training at all.",
+    summary: "Classify something by looking at the most similar examples.",
     intuition: [
       "You want to know whether a restaurant is any good. You ask the five people whose taste is most like yours. No theory of restaurants needed.",
       "K-nearest neighbours does just that. Keep all the examples. When something new arrives, find the $k$ most similar ones and go with the majority.",
@@ -437,7 +438,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "decision-trees", title: "Decision trees", minutes: 10, also: ["gini", "information gain", "entropy", "if-then rules", "interpretable", "regression tree", "pruning", "cart", "overfitting"],
-    summary: "Play twenty questions with your data and see how each question cuts the world in two.",
+    summary: "Models that decide by asking one simple question after another.",
     intuition: [
       "Is it an animal? Does it live in water? Twenty questions works because each good question throws away half of what is left.",
       "A decision tree learns such questions from data. It tries every possible question, keeps the one that separates the classes best, and starts again on each side.",
@@ -470,7 +471,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "random-forests", title: "Random forests", minutes: 8, also: ["ensemble", "bagging", "gradient boosting", "xgboost"],
-    summary: "Add shaky trees one by one and watch their vote become steady.",
+    summary: "Many different decision trees that vote.",
     intuition: [
       "Ask one person to guess the weight of an ox and they may be far off. Ask 800 and average the guesses, and you will be astonishingly close. It works if they guess **independently**, so that their mistakes point in different directions.",
       "One deep tree is a shaky guesser. A forest grows many, makes sure they differ, and lets them vote.",
@@ -499,7 +500,7 @@ model = make_pipeline(prepare, LogisticRegression())   # learned from the traini
   },
   {
     slug: "gradient-boosting", title: "Gradient boosting", minutes: 10, also: ["xgboost", "lightgbm", "catboost", "gbm", "boosting", "adaboost", "weak learner", "residuals", "early stopping", "tabular data"],
-    summary: "Add up hundreds of tiny trees, each of which repairs what the others got wrong.",
+    summary: "Many small trees in a row, each correcting the mistakes of the ones before.",
     intuition: [
       "You carve a figure from wood. The first cuts are crude. Then you look at what is still wrong, and remove a little there. Then you look again. No single cut is clever, and the figure gets finer and finer.",
       "**Boosting** works like this. The first tree makes a rough guess. The second is not trained on the data but on the **errors** of the first. The third on what is left after both. In the end, hundreds of small corrections are added up.",
@@ -538,7 +539,7 @@ print(model.best_iteration_)`,
   },
   {
     slug: "support-vector-machines", title: "Support vector machines", minutes: 10, also: ["svm", "margin", "kernel trick", "hinge loss", "support vectors"],
-    summary: "Find the widest street between two crowds, then bend space so that a straight street fits.",
+    summary: "Separate two groups with the widest possible gap between them.",
     intuition: [
       "Two villages, and you must build a road between them. Many roads would do. The safest is the one with the most open space on both sides.",
       "A support vector machine looks for that widest street. Only the houses right at the kerb matter. Those are the **support vectors**. Move any other house and the road stays where it is.",
@@ -568,42 +569,10 @@ print(model.best_iteration_)`,
     ],
     deeper: ["Kernels and neural networks solve the same problem: make data separable by a straight cut in some better space. A kernel fixes that space in advance. A network **learns** it. The last layer of a network is just a linear classifier. Everything before it is a machine for building features."],
   },
+  ...CLUSTERING,
   {
-    slug: "k-means", title: "K-means clustering", minutes: 9, also: ["clustering", "centroids", "elbow method", "vector quantization", "codebook", "hierarchical clustering", "dbscan", "silhouette score", "gaussian mixture", "expectation maximization"],
-    summary: "Two dull steps, repeated, find groups that nobody pointed out.",
-    intuition: [
-      "Five ice-cream vans park on a beach. Everyone walks to the nearest van. Each van then moves to the middle of its customers. Now some people are closer to a different van, so they switch. Repeat until no van moves.",
-      "That is all of k-means. Nobody told it where the crowds were.",
-    ],
-    picture: [
-      { d: { kind: "flow", nodes: [{ t: "Place k centres" }, { t: "Join the nearest", s: "every point", tone: "neg" }, { t: "Move to the middle", s: "every centre", tone: "pos" }, { t: "Settled", tone: "goal" }], back: "repeat until nothing moves" }, say: "Both steps can only lower the total distance, so it must come to rest." },
-    ],
-    maths: [
-      { say: "The quantity being minimised is the squared distance of every point to its own centre:", tex: "J = \\sum_i \\lVert \\mathbf{x}_i - \\boldsymbol\\mu_{c(i)}\\rVert^2" },
-      { say: "Joining the nearest centre lowers $J$ for fixed centres:", tex: "c(i) = \\arg\\min_k \\lVert\\mathbf{x}_i-\\boldsymbol\\mu_k\\rVert" },
-      { say: "Moving to the mean lowers $J$ for fixed groups:", tex: "\\boldsymbol\\mu_k = \\text{mean of the points in group } k" },
-    ],
-    bench: "Crosses are the centres. Step through it slowly the first time.",
-    experiments: [
-      { try: "Go one step at a time.", set: { k: 5, seed: 1, playing: false }, see: "Colour, move, colour, move. Most of the improvement comes in the first two or three rounds." },
-      { try: "Try other starting positions with the same k.", set: { k: 5, seed: 4, playing: true }, see: "Some starts end in a poor arrangement, with two centres in one crowd and one centre shared by two crowds. It is a **local minimum**. The remedy is simple: start several times and keep the best." },
-      { try: "Ask for two groups where there are five.", set: { k: 2, seed: 1, playing: true }, see: "It gives you two without complaint. It never tells you that your k was wrong." },
-    ],
-    hood: ["A good start matters more than anything else. **K-means++** picks the first centre at random and each further one far from those already chosen. To choose k, plot $J$ against k and look for the bend where more groups stop paying off. Often there is no clear bend, and then the honest answer is that there are no clear groups."],
-    code: "for _ in range(20):\n    d = np.linalg.norm(X[:, None] - centres[None], axis=2)   # every point to every centre\n    group = d.argmin(axis=1)\n    centres = np.array([X[group == k].mean(axis=0) for k in range(K)])",
-    practice: ["Reduce a photo to 16 colours by clustering its pixels, and you have compressed it. The same idea shrinks vector databases: store the number of the nearest centre in place of the full vector. Audio and image models use it to turn sound and pictures into “words”."],
-    quiz: [
-      { q: "Data forms a small ring inside a large ring. Will k-means with k = 2 separate them?", options: ["Yes", "No, it will cut through both"], answer: 1, why: "It splits space with straight borders halfway between centres. Both rings have the same middle." },
-      { q: "Does J always fall when you increase k?", options: ["Yes, down to zero with one centre per point", "No, it has a best k"], answer: 0, why: "That is why J alone cannot choose k for you." },
-    ],
-    deeper: [
-      "K-means assumes round groups of similar size, and each point belongs wholly to one. A **Gaussian mixture** relaxes both: groups may be stretched, and a point can be 70% in one and 30% in another. It is fitted by the same two steps, in a softer form called expectation–maximisation.",
-      "Two methods need no number of groups beforehand. **Hierarchical** clustering joins the two closest groups again and again. The result is a family tree that you can cut at any height. **DBSCAN** walks from point to point as long as neighbours are near. It finds groups of any shape, and calls lonely points noise. To compare results, the **silhouette** asks for every point: how much closer am I to my own group than to the next one? It lies between −1 and 1.",
-    ],
-  },
-  {
-    slug: "dimensionality-reduction", title: "Dimensionality reduction", minutes: 15, also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
-    summary: "Turn a line until it loses as little as possible, then rebuild a picture from five numbers.",
+    slug: "dimensionality-reduction", title: "Dimensionality reduction and PCA", minutes: 15, also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
+    summary: "Describe data with fewer numbers and lose as little as possible.",
     intuition: [
       "Photograph a bicycle from the side and you recognise it at once. From the front you see a thin line. Both pictures flatten three dimensions to two, but one of them keeps what matters.",
       "**Principal component analysis** finds the best side to look from. It looks for the direction in which the data differ most, then the next best one at a right angle to it, and so on. Keep the first few and drop the rest.",
@@ -634,7 +603,7 @@ print(model.best_iteration_)`,
   },
   {
     slug: "recommender-systems", title: "Recommender systems", minutes: 10, also: ["recommendation", "collaborative filtering", "matrix factorization", "matrix factorisation", "latent factors", "cold start", "implicit feedback", "netflix prize", "two-tower model", "ranking"],
-    summary: "Fill the holes in a table of ratings, and watch the model discover genres that nobody told it about.",
+    summary: "Predict what somebody will like from what they and others liked before.",
     intuition: [
       "A bookseller you have known for years says: “You will like this.” They do not know what is in the book. But three other customers with your taste loved it.",
       "That is **collaborative filtering**. Nobody describes the films, and nobody describes the people. There is only a large table of who liked what, and most of it is empty. The task is to guess the empty cells.",
@@ -666,8 +635,8 @@ print(model.best_iteration_)`,
     deeper: ["What is recommended is seen more, and what is seen more is rated more. This **feedback loop** makes the popular more popular and narrows what each person gets to see. Good systems show a few things at random, correct for what was shown, and measure variety as well as clicks. A click is also not the goal: optimise for it alone, and you get headlines that promise more than they keep."],
   },
   {
-    slug: "time-series", title: "Forecasting over time", minutes: 10, also: ["time series", "forecasting", "seasonality", "trend", "exponential smoothing", "arima", "autoregression", "backtesting", "holt-winters", "demand forecasting", "stationarity"],
-    summary: "Forecast the orders of the next weeks, and find out whether your method beats copying last week.",
+    slug: "time-series", title: "Time series forecasting", minutes: 10, also: ["time series", "forecasting", "seasonality", "trend", "exponential smoothing", "arima", "autoregression", "backtesting", "holt-winters", "demand forecasting", "stationarity"],
+    summary: "Predict future values from past ones, such as next week's orders.",
     intuition: [
       "What will the weather be tomorrow? “Like today” is a good answer. How many people will come to the restaurant on Saturday? “Like last Saturday” is a good answer. Anything clever has to beat these two.",
       "Data over time has a memory. Neighbouring days are alike, weeks repeat, and things slowly grow or shrink. A forecast takes the series apart into **trend**, **season** and **rest**, and continues each of them.",
@@ -701,7 +670,7 @@ print(model.best_iteration_)`,
   },
   {
     slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 13, also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent", "markov decision process", "mdp", "sarsa", "model-based"],
-    summary: "Drop a robot into a maze with no map, give it only rewards, and watch the good news travel backwards.",
+    summary: "Learning by trying things out and getting rewards.",
     intuition: [
       "Nobody explains to a toddler how to walk. They try, fall, and try again. There are no right answers to copy, only results.",
       "The hard part is that the result comes late. You lose a chess game on move 40, but the mistake was on move 12. Reinforcement learning is about passing credit and blame **back in time**.",
@@ -738,7 +707,7 @@ print(model.best_iteration_)`,
   },
   {
     slug: "policy-gradients", title: "Policy gradients", minutes: 11, also: ["reinforce", "actor critic", "ppo", "grpo", "advantage", "baseline", "bandit", "multi-armed bandit", "markov decision process", "mdp", "on-policy", "reasoning model training"],
-    summary: "Train a program by reward alone: do more of what paid better than usual.",
+    summary: "Reinforcement learning that directly makes well-rewarded actions more likely.",
     intuition: [
       "A child learns to throw a ball into a basket. After each throw they do not work out what every position is worth. They simply do more of what went well, and less of what did not.",
       "Q-learning, in the last lesson, learns what each action is **worth** and then picks the best. **Policy gradient** methods skip that step. The program is a set of chances, the **policy**, and each result pushes the chances up or down. This is how language models are trained on rewards.",

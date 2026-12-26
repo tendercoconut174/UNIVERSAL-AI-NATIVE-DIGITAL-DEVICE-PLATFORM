@@ -2,8 +2,8 @@ import type { Lesson } from "../../types.ts";
 
 export const basics: Lesson[] = [
   {
-    slug: "pipelines", title: "Pipes: small programs, big answers", minutes: 10, also: ["grep", "sort", "uniq", "cut", "shell", "bash", "command line", "log analysis", "terminal", "redirect", "stdout", "stderr", "awk", "sed", "find", "regular expression", "shell script"],
-    summary: "Join five tiny programs and turn sixty log lines into one answer.",
+    slug: "pipelines", title: "Pipes: combining commands", minutes: 10, also: ["grep", "sort", "uniq", "cut", "shell", "bash", "command line", "log analysis", "terminal", "redirect", "stdout", "stderr", "awk", "sed", "find", "regular expression", "shell script"],
+    summary: "Connect small programs, so that the output of one is the input of the next.",
     intuition: [
       "In a kitchen, one person washes, the next peels, the next cuts. None of them knows the recipe. Each takes what comes from the left, does one thing, and passes it to the right. Change the order of the people and you get another dish.",
       "Linux works like this. `grep` keeps lines that contain a word. `cut` keeps a column. `sort` puts lines in order. A **pipe**, written `|`, hands the output of one program to the next. No program was written for your question, and together they answer it.",
@@ -36,7 +36,7 @@ export const basics: Lesson[] = [
   },
   {
     slug: "files", title: "Files, folders and links", minutes: 9, also: ["path", "absolute path", "relative path", "inode", "hard link", "symbolic link", "symlink", "ln", "mount", "df", "du", "home", "etc", "var", "proc", "file system"],
-    summary: "Give one file two names, delete one of them, and see what is left.",
+    summary: "How Linux stores files, and how one file can have several names.",
     intuition: [
       "In a library, each book has a number, and in the catalogue there are cards with titles that lead to the number. One book may have two cards. If you tear up one of them, the book is still there and can be found with the other.",
       "Linux keeps files in the same way. What lies on the disk is a numbered file, called an **inode**. The name is only an entry in a folder that leads to it. Copying, renaming and deleting make sense at once if you keep the two apart.",
@@ -67,8 +67,8 @@ export const basics: Lesson[] = [
     deeper: ["Hard links work only within one disk, because the numbers count only there, and not for folders, since that could make circles. The count of names stands in the second column of “ls -l”, the number in “ls -i”. A disk can also run out of **numbers** although there is space, for example with millions of tiny files: “df -i” shows it. And data that was written may still be in memory: before you pull out a card, unmount it, or it will be missing something."],
   },
   {
-    slug: "permissions", title: "Who may do what", minutes: 9, also: ["chmod", "chown", "rwx", "octal", "777", "umask", "file permissions", "permission denied", "sudo", "setuid", "sticky bit", "groups", "capabilities", "selinux", "least privilege"],
-    summary: "Switch nine bits and see who can read, change or run a file.",
+    slug: "permissions", title: "File permissions", minutes: 9, also: ["chmod", "chown", "rwx", "octal", "777", "umask", "file permissions", "permission denied", "sudo", "setuid", "sticky bit", "groups", "capabilities", "selinux", "least privilege"],
+    summary: "Who may read, change or run a file.",
     intuition: [
       "A house has three kinds of people: the owner, the family and everybody else. For each of them there is a rule: may they look in, may they move the furniture, may they use the machine? Three times three rules, and nothing more.",
       "Every file in Linux carries these nine rules. `rw-r-----` means that the **owner** may read and write, the **group** may read, and **others** may do nothing. Whoever asks is put into exactly one of the three kinds.",
@@ -101,8 +101,8 @@ export const basics: Lesson[] = [
     deeper: ["Nine bits are not always enough. **Access control lists** (`setfacl`) add rules for single users. **Capabilities** cut the power of root into pieces, so that a web server may open port 80 and nothing else. SELinux and AppArmor add rules that even root has to obey."],
   },
   {
-    slug: "processes", title: "Running programs", minutes: 9, also: ["process", "pid", "ps", "top", "htop", "kill", "sigterm", "sigkill", "signal", "nice", "load average", "out of memory", "oom killer", "swap", "cgroup", "scheduler", "free"],
-    summary: "Overload a small server, then rescue it: with patience, with memory, and with two ways to say stop.",
+    slug: "processes", title: "Processes and signals", minutes: 9, also: ["process", "pid", "ps", "top", "htop", "kill", "sigterm", "sigkill", "signal", "nice", "load average", "out of memory", "oom killer", "swap", "cgroup", "scheduler", "free"],
+    summary: "The programs that are running, what they use, and how to stop them.",
     intuition: [
       "A kitchen has two cooks and five orders. They do not finish one dish after the other. They stir here, turn something there, and every dish gets a bit of their time. With twice as many orders, each dish takes twice as long.",
       "Processor cores are the cooks, and running programs, called **processes**, are the dishes. The kernel changes between them hundreds of times a second, so that all seem to run at once. Space on the table is another matter. When it is full, something has to go.",
@@ -141,8 +141,8 @@ $ kill -9 4711                 # force, only if asking did not help`,
     deeper: ["Every process has a parent that started it, and at the top is number 1, usually systemd. If a parent does not ask for the result of a child that has ended, the child stays in the list as a **zombie**: it takes no memory, only a number. If the parent ends first, process 1 takes over the children. **Swap** moves memory that is rarely used to the disk. A little of it softens peaks. If a system is constantly swapping, it is so slow that being killed would be kinder."],
   },
   {
-    slug: "services", title: "Services that stay up", minutes: 11, also: ["systemd", "systemctl", "daemon", "restart=always", "journalctl", "unit file", "autostart", "raspberry pi autostart", "cron", "systemd timer", "ssh", "ssh key", "container", "docker"],
-    summary: "Write six lines that start a program, wait for the network and bring it back after a crash.",
+    slug: "services", title: "Services and systemd", minutes: 11, also: ["systemd", "systemctl", "daemon", "restart=always", "journalctl", "unit file", "autostart", "raspberry pi autostart", "cron", "systemd timer", "ssh", "ssh key", "container", "docker"],
+    summary: "Programs that start with the computer and are restarted when they crash.",
     intuition: [
       "A shop needs somebody who opens in the morning, waits until there is electricity, and comes back after falling ill. If they fall ill five times in one hour, you stop calling them and call a doctor.",
       "On most Linux systems, **systemd** does this for programs that should always run, called **services**. A small text file says what to start, what to wait for and what to do if it stops. The rules are simple, but the defaults surprise people.",
