@@ -69,7 +69,7 @@ export const research: Lesson[] = [
     deeper: ["Open questions remain. With more units, one idea often splits into finer ones, and it is not clear when to stop. Some units never wake, and the penalty also makes the active ones smaller than they should be. Variants such as **top-k** or **JumpReLU** autoencoders avoid that shrinking. And the part of the signal that is not rebuilt may contain exactly what you were looking for."],
   },
   {
-    slug: "continual-learning", title: "Continual learning", minutes: 12, also: ["catastrophic forgetting", "ewc", "elastic weight consolidation", "replay", "rehearsal", "lifelong learning", "stability plasticity"],
+    slug: "continual-learning", title: "Continual learning", minutes: 12, also: ["catastrophic forgetting", "ewc", "elastic weight consolidation", "replay", "rehearsal", "lifelong learning", "stability plasticity", "machine unlearning"],
     summary: "Teach one network three jobs in a row and find out what it takes to keep the first.",
     intuition: [
       "You learn to drive, and later to cycle, and you can still drive. For a neural network that is not a matter of course. It stores everything in the same weights. When it learns something new, it simply overwrites them.",
@@ -98,10 +98,13 @@ export const research: Lesson[] = [
       { q: "The loss on the new task falls nicely. Does the model still know the old one?", options: ["Yes, or the loss would rise", "You cannot tell without testing the old task"], answer: 1, why: "The loss only looks at the new data. Forgetting is invisible in it." },
       { q: "What is the drawback of very strong springs?", options: ["The network can hardly learn anything new", "They need all the old data"], answer: 0, why: "Holding every weight in place protects the past and blocks the future." },
     ],
-    deeper: ["If keeping old data is not allowed, for example for privacy, a generative model can invent examples of the old job (**generative replay**). Another family grows the network: new units for new jobs, old ones frozen. And for facts that change daily, not learning at all is often best. Put them into a searchable store, as in RAG, and leave the weights alone."],
+    deeper: [
+      "If keeping old data is not allowed, for example for privacy, a generative model can invent examples of the old job (**generative replay**). Another family grows the network: new units for new jobs, old ones frozen. And for facts that change daily, not learning at all is often best. Put them into a searchable store, as in RAG, and leave the weights alone.",
+      "The opposite is wanted as well: a person demands that their data be removed. To train again without it is the clean way, and an expensive one. **Unlearning** tries to undo the effect afterwards. How to prove that something was really forgotten, and not only hidden, is an open question.",
+    ],
   },
   {
-    slug: "planning-search", title: "Planning and reasoning", minutes: 13, also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead"],
+    slug: "planning-search", title: "Planning and reasoning", minutes: 13, also: ["mcts", "monte carlo tree search", "alphago", "tree search", "test-time compute", "reasoning model", "chain of thought", "self-consistency", "lookahead", "thinking tokens", "best of n", "reasoning effort"],
     summary: "Play against a program that knows only the rules, and give it more or less time to think.",
     intuition: [
       "A chess beginner plays the first move that looks good. A master asks: and then what? Planning means trying things **in your head** first, where mistakes cost nothing.",
@@ -127,6 +130,7 @@ export const research: Lesson[] = [
     practice: [
       "AlphaGo beat the best Go players with this search, but with two changes: a network suggested which moves to look at, and another judged positions, so that fewer random games were needed. Afterwards the search taught the networks, and the better networks improved the search.",
       "Reasoning language models also spend more calculation on hard questions. They write long intermediate steps, notice errors and try again. The principle is the same as on the bench: with the same knowledge, more thinking gives better answers, up to a point.",
+      "Thinking costs time and money, so choose the amount. For reading a form, none is needed. For a proof or a stubborn bug, a lot pays off. And keep in mind that the written thoughts are not always the real reasons. In experiments, models used a hint and did not mention it.",
     ],
     quiz: [
       { q: "What is curiosity good for in the search?", options: ["It makes the games more fun", "It gives a move with a bad start a second chance"], answer: 1, why: "A few random games can mislead. Without further tries the mistake would never be noticed." },

@@ -19,10 +19,10 @@ test("a percentage says 100 only when all is done, and 0 only when nothing is", 
 
 test("lessons are done, in progress or not started, and the three add up", () => {
   const t = count("linux", { done: ["linux:services"], seen: ["linux:services", ownLessons(world("linux")!)[0].key] });
-  assert.equal(t.total, 3);
+  assert.equal(t.total, 5);
   assert.equal(t.done + t.begun + t.open, t.total);
   assert.deepEqual([t.done, t.begun], [1, 1]);
-  assert.equal(inWords(t), "1 of 3 lessons done, 33%");
+  assert.equal(inWords(t), "1 of 5 lessons done, 20%");
   assert.deepEqual([counted(1), counted(12), counted(1, "step")], ["1 lesson", "12 lessons", "1 step"]);
   assert.deepEqual(["mastered", "learned", "learning", "ready", "early"].map((s) => stageOf(s as "ready")), ["done", "done", "begun", "open", "open"]);
 });
@@ -47,7 +47,7 @@ test("a new lesson lowers the percentage and takes nothing away", () => {
   const slugs = ownLessons(w).map((e) => e.key);
   const st = standings(w.places, evidence("linux", w.places, { ...nothing, done: slugs }));
   assert.equal(tally(slugs, st).percent, 100);
-  assert.deepEqual(tally([...slugs, "linux:brand-new"], st), { total: 4, done: 3, begun: 0, open: 1, percent: 75 });
+  assert.deepEqual(tally([...slugs, "linux:brand-new"], st), { total: 6, done: 5, begun: 0, open: 1, percent: 83 });
 });
 
 test("no published lesson or lab has lost its name, so saved progress still finds it", () => {
