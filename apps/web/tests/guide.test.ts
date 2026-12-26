@@ -75,6 +75,8 @@ test("somebody with clean results is offered the fast way", () => {
   const slow = { ...after("derivatives", "vectors"), marks: { ...full("derivatives"), ...full("vectors", 0.6) } };
   const b = advise(PLACES, slow, zero).advice;
   assert.ok(b.do === "learn" && !b.quick);
+  const c = advise(PLACES, { ...none, seen: ["derivatives", "vectors"], finished: ["derivatives", "vectors"] }, zero).advice;
+  assert.ok(c.do === "learn" && !c.quick, "finishing without an answer shows nothing");
 });
 
 test("separate branches are found, and the route leaves out what is known", () => {

@@ -127,4 +127,44 @@ export const CHALLENGES: Challenge[] = [
     start: { a: 0.7, b: 0.65, questions: 500, leak: 0, tries: 1, paired: true }, goals: [{ what: "B tops the table in", is: "at least", value: 80 }], rules: [{ set: "leak", is: "exactly", value: 0 }, { set: "a", is: "at least", value: 0.7 }, { set: "b", is: "at most", value: 0.65 }],
     hint: "Many tickets, and a wild lottery.", solution: { a: 0.7, b: 0.65, questions: 40, leak: 0, tries: 20, paired: true }, because: "On a short exam, single results scatter widely, and only the best of twenty is shown. Now you know what to look for in other people's tables.",
   },
+  {
+    id: "quiet-checks", slug: "data-quality", kind: "reach", title: "Sharp ears, quiet nights", task: "The map is 10% off. Hold this file back, with no more than 3 alarms on the 60 good days.",
+    start: { fault: "subtle", tol: 6, gate: false }, goals: [{ what: "Checks that fail", is: "at least", value: 1 }, { what: "Alarms on 60 good days", is: "at most", value: 3 }, { what: "Today's file", is: "exactly", value: "held back" }], rules: [{ set: "fault", is: "exactly", value: "subtle" }],
+    hint: "Lower the limit step by step until the check on the mean distance turns red.", solution: { tol: 3, gate: true }, because: "The mean is about four standard deviations off. A limit of 3 catches it, and good days almost never go that far.",
+  },
+  {
+    id: "six-o-clock", slug: "data-pipelines", kind: "reach", title: "Ready at six", task: "Jobs fail three times out of ten. Be ready by six in at least 85% of the nights, without a single row twice.",
+    start: { fail: 0.3, retries: 0, replace: false, night: 3 }, goals: [{ what: "Ready by 6:00", is: "at least", value: 85 }, { what: "Rows written twice, a night", is: "at most", value: 0 }], rules: [{ set: "fail", is: "exactly", value: 0.3 }],
+    hint: "You need two changes. One of them makes the other one safe.", solution: { retries: 3, replace: true }, because: "Three further tries bring nearly every night to the end, and replacing makes each of them harmless.",
+  },
+  {
+    id: "the-strict-door", slug: "release-gates", kind: "reach", title: "Only the good ones", task: "Let at least 120 models out. No more than 5 may be worse than before, and none may be broken at night.",
+    start: { n: 200, bar: 0, slice: false }, goals: [{ what: "Let out", is: "at least", value: 120 }, { what: "Worse than before, let out", is: "at most", value: 5 }, { what: "Broken at night, let out", is: "at most", value: 0 }],
+    hint: "Three controls, three goals. The margin keeps out those that are only just worse.", solution: { n: 5000, bar: 1, slice: true }, because: "Many examples make the test sharp, the margin covers what noise is left, and the night has its own test.",
+  },
+  {
+    id: "nobody-noticed", slug: "canary-releases", kind: "break", title: "Nobody noticed", task: "A version fails twice as often as the old one. Set up the release so badly that it is stopped in no more than 15 of 100 cases.",
+    start: { share: 0.2, fails: 0.04, strict: 4, run: 1 }, goals: [{ what: "Stopped in time", is: "at most", value: 15 }], rules: [{ set: "fails", is: "exactly", value: 0.04 }, { set: "strict", is: "at most", value: 4 }],
+    hint: "How many orders does the new version need before a difference can be seen?", solution: { share: 0.01 }, because: "One order a minute gives 120 orders in two hours, with about five failures instead of two. That could easily be luck.",
+  },
+  {
+    id: "slower-roads", slug: "drift", kind: "reach", title: "Slower roads", task: "The roads get slower. Keep the error at 2.2 minutes or less, and train again no more than four times.",
+    start: { move: "rule", speed: 1, policy: "inputs", delay: 1 }, goals: [{ what: "Error since the change", is: "at most", value: 2.2 }, { what: "Trained again", is: "at most", value: 4 }], rules: [{ set: "move", is: "exactly", value: "rule" }, { set: "speed", is: "exactly", value: 1 }],
+    hint: "Which alarm can see that the same distance takes longer?", solution: { policy: "error" }, because: "Only the true times show this change. The calendar would work too, but it needs a fifth training.",
+  },
+  {
+    id: "two-cents", slug: "llm-costs", kind: "reach", title: "Under two cents", task: "Same steps, same documents, same length. Bring a question to 2 cents or less, with at least 92% good answers.",
+    start: { steps: 4, docs: 8, answer: 300, cache: false, small: 0 }, goals: [{ what: "One question", is: "at most", value: 2 }, { what: "Good answers", is: "at least", value: 92 }], rules: [{ set: "steps", is: "exactly", value: 4 }, { set: "docs", is: "exactly", value: 8 }, { set: "answer", is: "exactly", value: 300 }],
+    hint: "First stop paying twice for the same words. Then ask who really needs the large model.", solution: { cache: true, small: 0.5 }, because: "Reuse cuts more than half, and the easy half of the questions costs a tenth. The hard ones still get the large model.",
+  },
+  {
+    id: "locked-door", slug: "guardrails", kind: "reach", title: "Helpful and harmless", task: "The assistant must still find orders. Leak no more than 100 addresses, and stop no more than 5% of the honest guests.",
+    start: { strict: 0.4, second: false, rights: "all" }, goals: [{ what: "Addresses leaked", is: "at most", value: 100 }, { what: "Honest guests stopped", is: "at most", value: 5 }], rules: [{ set: "rights", is: "exactly", value: "own" }],
+    hint: "No net is tight enough for this. What else can you change?", solution: { rights: "own" }, because: "With the right to see one guest only, an attack that gets through finds nothing new.",
+  },
+  {
+    id: "two-fires", slug: "root-cause", kind: "reach", title: "Two fires at once", task: "The database and the bank fail together. Name both causes with no more than two messages.",
+    start: { cause: "database", second: "bank", how: "each" }, goals: [{ what: "Causes named", is: "at least", value: 2 }, { what: "Messages to the engineer", is: "at most", value: 2 }], rules: [{ set: "cause", is: "exactly", value: "database" }, { set: "second", is: "exactly", value: "bank" }],
+    hint: "Time cannot separate them. What do the two not have in common?", solution: { how: "map" }, because: "Neither of them calls anything that is ill, so both are suspects, and everything else is explained by them.",
+  },
 ];

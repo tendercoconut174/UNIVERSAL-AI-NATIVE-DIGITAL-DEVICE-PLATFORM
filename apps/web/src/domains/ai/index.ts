@@ -8,6 +8,7 @@ import { deepLearning } from "./lessons/deep-learning.ts";
 import { foundations } from "./lessons/foundations.ts";
 import { machineLearning } from "./lessons/machine-learning.ts";
 import { modernAi } from "./lessons/modern-ai.ts";
+import { operations } from "./lessons/operations.ts";
 import { research } from "./lessons/research.ts";
 import { PROJECTS } from "./projects.ts";
 import { WITH_CODE } from "./with-code.ts";
@@ -18,7 +19,7 @@ export const ai: Domain = {
   promise: "From a single arrow to transformers and agents, with a working model in every lesson.",
   intro: "You need school maths. Everything else is built up from there, one working model at a time.",
   headline: "Learn how AI works by moving the parts.",
-  goals: ["Explain what happens inside a neural network and a language model", "Train, test and shrink models of your own", "Find out why a model fails, and fix it"],
+  goals: ["Explain what happens inside a neural network and a language model", "Train, test and shrink models of your own", "Find out why a model fails, and fix it", "Keep data, models and assistants healthy once they are live"],
   icon: "M5 7a2 2 0 1 0 0-.01M5 17a2 2 0 1 0 0-.01M12 12a2 2 0 1 0 0-.01M19 12a2 2 0 1 0 0-.01M6.7 8.2l3.7 2.6M6.7 15.8l3.7-2.6M14 12h3",
   accent: { light: "#b4470b", dark: "#ff9a4d" },
   courses: [
@@ -27,6 +28,7 @@ export const ai: Domain = {
     { id: "deep-learning", title: "Deep learning", promise: "From one artificial neuron to networks that see, remember and pay attention.", goals: ["Follow a signal forwards and an error backwards", "Pick layers, optimizers and safeguards", "Read what a trained network has learned"], lessons: deepLearning },
     { id: "modern-ai", title: "Modern AI", promise: "Open up a language model and watch each part do its job.", goals: ["Follow a sentence through a transformer", "Compare the ways of adapting a model", "Say what newer designs change, and why"], lessons: modernAi },
     { id: "ai-engineering", title: "AI engineering", promise: "Train it, shrink it, measure it, run it and give it tools.", goals: ["Estimate memory, time and cost", "Make a model small and fast", "Run it for real people and measure whether it helps"], lessons: aiEngineering },
+    { id: "operations", title: "DataOps, MLOps, LLMOps and AIOps", promise: "Follow one app from its raw data to the night shift, and keep it working all the way.", goals: ["Stop bad data, bad models and bad prompts before guests notice them", "Notice when a model goes stale, and train it again in time", "Say what an assistant costs, and limit what it can do wrong", "Turn fifty alarms into one cause"], lessons: operations },
     { id: "research", title: "Research frontier", promise: "Look inside models, let them plan and dream, and judge results like a scientist.", goals: ["Look for causes inside a model", "Test a claim before believing it"], lessons: research },
   ],
   connections: CONNECTIONS,
@@ -35,6 +37,7 @@ export const ai: Domain = {
     { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "rlhf", "agents"] },
     { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["variational-autoencoders", "gans"] },
     { id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.", goals: ["distributed-training", "lora", "model-compression", "edge-ai", "deployment"] },
+    { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["drift", "prompt-testing", "llm-costs", "guardrails", "root-cause"] },
     { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["sparse-autoencoders", "world-models", "continual-learning", "benchmarking"] },
   ],
   labs: WORKSHOPS,
@@ -48,6 +51,7 @@ export const ai: Domain = {
     { lesson: "convolutional-networks", line: "Draw a picture and slide a filter over it" },
     { lesson: "transformers", line: "Watch two layers of attention continue a pattern" },
     { lesson: "rlhf", line: "Vote on answers until an assistant copies your taste" },
+    { lab: "operations-room", line: "Take the night shift and find out what broke" },
     { lab: "transformer", line: "Train a whole transformer and look inside it" },
     { lab: "playground", line: "Build your own network in the playground" },
   ],

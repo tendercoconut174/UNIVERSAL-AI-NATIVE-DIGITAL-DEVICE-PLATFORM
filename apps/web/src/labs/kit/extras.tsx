@@ -1,6 +1,7 @@
 "use client";
 
 import { range, type Point } from "@/lib/num";
+import { cn } from "@/lib/utils";
 import { C, classColor, useFrame } from "./plot";
 
 /** Two-class points. Class 1 is an orange circle and class 0 a blue square, so colour is never the only difference. */
@@ -59,4 +60,9 @@ export function Trend({ series, label, max, min = 0, w = 560, h = 120, xName }: 
       {xName && <text x={w - 14} y={h - 5} textAnchor="end" fontSize={11} fill={C.soft}>{xName}</text>}
     </svg>
   );
+}
+
+/** What a terminal shows. */
+export function Terminal({ children, label, tall }: { children: string; label: string; tall?: boolean }) {
+  return <pre tabIndex={0} aria-label={label} className={cn("overflow-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]", tall ? "h-80" : "min-h-24")}>{children}</pre>;
 }
