@@ -270,7 +270,7 @@ show("Width of the street", fmt(2 / norm(w)));
 show("Points that hold it up", seen.filter(q => side(q) < 1.04).length);
 show("Correct", pct(mean(seen.map(q => +(side(q) > 0)))));
 `,
-  "reinforcement-learning": (p) => js`
+  "q-learning": (p) => js`
 const map = ["......G", ".##.##.", "....P..", ".#.##..", "S......"];
 const moves = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const Q = range(35).map(() => [0, 0, 0, 0]);

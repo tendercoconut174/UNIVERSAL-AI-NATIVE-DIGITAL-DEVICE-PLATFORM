@@ -5,10 +5,11 @@ import { labs } from "./labs.ts";
 import { language } from "./language.ts";
 import { learning } from "./learning.ts";
 import { maths } from "./maths.ts";
+import { methods } from "./methods.ts";
 import { networks } from "./networks.ts";
 import { research } from "./research.ts";
 import type { Code } from "../../../../labs/kit/program.ts";
 
 /** Lesson slug → the program behind its bench, written from the current settings. */
-export const CODE: Record<string, Code> = { ...maths, ...learning, ...clustering, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
+export const CODE: Record<string, Code> = { ...maths, ...learning, ...clustering, ...methods, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
 export const worker = () => new Worker(new URL("./run.worker.ts", import.meta.url), { type: "module" });
