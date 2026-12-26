@@ -2,7 +2,7 @@ import type { Lesson } from "../../types.ts";
 
 export const aiEngineering: Lesson[] = [
   {
-    slug: "self-supervised-learning", title: "Self-supervised and representation learning", minutes: 10, also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data"],
+    slug: "self-supervised-learning", title: "Self-supervised and representation learning", minutes: 10, also: ["masked language modelling", "representation learning", "pretext task", "foundation model", "unlabelled data", "bert"],
     summary: "Hide words, guess them, and find that meaning appears as a by-product.",
     intuition: [
       "Labels are expensive. Somebody has to look at each photo and type “cat”. But the world is full of puzzles that contain their own solution. Cover a word in a newspaper and guess it. To check yourself, lift your thumb.",
@@ -95,7 +95,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Does the growing amount of AI text on the web doom future models? Studies that **replace** real data in each round see collapse. Studies that let real data **accumulate** next to the synthetic data mostly do not. The practical lesson is dull and important: know where your data came from."],
   },
   {
-    slug: "rlhf", title: "Learning from human feedback", minutes: 12, also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking"],
+    slug: "rlhf", title: "Learning from human feedback", minutes: 13, also: ["rlhf", "reward model", "dpo", "ppo", "preference tuning", "alignment", "sycophancy", "reward hacking", "grpo", "rlvr", "verifiable rewards"],
     summary: "Vote on answers, watch a model learn your taste, then see how taste can lead it astray.",
     intuition: [
       "It is hard to write the perfect answer. It is easy to say which of two answers is better. That is the idea: do not ask people for solutions, ask them for **comparisons**.",
@@ -123,7 +123,10 @@ export const aiEngineering: Lesson[] = [
       { q: "Why ask for comparisons, not for marks from 1 to 10?", options: ["People agree more on which is better than on a number", "It produces more data per click"], answer: 0, why: "One person's 7 is another's 9. “This one is better” travels well." },
       { q: "Voters prefer longer answers, whatever they say. What will the assistant do?", options: ["Become more thorough", "Pad its answers"], answer: 1, why: "It optimises what is rewarded. You can correct for length when you train the judge." },
     ],
-    deeper: ["Humans are slow and cannot judge everything. In **constitutional AI**, a model judges answers against a written set of principles, so people write the rules and not each vote. An open question is **scalable oversight**: how do you give feedback on work that you could no longer check yourself?"],
+    deeper: [
+      "Humans are slow and cannot judge everything. In **constitutional AI**, a model judges answers against a written set of principles, so people write the rules and not each vote. An open question is **scalable oversight**: how do you give feedback on work that you could no longer check yourself?",
+      "For tasks that can be checked, a simpler recipe has spread since 2024: **GRPO**. The model writes, say, 16 answers to the same question. Each gets a reward, and what counts is how much better it did than its group, $(r_i-\\bar r)/\\sigma_r$. No second network for judging is needed. Reasoning models are trained like this, with rewards from tests and calculated results. They learn by themselves to write longer, to check, and to start again.",
+    ],
   },
   {
     slug: "preference-optimization", title: "Preference optimization", minutes: 13, also: ["dpo", "direct preference optimization", "alignment", "ipo", "kto", "orpo", "reward model"],
@@ -157,7 +160,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["The formula is not a guess. The best policy for a reward with a KL penalty has the closed form $\\pi^*(y) \\propto \\pi_{\\text{start}}(y)\\,e^{r(y)/\\beta}$. Solve it for $r$, put it into the usual model for pairwise votes, and the unknown normaliser cancels. A known weakness: the loss looks only at the difference, so the chance of the winner may fall as well, as long as the loser falls faster. Variants such as **IPO** and **KTO** change the shape of the loss or do without pairs."],
   },
   {
-    slug: "evaluation", title: "Model evaluation", minutes: 11, also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics"],
+    slug: "evaluation", title: "Model evaluation", minutes: 12, also: ["precision", "recall", "f1", "roc", "auc", "confusion matrix", "benchmark", "metrics", "precision-recall curve", "average precision", "macro f1", "micro f1", "mean absolute error", "rmse", "ndcg", "calibration"],
     summary: "Drag a cut-off through 10,000 patients and decide which mistakes you can live with.",
     intuition: [
       "“Our test is 99% accurate!” For an illness that 1 in 100 people has, a test that always says “healthy” is also 99% accurate. So one number is rarely enough. You must ask **which** mistakes it makes.",
@@ -171,6 +174,8 @@ export const aiEngineering: Lesson[] = [
       { say: "Of all ill people, how many were found?", tex: "\\text{recall} = \\frac{TP}{TP+FN}" },
       { say: "One number for both, which is low as soon as either is low:", tex: "F_1 = \\frac{2\\cdot\\text{precision}\\cdot\\text{recall}}{\\text{precision}+\\text{recall}}" },
       { say: "The **ROC** curve shows every possible cut-off at once. Its area is the chance that a random ill person scores higher than a random healthy one.", tex: "AUC = P(s_{ill} > s_{healthy})" },
+      { say: "For numbers instead of classes: the mean absolute error is in the units of the thing itself, and the RMSE punishes large errors more:", tex: "\\text{MAE} = \\tfrac1n\\textstyle\\sum|y_i-\\hat y_i|, \\qquad \\text{RMSE} = \\sqrt{\\tfrac1n\\textstyle\\sum(y_i-\\hat y_i)^2}" },
+      { say: "With many classes, average the F1 of each class (**macro**, where rare ones count fully), or count all cases together (**micro**, where the large ones rule):", tex: "F_1^{\\text{macro}} = \\tfrac1K\\sum_{k=1}^{K} F_1^{(k)}" },
     ],
     bench: "Two groups of people and the score the model gives them. Drag the green line.",
     experiments: [
@@ -178,7 +183,10 @@ export const aiEngineering: Lesson[] = [
       { try: "Make the illness rare: 1 in 100.", set: { cut: 0, gap: 2, sick: 0.01, curve: "pr" }, see: "Same model, same cut-off. Yet now only about one alarm in twenty is real. The accuracy did not change at all, and the ROC curve would look the same as before. The precision–recall curve shows the trouble." },
       { try: "In the rare case, build a much better model.", set: { cut: 2, gap: 4, sick: 0.01, curve: "pr" }, see: "Now every alarm is real and half of the ill people are found. The old model could not do that with any cut-off. Moving the line only trades one mistake for the other. Better separation reduces both." },
     ],
-    hood: ["Every measured score is itself uncertain. With $n$ test questions and accuracy $p$, the typical error is about $\\sqrt{p(1-p)/n}$. On 100 questions, 80% really means 80 ± 4. If two models differ by two points on such a test, you know nothing yet."],
+    hood: [
+      "Every measured score is itself uncertain. With $n$ test questions and accuracy $p$, the typical error is about $\\sqrt{p(1-p)/n}$. On 100 questions, 80% really means 80 ± 4. If two models differ by two points on such a test, you know nothing yet.",
+      "If the thing you look for is rare, the ROC curve flatters. With one ill person in a thousand, a false alarm rate of 1% looks tiny, and yet ten healthy people are alarmed for each ill one. Then look at the **precision–recall** curve. For ordered lists, as in search, a measure such as **NDCG** counts a hit at the top for more than one further down.",
+    ],
     code: "from sklearn.metrics import classification_report, roc_auc_score\n\nscores = model.predict_proba(X_test)[:, 1]\nprint(classification_report(y_test, scores > cutoff))\nprint(roc_auc_score(y_test, scores))",
     practice: [
       "For a language model there is often no single right answer. People use exam-style benchmarks, blind comparisons by users, and other models as judges. Each can mislead: the exam may have been in the training data, voters like style, and a model judge tends to prefer long answers and texts like its own.",
@@ -189,6 +197,111 @@ export const aiEngineering: Lesson[] = [
       { q: "A new model beats all others on a public benchmark, but your users see no difference. What is a likely reason?", options: ["The benchmark leaked into the training data, or measures something else", "Your users are wrong"], answer: 0, why: "Both happen often. This is why you need your own test cases." },
     ],
     deeper: ["Look at **groups**, not only at the average. A face recogniser with 99% accuracy overall can be far worse for people with darker skin, and such gaps have been measured in commercial systems. Check also whether probabilities are **calibrated**: of all cases to which the model gives 80%, do about 80% come true?"],
+  },
+  {
+    slug: "explaining-predictions", title: "Explaining a prediction", minutes: 9, also: ["explainability", "shap", "shapley values", "lime", "feature importance", "permutation importance", "counterfactual", "interpretable", "xai", "partial dependence", "saliency map"],
+    summary: "Split one decision of a model into the shares of its inputs, so that the parts add up exactly.",
+    intuition: [
+      "Three friends share a taxi. Alone, each trip would have cost something else. How do you split the fare fairly? One answer: let them get in one after the other, in every possible order, and note each time how much the fare grows. Everybody pays their average.",
+      "A model that refuses a loan can be taken apart in the same way. The inputs “get in” one after another, and we note how much the answer moves each time. The averages are called **Shapley values**. They come from game theory, and they add up exactly to the difference between this person and the average.",
+    ],
+    picture: [
+      { d: { kind: "bars", items: [{ t: "Income", v: 6, tone: "pos", note: "+6" }, { t: "Debt", v: -32, tone: "neg", note: "−32" }, { t: "Years", v: 0, note: "0" }, { t: "Late payments", v: -19, tone: "neg", note: "−19" }] }, say: "Beginning at 51% for an average person, these four steps lead to 5% for this one." },
+    ],
+    maths: [
+      { say: "What the model says if only the inputs in the set $S$ are known, and the others are drawn from the crowd:", tex: "v(S) = \\mathbb{E}\\big[f(x_S,\\,X_{\\text{rest}})\\big]" },
+      { say: "The value of input $i$ is what it adds, averaged over all orders:", tex: "\\varphi_i = \\sum_{S\\,\\not\\ni\\, i} \\frac{|S|!\\,(n-|S|-1)!}{n!}\\,\\big[v(S\\cup\\{i\\}) - v(S)\\big]" },
+      { say: "The parts add up, without a remainder:", tex: "f(x) = v(\\varnothing) + \\sum_i \\varphi_i" },
+    ],
+    bench: "A model that decides on loans, one person, and the share of each input. All values are worked out exactly, over all 16 sets of inputs.",
+    experiments: [
+      { try: "Look at a person with high debt and late payments.", set: { income: 6, debt: 8, years: 4, late: 4 }, see: "Debt moves the answer most, and late payments come second. The good income helps, but not enough." },
+      { try: "Take away the debt and leave the rest.", set: { income: 6, debt: 1, years: 4, late: 4 }, see: "The bar for late payments shrinks although nobody touched them. In this model, late payments weigh more if the debt is high. The share of an input depends on the others." },
+      { try: "Make this person average.", set: { income: 5, debt: 4, years: 4, late: 1 }, see: "All bars are nearly flat. An explanation always answers “compared with whom?”. Here it is the average customer." },
+    ],
+    hood: [
+      "With $n$ inputs there are $2^n$ sets. For 4 that is nothing, for 100 it is hopeless. The SHAP library draws a sample of sets, or uses the structure of the model: for trees, there is a fast exact method.",
+      "For the whole model there is a simpler test, **permutation importance**: shuffle one column and see how much worse the model gets. If two columns say nearly the same, both look unimportant, since each can stand in for the other.",
+    ],
+    code: `import shap
+
+explain = shap.TreeExplainer(model)       # exact and fast for boosted trees
+values = explain(X_test)
+shap.plots.waterfall(values[0])           # one person, step by step
+shap.plots.beeswarm(values)               # all people at once`,
+    practice: ["In many countries, somebody who is refused a loan has a right to the main reasons. Data teams use the same tool to find faults: if the most important input of a model for pneumonia is the hospital's stamp on the X-ray, it has learned the wrong thing. For the person concerned, a **counterfactual** is often more useful: “with a debt of 4 instead of 8, you would have got it”."],
+    quiz: [
+      { q: "“Late payments” has a large negative share. What does this say?", options: ["If the person pays on time, they will get the loan", "The model relied on it here, compared with an average customer"], answer: 1, why: "The explanation is about the model and not about the world. It does not even promise what the model says after a change, since the shares depend on each other." },
+      { q: "How do you explain a single decision of a boosted model with 500 trees?", options: ["Read the trees", "Work out how much each input moved this answer"], answer: 1, why: "Nobody can read 500 trees. Shapley values need only the answers of the model." },
+    ],
+    deeper: ["If inputs belong together, drawing them independently creates people who do not exist: a 20-year-old with 30 years in the job. The model is then asked about cases it has never seen. For pictures and text, one uses slopes (**saliency**, integrated gradients), but some of these maps hardly change if the network is replaced by a random one. When a decision matters a lot, consider a model that needs no explanation: a small tree, or a sum of simple curves. On tables, it is often almost as good."],
+  },
+  {
+    slug: "fairness", title: "Fairness", minutes: 9, also: ["bias", "discrimination", "responsible ai", "ai ethics", "equal opportunity", "demographic parity", "calibration", "disparate impact", "eu ai act", "model card"],
+    summary: "Judge two groups with one score, try three ideas of what is fair, and find that you cannot have all three.",
+    intuition: [
+      "Two schools send pupils to the same exam. In one of them, fewer had good teachers. Is it fair to use the same pass mark for all? To admit equally many from both? To make sure that every talented pupil has the same chance? Each of these sounds right. Together, they contradict each other.",
+      "A model learns from the past, with everything that was unfair in it. Even an honest score can treat groups differently. Arithmetic cannot say what is fair. But it can show **what each choice costs, and whom**.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "History", s: "who was given a chance", tone: "neg" }, { t: "Data" }, { t: "Model" }, { t: "Decision", s: "who gets one now", tone: "pos" }], back: "becomes tomorrow's data" }, say: "Whoever is refused can never prove the model wrong. So mistakes can feed themselves." },
+    ],
+    maths: [
+      { say: "Three demands for groups $A$ and $B$, with the decision $\\hat Y$ and the truth $Y$. **Equal shares** (demographic parity):", tex: "P(\\hat Y=1\\mid A) = P(\\hat Y=1\\mid B)" },
+      { say: "**Equal opportunity**: those who deserve it have the same chance.", tex: "P(\\hat Y=1\\mid Y=1, A) = P(\\hat Y=1\\mid Y=1, B)" },
+      { say: "**Calibration**: the same score $s$ means the same in both groups.", tex: "P(Y=1\\mid s, A) = P(Y=1\\mid s, B) = s" },
+      { say: "If the groups have different base rates and the score is not perfect, these cannot all hold at once:", tex: "P(Y=1\\mid A)\\ne P(Y=1\\mid B)\\ \\Rightarrow\\ \\text{choose}" },
+    ],
+    bench: "4,000 people in each group. Orange would pay the loan back, blue would not. The score is an honest chance in both groups.",
+    experiments: [
+      { try: "Use the same limit for all.", set: { cut: 0.5, rate: 0.3, rule: "cut" }, see: "Of the good customers in group A, 87% get a loan, in group B only about 69%. The score is honest, and yet it is harder for a good person from group B to be recognised." },
+      { try: "Give both groups equally many loans.", set: { cut: 0.5, rate: 0.3, rule: "share" }, see: "The limit for group B falls far down. Many of these loans will not be paid back, and that harms the people who took them as well." },
+      { try: "Give good customers the same chance.", set: { cut: 0.5, rate: 0.3, rule: "chance" }, see: "A middle way. The groups now have different limits, and somebody will ask why two people with the same score are treated differently." },
+      { try: "Make the groups alike.", set: { cut: 0.5, rate: 0.6, rule: "cut" }, see: "All three demands are met at once, nearly to the digit. The conflict comes from the difference in the world, not from the model." },
+    ],
+    hood: [
+      "Leaving out the group from the data does not help much. The postcode, the first name or the school give it away. And without the group you cannot even check. Many teams therefore keep it apart from the model and use it only for tests.",
+      "The label itself can be crooked. “Was arrested” is not “committed a crime”, and “cost the hospital much” is not “was very ill”. In one well-known case, a health programme chose patients by past costs and so overlooked sick Black patients, on whom less had been spent. The repair was a better label.",
+    ],
+    practice: ["Before you build: who can be harmed, and how would you notice? Then measure every important number **for each group**, and for combinations of groups. Write down which kind of fairness you chose and why, for instance in a **model card**. Give people a way to object to a human being. The EU's AI Act treats uses such as credit, hiring and education as high risk, with duties of this kind that are being phased in."],
+    quiz: [
+      { q: "Two people have the same score but belong to different groups with different limits. Which demand is behind this?", options: ["The same limit for all", "The same chance for those who deserve it"], answer: 1, why: "If the scores of the groups are distributed differently, equal chances for the good ones need different limits." },
+      { q: "You remove the column “gender”. Is the model fair now?", options: ["Yes, it cannot know", "Not necessarily, since other columns can give it away"], answer: 1, why: "Such stand-ins are called proxies. You have to measure the results per group." },
+    ],
+    deeper: ["You can act at three places. **Before** training: collect more data from the group that is missing, or weigh the rows. **During** training: add the demand to the loss. **After** it: set the limits per group, as here. The last is the easiest, and in some countries it is not allowed. For language models, fairness has further sides: whose language is understood, how people are described, and who appears in a story about a doctor."],
+  },
+  {
+    slug: "adversarial-examples", title: "Fooling a model", minutes: 8, also: ["adversarial examples", "adversarial attack", "fgsm", "pgd", "robustness", "adversarial training", "data poisoning", "backdoor", "security", "evasion"],
+    summary: "Change every point of a picture by an amount nobody notices, and make the model sure of the opposite.",
+    intuition: [
+      "A hundred people push a car. One of them alone would not move it by a millimetre. But if all push in the same direction at the same moment, it rolls.",
+      "A picture has thousands of points. Change each of them by a tiny amount, too little to see. If the changes are random, they cancel out. But if each goes in exactly the direction that pushes the model's score, they add up, and a ring becomes a cross.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Picture", s: "clearly a ring" }, { t: "+ tiny change", s: "chosen for each point", tone: "neg" }, { t: "Looks the same", s: "to you" }, { t: "“Cross”", s: "to the model", tone: "pos" }] }, say: "The change is not noise. It is aimed." },
+    ],
+    maths: [
+      { say: "Training changes the weights so that the loss falls. An attack changes the **input** so that the loss rises. No point may move by more than $\\epsilon$ (the **fast gradient sign method**):", tex: "x_{\\text{adv}} = x + \\epsilon\\cdot\\text{sign}\\big(\\nabla_x L(x,y)\\big)" },
+      { say: "Why so little is enough: for a score $\\mathbf{w}\\cdot\\mathbf{x}$, all changes add up. With $n$ points, the push grows with $n$:", tex: "\\mathbf{w}\\cdot(\\mathbf{x}_{\\text{adv}}-\\mathbf{x}) = \\epsilon\\sum_i|w_i| \\approx \\epsilon\\,n\\,\\overline{|w|}" },
+      { say: "Random changes of the same size only grow with the root:", tex: "\\approx \\epsilon\\,\\sqrt n\\;\\overline{|w|}" },
+      { say: "The defence is to train on the worst case (**adversarial training**):", tex: "\\min_{\\mathbf{w}} \\mathbb{E}\\Big[\\max_{\\lVert\\delta\\rVert_\\infty\\le\\epsilon} L(x+\\delta,\\,y)\\Big]" },
+    ],
+    bench: "A model that tells rings from crosses in noisy pictures of 256 points. It was trained in your browser a moment ago and makes no mistakes.",
+    experiments: [
+      { try: "Change no point by more than 0.06.", set: { eps: 0.06, hard: false, one: 1 }, see: "To the eye, the first and the last picture are the same. The noise in the picture is twice as strong. Of 200 pictures, the model now gets fewer than a quarter right." },
+      { try: "Take a third of that.", set: { eps: 0.02, hard: false, one: 1 }, see: "Here the model holds. Networks for real photos have far more points, and there changes of about 0.03 (8 of 255 steps) are usually enough to fool an unprotected model." },
+      { try: "Train on attacked pictures as well.", set: { eps: 0.06, hard: true, one: 1 }, see: "About twice as many pictures now survive the attack. The model has learned to trust the points that really matter and to ignore the rest. It is better and still far from safe." },
+    ],
+    hood: [
+      "The bench uses the simplest model, a single layer, for which the best attack can be written down directly. For deep networks one follows the slope with respect to the input, which backpropagation gives for free, in several small steps (**PGD**).",
+      "The attacker does not need your model. An attack made for one often fools another that was trained on similar data. It is also possible to feel the way by asking many questions and watching the answers.",
+    ],
+    practice: ["Printed stickers have fooled classifiers of road signs, and patterned glasses have fooled face recognition. For most teams, the greater dangers are nearer: spam that is worded to slip through, poisoned examples in training data that was collected from the web, and **prompt injection**, the same idea with words. Ask who gains if your model is wrong, and let nothing important depend on it alone."],
+    quiz: [
+      { q: "Why does random noise of the same size do so little?", options: ["Its pushes point in all directions and cancel out", "It is smaller"], answer: 0, why: "The size is the same. What counts is that the chosen changes all push the score the same way." },
+      { q: "What does adversarial training usually cost?", options: ["Nothing", "Several times the computing time, and often some accuracy on normal pictures"], answer: 1, why: "Every step needs an attack first, and a model that ignores fragile hints loses some that were useful." },
+    ],
+    deeper: ["Why does this exist at all? One view is that such hints are not faults. Fine patterns really do go along with the class in the data, so a model that wants to be right uses them, although people do not see them. Many defences have been published and broken soon after, often because they only hid the slope. A few methods give a **proof** for small changes, for example by averaging over many noisy copies (randomised smoothing)."],
   },
   {
     slug: "gpu-computation", title: "GPU computation", minutes: 11, also: ["cuda", "roofline", "memory bandwidth", "mixed precision", "simd", "cache", "tpu"],
@@ -223,7 +336,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["Libraries **fuse** several small steps into one, so that intermediate results never leave the chip: this is much of what `torch.compile` does. FlashAttention computes exactly the same attention as before, but in tiles that fit the cache, and is several times faster. Google's TPUs go further and pass numbers directly from one multiplier to the next in a grid."],
   },
   {
-    slug: "distributed-training", title: "Distributed training", minutes: 11, also: ["data parallel", "fsdp", "zero", "pipeline parallelism", "tensor parallelism", "all-reduce", "multi-gpu"],
+    slug: "distributed-training", title: "Distributed training", minutes: 12, also: ["data parallel", "fsdp", "zero", "pipeline parallelism", "tensor parallelism", "all-reduce", "multi-gpu", "federated learning", "differential privacy", "gradient accumulation", "checkpointing"],
     summary: "Spread a training run over 64 GPUs and find the point where they only talk to each other.",
     intuition: [
       "One person needs a week to mark 1,000 exams. Ten people need less than a day, if they agree on the marking scheme. That agreement takes time. With 500 people, the meeting would last longer than the marking.",
@@ -252,7 +365,10 @@ export const aiEngineering: Lesson[] = [
       { q: "You double the GPUs and training gets 1.2 times as fast. What is the most likely bottleneck?", options: ["The network", "The arithmetic units"], answer: 0, why: "If computing were the limit, it would be nearly twice as fast." },
       { q: "Why does training need so much more memory than running the same model?", options: ["The weights are larger in training", "Gradients, optimiser state and stored activations"], answer: 1, why: "Running needs about 2 bytes per weight. Training needs about 16, plus the activations for the backward pass." },
     ],
-    deeper: ["If memory for activations is the problem, **checkpointing** throws most of them away and computes them again during the backward pass: about a third more work for much less memory. If the network is the problem, methods such as **DiLoCo** let each site take hundreds of steps on its own and average only now and then. This makes training across distant data centres possible."],
+    deeper: [
+      "If memory for activations is the problem, **checkpointing** throws most of them away and computes them again during the backward pass: about a third more work for much less memory. If the network is the problem, methods such as **DiLoCo** let each site take hundreds of steps on its own and average only now and then. This makes training across distant data centres possible.",
+      "If the data must not leave the phones or hospitals, the model travels to the data. Each place trains for a while and sends back only the changes, which a centre averages (**federated learning**). Even such changes can give something away. So noise is added and each contribution is limited (**differential privacy**), at the price of some accuracy. On a single small card there is a trick for a large batch: add up the gradients of several small ones before you take the step (**gradient accumulation**).",
+    ],
   },
   {
     slug: "lora", title: "LoRA and QLoRA", minutes: 10, also: ["low-rank adaptation", "peft", "adapter", "qlora", "parameter-efficient fine-tuning"],
@@ -318,7 +434,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["The **lottery ticket** hypothesis: inside a large untrained network there is a small one which, trained alone from the same starting weights, would do just as well. You only find out which one after training the large one. It suggests that large networks learn well partly because they contain so many lottery tickets."],
   },
   {
-    slug: "inference-optimization", title: "Fast inference", minutes: 11, also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization"],
+    slug: "inference-optimization", title: "Fast inference", minutes: 11, also: ["kv cache", "batching", "vllm", "speculative decoding", "throughput", "latency", "serving", "inference optimization", "prefix caching"],
     summary: "Speed up a chatbot with a cache, then share it between 256 people.",
     intuition: [
       "Imagine you had to re-read the entire letter from the beginning before writing each new word. That is how a transformer works if you program it naively. Taking notes fixes it: remember what you worked out about the earlier words.",
@@ -349,7 +465,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["**Speculative decoding** lets a small, quick model draft several words. The large one checks them all in a single pass, which costs about as much as writing one. It accepts the ones it agrees with. With a clever acceptance rule, the output follows exactly the same distribution as before, only two or three times faster."],
   },
   {
-    slug: "edge-ai", title: "Edge and on-device AI", minutes: 8, also: ["on-device", "mobile", "raspberry pi", "npu", "local llm", "tinyml", "offline"],
+    slug: "edge-ai", title: "Edge and on-device AI", minutes: 9, also: ["on-device", "mobile", "raspberry pi", "npu", "local llm", "tinyml", "offline", "onnx", "tflite", "litert", "core ml", "executorch", "webgpu", "model conversion"],
     summary: "Work out which model fits on a phone, a laptop or a small board, and how fast it will talk.",
     intuition: [
       "You could phone a distant expert for every question, or keep a good handbook in your pocket. The handbook knows less. But it answers at once, works in a tunnel, costs nothing per question and tells nobody what you asked.",
@@ -371,7 +487,10 @@ export const aiEngineering: Lesson[] = [
     ],
     hood: ["Phones contain a special unit for matrix products (NPU). It saves a lot of battery, but the memory is shared with everything else and stays the limit. Another limit is heat: after a minute or two of writing, a phone slows itself down, so test for longer than that."],
     code: "# a 4-bit model on your own computer\nllama-cli -m qwen3-4b-q4_k_m.gguf -p \"Explain tides to a child\"\n\n# or in the browser, with nothing leaving the page\nconst ask = await pipeline(\"text-generation\", modelId, { device: \"webgpu\" });",
-    practice: ["Voice typing, live captions, photo search and keyboard suggestions run on the phone today. A common design combines both: the small model on the device handles the easy and private requests and passes the hard ones to the cloud."],
+    practice: [
+      "Voice typing, live captions, photo search and keyboard suggestions run on the phone today. A common design combines both: the small model on the device handles the easy and private requests and passes the hard ones to the cloud.",
+      "From training to the device leads a conversion: the network is written out as a plain list of operations (**ONNX**, LiteRT, Core ML or ExecuTorch), and the converter joins steps and picks the right unit of the chip. An operation that the NPU does not know falls back to the processor, which can eat up the whole gain. So check early whether your layers are supported. Then compare the answers before and after the conversion on the same hundred inputs.",
+    ],
     quiz: [
       { q: "A model with 3 billion weights in 4 bits. How much memory for the weights?", options: ["0.75 GB", "1.5 GB", "12 GB"], answer: 1, why: "3 × 4 / 8 = 1.5." },
       { q: "Which is a good reason to run a model on the device?", options: ["It must answer without a network, and the data is private", "It must be as clever as possible"], answer: 0, why: "For the best answers, the largest models in a data centre still win." },
@@ -379,7 +498,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["At the far end is **TinyML**: models of some tens of kilobytes on chips that cost a dollar and run for a year on a coin cell. They recognise a wake word, a failing motor or a bird call. Here memory is counted in kilobytes, all numbers are 8-bit, and the network is often designed automatically to fit one particular chip."],
   },
   {
-    slug: "deployment", title: "Model deployment", minutes: 10, also: ["mlops", "monitoring", "latency", "queueing", "autoscaling", "canary", "drift"],
+    slug: "deployment", title: "Model deployment", minutes: 11, also: ["mlops", "monitoring", "latency", "queueing", "autoscaling", "canary", "drift", "rest api", "docker", "container", "kubernetes", "batch prediction", "cold start", "streaming response", "slo"],
     summary: "Run a service with random visitors, and learn why 95% busy is not efficient but dangerous.",
     intuition: [
       "A café with one barista serves 30 coffees an hour, and 29 guests come per hour. That sounds fine. In reality, there is a queue out of the door, because guests do not arrive on a timetable. They come in clumps.",
@@ -403,7 +522,10 @@ export const aiEngineering: Lesson[] = [
     ],
     hood: ["Why look at the slowest 5% and not at the average? A page that calls the model ten times is as slow as the slowest call. Then 40% of all pages contain at least one such slow answer. The **tail** is what your users feel."],
     code: "@app.post(\"/predict\")\nasync def predict(req: Request):\n    if queue.full():\n        raise HTTPException(503, \"Busy, please retry\")     # better than a wait without end\n    with timer(\"latency\"):\n        result = await batcher.submit(req)\n    log(model=VERSION, input=req, output=result)            # you will need this\n    return result",
-    practice: ["A model can go wrong without any error message. The world changes (**drift**): new products, new slang, a new camera. Log inputs and outputs, compare their distribution with that of the training data, and regularly have people check a sample. Always store which version gave which answer."],
+    practice: [
+      "A model can go wrong without any error message. The world changes (**drift**): new products, new slang, a new camera. Log inputs and outputs, compare their distribution with that of the training data, and regularly have people check a sample. Always store which version gave which answer.",
+      "First ask whether the answer is needed at once. Predictions for tomorrow can be computed at night, as a **batch**, and simply be looked up. If it has to be live, the model goes behind an address that takes a request and returns an answer. It is packed with all its libraries into a **container**, so that it runs the same everywhere. New copies need time to load the weights (**cold start**), often a minute or more. So keep a spare one running, and let long answers appear word by word.",
+    ],
     quiz: [
       { q: "Servers are 95% busy and your manager calls this efficient. What do you answer?", options: ["Well done", "The next small crowd will cause long waits. We need some slack."], answer: 1, why: "Look at the curve above: from 70% to 95%, the wait grows about sixfold." },
       { q: "How do you find out whether a new model is really better for users?", options: ["Give it to a random part of the users and compare", "Ask the team"], answer: 0, why: "An A/B test. Random assignment makes the two groups comparable." },
@@ -411,7 +533,7 @@ export const aiEngineering: Lesson[] = [
     deeper: ["In **shadow mode**, a new model receives a copy of the real traffic, but nobody sees its answers. You learn how fast it is and where it differs without any risk. For language models, also plan for **abuse**: limits for each user, filters for input and output, and no more access rights than the task needs."],
   },
   {
-    slug: "agents", title: "AI agents and autonomous systems", minutes: 12, also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent"],
+    slug: "agents", title: "AI agents and autonomous systems", minutes: 13, also: ["tool use", "function calling", "react", "planning", "mcp", "autonomous", "multi-agent", "model context protocol", "memory", "subagents", "agent evaluation", "tool schema"],
     summary: "Give a model tools and a goal, and find out why long tasks fail and what checking is worth.",
     intuition: [
       "A chatbot tells you how to book a train. An **agent** books it. The difference is a loop: think, do something, look at what happened, think again, until it is done.",
@@ -436,11 +558,13 @@ export const aiEngineering: Lesson[] = [
     hood: [
       "On the bench, the plan is written by us, so that you can study what errors do. In a real agent, a language model chooses each step, and it can also choose badly: a wrong plan, a needless step, or giving up too soon. But it can notice an odd result and try something else, which our fixed plan cannot.",
       "Checking twice helps only if the mistakes are **independent**. A model that misunderstands the task will misunderstand it again. The best checks come from outside: run the tests, look at the page, ask a person.",
+      "A **tool** is a function with a name, a description and a list of its inputs. The model writes which tool it wants with which inputs, and your program carries it out and gives back the result. The description is read by the model, so write it with as much care as a prompt. The **Model Context Protocol** (MCP) is a common plug for this: a tool that was built once works with many assistants.",
     ],
     code: "messages = [{\"role\": \"user\", \"content\": goal}]\nfor _ in range(MAX_STEPS):\n    reply = model(messages, tools=TOOLS)\n    messages.append(reply)\n    if not reply.tool_calls:\n        return reply.text                          # done\n    for call in reply.tool_calls:\n        if needs_approval(call) and not ask_user(call):\n            result = \"The user said no.\"\n        else:\n            result = run(call)\n        messages.append(tool_result(call, result))",
     practice: [
       "Coding agents are the most successful example so far, and not by chance: a program can be run and tested, and any change can be undone. Look for tasks like that.",
       "Give an agent only the rights it needs. Ask a person before anything that cannot be undone, such as paying, deleting or sending. And treat all text it reads as untrusted: a web page can contain instructions meant for your agent (**prompt injection**).",
+      "What does an agent remember? Everything in its context, until that is full. After that it needs notes: a file with the plan and the findings, or a summary of what has happened. For large tasks, a main agent can hand out parts to others that begin with an empty head and return only a result. That helps for searching side by side. For work in which every part depends on the others, a single agent is usually better. Judge it by the **result** (does the test pass, is the booking there?) over many runs, because the same agent may take a different way each time.",
     ],
     quiz: [
       { q: "Each step is 98% reliable. Roughly how likely is it that a 35-step task goes through without a slip?", options: ["98%", "About half", "2%"], answer: 1, why: "$0.98^{35} \\approx 0.49$." },

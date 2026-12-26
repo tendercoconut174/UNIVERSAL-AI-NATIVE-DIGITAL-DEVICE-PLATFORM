@@ -1,12 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Bench, C, Choice, LabButton, Slider, Toggle, Wide, useParams } from "@/labs/kit";
+import { Bench, C, Choice, LabButton, Odds, Slider, Toggle, Wide, useParams } from "@/labs/kit";
 import { range } from "@/lib/num";
 import { cn, fmt } from "@/lib/utils";
 import { letters, may, octal, WANT, WHO, type Want, type Who } from "../lib/files";
 import { DAY, live, unitFile, type Policy, type Spell } from "../lib/service";
+import { outOfMemory, share, weight, type Work } from "../lib/processes";
 import { run, type Stage } from "../lib/shell";
+import { read, resolve, used, world, type Deed, type Link } from "../lib/tree";
 
 const Screen = ({ children, label }: { children: string; label: string }) => <pre tabIndex={0} aria-label={label} className="max-h-72 overflow-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{children}</pre>;
 
@@ -116,6 +118,73 @@ export function Services() {
       <Slider label="The program stops on average after" min={5} max={600} step={5} value={p.life} show={(v) => `${v} s`} onChange={(life) => set({ life })} />
       <Toggle label="It stops without an error" on={p.clean} onChange={(clean) => set({ clean })} />
       <Slider label="Another day" min={1} max={9} step={1} value={p.day} onChange={(day) => set({ day })} />
+    </Bench>
+  );
+}
+
+const TEXT: Record<Deed, string> = { nothing: "", edit: "echo “draft 2” > report.txt", delete: "rm report.txt", rename: "mv report.txt old.txt", replace: "mv new.txt report.txt" };
+export function Files() {
+  const [p, set] = useParams({ link: "soft" as string, deed: "nothing" as string, open: false, path: "../photos/./2026" });
+  const t = world(p.link as Link, p.deed as Deed, p.open);
+  const names = Object.keys(t.names).sort(), inodes = Object.keys(t.inodes).map(Number);
+  const y = (i: number) => 46 + i * 62;
+  const shows = read(t, "latest.txt");
+  const make = { copy: "cp report.txt latest.txt", hard: "ln report.txt latest.txt", soft: "ln -s report.txt latest.txt" }[p.link];
+  return (
+    <Bench p={p}
+      stage={
+        <div className="space-y-4">
+          <svg viewBox={`0 0 560 ${40 + Math.max(names.length, inodes.length) * 62}`} role="img" aria-label={`${names.join(", ")}. latest.txt shows ${shows ?? "nothing"}`} className="block h-auto w-full rounded-lg bg-bench-deep">
+            <text x={20} y={22} fontSize={12} fill={C.soft}>names in the folder</text><text x={330} y={22} fontSize={12} fill={C.soft}>files on the disk</text>
+            {names.map((n, i) => { const e = t.names[n]; const j = "inode" in e ? inodes.indexOf(e.inode) : -1, k = "path" in e ? names.indexOf(e.path) : -1; return (
+              <g key={n}>
+                {j >= 0 && <path d={`M170 ${y(i) + 16}L318 ${y(j) + 16}`} stroke={C.goal} strokeWidth={3} />}
+                {"path" in e && <path d={k >= 0 ? `M20 ${y(i) + 16}C-6 ${y(i) + 16} -6 ${y(k) + 16} 20 ${y(k) + 16}` : `M170 ${y(i) + 16}h60`} fill="none" stroke={k >= 0 ? C.pos : "#ff6b6b"} strokeWidth={3} strokeDasharray="5 4" />}
+                {"path" in e && k < 0 && <text x={236} y={y(i) + 21} fontSize={13} fill="#ff6b6b">nowhere</text>}
+                <rect x={20} y={y(i)} width={150} height={34} rx={6} fill={C.raise} stroke={"path" in e ? C.pos : C.goal} /><text x={32} y={y(i) + 22} fontSize={14} fontFamily="monospace" fill={C.ink}>{n}</text>
+              </g>); })}
+            {inodes.map((id, j) => { const f = t.inodes[id]; return <g key={id}><rect x={318} y={y(j)} width={222} height={34} rx={6} fill={C.raise} stroke={f.names ? C.neg : "#ff6b6b"} /><text x={330} y={y(j) + 22} fontSize={13} fill={C.ink}>no. {id}: “{f.text}”{f.names ? "" : ", no name left"}</text></g>; })}
+          </svg>
+          <Screen label="Commands">{`$ ${make}${p.deed === "nothing" ? "" : `\n$ ${TEXT[p.deed as Deed]}`}\n$ cat latest.txt\n${shows ?? "cat: latest.txt: No such file or directory"}`}</Screen>
+        </div>
+      }
+      readout={[{ label: "latest.txt shows", value: shows ?? "an error", tone: shows ? "goal" : "neg" }, { label: "Space in use", value: `${used(t)} kB`, tone: "pos" }, { label: "The path leads to", value: <span className="font-mono text-base">{resolve("/home/asha/notes", p.path)}</span> }]}
+      say={inodes.some((i) => !t.inodes[i].names) ? "The name is gone, but a program still has the file open. The space is only freed when it closes the file. This is why a full disk sometimes stays full after deleting." : p.link === "soft" ? (shows ? "A symbolic link holds only a path. Whatever has that name now is what you get." : "The path in the link leads nowhere now. The link is broken, and the content is out of its reach.") : p.link === "hard" ? "Both names belong to the same file, with equal rights. The file lives as long as one of its names does." : "A copy is a file of its own. Changes do not cross over, and it takes its own space."}
+    >
+      <Choice label="latest.txt is" value={p.link} options={[["copy", "a copy"], ["hard", "a hard link"], ["soft", "a symbolic link"]]} onChange={(link) => set({ link })} />
+      <Choice label="Then report.txt is" value={p.deed} options={[["nothing", "left alone"], ["edit", "changed"], ["rename", "renamed"], ["delete", "deleted"], ["replace", "replaced by a new file"]]} onChange={(deed) => set({ deed })} />
+      <Toggle label="A program has report.txt open" on={p.open} onChange={(open) => set({ open })} />
+      <div data-setting="Path" data-value={p.path}><label className="block text-sm text-bench-soft">You are in /home/asha/notes and type the path<input type="text" value={p.path} maxLength={60} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" onChange={(e) => set({ path: e.target.value })} className="mt-1.5 min-h-10 w-full rounded-md border border-bench-line bg-bench-deep px-3 font-mono text-base text-bench-ink" /></label></div>
+    </Bench>
+  );
+}
+
+const RAM = 8;
+export function Processes() {
+  const [p, set] = useParams({ cores: 2, jobs: 4, nice: 0, gb: 0.5, stop: "none" as string });
+  const jobs = Math.max(0, p.jobs - (p.stop === "none" ? 0 : 1));
+  const wanted: Work[] = [{ name: "web server", wants: 0.8, weight: 1, gb: 1 }, ...range(jobs).map((i) => ({ name: `photo job ${i + 1}`, wants: 1, weight: weight(p.nice), gb: p.gb }))];
+  const { left, killed } = outOfMemory(wanted, RAM);
+  const got = share(p.cores, left);
+  const web = left.findIndex((w) => w.name === "web server");
+  const need = wanted.reduce((s, w) => s + w.gb, 0);
+  const load = left.reduce((s, w) => s + w.wants, 0);
+  return (
+    <Bench p={p}
+      stage={
+        <div className="space-y-4">
+          <div className="rounded-lg bg-bench-deep p-4"><Odds items={left.map((w, i) => ({ name: w.name, p: got[i], color: i === web ? C.goal : C.neg, note: `${fmt(got[i] * 100, 0)}%` }))} /></div>
+          <Screen label="What the system says">{[...(p.stop === "TERM" ? ["$ kill 4711", "photo job: finishing the current photo, then leaving"] : p.stop === "KILL" ? ["$ kill -9 4711", "photo job: gone at once. A half-written photo is left behind"] : []), ...killed.map((k) => `kernel: Out of memory: Killed process (${k})`)].join("\n") || "(nothing unusual)"}</Screen>
+        </div>
+      }
+      readout={[{ label: "The web server gets", value: web < 0 ? "0%" : `${fmt((100 * got[web]) / 0.8, 0)}%`, tone: "goal" }, { label: "Load", value: fmt(load, 1), tone: load > p.cores ? "neg" : "pos" }, { label: "Memory wanted", value: `${fmt(need, 1)} of ${RAM} GB`, tone: need > RAM ? "neg" : "ink" }, { label: "Killed by the kernel", value: killed.length, tone: killed.length ? "neg" : "ink" }]}
+      say={killed.length ? "Memory cannot be shared out like time. When it runs out, the kernel kills the largest process, whatever it is doing." : load <= p.cores ? "The load is below the number of cores, so everybody gets what they want." : p.nice > 0 ? "The photo jobs are nice: they step back when somebody else needs the processor, and take all that is left." : "More work than cores. Everybody waits a part of the time, the web server included."}
+    >
+      <Slider label="Processor cores" min={1} max={8} step={1} value={p.cores} onChange={(cores) => set({ cores })} />
+      <Slider label="Photo jobs" min={0} max={12} step={1} value={p.jobs} onChange={(v) => set({ jobs: v })} />
+      <Slider label="Nice value of the jobs" min={0} max={19} step={1} value={p.nice} onChange={(nice) => set({ nice })} />
+      <Slider label="Memory per job" min={0.1} max={4} step={0.1} value={p.gb} show={(v) => `${fmt(v, 1)} GB`} onChange={(gb) => set({ gb })} />
+      <Choice label="Stop one job" value={p.stop} options={[["none", "no"], ["TERM", "ask it (TERM)"], ["KILL", "force it (KILL)"]]} onChange={(stop) => set({ stop })} />
     </Bench>
   );
 }

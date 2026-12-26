@@ -2,7 +2,7 @@ import type { Lesson } from "../../types.ts";
 
 export const repair: Lesson[] = [
   {
-    slug: "hostapd", title: "Running it: hostapd and wpa_supplicant", minutes: 11, also: ["access point on linux", "raspberry pi access point", "wpa_supplicant.conf", "hostapd.conf", "ieee80211w", "key_mgmt", "sae", "soft ap"],
+    slug: "hostapd", title: "Running it: hostapd and wpa_supplicant", minutes: 12, also: ["access point on linux", "raspberry pi access point", "wpa_supplicant.conf", "hostapd.conf", "ieee80211w", "key_mgmt", "sae", "soft ap", "bridge", "nat hotspot", "country code", "regulatory domain", "iw", "networkmanager"],
     summary: "Set up both ends of a Wi-Fi link in two small files, break one line and read what the logs say.",
     intuition: [
       "Two people can only agree if they have something in common. One offers tea or coffee, the other drinks only juice, and the meeting is over before it began. They never even got to what they wanted to talk about.",
@@ -27,7 +27,10 @@ export const repair: Lesson[] = [
       "The bench goes through the same tests in the same order as the two programs, and writes log lines in their wording. The details of a line differ between versions.",
       "hostapd only does Wi-Fi. For a usable access point you also need a DHCP server (often `dnsmasq`), an address for the interface, and forwarding, if the clients should reach the internet.",
     ],
-    practice: ["With a Raspberry Pi, these two files and `dnsmasq`, you can build your own access point in an evening. Start `hostapd -d /etc/hostapd/hostapd.conf` by hand first and read along. Only when it works, turn it into a service."],
+    practice: [
+      "With a Raspberry Pi, these two files and `dnsmasq`, you can build your own access point in an evening. Start `hostapd -d /etc/hostapd/hostapd.conf` by hand first and read along. Only when it works, turn it into a service.",
+      "Three lines are forgotten most often. **country_code**: without it, many channels stay locked, above all in the 5 GHz band. A second program that wants the same card: NetworkManager or another wpa_supplicant must leave it alone. And the way out: either put the card into a **bridge** with the cable, so that clients get addresses from the main router, or give it a network of its own, with DHCP, forwarding and NAT.",
+    ],
     quiz: [
       { q: "The log says “associated”, and four seconds later “POSSIBLE-PSK-MISMATCH”. What do you check?", options: ["The channel", "The password", "The name of the network"], answer: 1, why: "Name, band and method were fine, or the client would not have got this far." },
       { q: "A client connects, but no page opens. Is hostapd to blame?", options: ["Probably not. Its work ends when the client is connected", "Yes, it hands out the addresses"], answer: 0, why: "Look at the DHCP server next." },
@@ -35,7 +38,7 @@ export const repair: Lesson[] = [
     deeper: ["An old wpa_supplicant treats `ieee80211w` as 0 if the line is missing. That is why a setup with `key_mgmt=SAE` alone can fail although nothing looks wrong. To check what both sides really offer, look at the RSN element in the beacon, which you met in the lesson on frames, or type `iw dev wlan0 scan`."],
   },
   {
-    slug: "reading-logs", title: "Reading Wi-Fi logs", minutes: 9, also: ["log analysis", "grep", "journalctl", "wireless troubleshooting", "disconnects", "deauth reason", "wifi drops"],
+    slug: "reading-logs", title: "Reading Wi-Fi logs", minutes: 10, also: ["log analysis", "grep", "journalctl", "wireless troubleshooting", "disconnects", "deauth reason", "wifi drops", "reason code", "log level"],
     summary: "Find the one troubled device in an hour of log lines, and name its trouble.",
     intuition: [
       "A doctor does not read a patient's life story line by line. They look for what repeats, and for what is different from healthy people. A single cough means nothing. The same cough every night at three means something.",
@@ -58,6 +61,7 @@ export const repair: Lesson[] = [
     hood: [
       "The hours are made by a small program with the trouble built in, in the words of hostapd. The filter and the counts work on the text alone, as `grep`, `sort` and `uniq -c` do.",
       "On a Linux access point you would type: `journalctl -u hostapd --since -1h | grep MISMATCH`. The words of a log are not made for you, but a line that you have understood once will help you for years.",
+      "Numbers in such lines have fixed meanings. A few reasons for being thrown out: 2 is an authentication that is no longer valid, 4 is too long without a sign of life, 8 is that the device left by itself, 15 is a timeout in the four messages, which nearly always means a wrong password. Look at who sent the frame, too. If the device left, nothing is wrong with the access point.",
     ],
     practice: ["Write down the time when somebody complains. “The Wi-Fi was bad” cannot be searched for. “At twenty past two, in the kitchen” leads you to five lines."],
     quiz: [
@@ -67,7 +71,7 @@ export const repair: Lesson[] = [
     deeper: ["With hundreds of access points, nobody reads lines. The logs go to one place, and a program counts events per device and hour and reports what is unusual. This only works if all clocks agree, so the first thing to set up in any network is time (NTP). Without it, you cannot tell what came first."],
   },
   {
-    slug: "diagnostics", title: "Finding the fault", minutes: 10, also: ["troubleshooting", "ping", "nslookup", "curl", "no internet", "connected without internet", "network diagnostics", "layers"],
+    slug: "diagnostics", title: "Finding the fault", minutes: 11, also: ["troubleshooting", "ping", "nslookup", "curl", "no internet", "connected without internet", "network diagnostics", "layers", "iperf3", "mtr", "tcpdump", "bufferbloat", "jitter", "snmp", "netflow", "monitoring", "speed test"],
     summary: "Turn “the internet does not work” into one of seven faults, with six commands.",
     intuition: [
       "The lamp is dark. Is it the bulb, the switch, the fuse, or the power station? You do not open the wall first. You check whether other lamps work, because this one glance rules out half of the reasons.",
@@ -91,7 +95,10 @@ export const repair: Lesson[] = [
       "Each fault breaks one step of the ladder, and the bench writes what the commands would print. “Faults that fit this output” counts how many of the faults would have printed exactly the same. The smaller this number, the more the command has told you.",
       "Some servers do not answer to `ping`, on purpose. An answer proves that the way works. No answer proves little by itself.",
     ],
-    practice: ["Ask three questions before you touch anything. Is it one device or all? Is it one website or all? Has it ever worked? Each answer rules out half of the possible faults, and none of them needs a computer."],
+    practice: [
+      "Ask three questions before you touch anything. Is it one device or all? Is it one website or all? Has it ever worked? Each answer rules out half of the possible faults, and none of them needs a computer.",
+      "“Slow” needs other tools than “broken”. **iperf3** between two of your own computers measures the network without the internet: first with a cable, then over Wi-Fi. If ping jumps from 15 to 500 ms as soon as somebody uploads, a queue in the router is too long (**bufferbloat**), and a setting such as SQM or fq_codel cures it. In a larger network, let a program ask all devices every minute how many bytes and errors each port has counted (**SNMP**, or streaming telemetry). Then you can look at how it was yesterday, when all was well.",
+    ],
     quiz: [
       { q: "`ping 192.168.1.1` works and `ping 1.1.1.1` does not. Where is the fault?", options: ["Between you and the router", "Behind the router", "In the name server"], answer: 1, why: "The router answers. The line to the provider, or the provider, is next." },
       { q: "Where do you begin if you have no idea at all?", options: ["In the middle, with ping to the outside", "With a new router", "At the website"], answer: 0, why: "If it works, only names and the website are left. If not, only what lies below." },

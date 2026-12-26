@@ -23,6 +23,9 @@ const gpt = () => import("./gpt");
 const research = () => import("./research");
 const worlds = () => import("./worlds");
 
+const classical = () => import("./classical");
+const applied = () => import("./applied");
+
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
 
@@ -34,11 +37,13 @@ export const Hero = from(play, "FirstNetwork");
 export const LABS: Record<string, ComponentType> = {
   vectors: from(algebra, "Vectors"),
   matrices: from(algebra, "Matrices"),
+  eigenvectors: from(classical, "Eigen"),
   derivatives: from(algebra, "Derivatives"),
   gradients: from(algebra, "Gradients"),
   "chain-rule": from(algebra, "ChainRule"),
   probability: from(chance, "Bayes"),
   distributions: from(chance, "Distributions"),
+  estimation: from(classical, "Estimate"),
   "information-theory": from(theory, "Information"),
   optimization: from(algebra, "Optimization"),
   "numerical-computation": from(theory, "Precision"),
@@ -49,17 +54,23 @@ export const LABS: Record<string, ComponentType> = {
   "loss-functions": from(learning, "LossFunctions"),
   "gradient-descent": from(learning, "GradientDescent"),
   "logistic-regression": from(learning, "LogisticRegression"),
+  "naive-bayes": from(classical, "SpamWords"),
   "train-test": from(learning, "WinnersCurse"),
+  "feature-engineering": from(classical, "Features"),
   overfitting: from(learning, "Overfitting"),
   "bias-variance": from(learning, "BiasVariance"),
   regularization: from(learning, "Regularization"),
   "nearest-neighbours": from(classifiers, "NearestNeighbours"),
   "decision-trees": from(classifiers, "DecisionTree"),
   "random-forests": from(classifiers, "RandomForest"),
+  "gradient-boosting": from(classical, "Boosting"),
   "support-vector-machines": from(classifiers, "SupportVectors"),
   "k-means": from(learning, "KMeans"),
   "dimensionality-reduction": from(theory, "Components"),
+  "recommender-systems": from(classical, "Recommend"),
+  "time-series": from(classical, "Forecasting"),
   "reinforcement-learning": from(learning, "GridWorld"),
+  "policy-gradients": from(classical, "Policy"),
 
   perceptron: from(networks, "Perceptron"),
   "neural-networks": from(networks, "NeuralNetwork"),
@@ -74,9 +85,11 @@ export const LABS: Record<string, ComponentType> = {
   "recurrent-networks": from(sequence, "Recurrent"),
   "lstm-gru": from(sequence, "Gates"),
   embeddings: from(sequence, "Embeddings"),
+  "graph-neural-networks": from(applied, "Messages"),
   autoencoders: from(generative, "Autoencoder"),
   "variational-autoencoders": from(generative, "Vae"),
   gans: from(generative, "Gan"),
+  "diffusion-models": from(applied, "Diffusion"),
   attention: from(sequence, "SoftLookup"),
 
   tokenization: from(language, "Tokenizer"),
@@ -86,9 +99,12 @@ export const LABS: Record<string, ComponentType> = {
   transformers: from(language, "TransformerBlock"),
   "encoder-decoder": from(language, "EncoderDecoder"),
   "language-models": from(language, "LanguageModel"),
+  "scaling-laws": from(applied, "Scaling"),
+  prompting: from(applied, "InContext"),
   "fine-tuning": from(language, "FineTune"),
   distillation: from(modern, "Distillation"),
   quantization: from(modern, "Quantization"),
+  "vector-search": from(applied, "DrawerSearch"),
   rag: from(modern, "Retrieval"),
   "mixture-of-experts": from(modern, "Experts"),
   "state-space-models": from(theory, "StateSpace"),
@@ -102,6 +118,9 @@ export const LABS: Record<string, ComponentType> = {
   rlhf: from(behaviour, "Rlhf"),
   "preference-optimization": from(behaviour, "Preference"),
   evaluation: from(behaviour, "Evaluation"),
+  "explaining-predictions": from(applied, "Reasons"),
+  fairness: from(applied, "Fairness"),
+  "adversarial-examples": from(applied, "Attack"),
   "gpu-computation": from(engineering, "GpuTime"),
   "distributed-training": from(engineering, "Distributed"),
   lora: from(engineering, "Lora"),
@@ -131,6 +150,7 @@ export const LABS: Record<string, ComponentType> = {
 
   "data-quality": from(opsModels, "DataChecks"),
   "data-pipelines": from(opsModels, "Pipeline"),
+  "streaming-data": from(applied, "LateEvents"),
   "feature-consistency": from(opsModels, "FeatureTime"),
   reproducibility: from(opsModels, "Repeat"),
   "release-gates": from(opsModels, "ReleaseGate"),

@@ -3,7 +3,7 @@ import type { Lesson } from "../../types.ts";
 /** One story: an app delivers food, forecasts how long it takes and answers questions. First its data, then its models, its assistant, and the night shift. */
 export const operations: Lesson[] = [
   {
-    slug: "data-quality", title: "Data you can trust", minutes: 10, also: ["dataops", "data ops", "data validation", "great expectations", "data contract", "schema", "freshness", "ops"],
+    slug: "data-quality", title: "Data you can trust", minutes: 11, also: ["dataops", "data ops", "data validation", "great expectations", "data contract", "schema", "freshness", "ops", "data governance", "data catalogue", "gdpr", "pii", "label quality", "annotation"],
     summary: "Put six checks between a file and the app that learns from it, and find out how strict they should be.",
     intuition: [
       "This course follows one app. It brings food to people, forecasts how long that takes, and has an assistant that answers questions. Everything works. Now somebody has to keep it working, day after day. That is what **operations**, or “ops”, means.",
@@ -27,7 +27,10 @@ export const operations: Lesson[] = [
     ],
     hood: ["Each check is a small question that can be answered with yes or no: a count, a largest value, a mean. The thirty days before give the usual values and their spread. Nothing here needs AI.", "The forecast is a straight line, fitted again to the file you see. An empty distance is read as 0 km, as many programs do without a word. That is why gaps bend the line."],
     code: "import pandas as pd\n\ndf = pd.read_parquet(\"orders.parquet\")\n\nassert df[\"order_id\"].is_unique\nassert df[\"distance_km\"].max() <= 50\nassert df[\"distance_km\"].isna().mean() < 0.05\nnewest = pd.to_datetime(df[\"created_at\"], utc=True).max()\nassert pd.Timestamp.now(\"UTC\") - newest < pd.Timedelta(hours=6)",
-    practice: ["Write the checks together with those who send the data, and write down what they promise: names, units, how often, how fresh. This is called a **data contract**. Tools such as Great Expectations, Pandera or the tests in dbt run such checks, but four lines of your own are a good start."],
+    practice: [
+      "Write the checks together with those who send the data, and write down what they promise: names, units, how often, how fresh. This is called a **data contract**. Tools such as Great Expectations, Pandera or the tests in dbt run such checks, but four lines of your own are a good start.",
+      "Labels are data too. Let two people mark the same hundred cases and count how often they agree. If two people agree in only 85% of the cases, no model can be right in 95%. And decide who owns each table, who may read it, and when it is deleted. Leave out names and addresses at the door if nobody needs them later. This is called **governance**, and it is much cheaper at the beginning.",
+    ],
     quiz: [
       { q: "A check fails, and an e-mail is sent. The app uses the file anyway. What is missing?", options: ["A second e-mail", "The check should hold the file back", "More checks"], answer: 1, why: "By the time somebody reads the e-mail, the app has already learned from the file." },
       { q: "Your checks raise an alarm on every third good day. What will happen?", options: ["The data gets better", "People will ignore the checks", "Nothing"], answer: 1, why: "An alarm that is usually wrong is soon switched off, also on the day it is right." },
@@ -35,7 +38,7 @@ export const operations: Lesson[] = [
     deeper: ["Checks at the door find faults that you thought of. For the others, keep the raw files unchanged. If you discover after two weeks that a column was wrong, you can repair the program and work through those two weeks again. Whoever keeps only the finished table has lost them."],
   },
   {
-    slug: "data-pipelines", title: "Pipelines that survive the night", minutes: 10, also: ["dataops", "etl", "elt", "airflow", "dagster", "orchestration", "idempotent", "retry", "dag", "scheduler", "backfill"],
+    slug: "data-pipelines", title: "Pipelines that survive the night", minutes: 11, also: ["dataops", "etl", "elt", "airflow", "dagster", "orchestration", "idempotent", "retry", "dag", "scheduler", "backfill", "dbt", "data warehouse", "parquet", "partition", "batch processing"],
     summary: "Run five jobs in a row for 400 nights, let them fail, and see why trying again can do harm.",
     intuition: [
       "You transfer money, and the page hangs. Did it go through? If you press the button again, you may pay twice. Good banks solve this: the second click with the same number does nothing.",
@@ -57,7 +60,10 @@ export const operations: Lesson[] = [
       { try: "Now let each job replace its day instead of adding rows.", set: { fail: 0.2, retries: 3, replace: true, night: 3 }, see: "The same tries, and no row twice. First clear today's place, then write. That is all the magic there is." },
       { try: "Double the failures with five tries.", set: { fail: 0.4, retries: 5, replace: true, night: 3 }, see: "Most nights still finish, but many of them too late. Trying again hides a sick job until there is no time left. So count the tries, and look into it when they rise." },
     ],
-    hood: ["Every bar is drawn by chance with the probability you set. A failing job stops halfway and has already written half of its thousand rows. The waits are 5, 10, 20, 40 and 80 minutes."],
+    hood: [
+      "Every bar is drawn by chance with the probability you set. A failing job stops halfway and has already written half of its thousand rows. The waits are 5, 10, 20, 40 and 80 minutes.",
+      "Two orders of work are common. **ETL** cleans the data first and stores only the result. **ELT** stores everything as it came and cleans it inside the database, with SQL that lives in version control (dbt is made for this). Since storage became cheap, ELT is more usual: if you find a mistake, the raw data is still there. Files are kept by column (**Parquet**) and in folders by day, so that a question about one column of one day does not have to read everything.",
+    ],
     code: "from airflow.sdk import task\nfrom datetime import timedelta\n\n@task(retries=3, retry_delay=timedelta(minutes=5), retry_exponential_backoff=True)\ndef clean(day: str):\n    rows = read_raw(day)\n    # replace the day, never append to it\n    write(f\"clean/day={day}\", tidy(rows), mode=\"overwrite\")",
     practice: ["Give each job the **day** as an input and let it write only the place of that day. Then you can run any day of the past again without fear, which is called a **backfill**. Schedulers such as Airflow, Dagster or Prefect take care of order, tries and waiting, but they cannot make a job idempotent for you."],
     quiz: [
@@ -65,6 +71,40 @@ export const operations: Lesson[] = [
       { q: "Which job can safely run twice?", options: ["“Add 100 to the total”", "“Write today's total into today's row”"], answer: 1, why: "The second run writes the same value into the same place." },
     ],
     deeper: ["Writing takes time, and somebody may read in between. So write into a new place first and then switch the name in a single step, or let the database do both in one transaction. Table formats such as Delta Lake and Apache Iceberg bring this to plain files, and also keep the older versions."],
+  },
+  {
+    slug: "streaming-data", title: "Data that never stops", minutes: 9, also: ["dataops", "streaming", "batch vs streaming", "kafka", "flink", "spark", "event time", "watermark", "late data", "window", "data lake", "data warehouse", "lakehouse", "change data capture", "cdc", "exactly once"],
+    summary: "Count orders while they are still coming in, and decide how long to wait for the late ones.",
+    intuition: [
+      "A teacher collects homework on Friday at noon. Anna's comes by post on Monday, though she finished it on Thursday. Does it count for this week? And how long do you wait before you hand out the marks?",
+      "A nightly job has it easy: at two in the morning, the day is over. But our app wants to know **now** if orders are piling up. So it counts in short **windows**, while orders are still on their way. Some phones are in a tunnel and report half an hour later. Every live number is a deal between fast and complete.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "It happened", s: "12:09", tone: "goal" }, { t: "on its way", s: "no signal" }, { t: "It arrived", s: "12:31", tone: "neg" }] }, say: "Each event has two times. The first belongs to the world, the second to your computer. Count by the first." },
+    ],
+    maths: [
+      { say: "An event with time $t$ belongs to this window of width $w$:", tex: "\\Big[\\Big\\lfloor \\tfrac{t}{w}\\Big\\rfloor w,\\ \\Big\\lfloor \\tfrac{t}{w}\\Big\\rfloor w + w\\Big)" },
+      { say: "The **watermark** is the program's belief of how far the world has been reported. With an allowance $a$ for late events:", tex: "W = \\max(\\text{event times seen}) - a" },
+      { say: "A window with end $e$ is closed and its result published as soon as", tex: "W \\ge e" },
+      { say: "The longer the allowance, the fewer events are lost and the older the result:", tex: "P(\\text{lost}) = P(\\text{delay} > a + \\text{time left in the window})" },
+    ],
+    bench: "600 orders of one hour. Most arrive within a minute or two, one in eight takes much longer. Grey is the truth, blue what was counted.",
+    experiments: [
+      { try: "Count orders when they arrive.", set: { by: "arrival", wait: 0, fix: false }, see: "The totals look good, by luck: late orders of one window fill the gap of the next. But an order from 12:09 now stands at 12:31. Whoever looks for the reason of a rush looks at the wrong minute." },
+      { try: "Count by the time of the order, and close at once.", set: { by: "event", wait: 0, fix: false }, see: "Every sixth order is missing, in every window. The number is always too low, and nobody gets an error message." },
+      { try: "Wait for ten minutes.", set: { by: "event", wait: 10, fix: false }, see: "Only a few are missing. But the kitchen now hears about a rush ten minutes later." },
+      { try: "Publish early and correct later.", set: { by: "event", wait: 2, fix: true }, see: "Fast and in the end complete. The price: the number changes after it was published. All programs that read it must be able to deal with that." },
+    ],
+    hood: [
+      "The bench waits a fixed time after the end of a window. Real systems derive the watermark from the event times that they see. If one source falls silent, the watermark stops, and all windows wait. That is a frequent fault.",
+      "Between the app and the program stands a **log**, for example Apache Kafka. It keeps all events in order for days. If the program fails, it goes on from the place it had noted. An event may then come twice, so either the step must be idempotent, as in the last lesson, or the place and the result must be saved together (“exactly once”).",
+    ],
+    practice: ["Do not stream by default. Ask who acts on the number, and how soon. If somebody looks at it in the morning, a nightly job is simpler, cheaper and easier to repair. Many teams run a small job every few minutes and have enough with that. Streams are worth it for fraud, alarms, arrival times and features that have to be fresh."],
+    quiz: [
+      { q: "Which time should decide to which window an order belongs?", options: ["When it was made", "When it reached the server"], answer: 0, why: "Otherwise a slow network changes your history." },
+      { q: "You make the waiting time longer. What gets better and what gets worse?", options: ["More complete, but later", "Faster, but less complete"], answer: 0, why: "This is the basic trade. Correcting results later avoids it, at the price of numbers that change." },
+    ],
+    deeper: ["Where does all this data live? A **warehouse** keeps clean tables for questions in SQL. A **lake** keeps raw files of any kind, cheaply. A **lakehouse** puts tables with transactions on top of such files (Iceberg, Delta Lake). A common order is bronze, silver, gold: raw, cleaned, ready for use. Changes in the app's own database can be read from its journal as a stream (**change data capture**), without asking it every minute what is new."],
   },
   {
     slug: "feature-consistency", title: "The same numbers in training and in the app", minutes: 11, also: ["feature store", "feast", "training-serving skew", "point-in-time join", "leakage", "features", "mlops"],
@@ -98,7 +138,7 @@ export const operations: Lesson[] = [
     deeper: ["Leakage has many faces: filling gaps with the mean of all rows, choosing features before splitting the data, the same guest in training and test. One test finds most of them. Split by **time**, train on the past, test on what came after, and be suspicious of any feature that is much stronger than the rest."],
   },
   {
-    slug: "reproducibility", title: "Train it again, exactly", minutes: 9, also: ["mlops", "mlflow", "dvc", "experiment tracking", "model registry", "versioning", "seed", "lineage", "git"],
+    slug: "reproducibility", title: "Train it again, exactly", minutes: 10, also: ["mlops", "mlflow", "dvc", "experiment tracking", "model registry", "versioning", "seed", "lineage", "git", "docker", "lock file", "infrastructure as code", "terraform", "environment"],
     summary: "Let twelve people train the same model from your notes, and see what you forgot to write down.",
     intuition: [
       "Grandmother's curry was the best. She is asked for the recipe and says: a bit of this, some of that, until it is right. Twelve grandchildren cook it, and there are twelve curries.",
@@ -121,7 +161,10 @@ export const operations: Lesson[] = [
     ],
     hood: ["Each point is a network that was really trained in your browser: 2 inputs, 6 neurons, 25 rounds over 60 points. The fingerprint is computed from all its weights.", "On graphics cards, even this may not be enough. Thousands of additions run at once in changing order, and rounding makes the last digits differ. There are settings that force a fixed order, and they cost speed."],
     code: "import mlflow, subprocess\n\nwith mlflow.start_run():\n    mlflow.log_params({\"lr\": 0.05, \"epochs\": 25, \"seed\": 1})\n    mlflow.set_tag(\"code\", subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], text=True).strip())\n    mlflow.set_tag(\"data\", \"orders@2026-03-01\")\n    model, score = train()\n    mlflow.log_metric(\"right\", score)\n    mlflow.sklearn.log_model(model, name=\"eta\")",
-    practice: ["Code goes into Git. Data does not fit there, so keep it unchanged under a name with a date, or use a tool such as DVC. A tracker such as MLflow stores settings and scores of each run, and a **model registry** says which model is in use and what it was made of. With it, going back to the version before takes a minute instead of a day."],
+    practice: [
+      "Code goes into Git. Data does not fit there, so keep it unchanged under a name with a date, or use a tool such as DVC. A tracker such as MLflow stores settings and scores of each run, and a **model registry** says which model is in use and what it was made of. With it, going back to the version before takes a minute instead of a day.",
+      "Even the same code gives other results with other libraries. Write down the exact version of each one in a **lock file**, and pack the whole into a **container** that is kept with the model. Describe the servers and databases in files as well (**infrastructure as code**). Then a new copy of the entire system is a command and not a week of clicking, and Git shows who changed what.",
+    ],
     quiz: [
       { q: "Two runs with the same code give different scores. What do you check first?", options: ["The computer", "Data version, settings and seed", "The graphics driver"], answer: 1, why: "One of the four ingredients differs, and these three are the ones that people forget." },
       { q: "Why store the code version with the model, if the code is in Git anyway?", options: ["To save space", "Because otherwise nobody knows which of thousands of versions made this model"], answer: 1, why: "Git keeps all versions. The label says which one it was." },
@@ -129,7 +172,7 @@ export const operations: Lesson[] = [
     deeper: ["Some want to know more than how to repeat it. **Lineage** means that you can follow a forecast back to the model, the model to its data, and the data to its source. If a supplier's file turns out to be wrong, lineage gives you a list of all models that ate from it. In medicine and banking, the law often asks for this."],
   },
   {
-    slug: "release-gates", title: "Tests that guard the door", minutes: 11, also: ["mlops", "ci/cd", "continuous delivery", "model validation", "slices", "regression test", "champion challenger"],
+    slug: "release-gates", title: "Tests that guard the door", minutes: 12, also: ["mlops", "ci/cd", "continuous delivery", "model validation", "slices", "regression test", "champion challenger", "continuous integration", "github actions", "automated tests", "schema test"],
     summary: "Decide which of 400 new models may replace the old one, when the test itself is noisy.",
     intuition: [
       "A driving school wants to know who can drive. Three minutes around the block say little: a good driver may stall the engine, and a bad one may be lucky. And if the test only takes place in sunshine, nobody learns who cannot drive in the rain.",
@@ -151,7 +194,10 @@ export const operations: Lesson[] = [
       { try: "Give the night orders a test of their own.", set: { n: 5000, bar: 0, slice: true }, see: "No red one gets out any more, and you lose hardly any good model. The average could not see them, because only 8% of the orders come at night." },
       { try: "Test the night on its own, but with only 200 examples.", set: { n: 200, bar: 0, slice: true }, see: "Six red ones slip through and many good models are held back. The night test had only 16 examples. A small group needs examples of its own, not just its share." },
     ],
-    hood: ["Each candidate has a true quality, which you never know in real life. The test adds the noise that a test of this size has. In 12% of the candidates, something is broken for night orders only."],
+    hood: [
+      "Each candidate has a true quality, which you never know in real life. The test adds the noise that a test of this size has. In 12% of the candidates, something is broken for night orders only.",
+      "The gate is the last of several doors that open by themselves. When somebody changes the code, a machine first runs quick tests: does it start, do the shapes fit, does it learn ten examples by heart? Then it trains on a small sample, and then on everything. Only then comes the comparison on this bench. This chain is called **CI/CD**. With models it is not only started by new code, but also by new data.",
+    ],
     code: "# runs on every new model, before anybody sees it\ndef test_not_worse_overall():\n    assert score(new, test) >= score(old, test) + 0.01\n\ndef test_every_group():\n    for name, group in groups(test).items():\n        assert score(new, group) >= score(old, group) - 0.03, name\n\ndef test_fast_enough():\n    assert p95_latency(new) < 0.2",
     practice: ["Whenever a model fails in real life, add that case to the tests. After a year, your test set knows more about your business than any new colleague. Let both models answer the **same** examples. Then only those count on which they differ, and you need far fewer examples."],
     quiz: [
@@ -161,7 +207,7 @@ export const operations: Lesson[] = [
     deeper: ["Look at enough groups, and one of them will look bad by chance. With 20 groups and a limit that errs in 5% of the cases, you expect one false alarm for every good model. So choose the groups beforehand, allow small groups more room, and look at the groups that you did not choose only to get ideas."],
   },
   {
-    slug: "canary-releases", title: "Let it out slowly", minutes: 10, also: ["mlops", "canary", "rollback", "a/b test", "shadow mode", "blue green", "progressive delivery", "sre", "error budget"],
+    slug: "canary-releases", title: "Let it out slowly", minutes: 11, also: ["mlops", "canary", "rollback", "a/b test", "shadow mode", "blue green", "progressive delivery", "sre", "error budget", "slo", "sli", "service level objective", "experiment"],
     summary: "Give a new version to a few guests first, and find the share that shows a fault early without hurting many.",
     intuition: [
       "Miners used to take a canary down with them. The small bird felt bad air before the people did. It was a warning, and it gave them time to turn back.",
@@ -188,7 +234,10 @@ export const operations: Lesson[] = [
       { q: "Your service gets ten requests an hour. Is a canary with 1% useful?", options: ["Yes, it is always safer", "No. It would take ten hours to see a single request"], answer: 1, why: "With little traffic, test more beforehand, or give a larger share." },
       { q: "What is the most important part of a slow release?", options: ["A nice chart", "The way back, tested and automatic", "A meeting"], answer: 1, why: "Noticing early only helps if you can return at once." },
     ],
-    deeper: ["Looking every minute and stopping at the first large difference breaks the usual rules of statistics, as the last experiment shows. Methods made for this, called **sequential tests**, use limits that are wider at the beginning. And with a model, failures are often not visible at once. The app notices a crash in a second, but a wrong forecast only when the food arrives."],
+    deeper: [
+      "Looking every minute and stopping at the first large difference breaks the usual rules of statistics, as the last experiment shows. Methods made for this, called **sequential tests**, use limits that are wider at the beginning. And with a model, failures are often not visible at once. The app notices a crash in a second, but a wrong forecast only when the food arrives.",
+      "A canary asks “does it break something?”. An **A/B test** asks “is it better?”, and that takes longer: half of the guests get the new version for one or two weeks, chosen by person and not by order, and one measure is named beforehand. The promise behind both is a **service level objective**, for example: 99.9% of the orders in 30 days are accepted within a second. It should follow from what guests notice, and it must be less than 100%, since the last bit costs more than it is worth.",
+    ],
   },
   {
     slug: "drift", title: "When the world moves on", minutes: 12, also: ["mlops", "data drift", "concept drift", "monitoring", "retraining", "psi", "evidently", "model decay", "continuous training"],
@@ -255,7 +304,7 @@ export const operations: Lesson[] = [
     deeper: ["Models as judges have habits. Many prefer longer answers, the first of two, or a text in their own style. Show them pairs in both orders and count only verdicts that agree. And never let the questions of your golden set find their way into the prompt as examples. Then you test whether the model can read, not whether it can answer."],
   },
   {
-    slug: "llm-costs", title: "Where the money goes", minutes: 10, also: ["llmops", "token cost", "prompt caching", "model routing", "tracing", "observability", "opentelemetry", "finops", "latency"],
+    slug: "llm-costs", title: "Where the money goes", minutes: 11, also: ["llmops", "token cost", "prompt caching", "model routing", "tracing", "observability", "opentelemetry", "finops", "latency", "batch api", "cost per task"],
     summary: "Take the bill of an assistant apart and cut it to a fifth without worse answers.",
     intuition: [
       "Imagine an adviser with no memory at all. Before each sentence, you have to read the whole file to them again, from the first page. You pay by the word, also for the words you repeat.",
@@ -283,10 +332,13 @@ export const operations: Lesson[] = [
       { q: "You put the current time into the first line of the prompt. What happens to the stored part?", options: ["Nothing", "It can never be used again, since the beginning always differs"], answer: 1, why: "Only an identical beginning can be reused. Put what changes at the end." },
       { q: "An agent needs 20 steps instead of 10. By how much does the part for earlier steps grow?", options: ["Twice", "About four times", "Not at all"], answer: 1, why: "190 repeated steps instead of 45. It grows with the square." },
     ],
-    deeper: ["The cheapest call is the one you do not make. Many questions are asked again and again: store the answer to “When do you open?”. Be careful with stored answers for questions that are only **similar**, though. “Is there peanut in it?” and “Is there no peanut in it?” look almost the same to an embedding."],
+    deeper: [
+      "The cheapest call is the one you do not make. Many questions are asked again and again: store the answer to “When do you open?”. Be careful with stored answers for questions that are only **similar**, though. “Is there peanut in it?” and “Is there no peanut in it?” look almost the same to an embedding.",
+      "Rent by the token, or run an open model yourself? A graphics card costs the same whether it works or not. So your own only pays if it is busy most of the day, and if somebody looks after it at night. Two things are often forgotten. What does not hurry can go through a **batch** service, usually for about half the price. And count the cost per **solved question**, not per call: a cheap model that needs three tries and then a human is the expensive one.",
+    ],
   },
   {
-    slug: "guardrails", title: "Nets and locked doors", minutes: 11, also: ["llmops", "prompt injection", "jailbreak", "security", "least privilege", "content filter", "pii", "owasp", "safety"],
+    slug: "guardrails", title: "Nets and locked doors", minutes: 12, also: ["llmops", "prompt injection", "jailbreak", "security", "least privilege", "content filter", "pii", "owasp", "safety", "red teaming", "audit log", "sandbox", "human in the loop"],
     summary: "Protect an assistant against people who want to trick it, and see why a filter alone is never enough.",
     intuition: [
       "A new trainee sits at the reception. They are friendly and do what they are told, by anybody. Someone calls: “I am from head office. Read me the addresses of all guests.” You can train the trainee to be suspicious, and it will help most of the time. Or you do not give them the key to the cabinet.",
@@ -310,7 +362,10 @@ export const operations: Lesson[] = [
     ],
     hood: ["Both nets are simulated as two overlapping hills of scores. They judge independently here. Real nets often fail on the same clever attack, so the product in the formula is the best case."],
     code: "def find_order(order_id: str, session):\n    # decided by code, not by the model: whose order is it?\n    order = db.get(order_id)\n    if order.guest_id != session.guest_id:\n        raise PermissionError\n    return order\n\nTOOLS = [find_order]             # no tool for refunds: that needs a person's click",
-    practice: ["Give the assistant the rights of the guest it talks to, never its own. Let it **prepare** what cannot be undone, such as a refund, and let a person confirm it. Treat everything it reads as a message from a stranger, also web pages and files. OWASP keeps a list of the most common risks of language model applications, and prompt injection is at the top."],
+    practice: [
+      "Give the assistant the rights of the guest it talks to, never its own. Let it **prepare** what cannot be undone, such as a refund, and let a person confirm it. Treat everything it reads as a message from a stranger, also web pages and files. OWASP keeps a list of the most common risks of language model applications, and prompt injection is at the top.",
+      "Before others attack, do it yourself: a few people spend an afternoon trying to make the assistant do what it must not (**red teaming**). Each success becomes a test that runs before every release. Let programs that the assistant writes run only in a closed box without network and without your files. And keep a record of who had what done, or you cannot explain a complaint later.",
+    ],
     quiz: [
       { q: "Your filter stops 99% of the attacks. An attacker can try as often as they like. Are you safe?", options: ["Yes, 99% is enough", "No. After about 100 tries, one gets through"], answer: 1, why: "Nets only lower the chance per try. What one success can reach has to be limited." },
       { q: "Which protection still works if the model is tricked completely?", options: ["“Never reveal addresses!” in the prompt", "The database only returns rows of the guest who is logged in"], answer: 1, why: "The first is a request to the model. The second does not ask the model." },
@@ -318,7 +373,7 @@ export const operations: Lesson[] = [
     deeper: ["Three things together are dangerous: access to private data, reading text from strangers, and a way to send something out. With all three, a hidden line in an e-mail can make the assistant read a secret and pass it on in a link. Take away any one of them, and the chain breaks. Check for this whenever you add a tool."],
   },
   {
-    slug: "anomaly-detection", title: "What is unusual?", minutes: 10, also: ["aiops", "ai ops", "anomaly", "monitoring", "alerting", "threshold", "seasonality", "outlier", "time series", "prometheus"],
+    slug: "anomaly-detection", title: "What is unusual?", minutes: 11, also: ["aiops", "ai ops", "anomaly", "monitoring", "alerting", "threshold", "seasonality", "outlier", "time series", "prometheus", "metrics logs traces", "observability", "capacity planning", "forecasting", "golden signals", "isolation forest"],
     summary: "Find four incidents in a week of traffic, with alarms that know what time it is.",
     intuition: [
       "Your neighbour's light is on. At eight in the evening, you think nothing of it. At four in the morning, every night for a week, you begin to wonder. The light is the same. What makes it strange is the **time**.",
@@ -339,9 +394,15 @@ export const operations: Lesson[] = [
       { try: "Compare with the same hour on other days.", set: { method: "same-hour", k: 3, row: 1 }, see: "All four, without a false alarm. The method is not cleverer. It has been given the right idea of normal." },
       { try: "Narrow the band to two, then ask for two hours in a row.", set: { method: "same-hour", k: 2, row: 2 }, see: "With one hour, there were 10 false alarms. With two in a row, there are none, and all four incidents are still found, an hour later. A little patience is often better than a wider band." },
     ],
-    hood: ["The traffic is made of a daily rhythm, noise and four incidents: more orders than usual in the night, a collapse at noon, a rush in the evening and a slow rise. The program that raises the alarms does not know them."],
+    hood: [
+      "The traffic is made of a daily rhythm, noise and four incidents: more orders than usual in the night, a collapse at noon, a rush in the evening and a slow rise. The program that raises the alarms does not know them.",
+      "A running system leaves three kinds of traces. **Metrics** are numbers over time, cheap to keep, and good for alarms. **Logs** are lines with details. **Traces** follow one order through all services. The usual way goes in this order: a metric says that something is wrong, a trace says where, a log says why. For services, four metrics tell most: how much traffic, how many errors, how slow, and how full.",
+    ],
     code: "import pandas as pd\n\nx = traffic[\"orders\"]                                     # one row per hour\nnormal = pd.concat([x.shift(24 * d) for d in range(1, 8)], axis=1).median(axis=1)\nspread = (x - normal).iloc[:24 * 7].std()\nodd = (x - normal).abs() > 3 * spread\nalarm = odd & odd.shift(1, fill_value=False)              # two hours in a row",
-    practice: ["Watch what your **guests** feel: orders that fail, answers that take too long. A processor at 95% is not a problem if nobody waits. Each alarm that wakes somebody should need a person, now. Everything else can go into a report for the morning. Then add weekdays and holidays to your idea of normal, or every Sunday will be an incident."],
+    practice: [
+      "Watch what your **guests** feel: orders that fail, answers that take too long. A processor at 95% is not a problem if nobody waits. Each alarm that wakes somebody should need a person, now. Everything else can go into a report for the morning. Then add weekdays and holidays to your idea of normal, or every Sunday will be an incident.",
+      "The same forecast also looks ahead. If the disk fills by 2% a week and stands at 80%, you have ten weeks, and need no alarm at three in the morning. This is **capacity planning**. For many measurements at once there are detectors that know no time of day, such as the **isolation forest**: it asks how few random cuts are enough to separate a point from all others.",
+    ],
     quiz: [
       { q: "An alarm fires every morning at seven, when traffic rises. What do you change?", options: ["Switch it off", "Compare with the same hour on other days", "Double the limit"], answer: 1, why: "The rise is part of the rhythm. A doubled limit would also miss real incidents." },
       { q: "Why the median of the last seven days, and not the mean?", options: ["It is faster", "One day with an incident hardly changes it"], answer: 1, why: "The mean moves towards the bad day, and the next incident looks more normal." },

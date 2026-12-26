@@ -2,7 +2,7 @@ import type { Lesson } from "../../types.ts";
 
 export const basics: Lesson[] = [
   {
-    slug: "pipelines", title: "Pipes: small programs, big answers", minutes: 9, also: ["grep", "sort", "uniq", "cut", "shell", "bash", "command line", "log analysis", "terminal"],
+    slug: "pipelines", title: "Pipes: small programs, big answers", minutes: 10, also: ["grep", "sort", "uniq", "cut", "shell", "bash", "command line", "log analysis", "terminal", "redirect", "stdout", "stderr", "awk", "sed", "find", "regular expression", "shell script"],
     summary: "Join five tiny programs and turn sixty log lines into one answer.",
     intuition: [
       "In a kitchen, one person washes, the next peels, the next cuts. None of them knows the recipe. Each takes what comes from the left, does one thing, and passes it to the right. Change the order of the people and you get another dish.",
@@ -25,6 +25,7 @@ export const basics: Lesson[] = [
     hood: [
       "The bench runs a small shell of its own, with `cat`, `grep`, `cut`, `sort`, `uniq`, `head`, `tail` and `wc`. It knows only the most useful options. The words mean the same as on a real computer, so you can take the lines with you. Real `grep` also understands patterns.",
       "On Linux, all programs of a pipe run at the same time. The first lines are already through before the last ones have been read. Therefore a pipe can handle a file that is larger than the memory. Only `sort` has to wait for the end.",
+      "Instead of the screen, the output can go into a file: `>` overwrites it, `>>` adds to the end, and `<` reads from one. Two more programs are worth knowing. `find . -name '*.log' -mtime +30` finds files by name and age. `sed 's/old/new/g'` replaces text in every line. Lines that you type often go into a file that begins with `#!/bin/bash`. That is a script, and you have written your first program for the shell.",
     ],
     practice: ["`journalctl -u ssh | grep Failed | wc -l` counts failed logins. `ps aux | sort -rnk 3 | head -5` shows which programs keep the processor busy. Whoever knows six small programs rarely has to look for a large one."],
     quiz: [
@@ -34,7 +35,39 @@ export const basics: Lesson[] = [
     deeper: ["Each program has two outputs: one for results and one for errors. A pipe carries only the first, so an error still appears on the screen instead of disturbing the count. With `2>&1` you join them. For questions with sums and conditions, `awk` is a small language of its own that replaces several steps at once."],
   },
   {
-    slug: "permissions", title: "Who may do what", minutes: 8, also: ["chmod", "chown", "rwx", "octal", "777", "umask", "file permissions", "permission denied"],
+    slug: "files", title: "Files, folders and links", minutes: 9, also: ["path", "absolute path", "relative path", "inode", "hard link", "symbolic link", "symlink", "ln", "mount", "df", "du", "home", "etc", "var", "proc", "file system"],
+    summary: "Give one file two names, delete one of them, and see what is left.",
+    intuition: [
+      "In a library, each book has a number, and in the catalogue there are cards with titles that lead to the number. One book may have two cards. If you tear up one of them, the book is still there and can be found with the other.",
+      "Linux keeps files in the same way. What lies on the disk is a numbered file, called an **inode**. The name is only an entry in a folder that leads to it. Copying, renaming and deleting make sense at once if you keep the two apart.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "/home/asha/report.txt", s: "a path: the way through the folders", tone: "goal" }, { t: "no. 812", s: "owner, mode, size, time" }, { t: "Content", s: "blocks on the disk", tone: "neg" }] }, say: "The name is not part of the file. It stands in the folder." },
+    ],
+    maths: [
+      { say: "A file lives as long as somebody leads to it, by a name or because a program has it open:", tex: "\\text{keep} \\iff \\text{names} + \\text{open} > 0" },
+      { say: "A path from “/” is **absolute**. Any other starts where you are, and “..” goes up one folder:", tex: "\\texttt{/home/asha/notes} + \\texttt{../photos} = \\texttt{/home/asha/photos}" },
+    ],
+    bench: "One file and a second name for it. Choose what kind of second name, and what happens to the first.",
+    experiments: [
+      { try: "Make a symbolic link, then rename the original.", set: { link: "soft", deed: "rename", open: false }, see: "The link still points to “report.txt”, and nobody has this name now. A symbolic link knows only a path, not the file." },
+      { try: "Do the same with a hard link.", set: { link: "hard", deed: "rename", open: false }, see: "Nothing breaks. Both names lead to number 812, whatever they are called. There is no original and no copy, only two names." },
+      { try: "Change the original.", set: { link: "copy", deed: "edit", open: false }, see: "The copy still says “draft 1” and takes 40 kB of its own. Switch to a link of either kind: it shows “draft 2” and takes no space." },
+      { try: "Delete a file that a program still has open.", set: { link: "soft", deed: "delete", open: true }, see: "The name is gone, but the 40 kB are not free. This is how a disk stays full after the giant log file was deleted. The program has to be restarted." },
+    ],
+    hood: [
+      "Many programs do not change a file but write a new one and give it the old name. Try “replaced by a new file” with a hard link: the second name keeps the old text. The advantage of this way is that others see either the old or the new file, never a half-written one.",
+      "“Everything is a file” is meant seriously. A disk is /dev/sda, a sensor may be /dev/i2c-1, and /proc/meminfo looks like a text file though the kernel makes it up at the moment you read it. So cat and grep work with all of them.",
+    ],
+    practice: ["Where things are: settings in **/etc**, data that changes such as logs in **/var**, programs in **/usr**, people in **/home**, short-lived things in **/tmp**. Disks and memory cards are hung into this one tree with **mount**. There are no drive letters. “df -h” shows how full they are, “du -sh *” what takes the space. A common use of symbolic links: “current” leads to the folder of the version in use, and an update only turns the link."],
+    quiz: [
+      { q: "A file has two hard links. You delete one with rm. What happens?", options: ["The other name still leads to the full content", "The other name leads nowhere"], answer: 0, why: "rm removes a name. The content goes only when the last name is gone and no program has the file open." },
+      { q: "You are in /var/log. Which path leads to /var/lib?", options: ["./lib", "../lib", "/lib"], answer: 1, why: "“..” goes up to /var, and from there to lib." },
+    ],
+    deeper: ["Hard links work only within one disk, because the numbers count only there, and not for folders, since that could make circles. The count of names stands in the second column of “ls -l”, the number in “ls -i”. A disk can also run out of **numbers** although there is space, for example with millions of tiny files: “df -i” shows it. And data that was written may still be in memory: before you pull out a card, unmount it, or it will be missing something."],
+  },
+  {
+    slug: "permissions", title: "Who may do what", minutes: 9, also: ["chmod", "chown", "rwx", "octal", "777", "umask", "file permissions", "permission denied", "sudo", "setuid", "sticky bit", "groups", "capabilities", "selinux", "least privilege"],
     summary: "Switch nine bits and see who can read, change or run a file.",
     intuition: [
       "A house has three kinds of people: the owner, the family and everybody else. For each of them there is a rule: may they look in, may they move the furniture, may they use the machine? Three times three rules, and nothing more.",
@@ -58,6 +91,7 @@ export const basics: Lesson[] = [
     hood: [
       "The administrator, `root`, may read and write everything, whatever the bits say. This is why services should run as users of their own. A mistake in the program then reaches only as far as this user does.",
       "For a directory, the letters mean something else: r lists the names, w creates and deletes files in it, x lets you pass through. To delete a file, you need the w of the directory, not that of the file.",
+      "Somebody has to change what belongs to root. `sudo` runs a single command as root, asks for **your** password, and writes down who did what. So nobody needs the password of root. Two special bits: a program with **setuid** runs with the rights of its owner, which is how `passwd` can change a file that you may not touch. The **sticky bit** on /tmp lets everybody create files there but delete only their own.",
     ],
     practice: ["“Permission denied” is a question with a clear answer: who am I (`id`), whose is it (`ls -l`), and which row applies to me? Then change exactly one bit, or the owner. Do not reach for 777. The key files of `ssh` refuse to work unless they have mode 600."],
     quiz: [
@@ -67,7 +101,47 @@ export const basics: Lesson[] = [
     deeper: ["Nine bits are not always enough. **Access control lists** (`setfacl`) add rules for single users. **Capabilities** cut the power of root into pieces, so that a web server may open port 80 and nothing else. SELinux and AppArmor add rules that even root has to obey."],
   },
   {
-    slug: "services", title: "Services that stay up", minutes: 10, also: ["systemd", "systemctl", "daemon", "restart=always", "journalctl", "unit file", "autostart", "raspberry pi autostart"],
+    slug: "processes", title: "Running programs", minutes: 9, also: ["process", "pid", "ps", "top", "htop", "kill", "sigterm", "sigkill", "signal", "nice", "load average", "out of memory", "oom killer", "swap", "cgroup", "scheduler", "free"],
+    summary: "Overload a small server, then rescue it: with patience, with memory, and with two ways to say stop.",
+    intuition: [
+      "A kitchen has two cooks and five orders. They do not finish one dish after the other. They stir here, turn something there, and every dish gets a bit of their time. With twice as many orders, each dish takes twice as long.",
+      "Processor cores are the cooks, and running programs, called **processes**, are the dishes. The kernel changes between them hundreds of times a second, so that all seem to run at once. Space on the table is another matter. When it is full, something has to go.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Waiting", s: "for data or a click" }, { t: "Ready", s: "wants a core", tone: "pos" }, { t: "Running", s: "has a core", tone: "goal" }], back: "its time is up, or it has to wait" }, say: "Most processes wait nearly all the time. Only those that are ready or running count for the load." },
+    ],
+    maths: [
+      { say: "The **load** is the average number of processes that run or want to. More than the number of cores means that they queue:", tex: "\\text{load} > \\text{cores} \\Rightarrow \\text{waiting}" },
+      { say: "If too many want to run, time is shared by weight. Each step of the **nice** value lowers the weight by a fifth:", tex: "w = 1.25^{-\\text{nice}}, \\qquad \\text{share}_i = \\frac{w_i}{\\sum_j w_j}\\cdot\\text{cores}" },
+      { say: "Memory cannot be shared by turns. It has to be enough:", tex: "\\sum_i \\text{memory}_i \\le \\text{RAM}\\;(+\\,\\text{swap})" },
+    ],
+    bench: "A web server that needs 80% of one core, and photo jobs that take whatever they get.",
+    experiments: [
+      { try: "Start four photo jobs on two cores.", set: { cores: 2, jobs: 4, nice: 0, gb: 0.5, stop: "none" }, see: "The load is 4.8, and the web server gets only half of what it needs. Its pages take much longer now." },
+      { try: "Make the jobs nice.", set: { cores: 2, jobs: 4, nice: 10, gb: 0.5, stop: "none" }, see: "The web server gets everything, and the jobs share the rest. The load is as high as before. A high load is no harm if the right ones are waiting." },
+      { try: "Let each job take 2 GB.", set: { cores: 2, jobs: 4, nice: 10, gb: 2, stop: "none" }, see: "Nine gigabytes do not fit into eight. The kernel kills a job. If the web server were the largest process, it would be the one to go." },
+      { try: "Stop a job by force.", set: { cores: 2, jobs: 4, nice: 0, gb: 0.5, stop: "KILL" }, see: "It cannot clean up and leaves half a file behind. Use “ask it” first. Force is for programs that no longer listen." },
+    ],
+    hood: [
+      "“kill” sends a **signal**. TERM (15) is a request: the program may finish and save. KILL (9) does not reach the program at all, the kernel simply takes it away. Ctrl+C sends INT, a request as well.",
+      "The bench kills by size alone. The real kernel works out a score, mostly from the memory used, and you can shift it for each service. A process that waits for a disk counts for the load on Linux too. So a high load with idle processors points to a slow disk.",
+    ],
+    code: `$ uptime                       # load over 1, 5 and 15 minutes
+$ ps aux --sort=-%mem | head -5  # who takes the most memory?
+$ free -h                      # look at “available”, not at “free”
+$ nice -n 10 ./photos.sh       # start politely
+$ renice -n 10 -p 4711         # or later
+$ kill 4711                    # ask
+$ kill -9 4711                 # force, only if asking did not help`,
+    practice: ["When a computer is slow, ask in this order: is a core overloaded (top), is memory short (free), is the disk busy (iostat), or is the program waiting for the network? “Free” memory is often close to zero on a healthy system, because Linux uses it to remember files and gives it back when needed. To keep one service from starving the others, limit it with systemd: **MemoryMax=** and **CPUWeight=**. Containers use the same means."],
+    quiz: [
+      { q: "A computer has 8 cores and a load of 6. What does this mean?", options: ["It is overloaded", "Everybody gets a core at once"], answer: 1, why: "The load has to be compared with the number of cores. Up to 8, nobody has to queue." },
+      { q: "Why should you not begin with kill -9?", options: ["The program cannot save or tidy up", "It does not work with all programs"], answer: 0, why: "Open files, locks and half-finished work stay behind." },
+    ],
+    deeper: ["Every process has a parent that started it, and at the top is number 1, usually systemd. If a parent does not ask for the result of a child that has ended, the child stays in the list as a **zombie**: it takes no memory, only a number. If the parent ends first, process 1 takes over the children. **Swap** moves memory that is rarely used to the disk. A little of it softens peaks. If a system is constantly swapping, it is so slow that being killed would be kinder."],
+  },
+  {
+    slug: "services", title: "Services that stay up", minutes: 11, also: ["systemd", "systemctl", "daemon", "restart=always", "journalctl", "unit file", "autostart", "raspberry pi autostart", "cron", "systemd timer", "ssh", "ssh key", "container", "docker"],
     summary: "Write six lines that start a program, wait for the network and bring it back after a crash.",
     intuition: [
       "A shop needs somebody who opens in the morning, waits until there is electricity, and comes back after falling ill. If they fall ill five times in one hour, you stop calling them and call a doctor.",
@@ -91,7 +165,10 @@ export const basics: Lesson[] = [
       "The bench follows the default limits of systemd, five starts in ten seconds, and writes journal lines in its wording. When the program stops is drawn by chance, with the average that you set.",
       "`systemctl enable` makes a service start with the computer, `systemctl start` starts it now. They are two different things, and forgetting the first one shows only after the next power cut.",
     ],
-    practice: ["To run your own program, save such a file as `/etc/systemd/system/camera.service`, then type `systemctl daemon-reload` and `systemctl enable --now camera`. If it does not run, `systemctl status camera` shows the state, and `journalctl -u camera -e` the last lines."],
+    practice: [
+      "To run your own program, save such a file as `/etc/systemd/system/camera.service`, then type `systemctl daemon-reload` and `systemctl enable --now camera`. If it does not run, `systemctl status camera` shows the state, and `journalctl -u camera -e` the last lines.",
+      "Things that run now and then, such as a backup at night, need no service that runs all the time. A **timer** starts one (`OnCalendar=daily`), and with `Persistent=true` it makes up for a night when the computer was off. The older way is a line in `crontab`. To look after a computer from afar, use **SSH** with a key pair: the public half lies on the server, the private one stays with you. Then switch off logging in with passwords, because programs try them all day long.",
+    ],
     quiz: [
       { q: "The state is “failed” and the journal says “start request repeated too quickly”. What happened?", options: ["The program is missing", "It failed five times within ten seconds", "The computer is too slow"], answer: 1, why: "The first failure is further up in the journal. That is the one to read." },
       { q: "A service with Restart=on-failure ends with status 0. What does systemd do?", options: ["It starts it again", "Nothing"], answer: 1, why: "Status 0 means success." },

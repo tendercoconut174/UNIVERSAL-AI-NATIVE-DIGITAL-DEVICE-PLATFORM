@@ -2,7 +2,7 @@ import type { Lesson } from "../../types.ts";
 
 export const foundations: Lesson[] = [
   {
-    slug: "vectors", title: "Vectors", minutes: 12, also: ["linear algebra", "dot product", "projection", "cosine similarity", "norm"],
+    slug: "vectors", title: "Vectors", minutes: 13, also: ["linear algebra", "dot product", "projection", "cosine similarity", "norm", "basis", "orthogonal", "span", "l1 norm", "unit vector"],
     summary: "Turn anything into an arrow, then measure how much two arrows agree.",
     intuition: [
       "A vector is a list of numbers. A song could be [fast, loud, sad]. A house could be [rooms, area, age]. Once something is a list of numbers, you can draw it as an arrow and treat it as a place in space.",
@@ -16,6 +16,7 @@ export const foundations: Lesson[] = [
       { say: "A vector with $n$ numbers:", tex: "\\mathbf{a} = [a_1, a_2, \\dots, a_n]" },
       { say: "Its length comes from Pythagoras, in as many directions as you like:", tex: "\\lVert \\mathbf{a} \\rVert = \\sqrt{a_1^2 + a_2^2 + \\dots + a_n^2}" },
       { say: "The dot product has two faces. One is arithmetic, the other is geometry, and they always give the same number:", tex: "\\mathbf{a}\\cdot\\mathbf{b} = \\sum_i a_i b_i = \\lVert\\mathbf{a}\\rVert\\,\\lVert\\mathbf{b}\\rVert\\cos\\theta" },
+      { say: "There is more than one way to measure length. The **L2 norm** is the straight line, the **L1 norm** is the way along the streets:", tex: "\\lVert\\mathbf{v}\\rVert_2 = \\sqrt{\\textstyle\\sum_i v_i^2}, \\qquad \\lVert\\mathbf{v}\\rVert_1 = \\textstyle\\sum_i |v_i|" },
     ],
     bench: "Drag the tips of the two arrows.",
     experiments: [
@@ -32,10 +33,13 @@ export const foundations: Lesson[] = [
       { q: "What is $[2, 0, 1] \\cdot [1, 5, -2]$?", options: ["0", "4", "9"], answer: 0, why: "2×1 + 0×5 + 1×(−2) = 0. These two are at right angles, although you could not see that from the numbers." },
       { q: "Two word vectors have a cosine of 0.95. What does that suggest?", options: ["One is 95% as long as the other", "The words are used in similar ways", "The words share 95% of their letters"], answer: 1, why: "Cosine compares direction only. Nearly the same direction means the model treats the words nearly alike." },
     ],
-    deeper: ["In high dimensions, two random arrows are almost always close to right angles. With 1,000 dimensions their cosine is typically within about 0.03 of zero. So there is room for a huge number of nearly unrelated directions, which is why a model can keep far more concepts apart than it has dimensions."],
+    deeper: [
+      "In high dimensions, two random arrows are almost always close to right angles. With 1,000 dimensions their cosine is typically within about 0.03 of zero. So there is room for a huge number of nearly unrelated directions, which is why a model can keep far more concepts apart than it has dimensions.",
+      "Three more words you will meet. Vectors are **orthogonal** if their dot product is 0. The **span** of some vectors is everything you can reach by stretching and adding them. A **basis** is a set that reaches everything without a spare one: two arrows for a plane, 768 for the space of a small language model. The same point has other coordinates in another basis, and choosing a good one is half of machine learning.",
+    ],
   },
   {
-    slug: "matrices", title: "Matrices", minutes: 14, also: ["matrix multiplication", "linear transformation", "determinant", "rank"],
+    slug: "matrices", title: "Matrices", minutes: 15, also: ["matrix multiplication", "linear transformation", "determinant", "rank", "transpose", "inverse", "identity matrix", "singular", "tensor"],
     summary: "A matrix is a machine that moves space. Bend a grid with one and see what multiplying means.",
     intuition: [
       "Imagine a rubber sheet with a grid drawn on it. You may stretch it, turn it, slant it or flip it, as long as straight lines stay straight and the centre stays put. Every such move is a **matrix**.",
@@ -49,6 +53,8 @@ export const foundations: Lesson[] = [
       { say: "The columns are where the basic arrows land, so a matrix times a vector is a mix of its columns:", tex: "\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix} = x\\begin{bmatrix} a \\\\ c \\end{bmatrix} + y\\begin{bmatrix} b \\\\ d \\end{bmatrix}" },
       { say: "In general, entry $i,j$ of a product is row $i$ of the first with column $j$ of the second:", tex: "(AB)_{ij} = \\sum_k A_{ik}B_{kj}" },
       { say: "So the inner sizes must match, and the outer sizes remain:", tex: "(m\\times \\mathbf{n})(\\mathbf{n}\\times p) = (m\\times p)" },
+      { say: "The **identity** $I$ changes nothing. The **inverse** undoes a matrix, if there is one. The **transpose** swaps rows and columns:", tex: "I\\mathbf{x}=\\mathbf{x}, \\qquad A^{-1}A = I, \\qquad (A^\\top)_{ij} = A_{ji}, \\qquad (AB)^\\top = B^\\top A^\\top" },
+      { say: "The **determinant** says by how much areas grow. If it is 0, the plane is pressed flat and there is no way back:", tex: "\\det\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix} = ad-bc" },
     ],
     bench: "Drag the orange and blue arrows. They are the two columns of the matrix.",
     experiments: [
@@ -66,10 +72,55 @@ export const foundations: Lesson[] = [
       { q: "A is 3×4 and B is 4×2. What size is AB?", options: ["4×4", "3×2", "They cannot be multiplied"], answer: 1, why: "The 4s match and disappear. What is left is 3×2." },
       { q: "Is AB the same as BA?", options: ["Always", "Usually not"], answer: 1, why: "Turning and then stretching is not the same as stretching and then turning. Order matters." },
     ],
-    deeper: ["A matrix always moves **along** certain directions without turning them. Those are its eigenvectors, and how much it stretches them are the eigenvalues. Apply a matrix fifty times and any eigenvalue above 1 explodes while any below 1 dies out. Remember this when you reach recurrent networks, where it causes real trouble."],
+    deeper: [
+      "A matrix always moves **along** certain directions without turning them. Those are its eigenvectors, and how much it stretches them are the eigenvalues. Apply a matrix fifty times and any eigenvalue above 1 explodes while any below 1 dies out. Remember this when you reach recurrent networks, where it causes real trouble.",
+      "The **rank** counts how many independent directions survive. A table of 1,000 × 1,000 numbers whose rows are all multiples of one row has rank 1, and could be stored as two lists of 1,000. LoRA and recommenders live from this. A **tensor** is the next step up: a block of numbers with three or more sides, such as pictures × height × width × colour.",
+    ],
   },
   {
-    slug: "derivatives", title: "Derivatives", minutes: 10, also: ["slope", "tangent", "calculus", "rate of change"],
+    slug: "eigenvectors", title: "Eigenvectors and SVD", minutes: 10, also: ["eigenvalue", "eigenvector", "eigendecomposition", "singular value decomposition", "svd", "rank", "diagonalisation", "power iteration", "covariance matrix", "positive definite"],
+    summary: "Find the few directions that a matrix does not turn, and see why they decide what happens in the long run.",
+    intuition: [
+      "Spin a globe. Every place on it moves, except the two poles. If you want to describe the spin, name the axis and you are done.",
+      "Most matrices turn most arrows. But many have a few directions in which an arrow only gets longer or shorter. These are the **eigenvectors**, and the factor is the **eigenvalue**. Know them, and you know the matrix: along each of them, a complicated move is plain multiplication.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Any arrow" }, { t: "Split it", s: "along the special directions", tone: "neg" }, { t: "Stretch each part", s: "by its eigenvalue", tone: "pos" }, { t: "Add up", tone: "goal" }] }, say: "With its special directions, a matrix does nothing but stretch." },
+    ],
+    maths: [
+      { say: "The direction $\\mathbf{v}$ stays, and only its length changes, by the eigenvalue $\\lambda$:", tex: "A\\mathbf{v} = \\lambda\\mathbf{v}" },
+      { say: "This has a solution other than zero only if the matrix $A-\\lambda I$ squashes some direction flat. For two dimensions, that is a quadratic equation:", tex: "\\det(A-\\lambda I) = \\lambda^2 - (a+d)\\,\\lambda + (ad-bc) = 0" },
+      { say: "Repeating the matrix raises the eigenvalues to a power, so the largest one soon drowns the others:", tex: "A^n\\mathbf{v} = \\lambda^n\\mathbf{v}" },
+      { say: "Not every matrix has such directions, and only square ones can. The **singular value decomposition** exists for all: turn, stretch by $\\sigma_1\\ge\\sigma_2\\ge\\dots$, turn again.", tex: "A = U\\Sigma V^\\top = \\sum_i \\sigma_i\\,\\mathbf{u}_i\\mathbf{v}_i^\\top" },
+    ],
+    bench: "A blue arrow, and in orange what the matrix makes of it. Turn the blue one until both lie on one line.",
+    experiments: [
+      { try: "Point the arrow at 45°.", set: { m: "stretch", angle: 45, times: 1 }, see: "It is made three times as long and does not turn. This is the first special direction. The second is at 135°, where the length stays as it was." },
+      { try: "Start elsewhere, and apply the matrix eight times.", set: { m: "stretch", angle: 100, times: 8 }, see: "The arrow ends almost exactly at 45°. The part along the strong direction was tripled eight times, the other part never grew. This is how the largest eigenvector is found in practice: multiply again and again." },
+      { try: "Take the matrix that shrinks.", set: { m: "fade", angle: 120, times: 12 }, see: "One eigenvalue is 1, the other 0.5. What lies along the weak direction halves at every step and is soon gone." },
+      { try: "Take the one that turns.", set: { m: "turn", angle: 30, times: 1 }, see: "No arrow keeps its line. The equation has no real solution, only complex ones, and those describe a rotation." },
+    ],
+    hood: [
+      "For large matrices nobody solves the equation. **Power iteration** multiplies any starting arrow by the matrix until it stops turning. More refined relatives of it (QR, Lanczos) find many directions at once.",
+      "If the matrix is symmetric, such as a table of how features vary together, the special directions always exist and stand at right angles to each other. If all eigenvalues are positive, the matrix is called **positive definite**, and the landscape it describes is a bowl.",
+    ],
+    code: `import numpy as np
+
+A = np.array([[2., 1.], [1., 2.]])
+values, vectors = np.linalg.eigh(A)      # for symmetric matrices
+print(values)                            # [1. 3.]
+
+U, s, Vt = np.linalg.svd(np.random.randn(100, 20), full_matrices=False)
+rank_5 = (U[:, :5] * s[:5]) @ Vt[:5]     # the best approximation of rank 5`,
+    practice: ["Google's first ranking of web pages was the strongest eigenvector of a giant matrix of links: follow links at random for long enough, and the share of time on each page settles. The natural frequencies of a bridge are eigenvalues too, and engineers make sure that wind and footsteps do not hit them."],
+    quiz: [
+      { q: "A matrix has the eigenvalues 0.9 and 0.5. What happens to any arrow after a hundred steps?", options: ["It grows without limit", "It shrinks to almost nothing", "It keeps turning"], answer: 1, why: "Every part is multiplied by at most 0.9 a hundred times, and 0.9 to the power of 100 is about 0.00003." },
+      { q: "What does a small singular value say about a direction?", options: ["The matrix has hardly any effect along it, so it can be dropped", "It is the most important direction"], answer: 0, why: "Dropping the smallest ones gives the best possible approximation with a lower rank. PCA and LoRA both rest on this." },
+    ],
+    deeper: ["The number of singular values that are not zero is the **rank**: how many directions survive. Cutting the sum after $k$ terms gives the closest matrix of rank $k$ that exists (the Eckart–Young theorem). The ratio of the largest to the smallest singular value is the **condition number**. If it is large, small errors in the data become large ones in the result, and gradient descent crawls."],
+  },
+  {
+    slug: "derivatives", title: "Derivatives", minutes: 10, also: ["slope", "tangent", "calculus", "rate of change", "power rule", "product rule", "taylor series", "second derivative"],
     summary: "Slide two points together on a curve and catch the moment a ratio becomes a slope.",
     intuition: [
       "You turn the tap a little. How much hotter does the water get? That ratio, **change out for change in**, is a derivative.",
@@ -83,6 +134,8 @@ export const foundations: Lesson[] = [
       { say: "Take a step $h$, and compare the change in height with the step:", tex: "\\frac{f(x+h)-f(x)}{h}" },
       { say: "Let the step shrink towards nothing:", tex: "f'(x) = \\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}" },
       { say: "Try it on $\\tfrac12x^2$. The $h$ left over vanishes and a clean rule remains:", tex: "\\frac{\\tfrac12(x+h)^2-\\tfrac12x^2}{h} = x + \\tfrac{h}{2} \\;\\longrightarrow\\; x" },
+      { say: "A few rules cover nearly everything in this course:", tex: "(x^n)' = n\\,x^{n-1}, \\quad (e^x)' = e^x, \\quad (\\ln x)' = \\tfrac1x, \\quad (f\\,g)' = f'g + f\\,g'" },
+      { say: "Close to a point, the slope and the curvature are enough to guess the function (**Taylor**). Gradient descent trusts the first two terms:", tex: "f(x+h) \\approx f(x) + f'(x)\\,h + \\tfrac12 f''(x)\\,h^2" },
     ],
     bench: "Shrink the step and drag the point along the curve.",
     experiments: [
@@ -100,7 +153,7 @@ export const foundations: Lesson[] = [
     deeper: ["The derivative is itself a function, so it has its own derivative: the **curvature**. Curvature tells you how soon the slope will change, and so how long a step you can safely take. Methods that use it need fewer steps, but with a billion weights the table of curvatures has a billion squared entries, so nobody can store it. Adam, which you will meet later, is a cheap stand-in."],
   },
   {
-    slug: "gradients", title: "Gradients", minutes: 12, also: ["partial derivatives", "gradient vector", "saddle point", "contour"],
+    slug: "gradients", title: "Gradients", minutes: 13, also: ["partial derivatives", "gradient vector", "saddle point", "contour", "hessian", "jacobian"],
     summary: "Stand on a hillside, measure the slope two ways, and combine them into an arrow that points straight up.",
     intuition: [
       "You are on a foggy hillside and can only feel the ground under your feet. Test the slope going east. Test it going north. Those two numbers tell you which way is steepest, even in between.",
@@ -128,7 +181,10 @@ export const foundations: Lesson[] = [
       { q: "The gradient at your position is [0, 0]. Where are you?", options: ["Certainly at the lowest point", "Somewhere flat: a bottom, a top or a saddle"], answer: 1, why: "Zero slope only means flat. What kind of flat depends on how the ground curves." },
       { q: "A model has 7 billion weights. How many numbers are in its gradient?", options: ["One", "2", "7 billion"], answer: 2, why: "One slope for each weight. That is also why training needs so much more memory than using a model." },
     ],
-    deeper: ["The gradient is always at right angles to the contour lines. Along a contour the height does not change, so the dot product of the gradient with that direction must be zero. Look at the bench again: the white arrow crosses the colour bands squarely every time."],
+    deeper: [
+      "The gradient is always at right angles to the contour lines. Along a contour the height does not change, so the dot product of the gradient with that direction must be zero. Look at the bench again: the white arrow crosses the colour bands squarely every time.",
+      "Two relatives appear in papers. If a function has several outputs, all its slopes form a table, the **Jacobian**: one row per output, one column per input. Backpropagation multiplies a vector with such tables and never writes them out. The second derivatives form the **Hessian**. At a flat point it tells what you are standing on: a bowl if the ground curves up in every direction, a saddle if it goes up in some and down in others.",
+    ],
   },
   {
     slug: "chain-rule", title: "The chain rule", minutes: 10, also: ["composition", "backprop maths"],
@@ -161,7 +217,7 @@ export const foundations: Lesson[] = [
     deeper: ["For functions with many inputs and outputs, each link's rate is a matrix, the Jacobian, and the chain rule becomes matrix multiplication. Nobody builds those matrices in practice. A library only needs each operation to say “given the slope at my output, here is the slope at my input”: a vector–Jacobian product."],
   },
   {
-    slug: "probability", title: "Probability", minutes: 12, also: ["statistics", "bayes theorem", "conditional probability", "base rate"],
+    slug: "probability", title: "Probability", minutes: 12, also: ["statistics", "bayes theorem", "conditional probability", "base rate", "independence", "expected value", "random variable", "joint probability", "sum rule", "product rule"],
     summary: "Test 1,000 people for a rare illness and find out why a positive result often means nothing.",
     intuition: [
       "Probability is counting with imagination. “A 1% chance” means: picture 100 worlds, and it happens in one of them.",
@@ -175,6 +231,8 @@ export const foundations: Lesson[] = [
       { say: "The probability of A **given** B keeps only the worlds where B happened:", tex: "P(A\\mid B) = \\frac{P(A \\text{ and } B)}{P(B)}" },
       { say: "Bayes' rule turns the question around:", tex: "P(\\text{ill}\\mid\\text{flagged}) = \\frac{P(\\text{flagged}\\mid\\text{ill})\\,P(\\text{ill})}{P(\\text{flagged})}" },
       { say: "With the numbers on the bench:", tex: "\\frac{0.9 \\times 0.01}{0.9\\times0.01 + 0.09\\times0.99} \\approx 0.09" },
+      { say: "Two events are **independent** if one says nothing about the other. Only then may you multiply their chances:", tex: "P(A\\cap B) = P(A)\\,P(B)" },
+      { say: "A **random variable** is a number that depends on chance. Its **expected value** is the average, weighted by how likely each value is:", tex: "\\mathbb{E}[X] = \\sum_x x\\,P(X=x)" },
     ],
     bench: "Each dot is a person. A lime ring means the test says “ill”.",
     experiments: [
@@ -192,7 +250,7 @@ export const foundations: Lesson[] = [
     deeper: ["Learning itself can be seen this way. Training by minimising the usual losses is the same as finding the weights under which your data was most probable. That is **maximum likelihood**. Adding a belief that weights are probably small gives you regularization, which you will meet in the next level."],
   },
   {
-    slug: "distributions", title: "Distributions", minutes: 12, also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics"],
+    slug: "distributions", title: "Distributions", minutes: 13, also: ["normal distribution", "gaussian", "central limit theorem", "mean", "variance", "standard deviation", "statistics", "binomial", "poisson", "categorical", "bernoulli", "covariance", "correlation", "uniform"],
     summary: "Roll dice thousands of times and watch a bell curve appear out of nothing.",
     intuition: [
       "One roll of a die tells you nothing. A thousand rolls have a shape. A **distribution** is that shape: every possible value, and how often it turns up.",
@@ -205,6 +263,7 @@ export const foundations: Lesson[] = [
       { say: "The mean of $n$ values, and the standard deviation around it:", tex: "\\mu = \\frac1n\\sum_i x_i \\qquad \\sigma = \\sqrt{\\frac1n\\sum_i (x_i-\\mu)^2}" },
       { say: "The bell curve is completely described by those two numbers:", tex: "p(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}" },
       { say: "Average $n$ independent draws and the spread shrinks with the square root of $n$:", tex: "\\sigma_{\\text{average}} = \\frac{\\sigma}{\\sqrt{n}}" },
+      { say: "Whether two quantities rise together is measured by the **covariance**. Divided by both spreads, it becomes the **correlation**, between −1 and 1:", tex: "\\rho_{xy} = \\frac{\\mathbb{E}\\big[(x-\\mu_x)(y-\\mu_y)\\big]}{\\sigma_x\\,\\sigma_y}" },
     ],
     bench: "Draw samples and see their shape build up. Then average several draws at a time.",
     experiments: [
@@ -219,7 +278,44 @@ export const foundations: Lesson[] = [
       { q: "You want your estimate to be 10 times more precise. How much more data do you need?", options: ["10 times", "100 times"], answer: 1, why: "Error shrinks with the square root, so 10 times better costs 10² = 100 times the data." },
       { q: "Exam scores have mean 60 and standard deviation 10. Roughly how many people score above 80?", options: ["About 2%", "About 16%", "About 32%"], answer: 0, why: "80 is two standard deviations up. About 5% lie outside two, half of them above." },
     ],
-    deeper: ["Not everything averages out nicely. Wealth, city sizes and word frequencies have **heavy tails**: a few enormous values dominate the mean. In text, a handful of words makes up half of everything written, and most words are rare. This shapes tokenizers, and it is why models struggle with rare facts."],
+    deeper: [
+      "Not everything averages out nicely. Wealth, city sizes and word frequencies have **heavy tails**: a few enormous values dominate the mean. In text, a handful of words makes up half of everything written, and most words are rare. This shapes tokenizers, and it is why models struggle with rare facts.",
+      "Other shapes answer other questions. A single yes or no is a **Bernoulli** variable. Counting the yeses in $n$ tries gives a **binomial** distribution. One out of many, such as the next word, is **categorical**. How many calls come in an hour is **Poisson**, and its variance equals its mean. The time until the next call is **exponential**. A correlation, by the way, sees only straight relations, and it never says which of the two is the cause, or whether a third thing is behind both.",
+    ],
+  },
+  {
+    slug: "estimation", title: "Estimates and tests", minutes: 11, also: ["maximum likelihood", "mle", "map estimate", "confidence interval", "hypothesis testing", "p-value", "statistical significance", "statistical power", "standard error", "inference", "type i error"],
+    summary: "Toss a coin a few times and find out what you may, and may not, conclude.",
+    intuition: [
+      "A coin shows heads 13 times in 20 tosses. Is it unfair? You cannot look inside the coin. You only have the tosses, and another 20 would have looked different.",
+      "Statistics answers three questions here. What is the **best guess**? What **range** of values is still believable? And could a perfectly fair coin have done this **by luck**? A new model that wins by 2 points on a test raises exactly the same questions.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "The world", s: "true chance, unknown", tone: "neg" }, { t: "A sample", s: "what you happened to see" }, { t: "An estimate", s: "best guess", tone: "pos" }, { t: "Its uncertainty", s: "how far off it may be", tone: "goal" }] }, say: "The sample is all you have. The last step is the one people forget." },
+    ],
+    maths: [
+      { say: "How likely are the observed tosses, $k$ heads in $n$, if the chance of heads is $p$? Read as a function of $p$, this is the **likelihood**:", tex: "L(p) = \\binom{n}{k}\\,p^k(1-p)^{n-k}" },
+      { say: "The value that explains the data best is the **maximum likelihood** estimate. For a coin it is simply the share of heads:", tex: "\\hat p = \\arg\\max_p L(p) = \\frac{k}{n}" },
+      { say: "The estimate scatters around the truth. Its **standard error** gives a range that holds the truth in 95 of 100 experiments:", tex: "\\hat p \\;\\pm\\; 1.96\\,\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}}" },
+      { say: "The **p-value**: if nothing were going on ($H_0$), how often would the result be at least this extreme?", tex: "p\\text{-value} = P(\\text{at least as extreme} \\mid H_0)" },
+    ],
+    bench: "The orange curve shows how well each possible coin explains the tosses. The green band is the 95% interval, and the blue line the truth, which you never see in real life.",
+    experiments: [
+      { try: "Take a loaded coin and 20 tosses.", set: { truth: 0.6, n: 20, seed: 1 }, see: "14 heads look uneven, but a fair coin does something like it in about one of nine cases. Only about 13% of such experiments expose this coin. The test is too small to see the effect." },
+      { try: "Toss it 200 times.", set: { truth: 0.6, n: 200, seed: 1 }, see: "The curve gets narrow, and nearly four in five experiments now expose the coin. This share is called the **power** of a test. It is worth working out before you collect anything." },
+      { try: "Make the coin fair.", set: { truth: 0.5, n: 200, seed: 1 }, see: "About 5% of the experiments still “rule out” a fair coin. That is no fault. It is what a limit of 5% means: one false alarm in twenty tries." },
+      { try: "Repeat the experiment a few times.", set: { truth: 0.6, n: 60, seed: 4 }, see: "The band jumps around while the blue line stays. The 95% belong to the method: about 95 of 100 bands made this way hold the truth." },
+    ],
+    hood: [
+      "The bench works with exact chances, not with the bell curve, and uses an interval (Wilson's) that also behaves well for small samples. For means of many values, the bell curve is a good shortcut, because averages of almost anything follow it.",
+      "Maximum likelihood is what training a network does. The usual losses are negative log-likelihoods: squared error for bell-shaped noise, cross-entropy for classes. If you add a belief about the weights before seeing any data, you get the **maximum a posteriori** estimate, which is regularization by another name.",
+    ],
+    practice: ["Every A/B test of a website works like this bench. Decide beforehand how large a difference matters, work out how many visitors you need to see it, and look at the result once, at the end. Report the interval and not only “significant”: a difference can be real and still too small to care about."],
+    quiz: [
+      { q: "A test gives a p-value of 0.03. What does that mean?", options: ["The effect is real with a chance of 97%", "If there were no effect, a result this extreme would come up in 3% of the cases", "The effect is 3% large"], answer: 1, why: "It is a statement about the data, given that nothing is going on. How likely the effect is also depends on how plausible it was before, as in the lesson on probability." },
+      { q: "You test 20 useless ideas at a limit of 5%. What should you expect?", options: ["No idea passes", "About one passes by luck"], answer: 1, why: "20 × 0.05 = 1. Whoever tries many things must demand stronger evidence from each of them, for example 0.05 ÷ 20 (the Bonferroni correction)." },
+    ],
+    deeper: ["If you have no formula for the uncertainty, use the **bootstrap**: draw new samples from the one you have, with repetition, and see how much the estimate moves. **Bayesian** statistics goes another way. It starts with a belief, updates it with the likelihood, and ends with a whole distribution over the unknown value. Then “with a chance of 95%, it lies between these two numbers” is the right way to say it."],
   },
   {
     slug: "information-theory", title: "Information theory", minutes: 14, also: ["entropy", "cross-entropy", "kl divergence", "bits", "surprise", "perplexity", "mutual information"],
@@ -236,6 +332,7 @@ export const foundations: Lesson[] = [
       { say: "Entropy is the average surprise when your beliefs are right:", tex: "H(p) = -\\sum_i p_i \\log_2 p_i" },
       { say: "Cross-entropy is the average surprise when the world follows $p$ but you believe $q$:", tex: "H(p,q) = -\\sum_i p_i \\log_2 q_i" },
       { say: "The difference is the price of being wrong. It is called the **KL divergence**, and it is never negative:", tex: "D_{KL}(p\\,\\|\\,q) = H(p,q) - H(p) = \\sum_i p_i \\log_2\\frac{p_i}{q_i}" },
+      { say: "How much does knowing $Y$ tell you about $X$? The **mutual information** is the uncertainty that disappears. It is 0 only if the two are independent:", tex: "I(X;Y) = H(X) - H(X\\mid Y)" },
     ],
     bench: "The weather follows the orange shares. A forecaster believes the blue ones.",
     experiments: [
@@ -254,7 +351,7 @@ export const foundations: Lesson[] = [
     deeper: ["KL divergence is not a distance: $D_{KL}(p\\,\\|\\,q)$ and $D_{KL}(q\\,\\|\\,p)$ differ. The first punishes $q$ for missing something that happens. The second punishes $q$ for inventing something that does not. Distillation, variational autoencoders and preference optimization each contain one of the two, and the choice shapes what the model does when it cannot get everything right."],
   },
   {
-    slug: "optimization", title: "Optimization", minutes: 11, also: ["local minimum", "global minimum", "convex", "cost function"],
+    slug: "optimization", title: "Optimization", minutes: 12, also: ["local minimum", "global minimum", "convex", "cost function", "constraint", "lagrange multiplier", "convexity", "grid search", "bayesian optimization"],
     summary: "Let a ball look for the lowest point using only the slope beneath it, then trap it.",
     intuition: [
       "Nearly all of machine learning comes down to one sentence: **write down how bad things are as a single number, then change the settings to make that number small**.",
@@ -268,6 +365,7 @@ export const foundations: Lesson[] = [
       { say: "We want the settings that make the cost smallest:", tex: "w^* = \\arg\\min_w\\, L(w)" },
       { say: "At a smooth bottom the slope is zero and the curve bends upwards:", tex: "L'(w^*) = 0, \\qquad L''(w^*) > 0" },
       { say: "Rarely can we solve that directly. So we step downhill again and again, with step size $\\eta$:", tex: "w \\leftarrow w - \\eta\\, L'(w)" },
+      { say: "A function is **convex** if the straight line between any two of its points never lies below it. Then every local minimum is the global one:", tex: "f\\big(t\\,a+(1-t)\\,b\\big) \\le t\\,f(a) + (1-t)\\,f(b)" },
     ],
     bench: "Drag the ball to a starting place, then let it roll. The dashed lime line marks the true lowest point.",
     experiments: [
@@ -282,7 +380,10 @@ export const foundations: Lesson[] = [
       { q: "What can a step downhill tell you about the lowest point overall?", options: ["Exactly where it is", "Only which way is down from here"], answer: 1, why: "Slope is local knowledge. That is its weakness, and also why it is so cheap." },
       { q: "On a convex cost, two people start in different places and both walk downhill carefully. They…", options: ["may end up at different heights", "reach the same lowest cost"], answer: 1, why: "A convex curve has a single lowest level, wherever you begin." },
     ],
-    deeper: ["Even where a perfect minimum exists, you might not want it. Minima found in **wide, flat** valleys tend to work better on new data than sharp narrow ones, because a small shift in the data does not throw you up the wall. The noise of training on small batches seems to help find the wide ones."],
+    deeper: [
+      "Even where a perfect minimum exists, you might not want it. Minima found in **wide, flat** valleys tend to work better on new data than sharp narrow ones, because a small shift in the data does not throw you up the wall. The noise of training on small batches seems to help find the wide ones.",
+      "Often there are **constraints**: the best portfolio for a given budget. A **Lagrange multiplier** $\\lambda$ puts a price on breaking the rule, and you optimise cost plus price: $f(x) + \\lambda\\,g(x)$. Regularization has exactly this form. If you cannot compute slopes at all, for example when choosing the number of layers, you have to try. Random search is a strong start, and **Bayesian optimisation** picks the next try from what the earlier ones have shown.",
+    ],
   },
   {
     slug: "numerical-computation", title: "Numerical computation", minutes: 13, also: ["floating point", "overflow", "underflow", "nan", "fp16", "bfloat16", "mixed precision", "rounding error", "log-sum-exp"],

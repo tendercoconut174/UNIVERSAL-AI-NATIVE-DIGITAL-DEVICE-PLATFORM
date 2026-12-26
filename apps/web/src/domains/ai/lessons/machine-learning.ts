@@ -66,7 +66,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Three more words you will meet. **Semi-supervised**: a few labels, a lot of unlabelled data. **Self-supervised**: labels made from the data itself, as in language models. **Reinforcement learning**: no answers, only rewards. The borders are blurry, and large systems often use all of them in turn."],
   },
   {
-    slug: "linear-regression", title: "Linear regression", minutes: 13, also: ["least squares", "slope and intercept", "mean squared error", "fit a line"],
+    slug: "linear-regression", title: "Linear regression", minutes: 14, also: ["least squares", "slope and intercept", "mean squared error", "fit a line", "r squared", "multicollinearity", "residuals", "normal equation", "polynomial regression"],
     summary: "Fit a line through house prices by hand, then watch the same line learn by itself.",
     intuition: [
       "Bigger houses cost more. If you had to draw one straight line through the prices, where would it go? You would hold a ruler over the dots and shift it until no dot feels too far away.",
@@ -81,6 +81,7 @@ export const machineLearning: Lesson[] = [
       { say: "The loss is the average squared error:", tex: "L(w,b) = \\frac1n\\sum_i (wx_i + b - y_i)^2" },
       { say: "Its gradient says how the loss changes when you nudge each parameter:", tex: "\\frac{\\partial L}{\\partial w} = \\frac2n\\sum_i (\\hat y_i - y_i)\\,x_i \\qquad \\frac{\\partial L}{\\partial b} = \\frac2n\\sum_i(\\hat y_i - y_i)" },
       { say: "Here we can even jump to the answer, since the best line has a formula. Most models have none, which is why we learn to walk downhill:", tex: "\\mathbf{w}^* = (X^\\top X)^{-1}X^\\top \\mathbf{y}" },
+      { say: "How good is the line? **R²** is the share of the ups and downs that it explains. 1 is perfect, 0 is no better than the mean:", tex: "R^2 = 1 - \\frac{\\sum_i (y_i-\\hat y_i)^2}{\\sum_i (y_i-\\bar y)^2}" },
     ],
     bench: "Move the line by its two handles, or move the lime dot on the map of all lines. They are the same thing.",
     experiments: [
@@ -88,7 +89,10 @@ export const machineLearning: Lesson[] = [
       { try: "Start again with a learning rate of 0.4.", set: { w: -0.6, b: 3, lr: 0.4, playing: true }, see: "Each step jumps over the valley and lands higher on the other side. The line swings wildly and the error explodes. This happens to real models too." },
       { try: "Try a tiny learning rate.", set: { w: -0.6, b: 3, lr: 0.005, playing: true }, see: "Perfectly safe, and painfully slow." },
     ],
-    hood: ["Why does the slope learn faster than the intercept here? Look at the gradient for $w$: every error is multiplied by $x_i$, so houses far from average pull hardest on the slope. The sizes were centred first, so that the average house sits at zero. Without that, slope and intercept fight each other and training crawls. That is why everyone rescales their features."],
+    hood: [
+      "Why does the slope learn faster than the intercept here? Look at the gradient for $w$: every error is multiplied by $x_i$, so houses far from average pull hardest on the slope. The sizes were centred first, so that the average house sits at zero. Without that, slope and intercept fight each other and training crawls. That is why everyone rescales their features.",
+      "Look at what is left over, the **residuals**, plotted against the prediction. They should look like noise. A bend in them says that a straight line is wrong, and a feature such as $x^2$ helps: the model stays linear in its weights. A funnel says that the errors grow with the price. And if two features say nearly the same thing, their weights can become huge with opposite signs. The forecast is still fine, but do not read any meaning into the single weights.",
+    ],
     code: "w, b = 0.0, 0.0\nfor step in range(200):\n    error = w * x + b - y\n    w -= 0.05 * 2 * (error * x).mean()\n    b -= 0.05 * 2 * error.mean()",
     practice: ["This is still the most used model in the world: prices, demand, doses, energy use. It is quick, it needs little data, and you can read it. “Each extra square metre adds 40,000 rupees” is a sentence a client understands."],
     quiz: [
@@ -161,7 +165,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["The ratio of steepest to flattest curvature is called the **condition number**. For plain gradient descent the number of steps grows in proportion to it, and with momentum only to its square root. Much of deep learning's craft (normalisation layers, careful starting weights, skip connections) can be read as ways of making this ratio smaller."],
   },
   {
-    slug: "logistic-regression", title: "Logistic regression", minutes: 11, also: ["classification", "sigmoid", "cross entropy", "decision boundary", "threshold", "log loss"],
+    slug: "logistic-regression", title: "Logistic regression", minutes: 11, also: ["classification", "sigmoid", "cross entropy", "decision boundary", "threshold", "log loss", "softmax regression", "multiclass", "multinomial", "one-vs-rest"],
     summary: "Turn hours of study into a chance of passing, and learn why confident mistakes cost the most.",
     intuition: [
       "Will this student pass? The answer is yes or no, so a straight line is a poor fit: it would happily predict 140% or −20%. We want a **chance**, somewhere between 0 and 1.",
@@ -175,6 +179,7 @@ export const machineLearning: Lesson[] = [
       { say: "Score first, as in linear regression. Then squeeze:", tex: "p = \\sigma(wx+b), \\qquad \\sigma(z)=\\frac{1}{1+e^{-z}}" },
       { say: "The loss is the negative logarithm of the chance you gave to what really happened:", tex: "L = -\\big[y\\log p + (1-y)\\log(1-p)\\big]" },
       { say: "The gradient comes out beautifully simple: the error times the input, as before.", tex: "\\frac{\\partial L}{\\partial w} = (p-y)\\,x" },
+      { say: "With more than two classes, each gets a score of its own, and the **softmax** turns the scores into chances that add up to 1. With two classes this is the sigmoid again:", tex: "p_k = \\frac{e^{z_k}}{\\sum_j e^{z_j}}, \\qquad L = -\\ln p_{\\text{truth}}" },
     ],
     bench: "Orange students passed, blue students failed. Shape the curve yourself, or let it learn.",
     experiments: [
@@ -192,7 +197,47 @@ export const machineLearning: Lesson[] = [
     deeper: ["The score $wx+b$ has a meaning of its own: it is the logarithm of the **odds**, $\\log\\frac{p}{1-p}$. That is why raw scores are called **logits**. Adding 1 to a feature multiplies the odds by $e^w$, a sentence that appears in medical papers every day."],
   },
   {
-    slug: "train-test", title: "Training, validation and test", minutes: 8, also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout"],
+    slug: "naive-bayes", title: "Naive Bayes", minutes: 8, also: ["spam filter", "bag of words", "text classification", "laplace smoothing", "generative classifier", "bayes classifier"],
+    summary: "Build a spam filter by counting words, and watch each word pull the verdict to one side.",
+    intuition: [
+      "A detective finds a muddy boot, a train ticket and a red scarf. Each clue points a little towards one of the two suspects. The detective weighs them one by one and adds up.",
+      "**Naive Bayes** does this with words. “Win” turns up in spam far more often than in normal mail, so it counts as evidence. It is called naive because it treats every clue as if it had nothing to do with the others. That is wrong, since “click” and “here” go together, and it works surprisingly well anyway.",
+    ],
+    picture: [
+      { d: { kind: "bars", items: [{ t: "win", v: 1.6, tone: "pos", note: "towards spam" }, { t: "free", v: 1.4, tone: "pos", note: "towards spam" }, { t: "lunch", v: -0.9, tone: "neg", note: "away from it" }] }, say: "Every word adds its own push. The sum decides." },
+    ],
+    maths: [
+      { say: "Bayes' rule turns “how likely is this message in spam?” into “how likely is spam, given this message?”:", tex: "P(\\text{spam}\\mid w_1,\\dots,w_n) \\propto P(\\text{spam})\\,P(w_1,\\dots,w_n\\mid\\text{spam})" },
+      { say: "The naive step: pretend that the words are independent. Then one chance per word is enough:", tex: "P(w_1,\\dots,w_n\\mid\\text{spam}) \\approx \\prod_i P(w_i\\mid\\text{spam})" },
+      { say: "In logarithms, the verdict is a sum of pushes:", tex: "\\log\\frac{P(\\text{spam}\\mid w)}{P(\\text{fine}\\mid w)} = \\log\\frac{P(\\text{spam})}{P(\\text{fine})} + \\sum_i \\log\\frac{P(w_i\\mid\\text{spam})}{P(w_i\\mid\\text{fine})}" },
+      { say: "A word that was never seen in one class would make the product zero. So every word gets a small extra count $a$, with $V$ different words (**Laplace smoothing**):", tex: "P(w\\mid\\text{spam}) = \\frac{\\text{count}(w) + a}{\\text{all words} + a\\,V}" },
+    ],
+    bench: "A filter that has learned from 18 short messages. Type your own.",
+    experiments: [
+      { try: "Read a harmless invitation.", set: { text: "free lunch today", add: 1 }, see: "“free” pushes hard towards spam, and “lunch” only partly makes up for it. The filter leans the wrong way. It has read six “free” in spam, and three of those came from a single message." },
+      { try: "Give words no extra count.", set: { text: "free lunch today", add: 0 }, see: "“lunch” never appeared in spam, so spam is now impossible, whatever the other words say. One missing word has the last word. On messages that it has not seen, the filter gets worse." },
+      { try: "Give every word far too much.", set: { text: "win money now", add: 5 }, see: "The pushes shrink, since real counts hardly matter next to the extra ones. A little smoothing helps and a lot drowns the evidence." },
+    ],
+    hood: [
+      "Training is counting, once, over all messages. New examples can be added at any time without starting again. This is why the first good spam filters worked in this way, on the computers of the 1990s.",
+      "The verdict is usually right while the **probability** is far too sure. Words that go together are counted as separate pieces of evidence, so the same clue is counted twice. Do not take its 99.9% literally.",
+    ],
+    code: `from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+model = make_pipeline(CountVectorizer(), MultinomialNB(alpha=1.0))
+model.fit(messages, is_spam)
+print(model.predict_proba(["free lunch today"]))`,
+    practice: ["It is still a sensible first try for sorting short texts: support tickets, languages, news topics. It needs little data and no graphics card, and it sets the mark that a larger model has to beat. For measured values instead of words, the **Gaussian** version fits one bell curve per feature and class."],
+    quiz: [
+      { q: "Why is it called “naive”?", options: ["It ignores how clues depend on each other", "It uses very few examples", "It cannot handle numbers"], answer: 0, why: "Given the class, it treats every word as independent of all others." },
+      { q: "What does smoothing prevent?", options: ["That a single unseen word rules out a class", "That the filter becomes too slow"], answer: 0, why: "Without it, one zero in the product wipes out all other evidence." },
+    ],
+    deeper: ["Naive Bayes models how each class **produces** its data, $P(x\\mid y)$, and turns that round. Such models are called **generative**. Logistic regression models the border directly, $P(y\\mid x)$, and is called **discriminative**. Both end in a weighted sum of the inputs. With few examples the generative one is often ahead, and with many the discriminative one overtakes it, because its weights may take into account that words go together."],
+  },
+  {
+    slug: "train-test", title: "Training, validation and test", minutes: 9, also: ["train test split", "validation set", "data leakage", "cross-validation", "holdout", "k-fold", "stratified", "group split", "hyperparameter tuning", "random search"],
     summary: "Try 100 models, keep the best, and find out that you mostly picked the luckiest.",
     intuition: [
       "If the exam questions were in the homework, a good mark means nothing. So a model is judged on examples it did not learn from. That much is common sense.",
@@ -219,7 +264,54 @@ export const machineLearning: Lesson[] = [
       { q: "You check the test score, change the model, and check it again. What has the test set become?", options: ["A better test set", "A validation set"], answer: 1, why: "You are choosing with it now. You need fresh data for an honest number." },
       { q: "Your data is five years of daily sales. How should you split it?", options: ["Randomly", "By time: train on the past, test on the most recent part"], answer: 1, why: "In use, the model will only know the past. A random split lets it peek at the days around each test day." },
     ],
-    deeper: ["With little data, one validation pile is too noisy. **Cross-validation** cuts the data into, say, five parts, trains five times with a different part held out, and averages the scores. It costs five times the compute, and it still needs a separate test set if you use it to choose."],
+    deeper: [
+      "With little data, one validation pile is too noisy. **Cross-validation** cuts the data into, say, five parts, trains five times with a different part held out, and averages the scores. It costs five times the compute, and it still needs a separate test set if you use it to choose.",
+      "How to split depends on what will be new later. For rare classes, keep their share equal in all parts (**stratified**). If a patient has several scans, all of them belong on the same side (**grouped**). If the future is to be predicted, the test must come after the training, never in between. For choosing settings, random search beats a regular grid, because usually only one or two settings matter and a grid tries few different values of each.",
+    ],
+  },
+  {
+    slug: "feature-engineering", title: "Preparing the data", minutes: 10, also: ["feature engineering", "preprocessing", "feature scaling", "standardization", "normalization", "one-hot encoding", "categorical features", "missing values", "imputation", "class imbalance", "outliers"],
+    summary: "Give the same model the same people in different ways, and see it go from useless to good.",
+    intuition: [
+      "You ask a colleague who has never left the office to judge a customer. You hand over a sheet: “43, 58000, 3”. What is the 3? It means Kochi, but to them it is just a number, one more than 2.",
+      "A model is this colleague. It knows nothing but the numbers you write down. **Feature engineering** means to write them so that their size means something: on one scale, with categories as categories, and with an honest mark where something is missing.",
+    ],
+    picture: [
+      { d: { kind: "tokens", rows: [{ name: "as a number", items: [{ t: "3", tone: "neg" }] }, { name: "as four questions", items: [{ t: "Delhi 0" }, { t: "Pune 0" }, { t: "Kochi 1", tone: "pos" }, { t: "Surat 0" }] }] }, say: "A city is not an amount. Asking “is it Kochi?” for each city is called one-hot encoding." },
+    ],
+    maths: [
+      { say: "Bring a column to a mean of 0 and a spread of 1 (**standardising**):", tex: "x' = \\frac{x-\\mu_{\\text{train}}}{\\sigma_{\\text{train}}}" },
+      { say: "Or squeeze it between 0 and 1, which suits values with fixed limits but is thrown off by a single outlier:", tex: "x' = \\frac{x-\\min}{\\max-\\min}" },
+      { say: "A category with $K$ values becomes $K$ columns with a single 1:", tex: "\\text{Kochi} \\to [0,\\,0,\\,1,\\,0]" },
+      { say: "For amounts that span many sizes, such as incomes or prices, take the logarithm first. Then equal ratios become equal steps:", tex: "x' = \\log(1+x)" },
+    ],
+    bench: "400 customers, and a logistic regression that must say who buys. Only the way the table is written changes, never the model.",
+    experiments: [
+      { try: "Give it the table as it is.", set: { scale: false, onehot: false, gaps: "zero" }, see: "It is no better than always giving the same answer. Income runs into the tens of thousands, so its slope swamps the others and every step overshoots." },
+      { try: "Bring all columns to one scale.", set: { scale: true, onehot: false, gaps: "zero" }, see: "One line of code, and the same model finds something. Nothing about the customers has changed." },
+      { try: "Give each city a column of its own.", set: { scale: true, onehot: true, gaps: "zero" }, see: "A large jump. The number of the city said that Surat is four times Delhi. Now the model can like Delhi and Kochi and dislike the other two." },
+      { try: "Fill the gaps with the middle, and say so.", set: { scale: true, onehot: true, gaps: "flag" }, see: "A bit more again. In this town, people with low incomes prefer not to answer. The gap itself is information." },
+    ],
+    hood: [
+      "Means, spreads and middles are worked out on the **training** rows only and then applied to all others. If you scale before you split, the test data has already whispered to the model.",
+      "Who needs scaling? Everything that measures distances or walks downhill: nearest neighbours, k-means, PCA, SVMs, regression by gradient descent, networks. Trees do not care, since they only ask whether a value lies above a limit.",
+    ],
+    code: `from sklearn.compose import make_column_transformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prepare = make_column_transformer(
+    (make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler()), ["age", "income"]),
+    (OneHotEncoder(handle_unknown="ignore"), ["city"]),
+)
+model = make_pipeline(prepare, LogisticRegression())   # learned from the training rows only`,
+    practice: ["Useful features come from knowing the business: the day of the week out of a date, the distance out of two addresses, the price per square metre. If one class is **rare**, such as fraud, weigh its mistakes more heavily or show it more often in training, and never judge by plain accuracy. For a category with thousands of values, such as postcodes, use an embedding or the average outcome per value, worked out without the row itself."],
+    quiz: [
+      { q: "Which model does not care whether income is given in rupees or in thousands?", options: ["K-nearest neighbours", "A decision tree", "K-means"], answer: 1, why: "It only compares each value with a limit, and the limit moves along with the unit. The other two measure distances." },
+      { q: "You scale all data with its overall mean and then split it. What is wrong?", options: ["Nothing", "The test rows have influenced what the model is trained on"], answer: 1, why: "It is a small leak, and larger ones look the same: choosing features or filling gaps with the help of the test rows." },
+    ],
+    deeper: ["Why are values missing? By pure chance, then filling them in is harmless. Because of something else you know, such as age, then you can model it. Or because of the **value itself**, as with the incomes here, and then no filling is safe and the flag is the honest way. Too many useless columns do harm as well. **Feature selection** drops them, by their weight under lasso, by their importance in a forest, or by leaving one out and testing again."],
   },
   {
     slug: "overfitting", title: "Overfitting and underfitting", minutes: 10, also: ["underfitting", "generalization", "model complexity", "polynomial"],
@@ -280,7 +372,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["The formula is exact for squared error. For yes-or-no decisions the two parts interact in odd ways: more variance can even help, if it pushes some wrong answers over the line. And for very large networks, variance can fall again as they grow, which is another view of double descent."],
   },
   {
-    slug: "regularization", title: "Regularization", minutes: 10, also: ["ridge", "lasso", "l1", "l2", "weight decay", "penalty", "sparsity"],
+    slug: "regularization", title: "Regularization", minutes: 11, also: ["ridge", "lasso", "l1", "l2", "weight decay", "penalty", "sparsity", "elastic net", "early stopping"],
     summary: "Put a price on large weights and turn a wild curve into a sensible one.",
     intuition: [
       "“You may use any explanation you like, but complicated ones cost extra.” With that rule, people only reach for a complicated story when the facts demand it.",
@@ -309,7 +401,10 @@ export const machineLearning: Lesson[] = [
       { q: "You have 5,000 features and suspect that about 20 matter. Which penalty?", options: ["Ridge", "Lasso"], answer: 1, why: "Lasso sets the useless ones to exactly zero." },
       { q: "How do you choose λ?", options: ["By the training error", "By the validation error", "It is always 0.01"], answer: 1, why: "The training error always prefers λ = 0." },
     ],
-    deeper: ["Both penalties are beliefs in disguise. Ridge is what you get if you believed, before seeing any data, that weights follow a bell curve around zero. Lasso corresponds to a sharp peak at zero with heavier tails: “probably nothing, but if something, then maybe a lot”. Regularized fitting finds the most probable weights given both the belief and the data."],
+    deeper: [
+      "Both penalties are beliefs in disguise. Ridge is what you get if you believed, before seeing any data, that weights follow a bell curve around zero. Lasso corresponds to a sharp peak at zero with heavier tails: “probably nothing, but if something, then maybe a lot”. Regularized fitting finds the most probable weights given both the belief and the data.",
+      "If several features say the same, lasso keeps one of them, more or less by chance. **Elastic net** mixes both penalties and keeps or drops them together. The strength $\\lambda$ cannot be learned from the training data, which would always choose zero. It is chosen on the validation set, by trying values that each differ by a factor of about three.",
+    ],
   },
   {
     slug: "nearest-neighbours", title: "K-nearest neighbours", minutes: 7, also: ["knn", "nearest neighbors", "vector search", "instance based"],
@@ -341,7 +436,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["In many dimensions, distance stops working. For random points in 1,000 dimensions, the nearest and the farthest are almost equally far away. This is the **curse of dimensionality**. KNN survives on embeddings only because real data does not fill its space: it lies on a much thinner surface inside it."],
   },
   {
-    slug: "decision-trees", title: "Decision trees", minutes: 9, also: ["gini", "information gain", "entropy", "if-then rules", "interpretable"],
+    slug: "decision-trees", title: "Decision trees", minutes: 10, also: ["gini", "information gain", "entropy", "if-then rules", "interpretable", "regression tree", "pruning", "cart", "overfitting"],
     summary: "Play twenty questions with your data and see how each question cuts the world in two.",
     intuition: [
       "Is it an animal? Does it live in water? Twenty questions works because each good question throws away half of what is left.",
@@ -361,7 +456,10 @@ export const machineLearning: Lesson[] = [
       { try: "Same depth, but at least 8 points per box.", set: { depth: 8, leaf: 8, shape: "moons", noise: 0.25 }, see: "The slivers disappear. Refusing to make rules about a few points is regularization for trees." },
       { try: "Give it the four corners.", set: { depth: 2, leaf: 1, shape: "xor", noise: 0.02 }, see: "Two questions would be enough: right or left, then above or below. The tree fails anyway. No first question helps by itself, so it wastes that one on noise. Raise the depth and it recovers." },
     ],
-    hood: ["The tree is **greedy**: it takes the best question now and never goes back. Finding the best possible tree is an extremely hard problem, and greedy is good enough. Sorting the values once lets it try every threshold for a feature in a single sweep."],
+    hood: [
+      "The tree is **greedy**: it takes the best question now and never goes back. Finding the best possible tree is an extremely hard problem, and greedy is good enough. Sorting the values once lets it try every threshold for a feature in a single sweep.",
+      "A tree that may grow until every box is pure learns the data by heart. Limit its depth or the size of its boxes, or let it grow and then cut off the branches that do not help on validation data (**pruning**). For predicting a number, each box answers with the mean of its points, and the best question is the one that lowers the squared error most. So a tree can never answer with more than it has seen.",
+    ],
     code: "from sklearn.tree import DecisionTreeClassifier, export_text\n\ntree = DecisionTreeClassifier(max_depth=3, min_samples_leaf=8).fit(X, y)\nprint(export_text(tree))      # rules you can read out loud",
     practice: ["Hospitals like small trees, because a nurse can follow one on paper. Trees do not care about the scale of features, cope with missing values, and can be explained to a customer. On their own they are rarely the most accurate, which brings us to forests."],
     quiz: [
@@ -400,6 +498,45 @@ export const machineLearning: Lesson[] = [
     deeper: ["Boosting takes the opposite route. A forest averages strong, jumpy trees to reduce variance. **Boosting** adds weak, stiff trees one after another, each trained on what the previous ones got wrong, to reduce bias. It is gradient descent in disguise: every new tree is one step down the slope of the loss."],
   },
   {
+    slug: "gradient-boosting", title: "Gradient boosting", minutes: 10, also: ["xgboost", "lightgbm", "catboost", "gbm", "boosting", "adaboost", "weak learner", "residuals", "early stopping", "tabular data"],
+    summary: "Add up hundreds of tiny trees, each of which repairs what the others got wrong.",
+    intuition: [
+      "You carve a figure from wood. The first cuts are crude. Then you look at what is still wrong, and remove a little there. Then you look again. No single cut is clever, and the figure gets finer and finer.",
+      "**Boosting** works like this. The first tree makes a rough guess. The second is not trained on the data but on the **errors** of the first. The third on what is left after both. In the end, hundreds of small corrections are added up.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "A constant", s: "the mean" }, { t: "+ tree 1", s: "on the errors", tone: "pos" }, { t: "+ tree 2", s: "on what is left", tone: "pos" }, { t: "+ …", tone: "pos" }, { t: "Prediction", tone: "goal" }] }, say: "A forest grows its trees side by side and averages them. Boosting grows them one after another and adds them up." },
+    ],
+    maths: [
+      { say: "Begin with the mean. In round $m$, work out what is still wrong (the **residuals**):", tex: "r_i = y_i - F_{m-1}(x_i)" },
+      { say: "Fit a small tree $h_m$ to the residuals and add a part $\\eta$ of it:", tex: "F_m(x) = F_{m-1}(x) + \\eta\\,h_m(x)" },
+      { say: "Why “gradient”? For the squared error, the residual is exactly the downhill slope of the loss. Each tree is one step of gradient descent, taken in the predictions and not in weights:", tex: "-\\frac{\\partial}{\\partial F}\\,\\tfrac12\\,(y-F)^2 = y - F" },
+    ],
+    bench: "80 noisy points, the hidden truth as a dashed line, and the sum of all trees so far in orange.",
+    experiments: [
+      { try: "Look at a single tree with one question.", set: { trees: 1, rate: 1, depth: 1 }, see: "One step at one place. Alone it is nearly useless, which is why it is called a **weak learner**." },
+      { try: "Add 100 trees and use a tenth of each.", set: { trees: 100, rate: 0.1, depth: 2 }, see: "The steps blend into a curve that follows the truth. The miss on new points is about 0.43, not far above the noise of 0.35 that nobody can remove." },
+      { try: "Use all of each tree, and 300 of them.", set: { trees: 300, rate: 1, depth: 3 }, see: "On the known points, almost nothing is wrong any more. On new points it was best after two or three trees and has become worse since. The trees now chase the noise." },
+      { try: "Be patient: many trees, small steps.", set: { trees: 300, rate: 0.04, depth: 2 }, see: "Small steps need more trees and forgive more. In practice, you choose a small rate and let the validation data say when to stop." },
+    ],
+    hood: [
+      "Three settings do most of the work: the **rate**, the **number of trees** and the **depth**. Halve the rate and you need about twice as many trees. Never tune the number of trees by hand. Stop when the validation error has not improved for, say, 50 rounds.",
+      "XGBoost, LightGBM and CatBoost add speed and care. They sort values into a few hundred bins, use the curvature of the loss as well as its slope, punish trees with many leaves, show each tree only some of the rows and columns, and learn on which side missing values belong.",
+    ],
+    code: `import lightgbm as lgb
+
+model = lgb.LGBMRegressor(n_estimators=5000, learning_rate=0.03, num_leaves=31)
+model.fit(X_train, y_train, eval_set=[(X_val, y_val)],
+          callbacks=[lgb.early_stopping(50)])
+print(model.best_iteration_)`,
+    practice: ["For tables, this is usually the model to beat: credit risk, demand, prices, clicks, ranking of search results. Start with the default settings, a rate of 0.05 and early stopping. That alone often beats a neural network that somebody tuned for a week. For small tables, networks that were pretrained on millions of invented tables, such as TabPFN, have become serious rivals."],
+    quiz: [
+      { q: "What is the second tree trained on?", options: ["The same targets as the first", "What the first one got wrong", "A random part of the columns only"], answer: 1, why: "It predicts the residuals. Added to the first tree, it brings the sum closer to the data." },
+      { q: "What happens if you add far too many trees?", options: ["In a random forest it hardly hurts, in boosting it overfits", "It hurts both in the same way"], answer: 0, why: "A forest averages, so more trees only make the average steadier. Boosting keeps reducing the training error, and after a while only noise is left to learn." },
+    ],
+    deeper: ["The recipe works for any loss with a slope: absolute error, the lopsided quantile loss for forecasts with a range, or the log loss for yes and no, where the residual is label minus probability. The first famous version, **AdaBoost** (1995), did not speak of slopes. It gave more weight to examples that were still misclassified, and later turned out to be the same recipe with an exponential loss."],
+  },
+  {
     slug: "support-vector-machines", title: "Support vector machines", minutes: 10, also: ["svm", "margin", "kernel trick", "hinge loss", "support vectors"],
     summary: "Find the widest street between two crowds, then bend space so that a straight street fits.",
     intuition: [
@@ -432,7 +569,7 @@ export const machineLearning: Lesson[] = [
     deeper: ["Kernels and neural networks solve the same problem: make data separable by a straight cut in some better space. A kernel fixes that space in advance. A network **learns** it. The last layer of a network is just a linear classifier. Everything before it is a machine for building features."],
   },
   {
-    slug: "k-means", title: "K-means clustering", minutes: 8, also: ["clustering", "centroids", "elbow method", "vector quantization", "codebook"],
+    slug: "k-means", title: "K-means clustering", minutes: 9, also: ["clustering", "centroids", "elbow method", "vector quantization", "codebook", "hierarchical clustering", "dbscan", "silhouette score", "gaussian mixture", "expectation maximization"],
     summary: "Two dull steps, repeated, find groups that nobody pointed out.",
     intuition: [
       "Five ice-cream vans park on a beach. Everyone walks to the nearest van. Each van then moves to the middle of its customers. Now some people are closer to a different van, so they switch. Repeat until no van moves.",
@@ -459,7 +596,10 @@ export const machineLearning: Lesson[] = [
       { q: "Data forms a small ring inside a large ring. Will k-means with k = 2 separate them?", options: ["Yes", "No, it will cut through both"], answer: 1, why: "It splits space with straight borders halfway between centres. Both rings have the same middle." },
       { q: "Does J always fall when you increase k?", options: ["Yes, down to zero with one centre per point", "No, it has a best k"], answer: 0, why: "That is why J alone cannot choose k for you." },
     ],
-    deeper: ["K-means assumes round groups of similar size, and each point belongs wholly to one. A **Gaussian mixture** relaxes both: groups may be stretched, and a point can be 70% in one and 30% in another. It is fitted by the same two steps, in a softer form called expectation–maximisation."],
+    deeper: [
+      "K-means assumes round groups of similar size, and each point belongs wholly to one. A **Gaussian mixture** relaxes both: groups may be stretched, and a point can be 70% in one and 30% in another. It is fitted by the same two steps, in a softer form called expectation–maximisation.",
+      "Two methods need no number of groups beforehand. **Hierarchical** clustering joins the two closest groups again and again. The result is a family tree that you can cut at any height. **DBSCAN** walks from point to point as long as neighbours are near. It finds groups of any shape, and calls lonely points noise. To compare results, the **silhouette** asks for every point: how much closer am I to my own group than to the next one? It lies between −1 and 1.",
+    ],
   },
   {
     slug: "dimensionality-reduction", title: "Dimensionality reduction", minutes: 15, also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
@@ -493,7 +633,74 @@ export const machineLearning: Lesson[] = [
     deeper: ["PCA can only cut straight. **t-SNE** and **UMAP** bend: they try to keep neighbours together and make striking maps, but distances between far-away groups in them mean little. An **autoencoder** is the neural version, and with linear layers it finds the same plane as PCA."],
   },
   {
-    slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 12, also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent"],
+    slug: "recommender-systems", title: "Recommender systems", minutes: 10, also: ["recommendation", "collaborative filtering", "matrix factorization", "matrix factorisation", "latent factors", "cold start", "implicit feedback", "netflix prize", "two-tower model", "ranking"],
+    summary: "Fill the holes in a table of ratings, and watch the model discover genres that nobody told it about.",
+    intuition: [
+      "A bookseller you have known for years says: “You will like this.” They do not know what is in the book. But three other customers with your taste loved it.",
+      "That is **collaborative filtering**. Nobody describes the films, and nobody describes the people. There is only a large table of who liked what, and most of it is empty. The task is to guess the empty cells.",
+    ],
+    picture: [
+      { d: { kind: "grids", items: [{ m: [[1.2, 0.1], [-1, 0.3], [0.9, -0.4]], name: "people", rows: ["Asha", "Ben", "Chen"] }, "×", { m: [[1.1, 0.8, -0.9], [0.2, -0.3, 0.1]], name: "films", cols: ["Robots", "Aliens", "Wedding"] }, "≈", { m: [[1.34, 0.93, -1.07], [-1.04, -0.89, 0.93], [0.91, 0.84, -0.85]], name: "ratings" }] }, say: "Every person and every film gets a few numbers. Their dot product is the guess. Nobody says what the numbers mean. They are learned." },
+    ],
+    maths: [
+      { say: "The guess for person $u$ and film $i$: an average, what is usual for each of the two, and how well they fit together:", tex: "\\hat r_{ui} = \\mu + b_u + b_i + \\mathbf{p}_u\\cdot\\mathbf{q}_i" },
+      { say: "Learn from the known cells only, with a penalty that keeps the numbers small:", tex: "\\min \\sum_{(u,i)\\ \\text{known}} (r_{ui}-\\hat r_{ui})^2 + \\lambda\\big(\\lVert\\mathbf{p}_u\\rVert^2+\\lVert\\mathbf{q}_i\\rVert^2+b_u^2+b_i^2\\big)" },
+      { say: "For each known rating, take a small step. With the error $e = r_{ui}-\\hat r_{ui}$:", tex: "\\mathbf{p}_u \\leftarrow \\mathbf{p}_u + \\eta\\,(e\\,\\mathbf{q}_i - \\lambda\\,\\mathbf{p}_u)" },
+    ],
+    bench: "14 people and 8 films. Green frames are known ratings, and all other cells are guessed. The bench knows the truth and can tell how good the guesses are.",
+    experiments: [
+      { try: "Look at what is known.", set: { share: 0.5, factors: 1, keep: 0.05, view: "seen" }, see: "Half of the cells are empty. A real table is far emptier: people have rated much less than 1% of what a shop offers." },
+      { try: "Give everybody one hidden number.", set: { share: 0.5, factors: 1, keep: 0.05, view: "guess" }, see: "One number per person and film is enough to cut the error in half. It separates those who like robots from those who like weddings, and nobody ever said that these are kinds of film." },
+      { try: "Take the hidden numbers away.", set: { share: 0.5, factors: 0, keep: 0.05, view: "guess" }, see: "Only habits are left: strict and generous people, popular and unpopular films. Everybody is offered the same." },
+      { try: "Give six numbers and no penalty.", set: { share: 0.5, factors: 6, keep: 0, view: "guess" }, see: "The known ratings are met almost perfectly, and the hidden ones get worse. It is overfitting again, and the penalty is the cure." },
+    ],
+    hood: [
+      "Only the known cells are looked at. Filling the empty ones with zeros first would teach the model that everybody dislikes nearly everything.",
+      "Most shops have no ratings, only traces: clicked, watched to the end, bought. This is **implicit feedback**. It says what people did, never what they disliked. So one treats a sample of the untouched items as weak “no” and trains for the right **order** instead of the exact value.",
+    ],
+    practice: ["Large services work in two stages. A fast one finds a few hundred candidates out of millions, by comparing the embedding of the person with those of all items (a **two-tower** model with vector search). A slow one, often boosted trees or a deep network, puts these in order, using the time of day, the device and what was watched last."],
+    quiz: [
+      { q: "A film came out today and nobody has rated it. What does collaborative filtering know about it?", options: ["Nothing, this is the cold start problem", "Its genre"], answer: 0, why: "It only learns from ratings. For new items and new people you need content (text, pictures, questions at sign-up) or simply what is popular." },
+      { q: "What do the hidden numbers mean?", options: ["We set them to genres", "Whatever helps to explain the ratings"], answer: 1, why: "Often they can be read afterwards, for example as “action against romance”, but nobody chose them." },
+    ],
+    deeper: ["What is recommended is seen more, and what is seen more is rated more. This **feedback loop** makes the popular more popular and narrows what each person gets to see. Good systems show a few things at random, correct for what was shown, and measure variety as well as clicks. A click is also not the goal: optimise for it alone, and you get headlines that promise more than they keep."],
+  },
+  {
+    slug: "time-series", title: "Forecasting over time", minutes: 10, also: ["time series", "forecasting", "seasonality", "trend", "exponential smoothing", "arima", "autoregression", "backtesting", "holt-winters", "demand forecasting", "stationarity"],
+    summary: "Forecast the orders of the next weeks, and find out whether your method beats copying last week.",
+    intuition: [
+      "What will the weather be tomorrow? “Like today” is a good answer. How many people will come to the restaurant on Saturday? “Like last Saturday” is a good answer. Anything clever has to beat these two.",
+      "Data over time has a memory. Neighbouring days are alike, weeks repeat, and things slowly grow or shrink. A forecast takes the series apart into **trend**, **season** and **rest**, and continues each of them.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Series" }, { t: "Trend", s: "slowly up or down", tone: "pos" }, { t: "Season", s: "what repeats", tone: "goal" }, { t: "Rest", s: "noise, partly with memory", tone: "neg" }] }, say: "The first two can be continued into the future. The rest fades within a few steps." },
+    ],
+    maths: [
+      { say: "Take a series apart:", tex: "y_t = \\text{trend}_t + \\text{season}_t + \\text{rest}_t" },
+      { say: "**Exponential smoothing** keeps a level that forgets the past little by little:", tex: "\\ell_t = \\alpha\\,y_t + (1-\\alpha)\\,\\ell_{t-1}" },
+      { say: "**Autoregression** predicts the next value from the last ones. With a single one, a surprise fades by the factor $\\phi$ per step:", tex: "y_t = c + \\phi\\,y_{t-1} + \\varepsilon_t" },
+      { say: "Judge a method by how it compares with copying the last season. Below 1 it is worth having:", tex: "\\text{score} = \\frac{\\text{mean}\\,|y-\\hat y|}{\\text{mean}\\,|y-y_{\\text{a week ago}}|}" },
+    ],
+    bench: "Half a year of daily orders, made of a slow rise, a weekly rhythm and noise. The last days are hidden from the method.",
+    experiments: [
+      { try: "Forecast that every day will be like yesterday.", set: { how: "last", ahead: 14, alpha: 0.3, noise: 4 }, see: "A flat line. It misses the whole weekly rhythm. For the weather this would be a fine method, for a restaurant it is not." },
+      { try: "Copy last week.", set: { how: "week", ahead: 14, alpha: 0.3, noise: 4 }, see: "Two lines of code and a decent forecast. It repeats all the noise of last week, though, and it does not know about growth." },
+      { try: "Take the season out and smooth the rest.", set: { how: "smooth", ahead: 14, alpha: 0.3, noise: 4 }, see: "The noise is averaged out. Move the weight of the newest day: close to 1 it chases every wobble, close to 0 it is still living in spring." },
+      { try: "Add the trend, and look four weeks ahead.", set: { how: "lines", ahead: 28, alpha: 0.3, noise: 4 }, see: "The farther you look, the more the trend counts and the less it matters what happened yesterday. But a trend is a bet: it may stop tomorrow." },
+    ],
+    hood: [
+      "Never test on random days. A model that knows Tuesday and Thursday guesses Wednesday easily, and in real life Thursday has not happened yet. The bench does a **backtest**: it stands at up to 20 days in the past, forecasts from there without looking ahead, and averages the misses.",
+      "Many classical methods expect a series that does not drift, called **stationary**. If yours does, forecast the changes from day to day instead of the values. That is the “I” in **ARIMA**. The “AR” is the memory of past values, the “MA” that of past surprises.",
+    ],
+    practice: ["Give a **range** and not a number: “between 90 and 130, in four of five cases”. Whoever buys the vegetables needs to know the bad case. For thousands of products at once, people turn the task into a table (the value 7 days ago, the mean of the last 28, the day of the week, a holiday) and train boosted trees on it. This way won large public competitions."],
+    quiz: [
+      { q: "Your model is off by 9 orders on average. Is it good?", options: ["Yes, 9 is small", "That depends on how far off “like last week” is"], answer: 1, why: "Without a simple method to compare with, the number says nothing." },
+      { q: "Why must a time series not be split at random?", options: ["Neighbouring days give away the answer", "There are too few days"], answer: 0, why: "In real use the future is unknown. The test has to respect this: train on the past, test on what came later." },
+    ],
+    deeper: ["LSTMs, temporal convolutions and transformers can learn from thousands of related series at once. Recently, **foundation models** for time series have appeared, trained on huge collections of all kinds, which forecast a new series without any training on it. They are worth a try, and so is comparing them with the copy of last week. And some events were never in the data. No forecast from 2019 had 2020 in it."],
+  },
+  {
+    slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 13, also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent", "markov decision process", "mdp", "sarsa", "model-based"],
     summary: "Drop a robot into a maze with no map, give it only rewards, and watch the good news travel backwards.",
     intuition: [
       "Nobody explains to a toddler how to walk. They try, fall, and try again. There are no right answers to copy, only results.",
@@ -524,6 +731,43 @@ export const machineLearning: Lesson[] = [
       { q: "A cleaning robot gets a point for every bit of dirt it picks up. What might it learn?", options: ["To keep the house clean", "To spill dirt and pick it up again"], answer: 1, why: "You get what you reward, not what you meant. This is **reward hacking**, and it is a serious problem in practice." },
       { q: "What does a γ close to 1 mean?", options: ["The agent is patient", "The agent is greedy"], answer: 0, why: "Rewards far in the future count almost fully." },
     ],
-    deeper: ["Q-learning learns values and derives behaviour from them. **Policy gradient** methods adjust the behaviour directly: make actions that led to good outcomes more likely. They cope with continuous actions such as steering angles, but they are noisy. **Actor–critic** methods combine the two, and PPO, long the standard for training chatbots on human preferences, is one of them."],
+    deeper: [
+      "Q-learning learns values and derives behaviour from them. **Policy gradient** methods adjust the behaviour directly: make actions that led to good outcomes more likely. They cope with continuous actions such as steering angles, but they are noisy. **Actor–critic** methods combine the two, and PPO, long the standard for training chatbots on human preferences, is one of them.",
+      "The formal name for such a world is a **Markov decision process**: states, actions, the chances of getting from one state to another, rewards, and $\\gamma$. “Markov” means that the present state tells all you need, and that how you got there does not matter. Q-learning learns the best way even while it is exploring (**off-policy**). Its sister SARSA learns the value of what it really does, slips included, and so keeps further away from the cliff. If you first learn how the world reacts and then plan in your head, it is called **model-based**.",
+    ],
+  },
+  {
+    slug: "policy-gradients", title: "Policy gradients", minutes: 11, also: ["reinforce", "actor critic", "ppo", "grpo", "advantage", "baseline", "bandit", "multi-armed bandit", "markov decision process", "mdp", "on-policy", "reasoning model training"],
+    summary: "Train a program by reward alone: do more of what paid better than usual.",
+    intuition: [
+      "A child learns to throw a ball into a basket. After each throw they do not work out what every position is worth. They simply do more of what went well, and less of what did not.",
+      "Q-learning, in the last lesson, learns what each action is **worth** and then picks the best. **Policy gradient** methods skip that step. The program is a set of chances, the **policy**, and each result pushes the chances up or down. This is how language models are trained on rewards.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Policy", s: "chances for each action", tone: "pos" }, { t: "Try one", s: "by chance" }, { t: "Reward", s: "better than usual?", tone: "goal" }, { t: "Push the chance", s: "up or down", tone: "neg" }], back: "again" }, say: "There is no right answer to copy. There is only: that was better than usual, or worse." },
+    ],
+    maths: [
+      { say: "A softmax turns scores $\\theta$ into chances. The aim is a large average reward:", tex: "\\pi_\\theta(a) = \\frac{e^{\\theta_a}}{\\sum_b e^{\\theta_b}}, \\qquad J(\\theta) = \\mathbb{E}_{a\\sim\\pi_\\theta}[R(a)]" },
+      { say: "The slope of this average can be estimated from tries alone, without knowing how rewards come about (**REINFORCE**):", tex: "\\nabla J = \\mathbb{E}\\big[R\\;\\nabla\\log\\pi_\\theta(a)\\big]" },
+      { say: "Subtract what is usual, the **baseline** $b$. The mean of the estimate stays the same, and it scatters far less. The difference is the **advantage**:", tex: "\\nabla J = \\mathbb{E}\\big[(R-b)\\,\\nabla\\log\\pi_\\theta(a)\\big]" },
+      { say: "**PPO** limits each step, so that one lucky batch cannot wreck the policy. With $\\rho$ as new chance divided by old chance, and $A$ as advantage:", tex: "\\max\\ \\mathbb{E}\\big[\\min\\big(\\rho A,\\ \\text{clip}(\\rho,\\,1-\\epsilon,\\,1+\\epsilon)\\,A\\big)\\big]" },
+    ],
+    bench: "Four buttons pay different amounts, with some luck. The program does not know which is best. The green curve is the average over 40 separate runs.",
+    experiments: [
+      { try: "Let it practise.", set: { tries: 200, rate: 0.3, baseline: true, shift: 0 }, see: "From one in four, the best button rises above 90%. The program was never told that C is the best. It only tried and compared." },
+      { try: "Raise all rewards by 5, and take the comparison away.", set: { tries: 600, rate: 0.3, baseline: false, shift: 5 }, see: "The best button is as much better as before, but now every press is followed by a large reward. So whatever is pressed gets more likely, and most runs get stuck on a wrong one." },
+      { try: "Bring the comparison back.", set: { tries: 600, rate: 0.3, baseline: true, shift: 5 }, see: "Now it matters only whether a press paid more than usual. The extra 5 cancel out." },
+      { try: "Learn very fast.", set: { tries: 50, rate: 4, baseline: true, shift: 0 }, see: "Often right, and very sure of it after a few presses. The runs that fixed on a wrong button early hardly ever leave it. Exploring has to last long enough." },
+    ],
+    hood: [
+      "Four buttons and no situation: this is a **bandit**, the smallest problem of this kind. The full problem is a **Markov decision process**: states, actions, rewards, and chances for the next state. Then each action is judged by everything that follows it, discounted, as in the last lesson.",
+      "In an **actor–critic** method, a second network learns the baseline: how good is this situation usually? The actor then learns from the difference. All rewards must come from the current policy. Old tries describe a program that no longer exists, and this makes the method hungry for new ones.",
+    ],
+    practice: ["A language model is a policy whose actions are words. After the first training it writes answers, a judge scores them, and the update is the one on this page. **GRPO**, made known by DeepSeek, needs no critic: it writes several answers to the same question and takes the group as its baseline, $A_i = (r_i-\\text{mean})/\\text{std}$. With checkable tasks, such as mathematics and program tests, this is how **reasoning models** learned to think longer before they answer."],
+    quiz: [
+      { q: "Why subtract a baseline?", options: ["It changes which action is best", "It leaves the average direction as it is and removes much of the noise"], answer: 1, why: "On average, the baseline term adds up to zero. But without it, good and bad actions are all pushed up and only differ in how much." },
+      { q: "When would you prefer policy gradients to Q-learning?", options: ["If the actions are continuous or there are extremely many, such as steering angles or sentences", "If there are only a few situations and actions"], answer: 0, why: "Q-learning has to find the largest value over all actions at each step. A policy just draws one." },
+    ],
+    deeper: ["The trick behind REINFORCE is $\\nabla\\pi = \\pi\\,\\nabla\\log\\pi$. It turns the slope of an average into an average of slopes, which you can estimate by trying. The reward itself does not need to have a slope. That is why “do the tests pass?”, a plain yes or no, is good enough. The danger is the same as always: the program finds whatever the reward really pays for, and not what you meant."],
   },
 ];

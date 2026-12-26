@@ -35,8 +35,9 @@ export const ai: Domain = {
   paths: [
     { id: "from-zero", title: "Start from zero", who: "You know school maths and want to train your first network.", goals: ["overfitting", "activation-functions", "backpropagation"] },
     { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "rlhf", "agents"] },
-    { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["variational-autoencoders", "gans"] },
+    { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["variational-autoencoders", "gans", "diffusion-models"] },
     { id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.", goals: ["distributed-training", "lora", "model-compression", "edge-ai", "deployment"] },
+    { id: "tables", title: "Predict from tables", who: "Your data is in rows and columns, and you want a forecast you can trust and explain.", goals: ["gradient-boosting", "time-series", "explaining-predictions", "fairness"] },
     { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["drift", "prompt-testing", "llm-costs", "guardrails", "root-cause"] },
     { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["sparse-autoencoders", "world-models", "continual-learning", "benchmarking"] },
   ],

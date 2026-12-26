@@ -67,7 +67,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The **universal approximation theorem** says that a single hidden layer, if wide enough, can come as close as you like to any continuous function. It does not say how wide, or that training will find it. Depth is the practical answer: some functions that a deep network expresses with a few hundred units would need exponentially many in a single layer."],
   },
   {
-    slug: "activation-functions", title: "Activation functions", minutes: 9, also: ["relu", "gelu", "sigmoid", "tanh", "vanishing gradient", "nonlinearity"],
+    slug: "activation-functions", title: "Activation functions", minutes: 10, also: ["relu", "gelu", "sigmoid", "tanh", "vanishing gradient", "nonlinearity", "leaky relu", "swish", "silu", "swiglu", "softmax", "dying relu"],
     summary: "Swap the bend inside every unit and see what the network can and cannot draw.",
     intuition: [
       "Stack ten sheets of glass and you still look straight through. Only when one of them is curved do you get a lens. An activation function is the curve.",
@@ -80,6 +80,7 @@ export const deepLearning: Lesson[] = [
       { say: "Why a bend is needed: two layers without one are just another single layer.", tex: "W_2(W_1\\mathbf{x}) = (W_2W_1)\\,\\mathbf{x}" },
       { say: "The most common one could hardly be simpler:", tex: "\\text{ReLU}(z) = \\max(0, z), \\qquad \\text{slope} = \\begin{cases}1 & z>0\\\\0 & z<0\\end{cases}" },
       { say: "The sigmoid's slope is never more than a quarter. After ten layers, little is left of a gradient:", tex: "\\sigma'(z) \\le \\tfrac14 \\quad\\Rightarrow\\quad \\left(\\tfrac14\\right)^{10} \\approx 0.000001" },
+      { say: "The smooth relatives of ReLU let a little of the negative side through. **SiLU** (also Swish) and the gate used in many language models, **SwiGLU**:", tex: "\\text{SiLU}(x) = x\\,\\sigma(x), \\qquad \\text{SwiGLU}(\\mathbf{x}) = \\text{SiLU}(W_1\\mathbf{x})\\odot W_2\\mathbf{x}" },
     ],
     bench: "Left: one unit's bend and its slope. Right: the best copy of the dashed curve that a layer of such units can make.",
     experiments: [
@@ -88,7 +89,10 @@ export const deepLearning: Lesson[] = [
       { try: "Look at the slope of a sigmoid through 10 layers.", set: { act: "sigmoid", units: 6, z: 0, depth: 10 }, see: "Even at its steepest point, one millionth is left. Early layers of a deep sigmoid network learn next to nothing. That is the **vanishing gradient**, and it held the field back for years." },
       { try: "Take ReLU and drag z below zero.", set: { act: "relu", units: 6, z: -1.5, depth: 10 }, see: "The slope is exactly 0. If a unit lands there for every input, it never gets a gradient again. It is a **dead** ReLU." },
     ],
-    hood: ["ReLU needs one comparison, while tanh needs an exponential. That sounds trivial, but it happens billions of times. ReLU also sets about half of its outputs to exactly zero, which makes the signals sparse. Today's language models mostly use GELU or SwiGLU, which multiplies two mixes together so that one acts as a gate for the other."],
+    hood: [
+      "ReLU needs one comparison, while tanh needs an exponential. That sounds trivial, but it happens billions of times. ReLU also sets about half of its outputs to exactly zero, which makes the signals sparse. Today's language models mostly use GELU or SwiGLU, which multiplies two mixes together so that one acts as a gate for the other.",
+      "A ReLU unit whose input is negative for all examples has slope 0 everywhere. It gets no blame and never learns again: a **dead** unit. A step that was too large is the usual cause. Leaky ReLU gives the negative side a small slope, and that is enough to bring it back.",
+    ],
     code: "relu = lambda z: np.maximum(0, z)\ngelu = lambda z: 0.5 * z * (1 + np.tanh(np.sqrt(2/np.pi) * (z + 0.044715 * z**3)))",
     practice: ["A rule of thumb: ReLU or GELU in hidden layers, no activation at the end for predicting a quantity, a sigmoid for yes or no, and a softmax for choosing one out of many."],
     quiz: [
@@ -133,7 +137,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Walking backwards is right when there are many inputs and a single output. With few inputs and many outputs, walking forwards is cheaper (**forward-mode** differentiation). To save memory you can throw away some of the stored values and compute them again when they are needed. This **gradient checkpointing** typically costs about a third more time and saves most of the memory."],
   },
   {
-    slug: "optimizers", title: "Optimizers", minutes: 12, also: ["sgd", "momentum", "rmsprop", "adam", "adamw", "weight decay", "gradient descent variants"],
+    slug: "optimizers", title: "Optimizers", minutes: 13, also: ["sgd", "momentum", "rmsprop", "adam", "adamw", "weight decay", "gradient descent variants", "learning rate schedule", "warmup", "cosine decay", "gradient clipping", "batch size"],
     summary: "Race five algorithms down the same landscape and learn why Adam became the default.",
     intuition: [
       "Plain gradient descent has no memory. At every step it asks “which way is down?” and forgets the answer. In a narrow valley that means bouncing from wall to wall.",
@@ -147,6 +151,7 @@ export const deepLearning: Lesson[] = [
       { say: "Adam keeps two running averages, of the gradient and of its square:", tex: "\\mathbf{m} \\leftarrow \\beta_1\\mathbf{m}+(1-\\beta_1)\\mathbf{g}, \\qquad \\mathbf{v}\\leftarrow\\beta_2\\mathbf{v}+(1-\\beta_2)\\mathbf{g}^2" },
       { say: "Both start at zero, so they are too small at first. Correct for that, then divide:", tex: "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\,\\frac{\\hat{\\mathbf{m}}}{\\sqrt{\\hat{\\mathbf{v}}}+\\epsilon}, \\qquad \\hat{\\mathbf{m}}=\\frac{\\mathbf{m}}{1-\\beta_1^t},\\ \\hat{\\mathbf{v}}=\\frac{\\mathbf{v}}{1-\\beta_2^t}" },
       { say: "AdamW shrinks the weights separately, so the shrinking is not divided by $\\sqrt{\\hat{\\mathbf{v}}}$ too:", tex: "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\Big(\\frac{\\hat{\\mathbf{m}}}{\\sqrt{\\hat{\\mathbf{v}}}+\\epsilon}+\\lambda\\mathbf{w}\\Big)" },
+      { say: "The step size is rarely constant. A common plan for $T$ steps: rise in a straight line during the **warm-up**, then fall like half a cosine wave:", tex: "\\eta_t = \\tfrac12\\,\\eta_{\\max}\\Big(1+\\cos\\frac{\\pi t}{T}\\Big)" },
     ],
     bench: "Same start, same landscape. Each optimizer runs at a learning rate that suits it.",
     experiments: [
@@ -157,7 +162,10 @@ export const deepLearning: Lesson[] = [
     ],
     hood: ["Adam stores two extra numbers for every weight. For a model with 7 billion weights at 4 bytes each, that is 56 GB on top of 28 GB for the weights and 28 GB for the gradients. This is why there is a whole research field on lighter optimizers, and why fine-tuning only a small part of a model is so attractive."],
     code: "optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)\n\nfor batch in loader:\n    loss = compute_loss(model, batch)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)\n    optimizer.step()\n    optimizer.zero_grad()",
-    practice: ["Start with AdamW. It is the standard for transformers. For image networks, well-tuned SGD with momentum is still competitive and sometimes generalises slightly better."],
+    practice: [
+      "Start with AdamW. It is the standard for transformers. For image networks, well-tuned SGD with momentum is still competitive and sometimes generalises slightly better.",
+      "Three settings matter more than the name of the optimizer. The **learning rate**: raise it until training becomes unstable, then go back to about a third. The **batch size**: a larger batch gives a calmer slope and allows a larger step, up to a point where nothing is gained. **Clipping**: if the whole gradient is longer than, say, 1, shorten it to 1. That saves a long run from a single bad batch.",
+    ],
     quiz: [
       { q: "A weight's gradient has always been about 0.001. Another's has been about 10. How do Adam's steps for the two compare?", options: ["10,000 times different", "About the same size"], answer: 1, why: "Dividing by the usual size cancels the scale. Adam responds to direction and consistency, not to size." },
       { q: "What does momentum do with gradients that flip sign every step?", options: ["Cancels them", "Adds them up"], answer: 0, why: "+1, −1, +1 averages to nearly nothing. That is how the zigzag disappears." },
@@ -196,7 +204,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Residual connections change the picture. If a layer computes $x + f(x)$, the signal always has a free path. Many deep designs therefore start with $f$ at zero, so that the whole network begins as the identity and every layer gradually earns its influence."],
   },
   {
-    slug: "batch-normalization", title: "Batch normalization", minutes: 10, also: ["layer normalization", "layernorm", "rmsnorm", "batchnorm", "feature scaling"],
+    slug: "batch-normalization", title: "Batch normalization", minutes: 11, also: ["layer normalization", "layernorm", "rmsnorm", "batchnorm", "feature scaling", "group normalization", "instance normalization", "pre-norm"],
     summary: "Rescale what enters a layer and turn a narrow gorge into a round bowl.",
     intuition: [
       "You are cooking with one spice measured in grams and another in kilograms. Turn both dials by the same amount and one does nothing while the other ruins the dish. Put them on the same scale and cooking gets easy.",
@@ -223,7 +231,10 @@ export const deepLearning: Lesson[] = [
       { q: "You train with a batch size of 1. What goes wrong with batch norm?", options: ["Every value is normalised to zero", "Nothing"], answer: 0, why: "The mean of one value is that value. Subtract it and nothing is left. Layer norm has no such problem." },
       { q: "Why add γ and β after normalising?", options: ["To undo the normalisation if that is useful", "To save memory"], answer: 0, why: "The network should be able to choose any scale. It now does so with two numbers that are easy to learn." },
     ],
-    deeper: ["The original paper explained the benefit by “internal covariate shift”, the drifting of inputs. Later experiments added drift on purpose after the normalisation, and training was still fast. The better explanation seems to be the one on the bench: normalisation makes the landscape smoother, so larger steps are safe."],
+    deeper: [
+      "The original paper explained the benefit by “internal covariate shift”, the drifting of inputs. Later experiments added drift on purpose after the normalisation, and training was still fast. The better explanation seems to be the one on the bench: normalisation makes the landscape smoother, so larger steps are safe.",
+      "The variants differ only in what they average over. Batch norm takes one feature over all examples. **Layer norm** takes all features of one example. **Group norm** takes a few channels of one picture and works with small batches. **Instance norm** takes a single channel and is used for changing styles. Position matters as well: today's transformers normalise **before** each part (pre-norm), so that the shortcut stays free. This makes deep ones much easier to train.",
+    ],
   },
   {
     slug: "residual-connections", title: "Residual connections", minutes: 13, also: ["resnet", "skip connections", "shortcut", "residual stream", "vanishing gradient"],
@@ -256,7 +267,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["A residual network can be read as an ensemble: with $L$ blocks there are $2^L$ routes from input to output, and most of the gradient travels along short ones. Taking out a single block from a trained ResNet hardly hurts, whereas taking a layer out of a plain network destroys it. Another view treats each block as a small step in time, and leads to networks described by differential equations."],
   },
   {
-    slug: "dropout", title: "Dropout", minutes: 7, also: ["regularization", "co-adaptation", "ensemble"],
+    slug: "dropout", title: "Dropout", minutes: 7, also: ["regularization", "co-adaptation", "ensemble", "early stopping", "label smoothing", "mixup"],
     summary: "Switch off random units while training, and get a network that memorises less.",
     intuition: [
       "A team in which only one person knows how anything works is fragile. So every day, send a random few home. Soon everybody can cover for everybody.",
@@ -277,7 +288,10 @@ export const deepLearning: Lesson[] = [
     ],
     hood: ["With 48 hidden units there are $2^{48}$ possible masks. So you train a different thinned network at every step, all sharing their weights. Using the full network at the end is roughly like averaging all of them. It is an ensemble for the price of one."],
     code: "mask = (torch.rand_like(h) > p) / (1 - p)\nh = h * mask                 # while training only\n\nnn.Dropout(p=0.2)            # switches itself off after model.eval()",
-    practice: ["Common values are 0.1 in transformers and up to 0.5 in large fully connected layers. The largest language models often use none: with trillions of words seen about once, there is little to memorise by accident."],
+    practice: [
+      "Common values are 0.1 in transformers and up to 0.5 in large fully connected layers. The largest language models often use none: with trillions of words seen about once, there is little to memorise by accident.",
+      "Dropout is one of several ways to keep a network from learning by heart. More data comes first, then augmented data, then **early stopping**: keep the weights from the moment when the validation loss was lowest. Mixing two examples and their labels (**mixup**) and softening the labels a little (**label smoothing**) are cheap and often help too.",
+    ],
     quiz: [
       { q: "Training loss is higher with dropout than without. Is that a bug?", options: ["Yes", "No, that is expected"], answer: 1, why: "During training the network works with part of its units missing. What counts is the validation loss." },
       { q: "Your model underfits. Should you add dropout?", options: ["Yes", "No"], answer: 1, why: "Dropout makes learning harder on purpose. An underfitting model needs the opposite." },
@@ -285,7 +299,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Leave dropout switched on when the model is in use and run the same input many times. The spread of the answers gives a rough idea of how unsure the model is. This is called **Monte Carlo dropout**, and it can be read as an approximation to Bayesian inference."],
   },
   {
-    slug: "convolutional-networks", title: "Convolutional networks", minutes: 14, also: ["cnn", "convolution", "filter", "kernel", "feature map", "pooling", "stride", "edge detection", "image recognition"],
+    slug: "convolutional-networks", title: "Convolutional networks", minutes: 15, also: ["cnn", "convolution", "filter", "kernel", "feature map", "pooling", "stride", "edge detection", "image recognition", "receptive field", "data augmentation", "transfer learning", "depthwise convolution", "1x1 convolution", "object detection", "segmentation", "u-net", "yolo", "resnet"],
     summary: "Draw a picture, slide a tiny filter over it, and see edges appear.",
     intuition: [
       "How would you find a cat in a photo through a keyhole? You would slide the keyhole over the picture and look for the same things everywhere: an ear, a whisker, a stripe.",
@@ -299,6 +313,7 @@ export const deepLearning: Lesson[] = [
       { say: "One pixel of the feature map: multiply the filter $K$ with the patch under it and add up.", tex: "S_{ij} = \\sum_{a}\\sum_{b} K_{ab}\\,I_{i+a,\\,j+b}" },
       { say: "Size of the map for an image of width $n$, filter $k$, padding $p$ and stride $s$:", tex: "\\left\\lfloor\\frac{n - k + 2p}{s}\\right\\rfloor + 1" },
       { say: "The saving is dramatic. Compare one filter with a full layer from 28 × 28 pixels to 26 × 26 values:", tex: "9 \\quad\\text{weights instead of}\\quad 784\\times676 = 529{,}984" },
+      { say: "How much of the picture does one value see? With layers of filter size $k$ and stride 1, the **receptive field** grows by $k-1$ per layer. Each halving of the picture doubles all later growth:", tex: "R = 1 + \\sum_{l=1}^{L} (k_l-1)\\prod_{i<l}s_i" },
     ],
     bench: "Draw on the picture, upload a photo, or change the numbers in the filter.",
     experiments: [
@@ -309,12 +324,18 @@ export const deepLearning: Lesson[] = [
     ],
     hood: ["On this page you picked the filters. In a real network the nine numbers are **weights** that start random and are learned by backpropagation. Train a network on photos and look at its first layer, and you will find edge detectors at various angles. The visual cortex of cats and monkeys has cells that do much the same."],
     code: "model = nn.Sequential(\n    nn.Conv2d(1, 16, kernel_size=3), nn.ReLU(), nn.MaxPool2d(2),   # 28 -> 26 -> 13\n    nn.Conv2d(16, 32, kernel_size=3), nn.ReLU(), nn.MaxPool2d(2),  # 13 -> 11 -> 5\n    nn.Flatten(),\n    nn.Linear(32 * 5 * 5, 10),                                     # ten digits\n)",
-    practice: ["In 2012 a convolutional network called AlexNet won the ImageNet competition by a wide margin, and deep learning took off. They still run in phone cameras, factory inspection and medical scans, where they are small, quick and need less data than transformers."],
+    practice: [
+      "In 2012 a convolutional network called AlexNet won the ImageNet competition by a wide margin, and deep learning took off. They still run in phone cameras, factory inspection and medical scans, where they are small, quick and need less data than transformers.",
+      "Hardly anybody starts from random filters. Take a network trained on millions of photos, replace its last layer and train that on your few hundred pictures (**transfer learning**). Turn, crop and recolour the pictures, so that each looks new every time (**augmentation**). The same body serves other tasks as well: **detection** draws boxes around objects (YOLO), **segmentation** labels every pixel (U-Net, which joins a shrinking path with a growing one by shortcuts).",
+    ],
     quiz: [
       { q: "A 5 × 5 filter without padding slides over a 32 × 32 image with stride 1. How large is the map?", options: ["32 × 32", "28 × 28", "27 × 27"], answer: 1, why: "(32 − 5)/1 + 1 = 28." },
       { q: "The cat moves ten pixels to the right. What happens to the feature map?", options: ["The pattern moves ten pixels to the right", "It changes completely"], answer: 0, why: "Same filter everywhere, so the response moves along. This is called **equivariance**." },
     ],
-    deeper: ["Very deep convolutional networks were hard to train until **residual connections** (ResNet, 2015): each block computes a correction and adds it to its input, $x + f(x)$. The gradient then always has a direct road back. This trick made networks of 150 layers trainable, and transformers use it too."],
+    deeper: [
+      "Very deep convolutional networks were hard to train until **residual connections** (ResNet, 2015): each block computes a correction and adds it to its input, $x + f(x)$. The gradient then always has a direct road back. This trick made networks of 150 layers trainable, and transformers use it too.",
+      "Two savings make networks fit into a phone. A **1 × 1 filter** looks at a single place and only mixes the channels. A **depthwise** filter looks at one channel only. One after the other, they do nearly the work of a full filter for about an eighth of the cost (MobileNet).",
+    ],
   },
   {
     slug: "autoencoders", title: "Autoencoders", minutes: 14, also: ["bottleneck", "latent space", "denoising", "representation learning", "compression"],
@@ -348,7 +369,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["The bottleneck does not have to be narrow. A **sparse** autoencoder has a very wide middle, but only a few units may be active at a time. Applied to the inside of a language model, its units often turn out to stand for ideas people can name. That is one of the main tools for looking into these models."],
   },
   {
-    slug: "variational-autoencoders", title: "Variational autoencoders", minutes: 15, also: ["vae", "latent variable", "elbo", "reparameterization trick", "generative model", "beta-vae"],
+    slug: "variational-autoencoders", title: "Variational autoencoders", minutes: 16, also: ["vae", "latent variable", "elbo", "reparameterization trick", "generative model", "beta-vae", "conditional vae", "vq-vae"],
     summary: "Fill the gaps in the code, so that any random point turns into a sensible picture.",
     intuition: [
       "An autoencoder's code is like a city map with houses here and there. Drop a pin at random and you usually hit an empty field. If you want to invent new pictures, you want a city without empty fields.",
@@ -377,10 +398,13 @@ export const deepLearning: Lesson[] = [
       { q: "Why does a plain autoencoder make a poor generator?", options: ["Its decoder is too small", "Random codes fall into regions the decoder has never seen"], answer: 1, why: "Nothing in its training says what should happen between the codes of real pictures." },
       { q: "You raise β. What happens to the rebuilt pictures?", options: ["They become less exact", "They become sharper"], answer: 0, why: "More pull means more overlap between clouds, so the decoder knows less precisely which picture is meant." },
     ],
-    deeper: ["The loss is not an invention. It is a bound: the negative loss with $\\beta=1$ is always at most the logarithm of the probability the model gives to the data, so lowering it raises that probability from below (the **evidence lower bound**). In terms of information, the KL part counts how many nats the code carries about the picture. β sets the price per nat."],
+    deeper: [
+      "The loss is not an invention. It is a bound: the negative loss with $\\beta=1$ is always at most the logarithm of the probability the model gives to the data, so lowering it raises that probability from below (the **evidence lower bound**). In terms of information, the KL part counts how many nats the code carries about the picture. β sets the price per nat.",
+      "Two extensions are used a lot. Give the encoder and the decoder the label as well, and you can order a digit of your choice (**conditional** VAE). Or allow only codes from a fixed list, so that a picture becomes a short row of numbers, like words (**VQ-VAE**). A transformer can then learn to write pictures or sound in the way that it writes text.",
+    ],
   },
   {
-    slug: "gans", title: "Generative adversarial networks", minutes: 14, also: ["gan", "generator", "discriminator", "critic", "mode collapse", "adversarial training"],
+    slug: "gans", title: "Generative adversarial networks", minutes: 15, also: ["gan", "generator", "discriminator", "critic", "mode collapse", "adversarial training", "conditional gan", "pix2pix"],
     summary: "Let a forger and a critic train each other, and watch the forger take the easy way out.",
     intuition: [
       "A forger paints fakes. A critic tries to tell them from real paintings. Each mistake of the critic teaches the critic, and each fake that is caught teaches the forger. If both keep improving, the fakes end up as good as the originals.",
@@ -408,7 +432,51 @@ export const deepLearning: Lesson[] = [
       { q: "The critic is right 50% of the time. What does that mean?", options: ["The critic is broken", "It cannot tell fakes from real data any more", "Either is possible, so look at the fakes"], answer: 2, why: "Guessing is the goal, but an untrained or collapsed critic guesses too. The number alone does not tell you which." },
       { q: "Why does mode collapse happen?", options: ["The generator is only asked to fool the critic, not to cover everything", "There is too little noise at the input"], answer: 0, why: "A few convincing fakes satisfy the loss. Nothing in it counts what is missing." },
     ],
-    deeper: ["With a perfect critic, the original loss measures the **Jensen–Shannon divergence** between real and fake data. If the two do not overlap, that is flat, and the generator gets no slope. The **Wasserstein** version measures instead how far the fakes would have to be moved, which has a useful slope everywhere, provided the critic is kept smooth, for instance with a gradient penalty."],
+    deeper: [
+      "With a perfect critic, the original loss measures the **Jensen–Shannon divergence** between real and fake data. If the two do not overlap, that is flat, and the generator gets no slope. The **Wasserstein** version measures instead how far the fakes would have to be moved, which has a useful slope everywhere, provided the critic is kept smooth, for instance with a gradient penalty.",
+      "If both networks also get to know the class, you can say what is to be made (**conditional** GAN). If the generator gets a picture, it learns to translate: sketches into photos, summer into winter. To compare generators one uses the **FID**: how far apart are real and invented pictures, seen through the features of a trained network? It can only be compared for the same number of pictures.",
+    ],
+  },
+  {
+    slug: "diffusion-models", title: "Diffusion models", minutes: 12, also: ["diffusion", "stable diffusion", "ddpm", "ddim", "score matching", "denoising", "image generation", "text to image", "classifier-free guidance", "guidance scale", "flow matching", "latent diffusion", "noise schedule"],
+    summary: "Dissolve a picture into noise, then walk back from pure noise to a picture that did not exist before.",
+    intuition: [
+      "Drop ink into water. It spreads until the water is evenly grey. Nobody can undo that in one go. But if you had a film of it, frame by frame, each frame would differ only a little from the one before, and going back **one** frame is an easy task.",
+      "A **diffusion model** learns this easy task. Take a real picture, add a bit of noise, and train a network to guess what was under the noise. Do that for every amount of noise. Then start from pure noise and let the network clean up a little, again and again. What appears was never in the data.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Picture", tone: "goal" }, { t: "a little noise" }, { t: "more noise" }, { t: "Pure noise", tone: "neg" }], back: "learned: one small step back" }, say: "The way to the right needs no learning. The way back is learned, one small step at a time." },
+    ],
+    maths: [
+      { say: "Mix the picture $x_0$ with noise $\\varepsilon$. The share $\\bar\\alpha_t$ falls from 1 to 0 as time goes on:", tex: "x_t = \\sqrt{\\bar\\alpha_t}\\;x_0 + \\sqrt{1-\\bar\\alpha_t}\\;\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,1)" },
+      { say: "Training is plain regression: guess the noise that was added.", tex: "\\mathcal{L} = \\mathbb{E}\\,\\lVert \\varepsilon - \\varepsilon_\\theta(x_t,\\,t)\\rVert^2" },
+      { say: "Knowing the noise, you know the best guess of the clean picture:", tex: "\\hat x_0 = \\frac{x_t - \\sqrt{1-\\bar\\alpha_t}\\;\\varepsilon_\\theta}{\\sqrt{\\bar\\alpha_t}}" },
+      { say: "Take one step back: mix the guess with a little less noise than before.", tex: "x_{t-1} = \\sqrt{\\bar\\alpha_{t-1}}\\;\\hat x_0 + \\sqrt{1-\\bar\\alpha_{t-1}}\\;\\varepsilon_\\theta" },
+      { say: "To follow a wish $c$, such as a text, exaggerate the difference that the wish makes (**classifier-free guidance**):", tex: "\\varepsilon = \\varepsilon_\\theta(x_t) + w\\,\\big(\\varepsilon_\\theta(x_t,c)-\\varepsilon_\\theta(x_t)\\big)" },
+    ],
+    bench: "Pictures are too large to draw as points, so here each “picture” is a point with two numbers, and the data lies on a smile. The rest is the real procedure.",
+    experiments: [
+      { try: "Add noise, and move the time.", set: { way: "spoil", kind: "faces", at: 0.4 }, see: "The eyes and the mouth melt into a cloud. At the end, orange and blue are mixed completely, and all knowledge of the data is gone." },
+      { try: "Create 160 new points in 20 steps.", set: { way: "create", kind: "faces", steps: 20, at: 1, guide: 0, random: true }, see: "Move “How far along” from 0 to the end. The cloud first decides on the rough place, then on the details. This order can be seen in image generators too." },
+      { try: "Do it in a single step.", set: { way: "create", kind: "faces", steps: 1, at: 1, guide: 0, random: true }, see: "All points land in the middle, where there is no data at all. From pure noise, the best single guess is the average of everything, which is why such pictures would be a blur." },
+      { try: "Ask for the eyes.", set: { way: "create", kind: "faces", steps: 20, at: 1, guide: 1, random: true }, see: "Now the points end up on the orange part. A text prompt does the same: it pulls every step towards pictures that fit the words." },
+    ],
+    hood: [
+      "The bench does not use a network. For a data set this small, the best possible guess of the clean point can be worked out exactly: an average of all data points, weighted by how likely each could have led to this noisy one. A network learns an approximation of this function.",
+      "The perfect solution has a surprising flaw. It can only give back the data it knows, slightly blurred. A real model invents something **new** because its network is not perfect: it smooths between the examples. If a model sees the same picture hundreds of times, it may indeed give it back.",
+    ],
+    code: `def training_step(model, x0):
+    t = torch.rand(len(x0), 1, 1, 1)                 # a random amount of noise
+    keep = torch.cos(t * torch.pi / 2) ** 2          # from 1 down to 0
+    noise = torch.randn_like(x0)
+    x_t = keep.sqrt() * x0 + (1 - keep).sqrt() * noise
+    return ((model(x_t, t) - noise) ** 2).mean()     # guess the noise`,
+    practice: ["Most image and video generators work like this. To save time, they do not work on the pixels but in the small code of an autoencoder (**latent diffusion**). The network is a U-Net or, today mostly, a transformer over patches, and the text enters through cross-attention. The same method designs proteins, plans movements of robots and sharpens recordings."],
+    quiz: [
+      { q: "What is the network trained to do?", options: ["Tell real pictures from invented ones", "Guess the noise in a noisy picture", "Draw a picture in one go"], answer: 1, why: "It is ordinary regression with a known answer, since we added the noise ourselves. This is why training is so much calmer than with a GAN." },
+      { q: "What does a high guidance value do?", options: ["The result follows the prompt more closely and varies less", "The result is computed faster"], answer: 0, why: "It exaggerates what the prompt changes. If it is set too high, pictures become harsh and all look alike." },
+    ],
+    deeper: ["The direction from the noisy point to the guess is, up to a factor, the slope of the logarithm of the probability, called the **score**. So the model learns in which direction data gets more likely. With fresh noise in each step, this is a random walk (DDPM). Without it, it is a fixed path that needs fewer steps (DDIM). **Flow matching** learns straight paths from noise to data, which is simpler and now common. **Distilled** versions get along with one to four steps."],
   },
   {
     slug: "recurrent-networks", title: "Recurrent networks", minutes: 10, also: ["rnn", "hidden state", "sequence", "backpropagation through time", "vanishing gradients"],
@@ -474,7 +542,7 @@ export const deepLearning: Lesson[] = [
     deeper: ["Compare $c_t = f\\,c_{t-1} + \\dots$ with the residual connection $x + f(x)$. Both give the signal, and the gradient, a road with no obstacles. The LSTM found this for depth in **time** in 1997, and ResNet found it for depth in **layers** in 2015. It is probably the most useful single idea for training deep things."],
   },
   {
-    slug: "embeddings", title: "Embeddings", minutes: 12, also: ["word2vec", "word vectors", "semantic similarity", "king minus man plus woman", "vector representation"],
+    slug: "embeddings", title: "Embeddings", minutes: 13, also: ["word2vec", "word vectors", "semantic similarity", "king minus man plus woman", "vector representation", "glove", "contextual embeddings", "sentence embeddings"],
     summary: "Count which words keep each other's company, and meaning appears on a map.",
     intuition: [
       "You have never seen the word *tesgüino*. But: “A bottle of tesgüino is on the table. Everyone likes tesgüino. Tesgüino makes you drunk.” Now you know roughly what it is. **You know a word by the company it keeps.**",
@@ -503,7 +571,43 @@ export const deepLearning: Lesson[] = [
       { q: "Old word2vec gives “bank” one single vector. Why is that a problem?", options: ["The word is too short", "River bank and money bank are squeezed into one place"], answer: 1, why: "One vector per word cannot follow context. Attention solves this: it adjusts each word's vector by looking at its neighbours." },
       { q: "In your data, “doctor” appears mostly with “he”. What will the embedding do?", options: ["Correct for it", "Absorb it"], answer: 1, why: "It copies the patterns of its text, prejudices included. This has been measured in widely used embeddings." },
     ],
-    deeper: ["A map with two dimensions is a heavy simplification of 8, let alone 768. Points that look close on the flat map may be far apart in the full space, and the reverse. Trust the similarity numbers, and treat pretty embedding plots as a hint at best."],
+    deeper: [
+      "A map with two dimensions is a heavy simplification of 8, let alone 768. Points that look close on the flat map may be far apart in the full space, and the reverse. Trust the similarity numbers, and treat pretty embedding plots as a hint at best.",
+      "In such a table, “bank” has one arrow for the river and the money. In a transformer the arrow that enters is the same, but each layer mixes in the neighbours, so that a different one comes out in each sentence (**contextual** embeddings). For whole sentences the arrows are averaged and trained with pairs that belong together. And embeddings copy what they read: if texts link nurses with women, so do the arrows. Test for this before a decision depends on them.",
+    ],
+  },
+  {
+    slug: "graph-neural-networks", title: "Graph neural networks", minutes: 9, also: ["gnn", "graph", "message passing", "graph convolution", "gcn", "node classification", "link prediction", "oversmoothing", "knowledge graph", "molecule"],
+    summary: "Let people average with their friends, and see groups appear, and then disappear again.",
+    intuition: [
+      "You want to know what kind of music somebody likes, and you only have a vague hint. Ask what their friends like. Friends tend to be alike, so their hints help. And their friends' friends say a little more.",
+      "A **graph** is a set of things and the links between them: people, atoms in a molecule, pages, roads. A **graph neural network** lets every node collect messages from its neighbours and update itself. After two rounds, each node knows something about its surroundings two steps away.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Neighbours", s: "send what they know", tone: "neg" }, { t: "Collect", s: "sum, mean or maximum" }, { t: "Update", s: "mix with own state", tone: "pos" }, { t: "New state", tone: "goal" }], back: "once per layer" }, say: "All nodes do this at the same time, with the same weights." },
+    ],
+    maths: [
+      { say: "One round for node $v$ with neighbours $N(v)$. The order of the neighbours must not matter, so their messages are added or averaged:", tex: "\\mathbf{h}_v' = \\phi\\Big(W\\cdot\\text{mean}\\{\\mathbf{h}_u : u\\in N(v)\\cup\\{v\\}\\}\\Big)" },
+      { say: "For all nodes at once it is a matrix product. $A$ has a 1 for each link, $I$ adds each node itself, and $D$ counts the neighbours:", tex: "H' = \\phi\\big(D^{-1}(A+I)\\,H\\,W\\big)" },
+      { say: "After $k$ rounds, a node has heard from everything up to $k$ links away. But averaging again and again makes all values equal:", tex: "\\big(D^{-1}(A+I)\\big)^k H \\;\\to\\; \\text{the same for every node}" },
+    ],
+    bench: "24 people in two groups. Each starts with a noisy hint of the group they belong to. In each round, everybody averages with their friends.",
+    experiments: [
+      { try: "Look at the hints alone.", set: { rounds: 0, across: 0.03, noise: 1, seed: 3 }, see: "About 69% are right. Red rings mark people whose hint points to the wrong group." },
+      { try: "Let them talk for two rounds.", set: { rounds: 2, across: 0.03, noise: 1, seed: 3 }, see: "In 120 such graphs, 86% are now right. The noise averages out, and the hint of the group stays, because most friends belong to it." },
+      { try: "Let them talk for thirty rounds.", set: { rounds: 30, across: 0.03, noise: 1, seed: 3 }, see: "Everybody has nearly the same value. This is called **oversmoothing**, and it is why most graph networks have only two to four layers." },
+      { try: "Mix the groups completely.", set: { rounds: 2, across: 0.35, noise: 1, seed: 3 }, see: "Friends no longer say anything about the group, and listening to them does harm. The links must mean something. Look at that before you use them." },
+    ],
+    hood: [
+      "The bench leaves out the weights $W$ and the bend, so that you see what the links alone do. A real network learns them by backpropagation, with a loss on the few nodes whose answer is known.",
+      "Attention can replace the plain mean, so that some neighbours count for more. Seen this way, a transformer is a graph network in which every word is linked to every other, and a graph network is a transformer that is only allowed to look along the links.",
+    ],
+    practice: ["Molecules are graphs of atoms, and such networks predict their properties and find candidates for new drugs. Map services use them to estimate travel times, banks to find rings of fraudsters who share a phone or an address, shops to recommend. If your links carry little information, boosted trees on the features of each node are hard to beat."],
+    quiz: [
+      { q: "Why do graph networks add up or average the messages?", options: ["The neighbours have no natural order, so the result must not depend on one", "It saves memory"], answer: 0, why: "A graph has no first or second neighbour. Sums, means and maxima give the same result in any order." },
+      { q: "How far can a node see after three rounds?", options: ["Three links", "Everywhere"], answer: 0, why: "Each round carries information one link further." },
+    ],
+    deeper: ["Such a network cannot tell all graphs apart. It is at most as sharp as a classic test (**Weisfeiler–Lehman**), which confuses, for example, a ring of six with two triangles. Remedies are extra features such as the position in the graph, or attention between all nodes. Very large graphs do not fit into memory with all their neighbours, so in training one draws a few neighbours per node (GraphSAGE)."],
   },
   {
     slug: "attention", title: "Attention", minutes: 11, also: ["query key value", "soft lookup", "attention mechanism", "bahdanau"],
