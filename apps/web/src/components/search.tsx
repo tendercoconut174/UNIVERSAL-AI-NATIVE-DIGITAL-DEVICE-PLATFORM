@@ -52,7 +52,7 @@ export function Search({ cards }: { cards: Card[] }) {
   return (
     <>
       <button type="button" onClick={() => box.current?.showModal()} className="flex h-10 items-center gap-2 rounded-md border bg-sheet px-3 text-sm text-soft hover:text-ink">
-        <SearchIcon className="size-4" /> <span className="hidden sm:inline">Find a topic</span><span className="sr-only sm:hidden">Find a topic</span>
+        <SearchIcon className="size-4" /> <span className="hidden whitespace-nowrap sm:inline xl:hidden 2xl:inline">Find a topic</span><span className="sr-only sm:hidden xl:not-sr-only xl:block xl:whitespace-nowrap 2xl:hidden">Search</span>
       </button>
       <dialog
         ref={box} aria-label="Find a topic" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}

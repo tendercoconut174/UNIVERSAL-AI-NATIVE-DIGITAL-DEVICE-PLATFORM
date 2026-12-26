@@ -253,7 +253,7 @@ const alone = forest.map(t => right(q => askTree(t, q.x, q.y)));
 show("A typical single tree", pct(mean(alone)));
 
 const some = forest.slice(0, ${p.trees});
-show("${p.trees} together", pct(right(q => mean(some.map(t => askTree(t, q.x, q.y))))));
+show("The whole forest", pct(right(q => mean(some.map(t => askTree(t, q.x, q.y))))));
 `,
   "support-vector-machines": (p) => js`
 const points = [

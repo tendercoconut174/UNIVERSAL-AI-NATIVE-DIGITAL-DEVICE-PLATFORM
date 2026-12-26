@@ -1,6 +1,6 @@
 # Nudge
 
-Learn how AI works by moving the parts. 74 lessons lead from vectors to transformers, JEPA and agents, and every lesson has a working model that you can change, break and understand.
+Learn how AI works by moving the parts. 81 lessons lead from vectors to transformers, JEPA and agents, and every lesson has a working model that you can change, break and understand.
 
 The site is a static Next.js app in `apps/web`. There is no server, no database and no account. All simulations run in the visitor's browser, and progress is kept in the browser's own storage.
 
@@ -29,6 +29,8 @@ Needs Node 22 or later. Vercel builds and publishes `main`, with `apps/web` as t
 | `lib/research.ts` | The experiments behind the research lessons: copying heads, sparse autoencoders, forgetting, tree search, world models, a grid of multipliers and repeated exams |
 | `lib/clinic.ts` | The model clinic under `/labs/clinic`: eleven failures, each with its faults, cures and a real calculation |
 | `curriculum/workshops.ts` | The six architecture labs under `/labs`: experiments, and what is real or simplified |
+| `curriculum/challenges.ts` | The challenges: start, goal, rules and one solution each. The bench's own readouts decide whether one is solved |
+| `lib/progress.ts`, `lib/backup.ts`, `lib/graph.ts` | Progress and mastery in local storage, the progress file, and the knowledge map worked out from `needs` |
 | `labs` | The simulations. `labs/kit` has the shared charts, controls and training loop |
 | `labs/registry.tsx` | Which lab belongs to which lesson |
 | `labs/code` | The program behind each bench, written from the current settings. Learners can edit and run it in a worker |
@@ -41,6 +43,7 @@ Needs Node 22 or later. Vercel builds and publishes `main`, with `apps/web` as t
 3. Register the lab under the lesson's slug in `labs/registry.tsx`.
 4. With the site running, take its picture for the labs page: `node scripts/lab-pictures.mjs http://localhost:3000 your-slug` (needs Playwright).
 5. If the calculation fits in a short program, add it to `labs/code` and `labs/code/list.ts`. `node scripts/check-code.mjs http://localhost:3000 your-slug` runs it in a browser and compares its output with the bench.
-5. Run `npm test`. It checks links, prerequisites, questions and formulas.
+6. For a challenge, add an entry to `curriculum/challenges.ts`. `node scripts/check-challenges.mjs http://localhost:3000 your-id` checks that the start does not count as solved and the solution does.
+7. Run `npm test`. It checks links, prerequisites, questions and formulas.
 
 Menus, search, paths and the previous and next links follow from the data.

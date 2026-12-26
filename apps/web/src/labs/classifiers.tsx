@@ -111,7 +111,7 @@ export function RandomForest() {
           <Trend series={[{ v: curve, color: C.goal, name: "correct on new points" }]} min={0.6} max={1} h={100} label="Accuracy as trees are added" xName="1 to 60 trees" />
         </>
       }
-      readout={[{ label: "A typical single tree", value: pct(alone), tone: "pos" }, { label: `${p.trees} together`, value: pct(curve[p.trees - 1]), tone: "goal" }]}
+      readout={[{ label: "A typical single tree", value: pct(alone), tone: "pos" }, { label: "The whole forest", value: pct(curve[p.trees - 1]), tone: "goal" }]}
       say={p.trees === 1 ? "One deep tree, full of accidental stripes. Add more and let them vote." : "Each small map on the side is one tree's opinion, wrong in its own way. The vote keeps what they share."}
     >
       <Slider label="Trees that vote" min={1} max={60} step={1} value={p.trees} onChange={(trees) => set({ trees })} />

@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { merge, parse, write, type Progress } from "../src/lib/backup.ts";
+import { basis, layout, leadsTo, reach, ready, related } from "../src/lib/graph.ts";
+import { LESSONS } from "../src/curriculum/index.ts";
+
+const run = (id: number, v: string) => ({ id, params: { lr: 0.1 }, settings: [["Rate", "0.1"]] as [string, string][], results: [["Loss", v]] as [string, string][] });
+const some: Progress = { done: ["vectors"], seen: ["vectors"], checks: { vectors: { right: 1, of: 2, on: "2026-01-01" } }, solved: { "nothing-in-common": "2026-01-01" }, runs: { vectors: [run(1, "3")] } };
+
+test("a saved file gives back the same progress", () => assert.deepEqual(parse(write(some, "2026-01-02")), some));
+
+test("damaged and foreign files are refused", () => {
+  assert.throws(() => parse("hello"), /cannot be read/);
+  assert.throws(() => parse("[]"), /not a progress file/);
+  assert.throws(() => parse(JSON.stringify({ format: "nudge-progress-1", done: [1], seen: [], checks: {}, solved: {}, runs: {} })), /damaged/);
+  assert.throws(() => parse(JSON.stringify({ ...some, format: "nudge-progress-1", runs: { vectors: [{ id: 1 }] } })), /damaged/);
+});
+
+test("loading adds to what is here, keeps the best result and no doubles", () => {
+  const here: Progress = { done: ["matrices"], seen: [], checks: { vectors: { right: 2, of: 2, on: "2026-02-01" } }, solved: {}, runs: { vectors: [run(1, "3"), run(2, "4")] } };
+  const both = merge(here, some);
+  assert.deepEqual([...both.done].sort(), ["matrices", "vectors"]);
+  assert.equal(both.checks.vectors.right, 2);
+  assert.equal(both.runs.vectors.length, 2);
+  assert.deepEqual(merge(both, some), both);
+  const many = merge(here, { ...some, runs: { vectors: [5, 6, 7, 8, 9].map((v) => run(v, String(v))) } }).runs.vectors;
+  assert.deepEqual(many.map((r) => r.id), [1, 2, 3, 4, 5, 6]);
+  assert.equal(many[5].results[0][1], "4");
+});
+
+test("the map puts every lesson right of what it needs, and nothing on top of anything", () => {
+  const spots = new Map(layout(LESSONS).map((s) => [s.slug, s]));
+  assert.equal(new Set([...spots.values()].map((s) => `${s.col}|${s.row}`)).size, LESSONS.length);
+  for (const l of LESSONS) for (const n of l.needs ?? []) assert.ok(spots.get(n)!.col < spots.get(l.slug)!.col);
+});
+
+test("ways through the lessons", () => {
+  assert.ok(basis(LESSONS, "transformers").includes("vectors"));
+  assert.ok(reach(LESSONS, "vectors").includes("transformers"));
+  assert.ok(leadsTo(LESSONS, "overfitting").includes("regularization"));
+  assert.ok(ready(LESSONS, new Set(["derivatives"])).includes("optimization") && !ready(LESSONS, new Set()).includes("optimization"));
+  for (const l of LESSONS) for (const r of related(LESSONS, l.slug)) assert.ok(r !== l.slug && !l.needs?.includes(r) && !leadsTo(LESSONS, l.slug).includes(r));
+});

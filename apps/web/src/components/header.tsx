@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ChartNoAxesColumn, Menu, X } from "lucide-react";
 import type { Card } from "@/curriculum";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -15,7 +15,9 @@ const NAV = [
   ["/level/deep-learning", "Deep learning"],
   ["/level/modern-ai", "Modern AI"],
   ["/labs", "Interactive labs"],
+  ["/challenges", "Challenges"],
   ["/playground", "Playground"],
+  ["/map", "Map"],
   ["/resources", "Resources"],
 ] as const;
 
@@ -39,6 +41,7 @@ export function Header({ cards }: { cards: Card[] }) {
         <nav aria-label="Main" className="hidden flex-1 items-center xl:flex">{links}</nav>
         <div className="ml-auto flex items-center gap-2">
           <Search cards={cards} />
+          <Link href="/progress" aria-label="My progress" title="My progress" className={cn("flex size-10 items-center justify-center rounded-md hover:bg-wash", path === "/progress" && "text-brand")}><ChartNoAxesColumn className="size-5" /></Link>
           <button type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpenOn(open ? null : path)} className="flex size-10 items-center justify-center rounded-md hover:bg-wash xl:hidden">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
