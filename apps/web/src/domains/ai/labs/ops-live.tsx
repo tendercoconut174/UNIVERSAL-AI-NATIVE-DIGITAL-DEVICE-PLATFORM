@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { askBoth, bill, CALLS, CAUSES, causesLeft, CURES, guard, HOURS, INCIDENTS, look, PLACE, PROMPTS, SCREENS, shiftOf, storm, TOPICS, TRAFFIC, triage, watch, type Cause, type Method, type Prompt, type Rights, type Screen } from "../lib/ops";
+import { askBoth, bill, CALLS, CAUSES, causesLeft, CURES, guard, HOURS, INCIDENTS, look, PLACE, PROMPTS, rootsOf, SCREENS, shiftOf, storm, TOPICS, TRAFFIC, triage, watch, type Cause, type Method, type Prompt, type Rights, type Screen } from "../lib/ops";
 import { range } from "../lib/ml";
 import { Bench, C, Choice, Curve, LabButton, Note, Odds, Plot, Seg, Slider, Terminal, Toggle, useFrame, useParams, Wide } from "./kit";
 
@@ -123,11 +123,10 @@ const NAMES = Object.keys(CALLS);
 /** Many services raise the alarm, and one of them is the reason. */
 export function RootCause() {
   const [p, set] = useParams({ cause: "database" as string, second: "none" as string, how: "each" as string });
-  const alerts = storm(p.cause, p.second === p.cause ? "none" : p.second);
+  const alerts = storm(p.cause, p.second);
   const t = triage(alerts, p.how as "each");
-  const roots = [p.cause, p.second].filter((x) => x !== "none");
+  const roots = rootsOf(p.cause, p.second);
   const hit = roots.filter((r) => t.suspects.includes(r)).length;
-  const real = new Set(roots).size;
   return (
     <Bench p={p}
       stage={
@@ -136,7 +135,7 @@ export function RootCause() {
           {NAMES.map((s) => { const [x, y] = [PLACE[s][0] * 5.6, PLACE[s][1] * 3.2 + 12]; const n = t.count.get(s); return <g key={s}><rect x={x - 46} y={y - 17} width={92} height={34} rx={6} fill={n ? "#5a2a2a" : C.raise} stroke={t.suspects.includes(s) ? C.goal : "none"} strokeWidth={3} /><text x={x} y={y + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={C.ink}>{s}{n ? ` ${n}` : ""}</text></g>; })}
         </svg>
       }
-      readout={[{ label: "Alarms in ten minutes", value: alerts.length }, { label: "Messages to the engineer", value: t.messages, tone: "neg" }, { label: "First suspect", value: t.suspects.join(", ") || "none", tone: "goal" }, { label: "Causes named", value: `${hit} of ${real}` }]}
+      readout={[{ label: "Alarms in ten minutes", value: alerts.length }, { label: "Messages to the engineer", value: t.messages, tone: "neg" }, { label: "First suspect", value: t.suspects.join(", ") || "none", tone: "goal" }, { label: "Causes named", value: `${hit} of ${roots.length}` }]}
       say={p.how === "map" ? "A service is suspected if it is ill and nothing that it calls is ill. Everything above it only passes the trouble on." : p.how === "time" ? "All alarms close together become one message. It is quiet now, but the message still names the loudest service, not the guilty one." : "Each alarm is a message of its own. The loudest service is the one close to the guests, and it is innocent."}
     >
       <Wide><Choice label="What breaks" value={p.cause} options={NAMES.filter((s) => s !== "app").map((s) => [s, s] as const)} onChange={(cause) => set({ cause })} /></Wide>

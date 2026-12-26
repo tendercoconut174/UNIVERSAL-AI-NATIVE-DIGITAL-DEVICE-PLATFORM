@@ -311,6 +311,8 @@ const SPREAD = (() => { const week = range(24).map((h) => range(7).map((d) => TR
 export const CALLS: Record<string, string[]> = { app: ["orders", "chat"], orders: ["prices", "payments", "database"], chat: ["model", "search"], prices: ["features", "model"], payments: ["bank"], search: ["database"], features: ["database"], model: [], database: [], bank: [] };
 export const PLACE: Record<string, [number, number]> = { app: [50, 8], orders: [28, 34], chat: [74, 34], prices: [32, 62], payments: [9, 62], search: [58, 62], model: [86, 90], features: [38, 90], database: [62, 90], bank: [10, 90] };
 export interface Alert { at: number; who: string }
+/** What is really broken. The same service chosen twice is still one cause. */
+export const rootsOf = (cause: string, second: string) => [...new Set([cause, second])].filter((s) => s !== "none");
 export function storm(cause: string, second: string, seed = 4): Alert[] {
   const r = rng(seed);
   const out: Alert[] = [];
@@ -320,8 +322,7 @@ export function storm(cause: string, second: string, seed = 4): Alert[] {
     // Those close to the customer shout loudest, and a slow root may speak up late.
     for (const [who, t] of from) for (let i = 0; i < (who === root ? 5 : 6 + Math.floor(r() * 14)); i++) out.push({ at: t + (who === root ? 2.5 : 0) + r() * 9, who });
   };
-  if (cause !== "none") spread(cause, 2);
-  if (second !== "none") spread(second, 5);
+  rootsOf(cause, second).forEach((root, i) => spread(root, 2 + 3 * i));
   return out.sort((a, b) => a.at - b.at);
 }
 /** Alerts to messages: by time only, or along the map of who calls whom. */

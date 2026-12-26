@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { askBoth, bill, canaries, CAUSES, causesLeft, drift, gate, guard, INCIDENTS, look, morning, nights, ORIGINAL, psi, repeats, SCREENS, serveFeature, shiftOf, storm, triage, watch, type Cause, type Screen } from "../src/domains/ai/lib/ops.ts";
+import { askBoth, bill, canaries, CAUSES, causesLeft, drift, gate, guard, INCIDENTS, look, morning, nights, ORIGINAL, psi, repeats, rootsOf, SCREENS, serveFeature, shiftOf, storm, triage, watch, type Cause, type Screen } from "../src/domains/ai/lib/ops.ts";
 
 test("checks catch each fault, and holding the file back keeps the forecast good", () => {
   for (const f of ["missing", "units", "double", "stale", "subtle"] as const) { const m = morning(f, 3, true); assert.ok(m.failed && m.held && m.off < 1.5, f); }
@@ -78,6 +78,10 @@ test("only a detector that knows the hour finds all incidents in peace", () => {
 test("the map names every single cause, and two at once", () => {
   for (const s of ["orders", "chat", "prices", "payments", "search", "features", "model", "database", "bank"]) assert.deepEqual(triage(storm(s, "none"), "map").suspects, [s]);
   assert.deepEqual(triage(storm("database", "bank"), "map").suspects.sort(), ["bank", "database"]);
+  // The same service chosen twice is one cause, not two.
+  assert.deepEqual(rootsOf("model", "model"), ["model"]);
+  assert.deepEqual(rootsOf("none", "none"), []);
+  assert.deepEqual(storm("model", "model"), storm("model", "none"));
 });
 
 test("in the operations room every cause can be proven, and all of them occur", () => {
