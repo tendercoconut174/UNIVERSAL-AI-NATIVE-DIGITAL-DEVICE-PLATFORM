@@ -34,9 +34,10 @@ export const ai: Domain = {
   connections: CONNECTIONS,
   paths: [
     { id: "from-zero", title: "Start from zero", who: "You know school maths and want to train your first network.", goals: ["overfitting", "activation-functions", "backpropagation"] },
-    { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "rlhf", "agents"] },
+    { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "sampling", "chain-of-thought", "rlhf", "agents"] },
     { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["gans", "latent-diffusion"] },
     { id: "see", title: "Teach a computer to see", who: "You have photos and want to find, count or outline what is in them.", goals: ["data-augmentation", "object-detection", "image-segmentation"] },
+    { id: "ask-documents", title: "Answers from your documents", who: "You have manuals, contracts or notes, and want an assistant that answers from them.", goals: ["hnsw", "chunking", "reranking", "rag-evaluation", "structured-output"] },
     { id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.", goals: ["distributed-training", "lora", "model-compression", "edge-ai", "deployment"] },
     { id: "tables", title: "Predict from tables", who: "Your data is in rows and columns, and you want a forecast you can trust and explain.", goals: ["gradient-boosting", "forecasting", "explaining-predictions", "fairness"] },
     { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["drift", "prompt-testing", "llm-costs", "guardrails", "root-cause"] },
@@ -58,6 +59,6 @@ export const ai: Domain = {
     { lab: "playground", line: "Build your own network in the playground" },
   ],
   withCode: WITH_CODE,
-  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
+  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "modern", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
   bareKeys: true,
 };

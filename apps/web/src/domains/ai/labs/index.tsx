@@ -12,6 +12,7 @@ const networks = () => import("./networks");
 const sequence = () => import("./sequence");
 const language = () => import("./language");
 const modern = () => import("./modern");
+const llm = () => import("./llm");
 const engineering = () => import("./engineering");
 const behaviour = () => import("./behaviour");
 
@@ -144,21 +145,33 @@ export const LABS: Record<string, ComponentType> = {
   tokenization: from(language, "Tokenizer"),
   "self-attention": from(language, "SelfAttention"),
   "multi-head-attention": from(language, "MultiHead"),
+  "efficient-attention": from(llm, "CheapAttention"),
   "positional-encoding": from(language, "Positional"),
+  "rotary-embeddings": from(llm, "TurnedPositions"),
   transformers: from(language, "TransformerBlock"),
+  "transformer-size": from(llm, "ModelSize"),
   "encoder-decoder": from(language, "EncoderDecoder"),
   "language-models": from(language, "LanguageModel"),
+  sampling: from(llm, "DrawWords"),
+  "training-data": from(llm, "CleanData"),
   "scaling-laws": from(applied, "Scaling"),
   prompting: from(applied, "InContext"),
+  "chain-of-thought": from(llm, "StepByStep"),
+  "structured-output": from(llm, "ForcedForm"),
   "fine-tuning": from(language, "FineTune"),
   distillation: from(modern, "Distillation"),
   quantization: from(modern, "Quantization"),
   "vector-search": from(applied, "DrawerSearch"),
+  hnsw: from(llm, "GraphSearch"),
   rag: from(modern, "Retrieval"),
+  chunking: from(llm, "CutDocuments"),
+  reranking: from(llm, "Rerank"),
+  "rag-evaluation": from(llm, "GradeRag"),
   "mixture-of-experts": from(modern, "Experts"),
   "state-space-models": from(theory, "StateSpace"),
   "vision-transformers": from(modern, "VisionTransformer"),
   "multimodal-models": from(modern, "Multimodal"),
+  "speech-recognition": from(llm, "Hearing"),
   jepa: from(modern, "Jepa"),
 
   "self-supervised-learning": from(behaviour, "MaskedWords"),
