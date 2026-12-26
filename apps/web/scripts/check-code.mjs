@@ -25,7 +25,7 @@ await Promise.all([1, 2, 3].map(async () => {
       else if (await bench.getByRole("button", { name: "One step" }).count()) for (let k = 0; k < 3; k++) await bench.getByRole("button", { name: "One step" }).click({ timeout: 2000 }).catch(() => {});
       await page.waitForTimeout(400);
       const pause = bench.getByRole("button", { name: "Pause" });
-      if (await pause.count()) { await page.waitForTimeout(900); await pause.first().click({ timeout: 1500 }).catch(() => {}); }
+      if (await pause.count()) { await page.waitForTimeout(900); await pause.first().click({ timeout: 5000 }).catch(() => {}); await pause.first().waitFor({ state: "hidden", timeout: 10000 }); await page.waitForTimeout(300); }
       await bench.getByRole("button", { name: "Run the code" }).click();
       const out = bench.locator("[data-output]");
       await page.waitForTimeout(100);

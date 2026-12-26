@@ -56,5 +56,14 @@ const WITH_CODE = new Set([
   "model-compression",
   "inference-optimization",
   "deployment",
+  "information-theory",
+  "numerical-computation",
+  "dimensionality-reduction",
+  "residual-connections",
+  "autoencoders",
+  "variational-autoencoders",
+  "gans",
+  "state-space-models",
+  "preference-optimization",
 ]);
 export const hasCode = (slug: string) => WITH_CODE.has(slug);

@@ -1,6 +1,6 @@
 # Nudge
 
-Learn how AI works by moving the parts. 65 lessons lead from vectors to transformers, JEPA and agents, and every lesson has a working model that you can change, break and understand.
+Learn how AI works by moving the parts. 74 lessons lead from vectors to transformers, JEPA and agents, and every lesson has a working model that you can change, break and understand.
 
 The site is a static Next.js app in `apps/web`. There is no server, no database and no account. All simulations run in the visitor's browser, and progress is kept in the browser's own storage.
 

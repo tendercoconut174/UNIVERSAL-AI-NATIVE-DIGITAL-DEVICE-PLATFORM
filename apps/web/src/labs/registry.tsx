@@ -20,6 +20,9 @@ const modern = () => import("./modern");
 const engineering = () => import("./engineering");
 const behaviour = () => import("./behaviour");
 
+const theory = () => import("./theory");
+const generative = () => import("./generative");
+
 const play = () => import("./play");
 export const FirstNetwork = from(play, "FirstNetwork");
 export const Playground = from(play, "Playground");
@@ -33,7 +36,9 @@ export const LABS: Record<string, ComponentType> = {
   "chain-rule": from(algebra, "ChainRule"),
   probability: from(chance, "Bayes"),
   distributions: from(chance, "Distributions"),
+  "information-theory": from(theory, "Information"),
   optimization: from(algebra, "Optimization"),
+  "numerical-computation": from(theory, "Precision"),
 
   "what-is-machine-learning": from(learning, "RuleOrLearned"),
   "supervised-unsupervised": from(learning, "LabelsOrNot"),
@@ -50,6 +55,7 @@ export const LABS: Record<string, ComponentType> = {
   "random-forests": from(classifiers, "RandomForest"),
   "support-vector-machines": from(classifiers, "SupportVectors"),
   "k-means": from(learning, "KMeans"),
+  "dimensionality-reduction": from(theory, "Components"),
   "reinforcement-learning": from(learning, "GridWorld"),
 
   perceptron: from(networks, "Perceptron"),
@@ -59,11 +65,15 @@ export const LABS: Record<string, ComponentType> = {
   optimizers: from(networks, "Optimizers"),
   "weight-initialization": from(networks, "WeightInit"),
   "batch-normalization": from(networks, "BatchNorm"),
+  "residual-connections": from(theory, "Residual"),
   dropout: from(networks, "Dropout"),
   "convolutional-networks": from(sequence, "Convolution"),
   "recurrent-networks": from(sequence, "Recurrent"),
   "lstm-gru": from(sequence, "Gates"),
   embeddings: from(sequence, "Embeddings"),
+  autoencoders: from(generative, "Autoencoder"),
+  "variational-autoencoders": from(generative, "Vae"),
+  gans: from(generative, "Gan"),
   attention: from(sequence, "SoftLookup"),
 
   tokenization: from(language, "Tokenizer"),
@@ -78,6 +88,7 @@ export const LABS: Record<string, ComponentType> = {
   quantization: from(modern, "Quantization"),
   rag: from(modern, "Retrieval"),
   "mixture-of-experts": from(modern, "Experts"),
+  "state-space-models": from(theory, "StateSpace"),
   "vision-transformers": from(modern, "VisionTransformer"),
   "multimodal-models": from(modern, "Multimodal"),
   jepa: from(modern, "Jepa"),
@@ -86,6 +97,7 @@ export const LABS: Record<string, ComponentType> = {
   "contrastive-learning": from(behaviour, "Contrastive"),
   "synthetic-data": from(behaviour, "Synthetic"),
   rlhf: from(behaviour, "Rlhf"),
+  "preference-optimization": from(behaviour, "Preference"),
   evaluation: from(behaviour, "Evaluation"),
   "gpu-computation": from(engineering, "GpuTime"),
   "distributed-training": from(engineering, "Distributed"),

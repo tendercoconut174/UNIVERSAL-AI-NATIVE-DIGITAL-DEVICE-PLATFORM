@@ -373,6 +373,38 @@ export const modernAi: Lesson[] = [
     deeper: ["The idea dates from 1991. Its use in giant models took off when it became clear that quality depends mostly on total parameters and training compute, while cost depends on active ones. **Load-balancing** losses, **shared** experts that are always on, and very many small experts are the main refinements since."],
   },
   {
+    slug: "state-space-models", title: "State-space models and Mamba", minutes: 14, needs: ["lstm-gru", "transformers"], also: ["ssm", "mamba", "s4", "linear attention", "selective scan", "long context", "recurrent"],
+    summary: "Remember a word through 300 others without looking back once.",
+    intuition: [
+      "A transformer keeps every page of the book open and looks back at all of them for each new word. That is thorough, and the cost grows with the square of the length. The alternative is to read with a notebook: update your notes after each word and never look back.",
+      "A **state-space model** is such a notebook, with many memories that fade at different speeds. **Mamba** adds the decisive step: the word itself decides how much time passes. For chatter the clock stands still. For an important word it jumps ahead and the notes are rewritten.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "word" }, { t: "clock", s: "how much does this one count?", tone: "goal" }, { t: "state", s: "fade a little, add a little", tone: "pos" }, { t: "output" }], back: "the state is all that is passed on" }, say: "The state has a fixed size. A text of a million words needs no more memory than one of ten." },
+    ],
+    maths: [
+      { say: "The state follows a simple rule in time: fade at rate $\\lambda$, take in the input $u$:", tex: "\\frac{dh}{dt} = -\\lambda h + \\lambda u" },
+      { say: "Let a time $\\Delta$ pass for each word. The exact solution is a weighted average of old and new:", tex: "h_t = e^{-\\lambda\\Delta}\\,h_{t-1} + (1-e^{-\\lambda\\Delta})\\,u_t" },
+      { say: "Because this is linear, the end result is also one long filter over the text. So training can work on all words in parallel:", tex: "h_n = \\sum_t (1-a)\\,a^{\\,n-t}\\,u_t, \\qquad a = e^{-\\lambda\\Delta}" },
+      { say: "Mamba makes the step depend on the word:", tex: "\\Delta_t = \\text{softplus}(w^\\top u_t + b)" },
+    ],
+    bench: "One important word, then chatter. Four memories with different speeds try to hold on to it.",
+    experiments: [
+      { try: "Let every word move the clock by the same amount.", set: { pick: false, step: 0.5, n: 60, at: 6, chatter: 0.4 }, see: "The word shows as a short bump and is washed away. At the end, almost nothing of it is left." },
+      { try: "Slow the clock down so that nothing is forgotten quickly.", set: { pick: false, step: 0.03, n: 60, at: 6, chatter: 0.4 }, see: "Now the memories hardly take in the word in the first place. With one fixed clock you cannot both write fast and forget slowly." },
+      { try: "Switch to the selective clock.", set: { pick: true, n: 60, at: 6, chatter: 0.4 }, see: "The word is written at once and kept through all the chatter. The slower memories take in only part of it, so the average is about two thirds. It stays there." },
+      { try: "Make the text 300 words long.", set: { pick: true, n: 300, at: 6, chatter: 0.4 }, see: "The memory still holds. The state-space model needed 300 updates, attention would have needed 45,150 pairs." },
+    ],
+    hood: ["In this bench we set the selective clock by hand: long for the green word, nearly zero for the rest. A trained Mamba computes it from each word with a small learned layer. The fixed version is shown both ways, step by step and as one filter, and the two numbers agree. That identity is what made the earlier models (S4) fast to train. Mamba gives it up and uses a parallel **scan** instead."],
+    code: "def selective_scan(u, lam, B, C, delta):      # delta: one step size per word\n    h = torch.zeros(len(lam))\n    out = []\n    for t in range(len(u)):\n        a = torch.exp(-lam * delta[t])\n        h = a * h + (1 - a) * (B @ u[t])\n        out.append(C @ h)\n    return torch.stack(out)",
+    practice: ["State-space layers shine on very long inputs such as audio, DNA and log files, and on small devices, because each new word costs the same however long the text already is. They are weaker at quoting something word for word from far back. Many recent models mix the two: mostly state-space layers, with an attention layer every few blocks."],
+    quiz: [
+      { q: "A text gets ten times longer. How much more work for attention, and for a state-space model?", options: ["100 times and 10 times", "10 times and 10 times", "100 times and none"], answer: 0, why: "Attention compares all pairs. A state-space model does one update per word." },
+      { q: "What does “selective” mean in Mamba?", options: ["It attends only to some words", "Each word controls how much the state changes"], answer: 1, why: "The step size, and with it what is written and forgotten, is computed from the input." },
+    ],
+    deeper: ["The gates of an LSTM do nearly the same job: $1-e^{-\\lambda\\Delta_t}$ is an input gate and $e^{-\\lambda\\Delta_t}$ a forget gate. The difference is that nothing nonlinear sits on the path from one state to the next, so the recurrence can be computed in parallel. Transformers with **linear attention** can be rewritten in the same form, and Mamba-2 is built on that link."],
+  },
+  {
     slug: "vision-transformers", title: "Vision transformers", minutes: 8, needs: ["transformers", "convolutional-networks"], also: ["vit", "image patches", "patch embedding"],
     summary: "Cut a picture into tiles and read it like a sentence.",
     intuition: [

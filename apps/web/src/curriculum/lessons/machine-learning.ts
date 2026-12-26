@@ -462,6 +462,37 @@ export const machineLearning: Lesson[] = [
     deeper: ["K-means assumes round groups of similar size, and each point belongs wholly to one. A **Gaussian mixture** relaxes both: groups may be stretched, and a point can be 70% in one and 30% in another. It is fitted by the same two steps, in a softer form called expectation–maximisation."],
   },
   {
+    slug: "dimensionality-reduction", title: "Dimensionality reduction", minutes: 15, needs: ["matrices", "supervised-unsupervised"], also: ["pca", "principal component analysis", "singular value decomposition", "svd", "t-sne", "umap", "compression"],
+    summary: "Turn a line until it loses as little as possible, then rebuild a picture from five numbers.",
+    intuition: [
+      "Photograph a bicycle from the side and you recognise it at once. From the front you see a thin line. Both pictures flatten three dimensions to two, but one of them keeps what matters.",
+      "**Principal component analysis** finds the best side to look from. It looks for the direction in which the data differ most, then the next best one at a right angle to it, and so on. Keep the first few and drop the rest.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "784 pixels", s: "one drawing" }, { t: "5 numbers", s: "how far along each direction", tone: "goal" }, { t: "784 pixels", s: "rebuilt, almost the same" }] }, say: "Pixels depend on each other: if one is part of a stroke, its neighbours probably are too. That is why a few well chosen numbers can stand for hundreds." },
+    ],
+    maths: [
+      { say: "Subtract the mean, then measure how the features vary together:", tex: "C = \\frac1n\\sum_i (x_i-\\mu)(x_i-\\mu)^\\top" },
+      { say: "The spread along a direction $u$ of length 1, and the best such direction:", tex: "\\text{spread}(u) = u^\\top C u \\qquad C\\,u_1 = \\lambda_1 u_1" },
+      { say: "$u_1$ is the **eigenvector** with the largest eigenvalue $\\lambda_1$. To shorten a point, keep its coordinates along the first $k$ directions. To rebuild it, add them up again:", tex: "z_j = u_j^\\top(x-\\mu) \\qquad \\hat{x} = \\mu + \\sum_{j=1}^{k} z_j u_j" },
+    ],
+    bench: "Above, turn the green line. Below, a drawing it has never seen, rebuilt from a few numbers.",
+    experiments: [
+      { try: "Put the line the wrong way.", set: { angle: 125, thin: 0.25 }, see: "The orange lines are long, and only about 6% of the spread is left. Points that were far apart land on top of each other." },
+      { try: "Turn it until the orange lines are shortest. Then press “Find the best line”.", set: { angle: 35, thin: 0.25 }, see: "About 94% of the spread survives in a single number per point. The longest spread and the shortest orange lines always belong to the same direction." },
+      { try: "Make the cloud round.", set: { angle: 35, thin: 1 }, see: "Now no direction is much better than another, and any line loses about half. PCA helps only if the features depend on each other." },
+      { try: "Rebuild the drawing from 5 numbers, then drag the slider to 40.", set: { k: 5, pic: 1 }, see: "Five numbers give a blurred shape. With 40, the drawing is clear. Each direction is itself a picture, with strokes to add in orange and to remove in blue." },
+    ],
+    hood: ["In practice nobody computes $C$ for thousands of features. The **singular value decomposition** of the data matrix gives the same directions more accurately. When there are fewer examples than features, as with these drawings, it is faster to work with the table of products between examples. The bench does that."],
+    code: "from sklearn.decomposition import PCA\n\npca = PCA(n_components=5).fit(X)\nz = pca.transform(X_new)              # 5 numbers per row\nX_back = pca.inverse_transform(z)\nprint(pca.explained_variance_ratio_.sum())",
+    practice: ["PCA is a good first look at any data set: plot the first two components and see whether groups appear. It also speeds up methods that suffer from many features, such as nearest neighbours. Scale the features first. Otherwise the one measured in the largest units wins."],
+    quiz: [
+      { q: "Two features always have the same value. How many components keep everything?", options: ["1", "2"], answer: 0, why: "All points lie on one line, so one number says where." },
+      { q: "PCA keeps 95% of the spread. Has it kept what you need to tell two classes apart?", options: ["Yes, nearly all of it", "Not necessarily"], answer: 1, why: "PCA never sees the labels. The difference that matters to you may lie in the 5% it dropped." },
+    ],
+    deeper: ["PCA can only cut straight. **t-SNE** and **UMAP** bend: they try to keep neighbours together and make striking maps, but distances between far-away groups in them mean little. An **autoencoder** is the neural version, and with linear layers it finds the same plane as PCA."],
+  },
+  {
     slug: "reinforcement-learning", title: "Reinforcement learning", minutes: 12, needs: ["what-is-machine-learning", "probability"], also: ["q-learning", "reward", "policy", "exploration", "bellman equation", "agent"],
     summary: "Drop a robot into a maze with no map, give it only rewards, and watch the good news travel backwards.",
     intuition: [

@@ -34,6 +34,10 @@ export const PATHS: { id: string; title: string; who: string; slugs: string[] }[
     slugs: ["vectors", "matrices", "neural-networks", "embeddings", "tokenization", "attention", "self-attention", "multi-head-attention", "positional-encoding", "transformers", "language-models", "fine-tuning", "rlhf", "rag", "agents"],
   },
   {
+    id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.",
+    slugs: ["distributions", "information-theory", "neural-networks", "backpropagation", "dimensionality-reduction", "autoencoders", "variational-autoencoders", "gans"],
+  },
+  {
     id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.",
     slugs: ["matrices", "transformers", "quantization", "distillation", "gpu-computation", "distributed-training", "lora", "model-compression", "inference-optimization", "evaluation", "edge-ai", "deployment"],
   },
