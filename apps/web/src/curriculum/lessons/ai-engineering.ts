@@ -448,7 +448,8 @@ export const aiEngineering: Lesson[] = [
     ],
     deeper: [
       "Agents that act in the physical world, such as robots and cars, need more than words: a **world model** that predicts what an action will cause, so that they can try things in their head first. This is where the ideas from the JEPA lesson, reinforcement learning and language models meet.",
-      "You have now come all the way from an arrow with two numbers to systems that plan and act. Underneath, it is still vectors, matrices, slopes and probabilities. If a new method appears next year, you can take it apart with these.",
+      "The research lessons that follow take this apart: how to plan, how to learn a world model, and how to look inside the network that decides.",
+      "You have come all the way from an arrow with two numbers to systems that plan and act. Underneath, it is still vectors, matrices, slopes and probabilities. If a new method appears next year, you can take it apart with these.",
     ],
   },
 ];

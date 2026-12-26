@@ -46,17 +46,19 @@ export function wake(scores: Tensor, top: number): Uint8Array {
 /** What one block did, kept so that a lab can show it. */
 export interface Look { input: Tensor; q: Tensor; k: Tensor; v: Tensor; shown: Float64Array[]; raw: Float64Array[]; heard: Tensor; mid: Tensor; end: Tensor; liked?: Tensor; share?: Tensor }
 
-/** Runs texts of `span` tokens, laid end to end, through the model. Returns the scores for every next token. */
-export function runGpt(m: Gpt, ids: ArrayLike<number>, span = m.plan.span): { scores: Tensor; start: Tensor; looks: Look[] } {
+/** Runs texts of `span` tokens, laid end to end, through the model. Returns the scores for every next token. `mute` silences attention heads. */
+export function runGpt(m: Gpt, ids: ArrayLike<number>, span = m.plan.span, mute?: (layer: number, head: number) => boolean): { scores: Tensor; start: Tensor; looks: Look[] } {
   const { skip = true, norm = true, places = true, heads, dim } = m.plan;
   const tidy = (x: Tensor, gain: Tensor) => (norm ? level(x, gain) : x);
   let x = take(m.words, ids);
   if (places) x = plus(x, take(m.places, range(ids.length).map((i) => i % span)));
   const start = x;
-  const looks = m.blocks.map((b): Look => {
+  const looks = m.blocks.map((b, l): Look => {
     const input = x;
     const t = tidy(x, b.n1);
-    const [q, k, v] = [times(t, b.q), times(t, b.k), times(t, b.v)];
+    const [q, k] = [times(t, b.q), times(t, b.k)];
+    let v = times(t, b.v);
+    if (mute) v = tensor(v.rows, v.cols, [], v.v.map((n, i) => (mute(l, Math.floor((i % dim) / (dim / heads))) ? 0 : n)));
     const a = attend(q, k, v, heads, span);
     const heard = times(a.out, b.o);
     const mid = skip ? plus(input, heard) : heard;

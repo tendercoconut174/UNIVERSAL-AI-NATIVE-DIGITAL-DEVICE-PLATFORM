@@ -4,6 +4,7 @@ import { machineLearning } from "./lessons/machine-learning.ts";
 import { deepLearning } from "./lessons/deep-learning.ts";
 import { modernAi } from "./lessons/modern-ai.ts";
 import { aiEngineering } from "./lessons/ai-engineering.ts";
+import { research } from "./lessons/research.ts";
 
 /** The whole course, in teaching order. To add a topic, add a lesson to a level and register its lab in src/labs/registry.tsx. */
 export const LEVELS: Level[] = [
@@ -12,6 +13,7 @@ export const LEVELS: Level[] = [
   { id: "deep-learning", title: "Deep learning", promise: "From one artificial neuron to networks that see, remember and pay attention.", lessons: deepLearning },
   { id: "modern-ai", title: "Modern AI", promise: "Open up a language model and watch each part do its job.", lessons: modernAi },
   { id: "ai-engineering", title: "AI engineering", promise: "Train it, shrink it, measure it, run it and give it tools.", lessons: aiEngineering },
+  { id: "research", title: "Research frontier", promise: "Look inside models, let them plan and dream, and judge results like a scientist.", lessons: research },
 ];
 
 export const LESSONS: (Lesson & { level: LevelId })[] = LEVELS.flatMap((l) => l.lessons.map((x) => ({ ...x, level: l.id })));
@@ -40,5 +42,9 @@ export const PATHS: { id: string; title: string; who: string; slugs: string[] }[
   {
     id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.",
     slugs: ["matrices", "transformers", "quantization", "distillation", "gpu-computation", "distributed-training", "lora", "model-compression", "inference-optimization", "evaluation", "edge-ai", "deployment"],
+  },
+  {
+    id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.",
+    slugs: ["neural-networks", "backpropagation", "self-attention", "multi-head-attention", "positional-encoding", "mechanistic-interpretability", "autoencoders", "sparse-autoencoders", "reinforcement-learning", "agents", "planning-search", "jepa", "world-models", "evaluation", "benchmarking"],
   },
 ];
