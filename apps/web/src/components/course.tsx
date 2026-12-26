@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, Flag } from "lucide-react";
 import { known } from "@/lib/guide";
-import { inWords, tally } from "@/lib/tally";
+import { counted, inWords, tally } from "@/lib/tally";
 import { cn } from "@/lib/utils";
 import { useGuide, useResume } from "./guide";
 import { Bar, StageTag } from "./tally";
@@ -42,7 +42,7 @@ export function CourseOutline({ rows, goals }: { rows: Row[]; goals: string[] })
     <>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link data-start href={to?.href ?? rows[0].href} className={cn(main, "bg-ink text-page hover:bg-ink/85")}>{!to ? "Go through it again" : to.begun ? `Continue with lesson ${now + 1}` : "Start the course"} <ArrowRight className="size-5" /></Link>
-        <span className="text-soft">{!to ? `All ${t.total} lessons done` : t.done ? `${t.total - t.done} ${t.total - t.done === 1 ? "lesson" : "lessons"} left, ${time}` : `${t.total} lessons, ${time}`}</span>
+        <span className="text-soft">{!to ? (t.total === 1 ? "Done" : `All ${t.total} lessons done`) : t.done ? `${counted(t.total - t.done)} left, ${time}` : `${counted(t.total)}, ${time}`}</span>
       </div>
       <Bar t={t} label="This course" className="mt-5" />
       <p data-share className="mt-2 flex flex-wrap gap-x-5 text-sm text-soft"><b className="text-ink">{t.percent}% done</b><span>{t.done} done</span><span>{t.begun} in progress</span><span>{t.open} not started</span></p>

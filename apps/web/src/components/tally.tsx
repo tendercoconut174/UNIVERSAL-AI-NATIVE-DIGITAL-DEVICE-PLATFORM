@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Check, Circle, CircleDot } from "lucide-react";
-import { inWords, STAGE, stageOf, tally, type Tally } from "@/lib/tally";
+import { counted, inWords, STAGE, stageOf, tally, type Tally } from "@/lib/tally";
 import type { State } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 import { useGuide } from "./guide";
@@ -27,8 +27,8 @@ export function StageTag({ state, className }: { state: State; className?: strin
 /** One course in a list of courses. */
 export function CourseShare({ title, slugs }: { title: string; slugs: string[] }) {
   const t = tally(slugs, useGuide().st);
-  if (!t.done && !t.begun) return <>{t.total} lessons</>;
-  return <span data-share className="block w-40"><Bar t={t} label={title} className="mb-1.5 h-2" />{t.done === t.total ? `All ${t.total} lessons done` : inWords(t)}</span>;
+  if (!t.done && !t.begun) return <>{counted(t.total)}</>;
+  return <span data-share className="block w-40"><Bar t={t} label={title} className="mb-1.5 h-2" />{t.done === t.total ? t.total === 1 ? "Done" : `All ${t.total} lessons done` : inWords(t)}</span>;
 }
 
 /** The way back up. The page itself is named by its heading. */

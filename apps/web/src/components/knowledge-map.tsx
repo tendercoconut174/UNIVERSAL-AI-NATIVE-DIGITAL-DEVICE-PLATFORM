@@ -20,8 +20,8 @@ export function KnowledgeMap() {
   const [all, setAll] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const suggested = "slug" in g.next.advice && g.next.advice.slug ? g.next.advice.slug : g.goals.at(-1)!;
-  // A lesson links to its own place here.
-  const linked = useSyncExternalStore(listen, () => decodeURIComponent(window.location.hash.slice(1)), () => "");
+  // A lesson links to its own place here. Names need no decoding, and a broken link leads to the suggested place.
+  const linked = useSyncExternalStore(listen, () => window.location.hash.slice(1), () => "");
   const at = picked ?? (g.places.some((p) => p.slug === linked) ? linked : suggested);
   const box = useRef<HTMLDivElement>(null);
   const nodes = useMemo(() => {

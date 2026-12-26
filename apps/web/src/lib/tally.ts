@@ -18,4 +18,5 @@ export const together = (all: Tally[], total = all.reduce((s, t) => s + t.total,
 export type Stage = "done" | "begun" | "open";
 export const stageOf = (state: State | undefined): Stage => (state === "mastered" || state === "learned" ? "done" : state === "learning" ? "begun" : "open");
 export const STAGE: Record<Stage, string> = { done: "Done", begun: "In progress", open: "Not started" };
+export const counted = (n: number, what = "lesson"): string => `${n} ${what}${n === 1 ? "" : "s"}`;
 export const inWords = (t: Tally, what = "lessons"): string => `${t.done} of ${t.total} ${what} done, ${t.percent}%`;

@@ -5,7 +5,7 @@ import { ownLessons, world, worlds } from "../src/domains/index.ts";
 import { merge, parse, write, type Progress } from "../src/lib/backup.ts";
 import { evidence, type Saved } from "../src/lib/evidence.ts";
 import { standings } from "../src/lib/guide.ts";
-import { inWords, percent, stageOf, tally, together } from "../src/lib/tally.ts";
+import { counted, inWords, percent, stageOf, tally, together } from "../src/lib/tally.ts";
 
 const nothing: Saved = { done: [], seen: [], checks: {}, placed: [], tried: {}, marks: {}, solved: {}, runs: {} };
 const count = (domain: string, p: Partial<Saved>, course?: string) => {
@@ -23,6 +23,7 @@ test("lessons are done, in progress or not started, and the three add up", () =>
   assert.equal(t.done + t.begun + t.open, t.total);
   assert.deepEqual([t.done, t.begun], [1, 1]);
   assert.equal(inWords(t), "1 of 3 lessons done, 33%");
+  assert.deepEqual([counted(1), counted(12), counted(1, "step")], ["1 lesson", "12 lessons", "1 step"]);
   assert.deepEqual(["mastered", "learned", "learning", "ready", "early"].map((s) => stageOf(s as "ready")), ["done", "done", "begun", "open", "open"]);
 });
 
@@ -53,6 +54,10 @@ test("no published lesson or lab has lost its name, so saved progress still find
   const now = new Set(worlds().flatMap((w) => w.places.map((p) => p.slug)));
   const published: string[] = JSON.parse(readFileSync(new URL("published.json", import.meta.url), "utf8"));
   assert.deepEqual(published.filter((s) => !now.has(s)), []);
+});
+
+test("the name of every place can stand in a link to the map as it is", () => {
+  for (const w of worlds()) for (const p of w.places) assert.equal(new URL(`#${p.slug}`, "https://example.org/map").hash.slice(1), p.slug);
 });
 
 test("the step that was open last travels with the progress file, and older files still load", () => {
