@@ -7,7 +7,8 @@ import { LabButton } from "./controls";
 import type { Params } from "./params";
 import type { Reply } from "./run-code.worker";
 
-const LIMIT = 10_000;
+/** Lessons finish in a moment. The large labs repeat their whole training, which takes longer. */
+const limit = (slug: string) => (slug.startsWith("lab-") ? 60 : 10);
 
 /** The calculation behind the bench as a short program. Lime parts follow the controls. It can be edited and really runs. */
 export function LiveCode({ slug, p, idle }: { slug: string; p: Params; idle: boolean }) {
@@ -24,7 +25,7 @@ export function LiveCode({ slug, p, idle }: { slug: string; p: Params; idle: boo
     worker.current?.terminate();
     const w = new Worker(new URL("./run-code.worker.ts", import.meta.url), { type: "module" });
     worker.current = w;
-    const stop = setTimeout(() => finish({ rows: [], error: "Stopped after 10 seconds. Is there a loop that never ends?" }), LIMIT);
+    const stop = setTimeout(() => finish({ rows: [], error: `Stopped after ${limit(slug)} seconds. Is there a loop that never ends?` }), limit(slug) * 1000);
     const finish = (r: Reply) => { clearTimeout(stop); w.terminate(); if (worker.current === w) setOut(r); };
     w.onmessage = (e: MessageEvent<Reply>) => finish(e.data);
     w.onerror = (e) => finish({ rows: [], error: e.message || "The program could not be started." });

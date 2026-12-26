@@ -20,7 +20,7 @@ export const lesson = (slug: string) => bySlug.get(slug);
 export const level = (id: string) => LEVELS.find((l) => l.id === id);
 
 /** The little that lists, search and progress need, without shipping lesson text to the browser. */
-export interface Card { slug: string; title: string; summary: string; minutes: number; level: LevelId; also: string[] }
+export interface Card { slug: string; title: string; summary: string; minutes: number; level: LevelId; also: string[]; /** Where it lives, if it is not a lesson. */ href?: string }
 export const card = (l: Lesson & { level: LevelId }): Card => ({ slug: l.slug, title: l.title, summary: l.summary, minutes: l.minutes, level: l.level, also: l.also ?? [] });
 
 /** Shorter routes through the course for a particular goal. */

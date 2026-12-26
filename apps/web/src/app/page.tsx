@@ -57,6 +57,7 @@ export default function Home() {
             {TASTE.map(([slug, line]) => (
               <li key={slug} className="border-t"><Link href={`/learn/${slug}`} className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand">{line}<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>
             ))}
+            <li className="border-t"><Link href="/labs/transformer" className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand">Train a whole transformer and look inside it<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>
             <li className="border-t"><Link href="/playground" className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand">Build your own network in the playground<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>
           </ul>
         </section>

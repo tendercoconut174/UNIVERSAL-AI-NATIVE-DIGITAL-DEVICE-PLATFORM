@@ -65,5 +65,11 @@ const WITH_CODE = new Set([
   "gans",
   "state-space-models",
   "preference-optimization",
+  "lab-network-builder",
+  "lab-transformer",
+  "lab-language-model",
+  "lab-mixture-of-experts",
+  "lab-jepa",
+  "lab-agent",
 ]);
 export const hasCode = (slug: string) => WITH_CODE.has(slug);

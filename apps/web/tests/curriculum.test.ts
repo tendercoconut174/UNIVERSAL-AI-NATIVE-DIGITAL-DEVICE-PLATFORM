@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import katex from "katex";
-import { LESSONS, LEVELS, PATHS } from "../src/curriculum/index.ts";
+import { LESSONS, LEVELS, PATHS, lesson } from "../src/curriculum/index.ts";
+import { WORKSHOPS } from "../src/curriculum/workshops.ts";
 import { CODE, plain } from "../src/labs/code/index.ts";
 import { hasCode } from "../src/labs/code/list.ts";
 import { GLOSSARY, NOTATION } from "../src/curriculum/glossary.ts";
@@ -54,9 +55,20 @@ test("all formulas can be typeset, in text too", () => {
 });
 
 test("benches that offer their code have it, and the other way round", () => {
-  for (const s of Object.keys(CODE)) assert.ok(slugs.has(s) && hasCode(s), `${s}: add it to src/labs/code/list.ts`);
+  for (const s of Object.keys(CODE)) assert.ok((slugs.has(s) || WORKSHOPS.some((w) => s === `lab-${w.slug}`)) && hasCode(s), `${s}: add it to src/labs/code/list.ts`);
   for (const s of slugs) assert.equal(hasCode(s), s in CODE, s);
   const parts = CODE.vectors({ ax: 3, ay: 1, bx: 1, by: 3 });
   assert.match(plain(parts), /const a = \[3, 1\];/);
   assert.deepEqual(parts.filter((x) => x.live).map((x) => x.t), ["3", "1", "1", "3"]);
+});
+
+test("every large lab has a picture, a bench and real lessons behind it", () => {
+  const benches = readFileSync(new URL("../src/labs/registry.tsx", import.meta.url), "utf8");
+  for (const w of WORKSHOPS) {
+    assert.ok(hasCode(`lab-${w.slug}`), `${w.slug} has no code`);
+    assert.ok(benches.includes(`"lab-${w.slug}"`), `${w.slug} has no bench`);
+    assert.ok(existsSync(new URL(`../public/labs/lab-${w.slug}.webp`, import.meta.url)), `${w.slug} has no picture: run scripts/lab-pictures.mjs`);
+    assert.ok(w.experiments.length >= 3 && w.real && w.simpler);
+    for (const s of w.lessons) assert.ok(lesson(s), `${w.slug} names ${s}, which is not a lesson`);
+  }
 });

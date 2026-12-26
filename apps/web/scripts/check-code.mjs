@@ -14,7 +14,7 @@ await Promise.all([1, 2, 3].map(async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const pairs = (sel) => page.locator(sel).evaluateAll((ds) => ds.map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent]));
   for (let slug; (slug = queue.shift()); ) {
-    await page.goto(`${site}/learn/${slug}`);
+    await page.goto(`${site}/${slug.startsWith("lab-") ? `labs/${slug.slice(4)}` : `learn/${slug}`}`);
     const bench = page.locator("#bench");
     await bench.getByRole("button", { name: "Show the code" }).click({ timeout: 60000 });
     const setups = page.getByRole("button", { name: "Set up the bench" });
@@ -29,7 +29,7 @@ await Promise.all([1, 2, 3].map(async () => {
       await bench.getByRole("button", { name: "Run the code" }).click();
       const out = bench.locator("[data-output]");
       await page.waitForTimeout(100);
-      await out.waitFor({ timeout: 15000 });
+      await out.waitFor({ timeout: 65000 });
       const error = await out.locator("p.font-mono").allTextContents();
       if (error.length) { bad++; console.log(`${slug} [${i}] ERROR ${error}`); continue; }
       const shown = Object.fromEntries(await pairs("#bench dl:not([data-output] dl) > div"));

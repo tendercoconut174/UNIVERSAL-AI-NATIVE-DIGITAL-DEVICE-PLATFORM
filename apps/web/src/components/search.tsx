@@ -47,7 +47,7 @@ export function Search({ cards }: { cards: Card[] }) {
     box.current?.close();
     setQ("");
     setAt(0);
-    router.push(`/learn/${c.slug}`);
+    router.push(c.href ?? `/learn/${c.slug}`);
   };
   return (
     <>

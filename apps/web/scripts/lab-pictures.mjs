@@ -20,11 +20,11 @@ const slugs = only.length ? only : await first.$$eval("a[href$='#bench']", (link
 async function worker() {
   const page = await context.newPage();
   for (let slug = slugs.shift(); slug; slug = slugs.shift()) {
-    await page.goto(`${site}/learn/${slug}`);
+    await page.goto(`${site}/${slug.startsWith("lab-") ? `labs/${slug.slice(4)}` : `learn/${slug}`}`);
     await page.locator("#bench input, #bench button, #bench fieldset").first().waitFor();
     // Labs that learn over time look better once they have begun.
     const play = page.locator("#bench button:has(.lucide-play)");
-    if (await play.count()) { await play.first().click(); await page.waitForTimeout(2500); }
+    if (await play.count()) { await play.first().click(); await page.waitForTimeout(slug.startsWith("lab-") ? 6000 : 2500); }
     const box = await page.locator("#bench").boundingBox();
     const intro = await page.locator("#bench > p").first().boundingBox();
     const top = intro.y + intro.height + 14;

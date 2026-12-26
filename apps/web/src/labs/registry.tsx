@@ -23,11 +23,15 @@ const behaviour = () => import("./behaviour");
 const theory = () => import("./theory");
 const generative = () => import("./generative");
 
+const builder = () => import("./builder");
+const gpt = () => import("./gpt");
+const worlds = () => import("./worlds");
+
 const play = () => import("./play");
 export const FirstNetwork = from(play, "FirstNetwork");
 export const Playground = from(play, "Playground");
 
-/** Lesson slug → its lab. */
+/** Lesson slug → its lab. The large labs under /labs start with "lab-". */
 export const LABS: Record<string, ComponentType> = {
   vectors: from(algebra, "Vectors"),
   matrices: from(algebra, "Matrices"),
@@ -107,6 +111,13 @@ export const LABS: Record<string, ComponentType> = {
   "edge-ai": from(engineering, "EdgeAi"),
   deployment: from(engineering, "Deployment"),
   agents: from(behaviour, "Agents"),
+
+  "lab-network-builder": from(builder, "NetworkBuilder"),
+  "lab-transformer": from(gpt, "TransformerLab"),
+  "lab-language-model": from(gpt, "LanguageLab"),
+  "lab-mixture-of-experts": from(gpt, "ExpertsLab"),
+  "lab-jepa": from(worlds, "JepaLab"),
+  "lab-agent": from(worlds, "AgentLab"),
 };
 
 export function Lab({ slug }: { slug: string }) {
