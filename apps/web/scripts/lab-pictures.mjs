@@ -1,30 +1,30 @@
 /**
  * Takes the small pictures on the labs page from the labs themselves.
  * Run it after adding or changing a lab, with the site running and Playwright available:
- *   node scripts/lab-pictures.mjs http://localhost:3000 [slug ...]
+ *   node scripts/lab-pictures.mjs http://localhost:3000 [domain or domain/slug ...]
  */
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [site = "http://localhost:3000", ...only] = process.argv.slice(2);
-const out = new URL("../public/labs/", import.meta.url);
-await mkdir(out, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1000, height: 1400 }, colorScheme: "light" });
-const first = await context.newPage();
-await first.goto(`${site}/labs`);
-const slugs = only.length ? only : await first.$$eval("a[href$='#bench']", (links) => links.map((a) => a.getAttribute("href").split("/")[2].split("#")[0]));
+const { DOMAINS } = await import("../src/domains/index.ts");
+const slugs = DOMAINS.flatMap((d) => [...d.courses.flatMap((c) => c.lessons.map((l) => `${d.id}/${l.slug}`)), ...d.labs.filter((x) => !x.skill).map((x) => `${d.id}/${x.key ?? `lab-${x.slug}`}`)])
+  .filter((s) => !only.length || only.includes(s) || only.includes(s.split("/")[0]));
+const out = new URL("../public/bench/", import.meta.url);
+for (const d of DOMAINS) await mkdir(new URL(d.id, out), { recursive: true });
 
 async function worker() {
   const page = await context.newPage();
   for (let slug = slugs.shift(); slug; slug = slugs.shift()) {
-    await page.goto(`${site}/${slug.startsWith("lab-") ? `labs/${slug.slice(4)}` : `learn/${slug}`}`);
+    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/")}`);
     await page.locator("#bench input, #bench button, #bench fieldset").first().waitFor();
     // Labs that learn over time look better once they have begun.
     const play = page.locator("#bench button:has(.lucide-play)");
-    if (await play.count()) { await play.first().click(); await page.waitForTimeout(slug.startsWith("lab-") ? 6000 : 2500); }
+    if (await play.count()) { await play.first().click(); await page.waitForTimeout(slug.includes("/lab-") ? 6000 : 2500); }
     const box = await page.locator("#bench").boundingBox();
     const intro = await page.locator("#bench > p").first().boundingBox();
     const top = intro.y + intro.height + 14;

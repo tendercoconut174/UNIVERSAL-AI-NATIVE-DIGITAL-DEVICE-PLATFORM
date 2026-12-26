@@ -1,12 +1,12 @@
 // Runs the code of every bench in a real browser and compares what it prints with what the bench shows,
-// at the starting settings and after each experiment. Usage: node scripts/check-code.mjs [site] [slug…]
+// at the starting settings and after each experiment. Usage: node scripts/check-code.mjs [site] [domain or domain/slug…]
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const [site = "http://localhost:3000", ...only] = process.argv.slice(2);
-const { CODE } = await import("../src/labs/code/index.ts");
-const slugs = only.length ? only : Object.keys(CODE);
+const { DOMAINS } = await import("../src/domains/index.ts");
+const slugs = DOMAINS.flatMap((d) => (d.withCode ?? []).map((s) => `${d.id}/${s}`)).filter((s) => !only.length || only.includes(s) || only.includes(s.split("/")[0]));
 const browser = await chromium.launch();
 let bad = 0, same = 0;
 const queue = [...slugs];
@@ -14,7 +14,7 @@ await Promise.all([1, 2, 3].map(async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const pairs = (sel) => page.locator(sel).evaluateAll((ds) => ds.map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent]));
   for (let slug; (slug = queue.shift()); ) {
-    await page.goto(`${site}/${slug.startsWith("lab-") ? `labs/${slug.slice(4)}` : `learn/${slug}`}`);
+    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/")}`);
     const bench = page.locator("#bench");
     await bench.getByRole("button", { name: "Show the code" }).click({ timeout: 60000 });
     const setups = page.getByRole("button", { name: "Set up the bench" });

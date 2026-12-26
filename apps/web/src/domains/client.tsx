@@ -26,4 +26,5 @@ const part = (labs: () => Promise<Labs>, tasks: () => Promise<Tasks>, programs?:
 /** One line per domain in index.ts. */
 export const CLIENT: Record<string, ReturnType<typeof part>> = {
   ai: part(() => import("./ai/labs"), () => import("./ai/exercises"), () => import("./ai/labs/code")),
+  networking: part(() => import("./networking/labs"), () => import("./networking/exercises")),
 };
