@@ -1,6 +1,6 @@
 # Nudge
 
-Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (115 lessons), Wi-Fi and networking (23) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
+Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (130 lessons), Wi-Fi and networking (23) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
 
 The site is a static Next.js app in `apps/web`. There is no server, no database and no account. All simulations run in the visitor's browser, and progress is kept in the browser's own storage.
 

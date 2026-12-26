@@ -3,17 +3,17 @@ import type { Challenge } from "../types.ts";
 /** Tasks without a recipe. The bench itself decides whether one is solved. */
 export const CHALLENGES: Challenge[] = [
   {
-    id: "nothing-in-common", slug: "vectors", kind: "reach", title: "Nothing in common", task: "Turn the arrows until neither says anything about the other: an angle of 90°.",
-    start: { ax: 3, ay: 1, bx: 1, by: 3, show: "dot" }, goals: [{ what: "Angle", is: "at least", value: 89 }, { what: "Angle", is: "at most", value: 91 }],
+    id: "nothing-in-common", slug: "dot-product", kind: "reach", title: "Nothing in common", task: "Turn the arrows until neither says anything about the other: an angle of 90°.",
+    start: { ax: 3, ay: 1, bx: 1, by: 3 }, goals: [{ what: "Angle", is: "at least", value: 89 }, { what: "Angle", is: "at most", value: 91 }],
     hint: "Watch the dot product. What must it be?", solution: { ax: 3, ay: 1, bx: -1, by: 3 }, because: "At a right angle the dot product is zero: 3 × (−1) + 1 × 3 = 0.",
   },
   {
-    id: "trust-the-test", slug: "probability", kind: "reach", title: "A test worth trusting", task: "One person in a hundred is ill. Change the test so that a flagged person really is ill in at least half of the cases.",
+    id: "trust-the-test", slug: "bayes-rule", kind: "reach", title: "A test worth trusting", task: "One person in a hundred is ill. Change the test so that a flagged person really is ill in at least half of the cases.",
     start: { base: 1, hit: 90, alarm: 9 }, goals: [{ what: "If flagged, chance of being ill", is: "at least", value: 50 }], rules: [{ set: "base", is: "exactly", value: 1 }],
     hint: "Finding more of the ill people hardly helps. Look at where most of the flagged people come from.", solution: { base: 1, hit: 100, alarm: 1 }, because: "There are 99 healthy people for each ill one. Only fewer false alarms can change the ratio.",
   },
   {
-    id: "no-surprise", slug: "information-theory", kind: "reach", title: "As little surprise as possible", task: "Adjust the belief until it costs less than 0.01 bits extra.",
+    id: "no-surprise", slug: "cross-entropy", kind: "reach", title: "As little surprise as possible", task: "Adjust the belief until it costs less than 0.01 bits extra.",
     start: { p0: 8, p1: 4, p2: 3, p3: 1, q0: 4, q1: 4, q2: 4, q3: 4 }, goals: [{ what: "Extra cost of the wrong belief (KL)", is: "at most", value: 0.009 }], rules: [{ set: "p0", is: "exactly", value: 8 }, { set: "p1", is: "exactly", value: 4 }, { set: "p2", is: "exactly", value: 3 }, { set: "p3", is: "exactly", value: 1 }],
     hint: "The extra cost is zero in just one case.", solution: { q0: 8, q1: 4, q2: 3, q3: 1 }, because: "The KL divergence is zero only if belief and reality are the same.",
   },

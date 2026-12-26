@@ -1,11 +1,11 @@
 "use client";
 
-import { dot, matmul, matvec, norm, range } from "@/domains/ai/lib/ml";
+import { dot, matvec, norm, range } from "@/domains/ai/lib/ml";
 import { fmt } from "@/lib/utils";
-import { Bench, C, Cells, Choice, Curve, Dot, Handle, Note, Plot, Seg, Slider, Toggle, Wide, useParams, useSim, useTicker, Transport, Field } from "./kit";
+import { Bench, C, Cells, Choice, Curve, Dot, Handle, Note, Plot, Seg, Slider, Wide, useParams, useSim, useTicker, Transport, Field } from "./kit";
 
 export function Vectors() {
-  const [p, set] = useParams({ ax: 3, ay: 1, bx: 1, by: 3, show: "dot" });
+  const [p, set] = useParams({ ax: 3, ay: 1, bx: 1, by: 3 });
   const [a, b] = [[p.ax, p.ay], [p.bx, p.by]];
   const d = dot(a, b);
   const k = d / (norm(a) ** 2 || 1);
@@ -15,8 +15,7 @@ export function Vectors() {
     <Bench p={p}
       stage={
         <Plot x={[-5, 5]} y={[-4, 5]} label="Two arrows on a grid">
-          {p.show === "sum" && <><Seg a={[p.ax, p.ay]} b={[p.ax + p.bx, p.ay + p.by]} color={C.neg} dash="5 5" /><Seg a={[p.bx, p.by]} b={[p.ax + p.bx, p.ay + p.by]} color={C.pos} dash="5 5" /><Seg a={[0, 0]} b={[p.ax + p.bx, p.ay + p.by]} color={C.goal} width={3.5} arrow /><Note x={p.ax + p.bx} y={p.ay + p.by} dx={8} color={C.goal}>a + b</Note></>}
-          {p.show === "dot" && <><Seg a={[p.bx, p.by]} b={shadow} dash="4 5" /><Seg a={[0, 0]} b={shadow} color={C.goal} width={8} opacity={0.75} /></>}
+          <Seg a={[p.bx, p.by]} b={shadow} dash="4 5" /><Seg a={[0, 0]} b={shadow} color={C.goal} width={8} opacity={0.75} />
           <Seg a={[0, 0]} b={[p.ax, p.ay]} color={C.pos} width={3.5} arrow />
           <Seg a={[0, 0]} b={[p.bx, p.by]} color={C.neg} width={3.5} arrow />
           <Handle x={p.ax} y={p.ay} color={C.pos} label="Tip of a" onMove={(q) => set({ ax: +q.x.toFixed(1), ay: +q.y.toFixed(1) })} />
@@ -28,22 +27,19 @@ export function Vectors() {
       readout={[
         { label: "a", value: `[${fmt(p.ax, 1)}, ${fmt(p.ay, 1)}]`, tone: "pos" },
         { label: "b", value: `[${fmt(p.bx, 1)}, ${fmt(p.by, 1)}]`, tone: "neg" },
-        ...(p.show === "sum" ? [{ label: "a + b", value: `[${fmt(p.ax + p.bx, 1)}, ${fmt(p.ay + p.by, 1)}]`, tone: "goal" as const }] : [{ label: "a · b", value: fmt(d), tone: "goal" as const }, { label: "Angle", value: `${fmt(angle, 0)}°` }]),
+        { label: "a · b", value: fmt(d), tone: "goal" }, { label: "Angle", value: `${fmt(angle, 0)}°` }, { label: "Cosine", value: fmt(d / (norm(a) * norm(b) || 1)) },
       ]}
-      say={p.show === "sum" ? "Walk along a, then along b. Where you end up is a + b." : Math.abs(d) < 0.25 ? "At right angles: neither arrow says anything about the other, so the dot product is about zero." : d > 0 ? "The arrows broadly agree. The lime bar is the shadow of b on a: the dot product is its length times the length of a." : "They point against each other. The shadow falls behind a, and the dot product is negative."}
-    >
-      <Choice label="Show" value={p.show} options={[["dot", "Dot product"], ["sum", "Adding"]]} onChange={(show) => set({ show })} />
-    </Bench>
+      say={Math.abs(d) < 0.25 ? "At right angles: neither arrow says anything about the other, so the dot product is about zero." : d > 0 ? "The arrows broadly agree. The lime bar is the shadow of b on a: the dot product is its length times the length of a." : "They point against each other. The shadow falls behind a, and the dot product is negative."}
+    />
   );
 }
 
 const PRESETS = { rotate: [0.71, -0.71, 0.71, 0.71], stretch: [2, 0, 0, 0.5], shear: [1, 1, 0, 1], flip: [-1, 0, 0, 1], squash: [1, 0.5, 0.5, 0.25] } as const;
 export function Matrices() {
-  const [p, set] = useParams({ a: 1, b: 0.5, c: 0, d: 1, twice: false });
+  const [p, set] = useParams({ a: 1, b: 0.5, c: 0, d: 1 });
   const M = [[p.a, p.b], [p.c, p.d]];
-  const T = p.twice ? matmul(M, M) : M;
-  const go = (x: number, y: number) => matvec(T, [x, y]) as [number, number];
-  const det = T[0][0] * T[1][1] - T[0][1] * T[1][0];
+  const go = (x: number, y: number) => matvec(M, [x, y]) as [number, number];
+  const det = M[0][0] * M[1][1] - M[0][1] * M[1][0];
   const lines = range(9).map((i) => i - 4);
   return (
     <Bench p={p}
@@ -63,7 +59,6 @@ export function Matrices() {
       <div>
         <div className="text-sm text-bench-soft">One square now has area</div>
         <div className="text-xl font-semibold tabular-nums text-goal">{fmt(det)}</div>
-        <Toggle label="Apply it twice (M × M)" on={p.twice} onChange={(twice) => set({ twice })} />
       </div>
       <Wide>
         <Choice label="Start from" value={(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find((k) => PRESETS[k].every((v, i) => v === [p.a, p.b, p.c, p.d][i])) ?? ("" as string)} options={[["rotate", "Rotate"], ["stretch", "Stretch"], ["shear", "Shear"], ["flip", "Flip"], ["squash", "Squash flat"]]} onChange={(k) => { const [a, b, c, d] = PRESETS[k as keyof typeof PRESETS]; set({ a, b, c, d }); }} />

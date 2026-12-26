@@ -57,6 +57,6 @@ export const ai: Domain = {
     { lab: "playground", line: "Build your own network in the playground" },
   ],
   withCode: WITH_CODE,
-  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
+  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
   bareKeys: true,
 };
