@@ -30,6 +30,8 @@ const worlds = () => import("./worlds");
 const play = () => import("./play");
 export const FirstNetwork = from(play, "FirstNetwork");
 export const Playground = from(play, "Playground");
+export const Clinic = from(() => import("./clinic"), "Clinic");
+export const Workbench = from(() => import("./workbench"), "Workbench");
 
 /** Lesson slug → its lab. The large labs under /labs start with "lab-". */
 export const LABS: Record<string, ComponentType> = {

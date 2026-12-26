@@ -25,6 +25,8 @@ Needs Node 22 or later. Vercel builds and publishes `main`, with `apps/web` as t
 | `curriculum/index.ts` | Levels, order of lessons and learning paths |
 | `lib/ml.ts` | The maths behind the labs: networks, optimizers, trees, attention and so on. No libraries, tested |
 | `lib/tensor.ts`, `lib/transformer.ts` | Tables that work out their own slopes, and a complete transformer that trains in the browser |
+| `lib/data.ts`, `lib/models.ts`, `lib/export.ts` | The model workbench under `/playground/workbench`: CSV files, five kinds of model, and downloads as JSON, Python, PyTorch job and ONNX |
+| `lib/clinic.ts` | The model clinic under `/labs/clinic`: eleven failures, each with its faults, cures and a real calculation |
 | `curriculum/workshops.ts` | The six architecture labs under `/labs`: experiments, and what is real or simplified |
 | `labs` | The simulations. `labs/kit` has the shared charts, controls and training loop |
 | `labs/registry.tsx` | Which lab belongs to which lesson |
