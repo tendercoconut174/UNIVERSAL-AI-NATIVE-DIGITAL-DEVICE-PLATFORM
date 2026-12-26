@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Challenges } from "@/components/challenge";
 import { CodeButton } from "@/components/code-button";
@@ -7,8 +6,10 @@ import { Diagram } from "@/components/diagram";
 import { Mastery } from "@/components/exercises";
 import { ConnectionList, WhereYouAre } from "@/components/guide";
 import { Experiments } from "@/components/experiments";
+import { LessonAround, LessonPlace } from "@/components/lesson-place";
 import { LessonSteps } from "@/components/lesson-steps";
 import { Quiz } from "@/components/quiz";
+import { Crumbs } from "@/components/tally";
 import { Paragraphs, Rich, Tex } from "@/components/text";
 import { ownLessons, world, worlds } from "@/domains";
 import { keyOf } from "@/domains/compile";
@@ -43,16 +44,21 @@ export default async function LessonPage(p: In<{ slug: string }>) {
   const next = following ? { title: following.title, href: `${at}/learn/${following.slug}` } : user ? { title: user.title, href: user.href } : null;
   const back = shared ? { title: w.domain.title, href: at } : { title: course.title, href: `${at}/courses/${course.id}` };
 
+  const lessons = course.lessons.map((x) => keyOf(owner, x.slug));
+  const onward = after ? { label: "Next course", title: after.title, href: `${at}/courses/${after.id}` } : { label: "Next", title: "Build a project", href: `${at}/projects` };
+  const previous = shared ? undefined : ownLessons(w)[e.at - 1]?.lesson;
+
   return (
     <LabProvider spot={spot}>
       <article className="mx-auto max-w-[90rem] px-4 sm:px-6">
         <header className="pt-5">
-          <p className="text-sm text-soft"><Link href={back.href} className="hover:text-ink hover:underline">{back.title}</Link>, {shared ? `a lesson shared with ${owner.title}` : `lesson ${course.lessons.indexOf(l) + 1} of ${course.lessons.length}`} · {l.minutes} min</p>
+          <Crumbs trail={[[w.domain.title, at], shared ? [`Shared with ${owner.title}`, `/${owner.id}`] : [course.title, back.href]]} />
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
+          <LessonPlace slug={key} minutes={l.minutes} course={shared ? undefined : { title: course.title, href: back.href, lessons }} />
         </header>
         <LessonSteps
           slug={key} next={next} back={back}
-          course={shared ? undefined : { title: course.title, href: back.href, lessons: course.lessons.map((x) => keyOf(owner, x.slug)), goals: course.goals, after: after ? { label: "Next course", title: after.title, href: `${at}/courses/${after.id}` } : { label: "Next", title: "Build a project", href: `${at}/projects` } }}
+          course={shared ? undefined : { title: course.title, href: back.href, lessons, goals: course.goals, after: onward }}
           bench={
             <section id="bench" aria-label="Lab" className="bench -mx-4 min-h-[30rem] scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-6 lg:max-h-[calc(100vh-10.5rem)] lg:overflow-y-auto">
               <p className="mb-4 text-[0.95rem]"><Rich>{l.bench}</Rich></p>
@@ -96,6 +102,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
             </div>
           }
         />
+        <LessonAround slug={key} before={previous ? { title: previous.title, href: `${at}/learn/${previous.slug}` } : null} after={next ? { ...next, label: "Next lesson" } : shared ? { ...back, label: "Back to" } : onward} />
       </article>
     </LabProvider>
   );

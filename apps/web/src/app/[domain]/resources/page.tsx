@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Tex } from "@/components/text";
 import { about, worldOf, type In } from "../../of";
+import { Crumbs } from "@/components/tally";
 
 export const generateMetadata = about("Resources", () => "Glossary, notation and what to read next.");
 const KINDS = [["watch", "To watch and follow along"], ["book", "Books"], ["paper", "Papers and standards"], ["tool", "Tools"]] as const;
@@ -10,6 +11,7 @@ export default async function ResourcesPage(p: In) {
   const { glossary: GLOSSARY, notation: NOTATION, reading: READING } = domain.resources;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [domain.title, `/${domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Resources</h1>
       <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-lg">
         {[["glossary", "Glossary"], ["notation", "Reading the formulas"], ["reading", "Where to go next"]].map(([id, t]) => <a key={id} href={`#${id}`} className="underline underline-offset-4 hover:text-brand">{t}</a>)}

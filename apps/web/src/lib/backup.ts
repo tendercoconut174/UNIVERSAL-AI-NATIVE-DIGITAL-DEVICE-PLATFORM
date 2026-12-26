@@ -8,6 +8,8 @@ export interface Progress { done: string[]; seen: string[]; checks: Record<strin
   marks?: Marks; placed?: string[]; tried?: Record<string, number[]>; goal?: string;
   // And files from before there were several domains lack these.
   goals?: Record<string, string>; steps?: Record<string, number[]>;
+  /** Lesson → the step that was open last. */
+  at?: Record<string, string>;
 }
 export const FORMAT = "nudge-progress-1";
 export const MOST_RUNS = 6;
@@ -23,16 +25,16 @@ export function parse(text: string): Progress {
   let d: unknown;
   try { d = JSON.parse(text); } catch { throw new Error("This file cannot be read. Choose the .json file that you saved here."); }
   if (!record(d) || d.format !== FORMAT) throw new Error("This is not a progress file from this site.");
-  const { done, seen, checks, solved, runs, marks = {}, placed = [], tried = {}, goal, goals = {}, steps = {} } = d;
+  const { done, seen, checks, solved, runs, marks = {}, placed = [], tried = {}, goal, goals = {}, steps = {}, at = {} } = d;
   const fine = words(done) && words(seen) && record(checks) && record(solved) && record(runs)
     && Object.values(checks).every((c) => record(c) && typeof c.right === "number" && typeof c.of === "number" && typeof c.on === "string")
     && Object.values(solved).every((s) => typeof s === "string")
     && Object.values(runs).every((r) => Array.isArray(r) && r.every(isRun));
-  const extra = record(marks) && words(placed) && record(tried) && record(goals) && record(steps) && Object.values(goals).every((g) => typeof g === "string") && (goal === undefined || typeof goal === "string")
+  const extra = record(marks) && words(placed) && record(tried) && record(goals) && record(steps) && record(at) && Object.values(at).every((s) => typeof s === "string") && Object.values(goals).every((g) => typeof g === "string") && (goal === undefined || typeof goal === "string")
     && Object.values(marks).every((m) => record(m) && Object.values(m).every((x) => record(x) && typeof x.score === "number" && typeof x.misses === "number" && typeof x.on === "string"))
     && [...Object.values(tried), ...Object.values(steps)].every((t) => Array.isArray(t) && t.every((n) => typeof n === "number"));
   if (!fine || !extra) throw new Error("The file is damaged, so nothing was changed.");
-  return { done, seen, checks, solved, runs, marks, placed, tried, goals, steps, ...(goal ? { goal } : {}) } as Progress;
+  return { done, seen, checks, solved, runs, marks, placed, tried, goals, steps, ...(Object.keys(at).length ? { at } : {}), ...(goal ? { goal } : {}) } as Progress;
 }
 /** Puts two states together. Nothing that is already here gets lost. */
 export function merge(here: Progress, file: Progress): Progress {
@@ -53,5 +55,6 @@ export function merge(here: Progress, file: Progress): Progress {
   const steps = { ...file.steps };
   for (const [s, t] of Object.entries(here.steps ?? {})) steps[s] = [...new Set([...t, ...(steps[s] ?? [])])];
   const goal = here.goal && here.goal !== "from-zero" ? here.goal : file.goal ?? here.goal;
-  return { marks, tried, steps, goals: { ...file.goals, ...here.goals }, placed: [...new Set([...(here.placed ?? []), ...(file.placed ?? [])])], ...(goal ? { goal } : {}), done: [...new Set([...here.done, ...file.done])], seen: [...new Set([...file.seen.filter((s) => !here.seen.includes(s)), ...here.seen])], checks, solved: { ...file.solved, ...here.solved }, runs };
+  const at = { ...file.at, ...here.at };
+  return { ...(Object.keys(at).length ? { at } : {}), marks, tried, steps, goals: { ...file.goals, ...here.goals }, placed: [...new Set([...(here.placed ?? []), ...(file.placed ?? [])])], ...(goal ? { goal } : {}), done: [...new Set([...here.done, ...file.done])], seen: [...new Set([...file.seen.filter((s) => !here.seen.includes(s)), ...here.seen])], checks, solved: { ...file.solved, ...here.solved }, runs };
 }

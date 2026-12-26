@@ -5,10 +5,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLab } from "@/labs/kit/params";
 import { known } from "@/lib/guide";
-import { setDone, setSeen } from "@/lib/progress";
+import { setAt, setDone, setSeen } from "@/lib/progress";
 import { STEPS, stepOf, type Step } from "@/lib/steps";
+import { tally } from "@/lib/tally";
 import { cn } from "@/lib/utils";
 import { useGuide } from "./guide";
+import { Bar } from "./tally";
 
 const listen = (cb: () => void) => { window.addEventListener("hashchange", cb); window.addEventListener("popstate", cb); return () => { window.removeEventListener("hashchange", cb); window.removeEventListener("popstate", cb); }; };
 const main = "inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85";
@@ -34,19 +36,20 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
   useEffect(() => {
     const begin = first.current;
     first.current = false;
+    setSeen(spot.trail);
+    setAt(slug, step);
     if (!hash) { if (!begin) window.scrollTo({ top: 0 }); return; }
-    if (step !== "idea") setSeen(spot.trail);
     const id = hash.slice(1);
     if (id === step) { top.current?.scrollIntoView({ block: "start" }); return; }
     // A part inside a step may still be loading.
     let tries = 0;
     const timer = setInterval(() => { const part = document.getElementById(id); if (part || ++tries > 30) { clearInterval(timer); part?.scrollIntoView({ block: "start" }); } }, 100);
     return () => clearInterval(timer);
-  }, [hash, step, spot.trail]);
+  }, [hash, step, slug, spot.trail]);
 
   const finish = () => { setDone(slug); setSeen(spot.trail); setEnded(true); top.current?.scrollIntoView({ block: "start" }); };
-  const done = course?.lessons.filter((s) => s === slug || known(g.st.get(s))).length ?? 0;
-  const whole = course && done === course.lessons.length;
+  const t = tally(course?.lessons ?? [], g.st);
+  const whole = course && t.done === t.total;
   // At the last lesson with others left out, the course is not over yet.
   const left = course?.lessons.at(-1) === slug ? course.lessons.find((s) => s !== slug && !known(g.st.get(s))) : undefined;
   const onward = whole ? course.after : left ? { title: g.at(left).title, href: g.at(left).href, label: "Still open" } : next ? { ...next, label: "Next lesson" } : { ...back, label: "Back to" };
@@ -73,8 +76,8 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
             {ended && (
               <section aria-live="polite" data-ended className="rounded-2xl bg-wash p-5 sm:p-7">
                 <p className="flex items-center gap-2 font-semibold text-good"><Check className="size-5" /> Lesson done</p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight">{whole ? `You have finished ${course.title}` : course ? `${done} of ${course.lessons.length} lessons done` : "This lesson counts in both subjects"}</h2>
-                {course && <div className="mt-4 h-2.5 overflow-hidden rounded bg-page" role="img" aria-label={`${done} of ${course.lessons.length} lessons done`}><div className="h-full bg-good" style={{ width: `${(100 * done) / course.lessons.length}%` }} /></div>}
+                <h2 className="mt-2 text-3xl font-bold tracking-tight">{whole ? `You have finished ${course.title}` : course ? `${t.done} of ${t.total} lessons done` : "This lesson counts in both subjects"}</h2>
+                {course && <><Bar t={t} label={`Course: ${course.title}`} on="page" className="mt-4" /><p className="mt-2 text-soft">{t.percent}% of {course.title}{t.done < t.total && `, ${t.total - t.done} left`}</p></>}
                 {whole && <><p className="mt-5 font-semibold">You can now</p><ul className="mt-1 list-disc space-y-1 pl-5">{course.goals.map((x) => <li key={x}>{x}</li>)}</ul></>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link href={onward.href} className={main}>{onward.label}: {onward.title} <ArrowRight className="size-4 shrink-0" /></Link>

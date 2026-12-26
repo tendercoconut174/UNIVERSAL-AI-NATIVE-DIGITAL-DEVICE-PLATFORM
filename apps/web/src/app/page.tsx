@@ -16,7 +16,7 @@ export default function Home() {
         </div>
       </section>
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
-        <MySubjects domains={all.map(({ domain: d }) => ({ id: d.id, title: d.title, bare: !!d.bareKeys }))} />
+        <MySubjects domains={all.map((w) => ({ id: w.domain.id, title: w.domain.title, bare: !!w.domain.bareKeys, lessons: ownLessons(w).length }))} />
         <section className="mt-12 lg:mt-16">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Choose a subject</h2>
           <ul className="mt-8">
