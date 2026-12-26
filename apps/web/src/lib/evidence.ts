@@ -21,6 +21,7 @@ export function evidence(domain: string, places: Place[], p: Saved): Evidence {
   const visits = [...p.done, ...Object.keys(p.runs), ...p.seen].flatMap((s) => (mine(s) ? [s] : s.startsWith(via) && at.has(s.slice(via.length)) ? [s.slice(via.length)] : []));
   return {
     marks, seen: [...new Set(visits.reverse())].reverse(), placed: p.placed.filter((s) => at.has(s)),
+    finished: p.done.filter((s) => at.has(s)),
     tried: [...new Set([...Object.keys(p.runs), ...Object.keys(p.tried).filter((s) => p.tried[s].length >= 3)])].filter((s) => at.has(s)),
   };
 }

@@ -14,14 +14,15 @@ await Promise.all([1, 2, 3].map(async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const pairs = (sel) => page.locator(sel).evaluateAll((ds) => ds.map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent]));
   for (let slug; (slug = queue.shift()); ) {
-    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/")}`);
+    await page.goto(`${site}/${slug.includes("/lab-") ? slug.replace("/lab-", "/labs/") : slug.replace("/", "/learn/") + "#try"}`);
     const bench = page.locator("#bench");
     await bench.getByRole("button", { name: "Show the code" }).click({ timeout: 60000 });
-    const setups = page.getByRole("button", { name: "Set up the bench" });
-    const n = await setups.count();
+    const guided = page.locator("[data-experiments]");
+    const n = +(await guided.getAttribute("data-experiments"));
     let hits = 0;
     for (let i = -1; i < n; i++) {
-      if (i >= 0) await setups.nth(i).click();
+      if (i > 0) await guided.getByRole("button", { name: "Next one" }).click();
+      if (i >= 0) await guided.locator("[data-show]").click();
       else if (await bench.getByRole("button", { name: "One step" }).count()) for (let k = 0; k < 3; k++) await bench.getByRole("button", { name: "One step" }).click({ timeout: 2000 }).catch(() => {});
       await page.waitForTimeout(400);
       const pause = bench.getByRole("button", { name: "Pause" });

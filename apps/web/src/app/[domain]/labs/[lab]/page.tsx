@@ -30,7 +30,7 @@ export default async function LabPage(p: In<{ lab: string }>) {
         <p className="text-sm text-soft"><Link href={`/${domain.id}/labs`} className="hover:text-ink hover:underline">Interactive labs</Link></p>
         <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{lab.title}</h1>
         <p className="mt-2 max-w-3xl text-lg text-soft">{lab.summary}</p>
-        <WhereYouAre slug={key} />
+        <div className="mt-3"><WhereYouAre slug={key} /></div>
         <section id="bench" aria-label="Lab" className="bench -mx-4 mt-7 min-h-[40rem] scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-7">
           <p className="mb-4 text-[0.95rem]"><Rich>{lab.start}</Rich></p>
           <Lab domain={domain.id} name={labName(lab)} />

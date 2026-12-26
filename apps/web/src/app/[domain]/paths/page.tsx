@@ -12,14 +12,14 @@ export default async function PathsPage(p: In) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Learning paths</h1>
-      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal. Each path holds everything the goal builds on, in an order that prepares every step, and nothing else. Skip what you know with the {to("start", "starting check")}, or see the paths on the {to("map", "knowledge map")}. To learn a whole field, take the {to("courses", "courses")}.</p>
+      <p className="mt-4 max-w-2xl text-xl text-soft">Pick a goal. Each path holds everything the goal builds on, in an order that prepares every step, and nothing else. See the paths on the {to("map", "knowledge map")}. To learn a whole field, take the {to("courses", "courses")}.</p>
       <div className="mt-12 grid gap-12 lg:grid-cols-3">
         {w.paths.map((x) => (
           <section key={x.id} id={x.id}>
             <h2 className="text-2xl font-bold tracking-tight">{x.title}</h2>
             <p className="mt-2 mb-5 text-soft lg:min-h-12">{x.who}</p>
             <PathProgress slugs={x.slugs} path={x.id} />
-            <div className="mt-6"><LessonList compact cards={x.slugs.flatMap((s) => (byKey.has(s) ? [card(w, byKey.get(s)!)] : []))} /></div>
+            <div className="mt-6"><LessonList cards={x.slugs.flatMap((s) => (byKey.has(s) ? [card(w, byKey.get(s)!)] : []))} /></div>
           </section>
         ))}
       </div>

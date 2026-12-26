@@ -12,7 +12,7 @@ await Promise.all([1, 2, 3].map(async () => {
   for (let slug; (slug = queue.shift()); ) {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
     try {
-      await page.goto(`${site}/${slug.replace("/", "/learn/")}`);
+      await page.goto(`${site}/${slug.replace("/", "/learn/")}#more`);
       await page.locator("#bench dl").first().waitFor({ timeout: 15000 });
       const box = page.locator("#do-prediction");
       await box.getByRole("button", { name: "Set up the bench" }).click();

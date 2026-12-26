@@ -12,7 +12,7 @@ await Promise.all([1, 2, 3].map(async () => {
   for (let c; (c = queue.shift()); ) {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
     const readouts = async () => (await page.locator("#bench dl > div").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ");
-    await page.goto(`${site}/${c.domain}/learn/${c.slug}`);
+    await page.goto(`${site}/${c.domain}/learn/${c.slug}#more`);
     const card = page.locator(`[data-challenge="${c.key}"]`);
     const state = () => card.getAttribute("data-solved");
     await page.locator("#bench dl").first().waitFor();

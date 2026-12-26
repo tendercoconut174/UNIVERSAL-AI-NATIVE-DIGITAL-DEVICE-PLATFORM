@@ -30,6 +30,8 @@ export const setStep = (project: string, i: number, on: boolean) => { const now 
 /** The latest visit stands last. Opening a page is not a visit; trying something is. */
 export const setSeen = (trail: string) => { const now = seen.get(); if (trail && now.at(-1) !== trail) seen.set([...now.filter((s) => s !== trail), trail]); };
 export const useSeen = () => seen.use();
+/** Went through to the end of a lesson. Enough to go on, but not a sign of mastery. */
+export const setDone = (slug: string) => { if (!done.get().includes(slug)) done.set([...done.get(), slug]); };
 export const setTried = (slug: string, i: number) => { const now = tried.get()[slug] ?? []; if (!now.includes(i)) tried.set({ ...tried.get(), [slug]: [...now, i] }); };
 export const setPlaced = (slugs: string[], yes = true) => placed.set([...placed.get().filter((s) => !slugs.includes(s)), ...(yes ? slugs : [])]);
 export const usePlaced = () => placed.use();

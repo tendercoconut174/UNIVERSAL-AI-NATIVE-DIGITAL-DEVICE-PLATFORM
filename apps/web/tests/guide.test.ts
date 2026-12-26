@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { world } from "../src/domains/index.ts";
+import { stepOf } from "../src/lib/steps.ts";
 import { basis } from "../src/lib/graph.ts";
-import { advise, branches, known, mastery, nextProbe, route, standings, type Evidence, type Marks } from "../src/lib/guide.ts";
+import { advise, branches, known, mastery, nextProbe, resume, route, standings, type Evidence, type Marks } from "../src/lib/guide.ts";
 
 const { places: PLACES, paths: PATHS } = world("ai")!;
 const place = (slug: string) => PLACES.find((p) => p.slug === slug);
@@ -24,6 +25,27 @@ test("reading is not mastery, and one lucky answer is not enough", () => {
   assert.equal(st(after("vectors")), "mastered");
   assert.equal(mastery(place("vectors")!, full("vectors")), 1);
   assert.equal(st({ ...none, marks: full("vectors", 0.6) }), "learned");
+});
+
+test("a finished lesson is done, whatever its questions gave, but not mastered", () => {
+  const e: Evidence = { ...none, seen: ["vectors"], finished: ["vectors"], marks: { vectors: { questions: { score: 0, misses: 3, on: "" } } } };
+  const st = standings(PLACES, e);
+  assert.equal(st.get("vectors")!.state, "learned");
+  assert.ok(!st.get("matrices")!.missing.includes("vectors"));
+});
+
+test("a course goes on where somebody stopped, then forward, then back to what was left out", () => {
+  const order = ["vectors", "matrices", "derivatives"];
+  const at = (seen: string[], finished: string[]) => resume(order, standings(PLACES, { ...none, seen, finished }), seen);
+  assert.deepEqual(at([], []), { slug: "vectors", begun: false });
+  assert.deepEqual(at(["matrices"], []), { slug: "matrices", begun: true });
+  assert.deepEqual(at(["matrices"], ["matrices"]), { slug: "derivatives", begun: true });
+  assert.deepEqual(at(["derivatives"], ["matrices", "derivatives"]), { slug: "vectors", begun: true });
+  assert.equal(at(["derivatives"], order), null);
+});
+
+test("every link into a lesson leads to the step that holds the part", () => {
+  assert.deepEqual(["", "#how", "#bench", "#in-check", "#in-challenge", "#do-code", "#nonsense"].map(stepOf), ["idea", "how", "try", "finish", "more", "more", "idea"]);
 });
 
 test("a mastered concept implies what it builds on, unless mistakes say otherwise", () => {

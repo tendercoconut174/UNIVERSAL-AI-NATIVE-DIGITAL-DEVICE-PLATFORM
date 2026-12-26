@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { NextStep } from "@/components/guide";
-import { ownLessons, world } from "@/domains";
+import { StartSubject } from "@/components/course";
+import { ownLessons } from "@/domains";
 import { Hero } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { worldOf, type In } from "../of";
@@ -16,7 +16,6 @@ export default async function DomainHome(p: In) {
   const w = await worldOf(p);
   const { domain } = w;
   const at = (page: string) => `/${domain.id}/${page}`;
-  const lenders = [...new Set([...w.lessons.values()].map((e) => e.owner))].filter((o) => o !== domain);
   const row = "group flex items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-brand";
   return (
     <>
@@ -26,22 +25,18 @@ export default async function DomainHome(p: In) {
             <p className="mb-3 font-semibold text-bench-soft">{domain.title}</p>
             <h1 className="text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-6xl">{domain.headline}</h1>
             <p className="mt-5 max-w-lg text-lg text-bench-soft">{ownLessons(w).length} lessons, each with a working model that you can change, break and understand. {domain.intro}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={at("map")} className="inline-flex min-h-12 items-center rounded-md bg-goal px-6 font-semibold text-bench hover:bg-goal/85">Open the knowledge map</Link>
-              <Link href={at("start")} className="inline-flex min-h-12 items-center rounded-md bg-bench-raise px-6 font-semibold hover:bg-bench-line">Find my starting point</Link>
-            </div>
+            <StartSubject courses={domain.courses.length} />
           </div>
           <div className="min-w-0">
             <p className="mb-3 text-[0.95rem] text-bench-soft">{domain.hero}</p>
-            <div className="min-h-[34rem] sm:min-h-[25rem]"><LabProvider><Hero domain={domain.id} /></LabProvider></div>
+            <div className="min-h-[16rem] sm:min-h-[25rem]"><LabProvider><Hero domain={domain.id} /></LabProvider></div>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
-        <div className="mt-10 lg:mt-14"><NextStep /></div>
-        <section className="mt-16 lg:mt-24">
-          <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">{domain.courses.length === 1 ? "One course to begin with" : `${domain.courses.length} courses, each built on the ones before`}</h2>
+        <section className="mt-12 lg:mt-16">
+          <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">{domain.courses.length === 1 ? "One course to begin with" : `${domain.courses.length} courses. Take them in this order`}</h2>
           <ol className="mt-8">
             {domain.courses.map((c, i) => (
               <li key={c.id} className="border-t">
@@ -58,22 +53,14 @@ export default async function DomainHome(p: In) {
 
         <section className="mt-16 grid gap-x-14 gap-y-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Or start in the middle</h2>
-            <p className="mt-4 max-w-md text-lg text-soft">Every lesson tells you which concepts you are missing, so you can look ahead where you are curious and go back when you need to.</p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Just curious?</h2>
+            <p className="mt-4 max-w-md text-lg text-soft">Open any of these without preparation. The course waits for you.</p>
           </div>
           <ul>
             {domain.tastes.map((t) => <li key={t.line} className="border-t"><Link href={at(t.lab ? `labs/${t.lab}` : `learn/${t.lesson}`)} className={row}>{t.line}<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>)}
             {domain.projects.length > 0 && <li className="border-t"><Link href={at("projects")} className={row}>Build something: {domain.projects.length} projects with a result to show<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>}
           </ul>
         </section>
-
-        {lenders.length > 0 && (
-          <section className="mt-16 lg:mt-24">
-            <h2 className="text-3xl font-bold tracking-tight">Shared with other subjects</h2>
-            <p className="mt-3 max-w-2xl text-lg text-soft">Some concepts are needed in several subjects. You learn them once, and they count everywhere.</p>
-            <ul className="mt-6 grid gap-x-10 md:grid-cols-2">{lenders.map((o) => <li key={o.id} className="border-t py-4"><Link href={`/${o.id}`} className="font-semibold hover:text-brand">{o.title}</Link><span className="mt-1 block">{[...world(domain.id)!.lessons.values()].filter((e) => e.owner === o).map((e, i) => <span key={e.key}>{i > 0 && ", "}<Link href={at(`learn/${e.lesson.slug}`)} className="underline underline-offset-4 hover:text-brand">{e.lesson.title}</Link></span>)}</span></li>)}</ul>
-          </section>
-        )}
       </div>
     </>
   );
