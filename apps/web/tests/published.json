@@ -250,5 +250,16 @@
   "networking:udp-quic",
   "networking:port-forwarding",
   "networking:firewalls",
-  "networking:certificates"
+  "networking:certificates",
+  "networking:decibels",
+  "networking:antennas",
+  "networking:wifi-bands",
+  "networking:qam",
+  "networking:mimo",
+  "networking:hidden-station",
+  "networking:airtime",
+  "networking:frame-aggregation",
+  "networking:ofdma",
+  "networking:wifi-sleep",
+  "networking:mesh-wifi"
 ]

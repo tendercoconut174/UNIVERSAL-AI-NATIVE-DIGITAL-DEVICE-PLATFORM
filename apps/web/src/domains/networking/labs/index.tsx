@@ -9,6 +9,7 @@ const secure = () => import("./secure");
 const modern = () => import("./modern");
 const air = () => import("./air");
 const paths = () => import("./paths");
+const wave = () => import("./wave");
 
 /** On the front page of the domain. */
 export const Hero = from(basics, "CutTheNet");
@@ -44,6 +45,17 @@ export const LABS: Record<string, ComponentType> = {
   "sharing-the-air": from(wireless, "SharedAir"),
   "wifi-frames": from(wireless, "Frames"),
   roaming: from(air, "Roaming"),
+  decibels: from(wave, "Decibels"),
+  antennas: from(wave, "Antennas"),
+  "wifi-bands": from(wave, "Bands"),
+  qam: from(wave, "Qam"),
+  mimo: from(wave, "Mimo"),
+  "hidden-station": from(wave, "HiddenStation"),
+  airtime: from(wave, "Airtime"),
+  "frame-aggregation": from(wave, "Trains"),
+  ofdma: from(wave, "Ofdma"),
+  "wifi-sleep": from(wave, "Sleep"),
+  "mesh-wifi": from(wave, "Mesh"),
 
   "wpa2-handshake": from(secure, "Handshake"),
   "wpa3-sae": from(secure, "Sae"),
