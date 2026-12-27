@@ -7,6 +7,7 @@ export const linux: Domain = {
   promise: "The five ideas that every server, router and small computer rests on.",
   intro: "This is a short course. You need no experience, and nothing you type here can break anything.",
   headline: "Learn Linux by taking it apart.",
+  examples: "On a real computer",
   goals: ["Answer questions about a file with one line", "Say who may do what with a file, and why", "Keep a program running after a crash or a power cut"],
   icon: "M4 5h16v14H4zM7.5 9.5l3 2.5-3 2.5M12.5 15h4",
   accent: { light: "#7a3fa0", dark: "#d9a6ff" },

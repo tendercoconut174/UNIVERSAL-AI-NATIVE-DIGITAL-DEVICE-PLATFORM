@@ -8,6 +8,7 @@ const wireless = () => import("./wireless");
 const secure = () => import("./secure");
 const modern = () => import("./modern");
 const air = () => import("./air");
+const paths = () => import("./paths");
 
 /** On the front page of the domain. */
 export const Hero = from(basics, "CutTheNet");
@@ -25,6 +26,17 @@ export const LABS: Record<string, ComponentType> = {
   dhcp: from(basics, "Dhcp"),
   dns: from(basics, "Dns"),
   tls: from(modern, "TlsBench"),
+  ports: from(paths, "Ports"),
+  arp: from(paths, "Arp"),
+  "spanning-tree": from(paths, "Tree"),
+  ospf: from(paths, "Ospf"),
+  bgp: from(paths, "Bgp"),
+  "tcp-handshake": from(paths, "Opening"),
+  "flow-control": from(paths, "Window"),
+  "udp-quic": from(paths, "Udp"),
+  "port-forwarding": from(paths, "Forward"),
+  firewalls: from(paths, "Firewall"),
+  certificates: from(paths, "Certificate"),
 
   "radio-signal": from(wireless, "Radio"),
   "wifi-channels": from(wireless, "Channels"),
