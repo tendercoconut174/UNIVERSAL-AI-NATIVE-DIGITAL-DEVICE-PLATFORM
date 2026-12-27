@@ -1,6 +1,6 @@
 /** The maths behind checkable rewards, curves of a classifier, honest chances, errors of numbers, judges, split models, federated learning, batching, drafting ahead, and agents with tools, plans, notes, teams and tests. */
 import { bm25, plainWords, rankOf, shelve } from "./modern.ts";
-import { argmax, clamp, logisticStep, mean, normal, pick, range, rng, shuffle, sigmoid, softmax, std, sum, type Logistic, type Mat, type Vec } from "./ml.ts";
+import { argmax, clamp, crossEntropy, logisticStep, mean, normal, pick, range, rng, shuffle, sigmoid, softmax, std, sum, type Logistic, type Mat, type Vec } from "./ml.ts";
 import { corpus } from "./words.ts";
 
 /* ------------------------------------------------------ checkable rewards */
@@ -10,9 +10,9 @@ export const WAYS: { name: string; start: number; right: Record<Sum, number>; st
   { name: "Guess at once", start: 0.4, right: { easy: 1, middle: 0.1, hard: 0 } },
   { name: "Short working", start: 0.3, right: { easy: 1, middle: 0.45, hard: 0 } },
   { name: "Step by step", start: 0.15, right: { easy: 1, middle: 0.75, hard: 0.01 } },
-  { name: "Step by step, then check", start: 0.05, right: { easy: 1, middle: 0.93, hard: 0.02 } },
-  { name: "Long and confused", start: 0.08, right: { easy: 1, middle: 0.2, hard: 0 } },
-  { name: "Just write “checked”", start: 0.02, right: { easy: 0, middle: 0, hard: 0 }, stamp: true },
+  { name: "Steps, then a check", start: 0.05, right: { easy: 1, middle: 0.93, hard: 0.02 } },
+  { name: "Long and confused", start: 0.03, right: { easy: 1, middle: 0.2, hard: 0 } },
+  { name: "Just write “checked”", start: 0.07, right: { easy: 0, middle: 0, hard: 0 }, stamp: true },
 ];
 /** What counts in a group is how much better an answer did than the others. If all did the same, nothing is learned. */
 export function edges(rewards: Vec): Vec { const m = mean(rewards), s = std(rewards); return rewards.map((r) => (s ? (r - m) / s : 0)); }
@@ -86,13 +86,14 @@ export const middleOf = (v: Vec): number => { const s = [...v].sort((a, b) => a 
 
 /* ------------------------------------------------------------- the judges */
 /** Assistant A is better, B writes more. A judge sees quality with some noise, and may like length or the first place. */
-export interface Judge { n: number; taste: number; first: number; both: boolean }
+export type Order = "fixed" | "random" | "both";
+export interface Judge { n: number; taste: number; first: number; order: Order }
 export const EDGE = 0.4;
 export function duel(j: Judge, seed: number): number {
   const r = rng(seed);
   return mean(range(j.n).map(() => {
-    const lead = EDGE + normal(r) * 1.2 - j.taste, aFirst = r() < 0.5, sees = (firstIsA: boolean) => +(lead + normal(r) * 0.4 + (firstIsA ? j.first : -j.first) > 0);
-    return j.both ? (sees(true) + sees(false)) / 2 : sees(aFirst);
+    const lead = EDGE + normal(r) * 1.2 - j.taste, aFirst = r() < 0.5 && j.order !== "fixed", sees = (firstIsA: boolean) => +(lead + normal(r) * 0.4 + (firstIsA ? j.first : -j.first) > 0);
+    return j.order === "both" ? (sees(true) + sees(false)) / 2 : sees(aFirst);
   }));
 }
 /** Half the width of the 95% interval of a share. */
@@ -128,13 +129,15 @@ export function clinics(alike: boolean, seed = 6): Clinic[] {
   });
 }
 const PUBLIC = (() => { const r = rng(77); return range(1500).map(() => { const x = [normal(r, 0, 1.3), normal(r, 0, 1.3)]; return { x, y: +(r() < truth(x[0], x[1])) }; }); })();
+/** Surprise at new patients, in bits. */
+export const publicLoss = (m: Logistic): number => mean(PUBLIC.map(({ x, y }) => crossEntropy(sigmoid(m.w[0] * x[0] + m.w[1] * x[1] + m.b), y))) / Math.LN2;
 export const publicScore = (m: Logistic): number => mean(PUBLIC.map(({ x, y }) => +(+(m.w[0] * x[0] + m.w[1] * x[1] + m.b > 0) === y)));
 const train = (m: Logistic, c: Clinic, steps: number) => range(steps).reduce((k) => logisticStep(k, c.X, c.y, 0.5), m);
 /** Each round, the shared model visits some clinics, learns there for a while, and the changes are averaged. */
-export function federate(o: { local: number; alike: boolean; join: number; noise: number }, rounds = 30): { scores: Vec; model: Logistic; alone: Vec } {
+export function federate(o: { local: number; alike: boolean; join: number; noise: number }, rounds = 30): { losses: Vec; model: Logistic; alone: { right: Vec; loss: Vec } } {
   const all = clinics(o.alike), r = rng(5);
   let m: Logistic = { w: [0, 0], b: 0 };
-  const scores = [publicScore(m)];
+  const losses = [publicLoss(m)];
   for (let t = 0; t < rounds; t++) {
     const changes = shuffle(range(10), r).slice(0, o.join).map((c) => {
       const k = train(m, all[c], o.local), d = [k.w[0] - m.w[0], k.w[1] - m.w[1], k.b - m.b], long = Math.hypot(...d), cap = o.noise ? Math.min(1, 1 / (long || 1)) : 1;
@@ -142,17 +145,18 @@ export function federate(o: { local: number; alike: boolean; join: number; noise
     });
     const step = [0, 1, 2].map((i) => mean(changes.map((c) => c[i])));
     m = { w: [m.w[0] + step[0], m.w[1] + step[1]], b: m.b + step[2] };
-    scores.push(publicScore(m));
+    losses.push(publicLoss(m));
   }
-  return { scores, model: m, alone: all.map((c) => publicScore(train({ w: [0, 0], b: 0 }, c, 300))) };
+  const own = all.map((c) => train({ w: [0, 0], b: 0 }, c, 300));
+  return { losses, model: m, alone: { right: own.map(publicScore), loss: own.map(publicLoss) } };
 }
 
 /* ------------------------------------------------------- riding together */
 export interface Rider { at: number; long: number }
 /** Requests with the step at which they come in and the words they need. Both kinds need 12 words on average. */
 export function riders(mixed: boolean, every: number, n = 60): Rider[] {
-  const r = rng(12); let at = 0;
-  return range(n).map((i) => { if (i) at += -Math.log(1 - r()) * every; const long = mixed ? [2, 4, 6, 36][Math.floor(r() * 4)] : 12; return { at: Math.floor(at), long }; });
+  const r = rng(12), longs = shuffle(range(n).map((i) => (mixed ? [2, 4, 6, 36][i % 4] : 12)), r); let at = 0;
+  return longs.map((long, i) => { if (i) at += -Math.log(1 - r()) * every; return { at: Math.floor(at), long }; });
 }
 export interface Ride { board: (number | -1)[][]; start: Vec; end: Vec; busy: number }
 /** One column per step, one row per place. Fixed: a batch leaves together and ends with its longest answer. */
@@ -207,29 +211,29 @@ export const perPass = (a: number, k: number): number => (a === 1 ? k + 1 : (1 -
 export type Field = "date" | "amount" | "text";
 export interface Tool { name: string; short: string; when: string; takes: Record<string, Field>; extra?: boolean }
 export const TOOLS: Tool[] = [
-  { name: "event_create", short: "Creates an event.", when: "Use it to put a new meeting, appointment or reminder into the calendar. Book, plan, schedule.", takes: { title: "text", date: "date" } },
-  { name: "event_list", short: "Lists events.", when: "Use it to look at what is already planned on a day. Am I free, busy, any plans?", takes: { date: "date" } },
-  { name: "forecast_get", short: "Gets a forecast.", when: "Use it for the weather in a city on a day: rain, sun, umbrella, cold.", takes: { city: "text", date: "date" } },
-  { name: "payment_send", short: "Sends a payment.", when: "Use it to pay a person: send or transfer money in rupees.", takes: { to: "text", amount: "amount" } },
-  { name: "file_search", short: "Searches files.", when: "Use it to find a document, contract, bill or photo that the user has stored.", takes: { query: "text" } },
-  { name: "event_delete", short: "Deletes an event.", when: "Use it to cancel a meeting or appointment that exists.", takes: { title: "text" }, extra: true },
+  { name: "event_create", short: "Adds an event to the calendar.", when: "Use it to put a new meeting, appointment or reminder into the calendar. Book, plan, schedule.", takes: { title: "text", date: "date" } },
+  { name: "event_list", short: "Shows the calendar of a day.", when: "Use it to look at what is already planned on a day. Am I free, busy, any plans?", takes: { date: "date" } },
+  { name: "forecast_get", short: "Gives the weather for a city.", when: "Use it for the weather in a city on a day: rain, sun, umbrella, cold.", takes: { city: "text", date: "date" } },
+  { name: "payment_send", short: "Sends money to a person.", when: "Use it to pay a person: send or transfer money in rupees.", takes: { to: "text", amount: "amount" } },
+  { name: "file_search", short: "Finds a file.", when: "Use it to find a document, contract, bill or photo that the user has stored.", takes: { query: "text" } },
+  { name: "event_delete", short: "Removes an event from the calendar.", when: "Use it to cancel a meeting or appointment that exists.", takes: { title: "text" }, extra: true },
   { name: "message_send", short: "Sends a message.", when: "Use it to write to a person: tell, text or mail somebody.", takes: { to: "text", text: "text" }, extra: true },
-  { name: "message_search", short: "Searches messages.", when: "Use it to find what somebody wrote in a mail or chat.", takes: { query: "text" }, extra: true },
+  { name: "message_search", short: "Finds a message.", when: "Use it to find what somebody wrote in a mail or chat.", takes: { query: "text" }, extra: true },
   { name: "invoice_create", short: "Creates an invoice.", when: "Use it to bill a customer for work.", takes: { to: "text", amount: "amount" }, extra: true },
   { name: "file_share", short: "Shares a file with a person.", when: "Use it to give somebody else access to a document.", takes: { name: "text", to: "text" }, extra: true },
 ];
 export interface Wish { say: string; tool: string; args: Record<string, string> }
 export const REQUESTS: Wish[] = [
-  { say: "Book a dentist appointment for tomorrow", tool: "event_create", args: { title: "Dentist", date: "tomorrow" } },
+  { say: "Put the dentist into my calendar for tomorrow", tool: "event_create", args: { title: "Dentist", date: "tomorrow" } },
   { say: "Am I free on Friday?", tool: "event_list", args: { date: "Friday" } },
   { say: "Will I need an umbrella in Pune tomorrow?", tool: "forecast_get", args: { city: "Pune", date: "tomorrow" } },
   { say: "Send Asha 500 rupees for the lunch", tool: "payment_send", args: { to: "Asha", amount: "500 rupees" } },
   { say: "Find the contract for my flat", tool: "file_search", args: { query: "contract flat" } },
   { say: "Schedule a meeting with Ravi on Monday", tool: "event_create", args: { title: "Meeting with Ravi", date: "Monday" } },
   { say: "Pay the plumber two thousand", tool: "payment_send", args: { to: "plumber", amount: "two thousand" } },
-  { say: "Is it cold in Delhi today?", tool: "forecast_get", args: { city: "Delhi", date: "today" } },
+  { say: "How is the weather in Delhi today?", tool: "forecast_get", args: { city: "Delhi", date: "today" } },
   { say: "Where is the photo of my passport?", tool: "file_search", args: { query: "passport photo" } },
-  { say: "Do I have any plans on 2026-03-05?", tool: "event_list", args: { date: "2026-03-05" } },
+  { say: "Show my calendar for 2026-03-05", tool: "event_list", args: { date: "2026-03-05" } },
 ];
 export const TODAY = "2026-03-02"; // a Monday
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], NUMBERS: Record<string, number> = { two: 2, three: 3, five: 5, hundred: 100, thousand: 1000 };

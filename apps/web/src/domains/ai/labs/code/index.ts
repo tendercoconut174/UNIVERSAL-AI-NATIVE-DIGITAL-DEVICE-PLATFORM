@@ -9,9 +9,10 @@ import { deep } from "./deep.ts";
 import { llm } from "./llm.ts";
 import { methods } from "./methods.ts";
 import { networks } from "./networks.ts";
+import { practice } from "./practice.ts";
 import { research } from "./research.ts";
 import type { Code } from "../../../../labs/kit/program.ts";
 
 /** Lesson slug → the program behind its bench, written from the current settings. */
-export const CODE: Record<string, Code> = { ...maths, ...learning, ...clustering, ...methods, ...deep, ...llm, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
+export const CODE: Record<string, Code> = { ...maths, ...learning, ...clustering, ...methods, ...deep, ...llm, ...practice, ...networks, ...language, ...engineering, ...generative, ...labs, ...research };
 export const worker = () => new Worker(new URL("./run.worker.ts", import.meta.url), { type: "module" });
