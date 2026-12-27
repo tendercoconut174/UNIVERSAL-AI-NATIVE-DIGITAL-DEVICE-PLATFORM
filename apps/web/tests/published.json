@@ -230,5 +230,14 @@
  "llm-tracing",
  "prompt-injection",
  "logs-and-traces",
- "capacity-planning"
+ "capacity-planning",
+ "activation-patching",
+ "linear-probes",
+ "model-merging",
+ "minimax",
+ "self-consistency",
+ "imitation-learning",
+ "roofline-model",
+ "bootstrap",
+ "multiple-comparisons"
 ]
