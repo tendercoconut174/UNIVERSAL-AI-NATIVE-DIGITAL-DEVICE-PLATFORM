@@ -1,5 +1,6 @@
 import * as clustering from "@/domains/ai/lib/clustering";
 import * as deep from "@/domains/ai/lib/deep";
+import * as frontier from "@/domains/ai/lib/frontier";
 import * as jepa from "@/domains/ai/lib/jepa";
 import * as maths from "@/domains/ai/lib/maths";
 import * as methods from "@/domains/ai/lib/methods";
@@ -18,4 +19,4 @@ import * as words from "@/domains/ai/lib/words";
 import { serve } from "@/labs/kit/serve";
 import * as pictures from "../pictures";
 
-serve({ ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...research, ...clustering, ...maths, ...methods, ...deep, ...modern, ...practice, ...shift, FILMS, ratings, ...ml, ...words, ...story, ...pictures });
+serve({ ...tensor, ...transformer, ...texts, ...jepa, ...robot, ...research, ...clustering, ...maths, ...methods, ...deep, ...modern, ...practice, ...shift, ...frontier, FILMS, ratings, ...ml, ...words, ...story, ...pictures });

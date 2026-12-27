@@ -29,7 +29,7 @@ export const ai: Domain = {
     { id: "modern-ai", title: "Modern AI", promise: "Open up a language model and watch each part do its job.", goals: ["Follow a sentence through a transformer", "Compare the ways of adapting a model", "Say what newer designs change, and why"], lessons: modernAi },
     { id: "ai-engineering", title: "AI engineering", promise: "Train it, shrink it, measure it, run it and give it tools.", goals: ["Estimate memory, time and cost", "Make a model small and fast", "Run it for real people and measure whether it helps"], lessons: aiEngineering },
     { id: "operations", title: "DataOps, MLOps, LLMOps and AIOps", promise: "Follow one app from its raw data to the night shift, and keep it working all the way.", goals: ["Stop bad data, bad models and bad prompts before guests notice them", "Notice when a model goes stale, and train it again in time", "Say what an assistant costs, and limit what it can do wrong", "Turn fifty alarms into one cause"], lessons: operations },
-    { id: "research", title: "Research frontier", promise: "Look inside models, let them plan and dream, and judge results like a scientist.", goals: ["Look for causes inside a model", "Test a claim before believing it"], lessons: research },
+    { id: "research", title: "Research frontier", promise: "Look inside models, let them plan and dream, and judge results like a scientist.", goals: ["Find out which part of a model does what", "Let a program think ahead before it acts", "Tell a real improvement from luck"], lessons: research },
   ],
   connections: CONNECTIONS,
   paths: [
@@ -42,7 +42,7 @@ export const ai: Domain = {
     { id: "build-agents", title: "Build an agent", who: "You want a model that does things for you, and you want to be able to rely on it.", goals: ["mcp", "agent-planning", "multi-agent", "agent-testing"] },
     { id: "tables", title: "Predict from tables", who: "Your data is in rows and columns, and you want a forecast you can trust and explain.", goals: ["gradient-boosting", "forecasting", "explaining-predictions", "fairness"] },
     { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["error-budgets", "feedback-loops", "llm-tracing", "llm-costs", "prompt-injection", "capacity-planning", "root-cause"] },
-    { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["sparse-autoencoders", "world-models", "continual-learning", "benchmarking"] },
+    { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["activation-patching", "sparse-autoencoders", "linear-probes", "world-models", "continual-learning", "multiple-comparisons"] },
   ],
   labs: WORKSHOPS,
   projects: PROJECTS,
@@ -60,6 +60,6 @@ export const ai: Domain = {
     { lab: "playground", line: "Build your own network in the playground" },
   ],
   withCode: WITH_CODE,
-  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "modern", "practice", "shift", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
+  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "modern", "practice", "shift", "frontier", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
   bareKeys: true,
 };

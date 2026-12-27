@@ -24,6 +24,7 @@ const generative = () => import("./generative");
 const builder = () => import("./builder");
 const gpt = () => import("./gpt");
 const research = () => import("./research");
+const frontier = () => import("./frontier");
 const worlds = () => import("./worlds");
 
 const classical = () => import("./classical");
@@ -216,6 +217,15 @@ export const LABS: Record<string, ComponentType> = {
   "world-models": from(research, "WorldModel"),
   "ai-chips": from(research, "ChipLab"),
   benchmarking: from(research, "Benchmarks"),
+  "activation-patching": from(frontier, "PatchLab"),
+  "linear-probes": from(frontier, "ProbeLab"),
+  "model-merging": from(frontier, "MergeLab"),
+  minimax: from(frontier, "MinimaxLab"),
+  "self-consistency": from(frontier, "VoteLab"),
+  "imitation-learning": from(frontier, "ImitationLab"),
+  "roofline-model": from(frontier, "RooflineLab"),
+  bootstrap: from(frontier, "BootstrapLab"),
+  "multiple-comparisons": from(frontier, "ComparisonsLab"),
 
   "lab-network-builder": from(builder, "NetworkBuilder"),
   "lab-transformer": from(gpt, "TransformerLab"),
