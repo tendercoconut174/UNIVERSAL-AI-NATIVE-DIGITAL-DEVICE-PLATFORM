@@ -14,6 +14,7 @@ const language = () => import("./language");
 const modern = () => import("./modern");
 const llm = () => import("./llm");
 const practice = () => import("./practice");
+const shift = () => import("./shift");
 const engineering = () => import("./engineering");
 const behaviour = () => import("./behaviour");
 
@@ -227,17 +228,28 @@ export const LABS: Record<string, ComponentType> = {
   workbench: from(() => import("./workbench"), "Workbench"),
 
   "data-quality": from(opsModels, "DataChecks"),
+  "label-agreement": from(shift, "TwoLabellers"),
   "data-pipelines": from(opsModels, "Pipeline"),
+  "column-storage": from(shift, "RowsOrColumns"),
   "streaming-data": from(applied, "LateEvents"),
+  "event-logs": from(shift, "EventLog"),
   "feature-consistency": from(opsModels, "FeatureTime"),
   reproducibility: from(opsModels, "Repeat"),
+  "ci-cd": from(shift, "AssemblyLine"),
   "release-gates": from(opsModels, "ReleaseGate"),
   "canary-releases": from(opsModels, "Canary"),
+  "ab-testing": from(shift, "TwoVersions"),
+  "error-budgets": from(shift, "ErrorBudget"),
   drift: from(opsModels, "DriftWatch"),
+  "feedback-loops": from(shift, "OwnEcho"),
   "prompt-testing": from(opsLive, "PromptTests"),
+  "llm-tracing": from(shift, "OneQuestion"),
   "llm-costs": from(opsLive, "LlmBill"),
   guardrails: from(opsLive, "Guardrails"),
+  "prompt-injection": from(shift, "HiddenOrders"),
   "anomaly-detection": from(opsLive, "Anomalies"),
+  "capacity-planning": from(shift, "WhenFull"),
+  "logs-and-traces": from(shift, "ThreeTraces"),
   "root-cause": from(opsLive, "RootCause"),
   "lab-operations-room": from(opsLive, "OpsRoom"),
 };

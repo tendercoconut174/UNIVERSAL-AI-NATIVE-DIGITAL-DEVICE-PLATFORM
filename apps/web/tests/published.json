@@ -219,5 +219,16 @@
  "agent-planning",
  "agent-memory",
  "multi-agent",
- "agent-testing"
+ "agent-testing",
+ "label-agreement",
+ "column-storage",
+ "event-logs",
+ "ci-cd",
+ "error-budgets",
+ "ab-testing",
+ "feedback-loops",
+ "llm-tracing",
+ "prompt-injection",
+ "logs-and-traces",
+ "capacity-planning"
 ]
