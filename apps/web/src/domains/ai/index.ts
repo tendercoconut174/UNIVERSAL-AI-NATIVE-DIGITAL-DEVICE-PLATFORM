@@ -41,7 +41,7 @@ export const ai: Domain = {
     { id: "ship-it", title: "Make models small and fast", who: "You can train a model and now have to run it for real people.", goals: ["distributed-training", "lora", "model-compression", "continuous-batching", "speculative-decoding", "edge-ai", "deployment"] },
     { id: "build-agents", title: "Build an agent", who: "You want a model that does things for you, and you want to be able to rely on it.", goals: ["mcp", "agent-planning", "multi-agent", "agent-testing"] },
     { id: "tables", title: "Predict from tables", who: "Your data is in rows and columns, and you want a forecast you can trust and explain.", goals: ["gradient-boosting", "forecasting", "explaining-predictions", "fairness"] },
-    { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["drift", "prompt-testing", "llm-costs", "guardrails", "root-cause"] },
+    { id: "run-it", title: "Keep AI running", who: "Something with AI in it is live, and you have to keep it healthy.", goals: ["error-budgets", "feedback-loops", "llm-tracing", "llm-costs", "prompt-injection", "capacity-planning", "root-cause"] },
     { id: "research", title: "Think like a researcher", who: "You know how networks learn and want to work on open questions.", goals: ["sparse-autoencoders", "world-models", "continual-learning", "benchmarking"] },
   ],
   labs: WORKSHOPS,
@@ -60,6 +60,6 @@ export const ai: Domain = {
     { lab: "playground", line: "Build your own network in the playground" },
   ],
   withCode: WITH_CODE,
-  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "modern", "practice", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
+  library: ["tensor", "transformer", "texts", "jepa", "robot", "research", "clustering", "maths", "methods", "deep", "modern", "practice", "shift", "ml"].map((f) => `src/domains/ai/lib/${f}.ts`).concat("src/lib/num.ts"),
   bareKeys: true,
 };
