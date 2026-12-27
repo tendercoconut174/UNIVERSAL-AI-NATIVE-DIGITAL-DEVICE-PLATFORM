@@ -10,6 +10,7 @@ const modern = () => import("./modern");
 const air = () => import("./air");
 const paths = () => import("./paths");
 const wave = () => import("./wave");
+const guard = () => import("./guard");
 
 /** On the front page of the domain. */
 export const Hero = from(basics, "CutTheNet");
@@ -60,6 +61,12 @@ export const LABS: Record<string, ComponentType> = {
   "wpa2-handshake": from(secure, "Handshake"),
   "wpa3-sae": from(secure, "Sae"),
   "enterprise-wifi": from(air, "Enterprise"),
+  "password-guessing": from(guard, "Guessing"),
+  "wifi-encryption": from(guard, "KeyStream"),
+  "transition-mode": from(guard, "Transition"),
+  "protected-frames": from(guard, "Goodbyes"),
+  "enhanced-open": from(guard, "Cafe"),
+  "evil-twin": from(guard, "Twin"),
 
   hostapd: from(secure, "Hostapd"),
   "reading-logs": from(secure, "Logs"),

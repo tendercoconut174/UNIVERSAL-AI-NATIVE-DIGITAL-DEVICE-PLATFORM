@@ -22,13 +22,13 @@ export const networking: Domain = {
   courses: [
     { id: "fundamentals", title: "Networking fundamentals", promise: "How a message finds its way through cables, switches and routers.", goals: ["Take a packet apart", "Follow a packet from your room to the other side of the world", "Say why a connection is slow, refused or silent", "Set up a firewall and explain every rule"], lessons: fundamentals },
     { id: "wireless", title: "Wireless and IEEE 802.11", promise: "What changes when the cable is air, and everybody shares it.", goals: ["Estimate range and speed", "Choose a band and a channel for a reason", "Say why Wi-Fi is slow although the signal is good", "Read a recording of Wi-Fi frames"], lessons: wireless },
-    { id: "security", title: "Wi-Fi security", promise: "How a password is proven without being said.", goals: ["Follow a WPA2 handshake with real numbers", "Say what WPA3 does better, and what it does not"], lessons: security },
+    { id: "security", title: "Wi-Fi security", promise: "How a password is proven without being said.", goals: ["Follow a WPA2 handshake with real numbers", "Say how long a password must be", "Say what WPA3 does better, and what it does not", "Tell what strangers can see in a café"], lessons: security },
     { id: "repair", title: "Running and repairing", promise: "Set it up, read its logs, and find the fault when it stops.", goals: ["Configure both ends of a Wi-Fi link", "Name a fault from its first sign"], lessons: repair },
   ],
   connections: CONNECTIONS,
   paths: [
     { id: "better-wifi", title: "Better Wi-Fi at home", who: "Your Wi-Fi is slow in some rooms or at some hours, and you want to know why.", goals: ["wifi-bands", "wifi-generations", "airtime", "hidden-station", "mesh-wifi"] },
-    { id: "wifi-security", title: "How Wi-Fi stays private", who: "You want to know what a stranger with an antenna can and cannot do.", goals: ["wpa3-sae", "enterprise-wifi"] },
+    { id: "wifi-security", title: "How Wi-Fi stays private", who: "You want to know what a stranger with an antenna can and cannot do.", goals: ["password-guessing", "transition-mode", "enhanced-open", "evil-twin", "enterprise-wifi"] },
     { id: "how-the-internet-works", title: "What happens when you open a page", who: "You use the internet every day and want to see it from the inside.", goals: ["dhcp", "dns", "bgp", "tcp", "certificates"] },
     { id: "network-engineer", title: "Run it and repair it", who: "You look after a network, or want to.", goals: ["vlans", "spanning-tree", "ospf", "firewalls", "port-forwarding", "reading-logs", "diagnostics"] },
   ],

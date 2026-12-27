@@ -261,5 +261,11 @@
   "networking:frame-aggregation",
   "networking:ofdma",
   "networking:wifi-sleep",
-  "networking:mesh-wifi"
+  "networking:mesh-wifi",
+  "networking:password-guessing",
+  "networking:wifi-encryption",
+  "networking:transition-mode",
+  "networking:protected-frames",
+  "networking:enhanced-open",
+  "networking:evil-twin"
 ]
