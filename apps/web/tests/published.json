@@ -204,5 +204,20 @@
  "chunking",
  "reranking",
  "rag-evaluation",
- "speech-recognition"
+ "speech-recognition",
+ "grpo",
+ "roc-curves",
+ "calibration",
+ "regression-errors",
+ "llm-evaluation",
+ "model-parallelism",
+ "federated-learning",
+ "continuous-batching",
+ "speculative-decoding",
+ "tool-calling",
+ "mcp",
+ "agent-planning",
+ "agent-memory",
+ "multi-agent",
+ "agent-testing"
 ]

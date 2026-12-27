@@ -13,6 +13,7 @@ const sequence = () => import("./sequence");
 const language = () => import("./language");
 const modern = () => import("./modern");
 const llm = () => import("./llm");
+const practice = () => import("./practice");
 const engineering = () => import("./engineering");
 const behaviour = () => import("./behaviour");
 
@@ -179,18 +180,33 @@ export const LABS: Record<string, ComponentType> = {
   "synthetic-data": from(behaviour, "Synthetic"),
   rlhf: from(behaviour, "Rlhf"),
   "preference-optimization": from(behaviour, "Preference"),
+  grpo: from(practice, "CheckedPractice"),
   evaluation: from(behaviour, "Evaluation"),
+  "roc-curves": from(practice, "TwoCurves"),
+  calibration: from(practice, "HonestChances"),
+  "regression-errors": from(practice, "NumberErrors"),
+  "llm-evaluation": from(practice, "JudgeTwo"),
   "explaining-predictions": from(applied, "Reasons"),
   fairness: from(applied, "Fairness"),
   "adversarial-examples": from(applied, "Attack"),
   "gpu-computation": from(engineering, "GpuTime"),
   "distributed-training": from(engineering, "Distributed"),
+  "model-parallelism": from(practice, "SplitModel"),
+  "federated-learning": from(practice, "ManyClinics"),
   lora: from(engineering, "Lora"),
   "model-compression": from(engineering, "Pruning"),
   "inference-optimization": from(engineering, "Inference"),
+  "continuous-batching": from(practice, "RideTogether"),
+  "speculative-decoding": from(practice, "DraftAhead"),
   "edge-ai": from(engineering, "EdgeAi"),
   deployment: from(engineering, "Deployment"),
   agents: from(behaviour, "Agents"),
+  "tool-calling": from(practice, "CallTools"),
+  mcp: from(practice, "OnePlug"),
+  "agent-planning": from(practice, "Errands"),
+  "agent-memory": from(practice, "Remember"),
+  "multi-agent": from(practice, "Teamwork"),
+  "agent-testing": from(practice, "TestAgent"),
 
   "mechanistic-interpretability": from(research, "InsideAModel"),
   "sparse-autoencoders": from(research, "SparseAutoencoder"),
