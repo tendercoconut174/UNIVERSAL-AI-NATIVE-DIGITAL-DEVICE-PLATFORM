@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Scissors } from "lucide-react";
-import { Bench, C, Choice, LabButton, Slider, Toggle, Transport, Trend, Wide, useParams, useReducedMotion, useSim, useTicker } from "@/labs/kit";
+import { Bench, C, Choice, LabButton, Slider, Toggle, Transport, Trend, Wide, useParams, useSim, useTicker } from "@/labs/kit";
 import { range } from "@/lib/num";
 import { cn, fmt } from "@/lib/utils";
 import { broadcastOf, hostsIn, maskOf, networkOf, sameNetwork, toNumber, toText, validIp } from "../lib/ip";
 import { cheapest, dhcpDay, DNS_STEPS, dnsHour, megabits, nameOf, NEAR, nextHop, pipe, switching, tcpRound, tcpStart, travel, type Link } from "../lib/net";
 import { build, dataFine, headerFine } from "../lib/packet";
-import { Bytes, Ladder, TextBox, type Message } from "./parts";
+import { Bytes, Ladder, Net, NET, TextBox, type Message } from "./parts";
 
 export function Packets() {
   const [p, set] = useParams({ say: "GET /", proto: "tcp" as string, ttl: 64, hurt: -1 });
@@ -93,28 +93,7 @@ export function Switching() {
   );
 }
 
-const NET: Link[] = ([["A", "B", 2], ["A", "C", 4], ["B", "D", 3], ["C", "D", 2], ["B", "E", 7], ["C", "F", 7], ["D", "E", 3], ["D", "F", 3], ["E", "G", 2], ["F", "G", 1]] as const).map(([a, b, cost]) => ({ a, b, cost }));
-const PLACE: Record<string, [number, number]> = { A: [50, 150], B: [170, 60], C: [170, 240], D: [280, 150], E: [400, 60], F: [400, 240], G: [510, 150] };
 const TOLD = { all: () => true, ends: (r: string, cut: Link) => cut.a === r || cut.b === r, none: () => false } as const;
-
-function Net({ cut, path, end, onCut, live }: { cut: string[]; path: string[]; end: string; onCut: (l: string) => void; live?: boolean }) {
-  const calm = useReducedMotion();
-  const steps = path.slice(1).map((b, i) => [path[i], b]);
-  const used = (l: Link) => steps.some(([a, b]) => (a === l.a && b === l.b) || (a === l.b && b === l.a));
-  const way = "M" + path.slice(0, 14).map((r) => PLACE[r].join(" ")).join("L");
-  return (
-    <svg viewBox="0 0 560 300" role="group" aria-label={`Seven routers. The packet goes ${path.join(", ")}`} className="block h-auto w-full rounded-lg bg-bench-deep">
-      {NET.map((l) => { const [[x1, y1], [x2, y2]] = [PLACE[l.a], PLACE[l.b]]; const off = cut.includes(nameOf(l)); const on = !off && used(l); const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2]; return (
-        <g key={nameOf(l)} role="button" tabIndex={0} aria-pressed={off} aria-label={`Link ${l.a} to ${l.b}, cost ${l.cost}${off ? ", cut" : ""}`} onClick={() => onCut(nameOf(l))} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCut(nameOf(l)); } }} className="cursor-pointer">
-          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={26} />
-          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={off ? "#ff6b6b" : on ? C.goal : C.soft} strokeWidth={on ? 5 : 2.5} strokeDasharray={off ? "3 9" : undefined} />
-          <circle cx={mx} cy={my} r={12} fill={C.bench} stroke={off ? "#ff6b6b" : on ? C.goal : C.line} /><text x={mx} y={my + 4.5} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={off ? "#ff6b6b" : C.ink}>{off ? "×" : l.cost}</text>
-        </g>); })}
-      {Object.entries(PLACE).map(([r, [x, y]]) => <g key={r}><circle cx={x} cy={y} r={19} fill={r === path[0] || r === path.at(-1) ? C.goal : path.includes(r) ? C.ink : C.raise} stroke={C.bench} strokeWidth={3} /><text x={x} y={y + 5} textAnchor="middle" fontSize={15} fontWeight={700} fill={path.includes(r) ? C.bench : C.ink}>{r}</text></g>)}
-      {live && !calm && path.length > 1 && <circle key={way + end} r={8} fill={C.pos} stroke={C.bench} strokeWidth={2}><animateMotion dur={`${Math.min(7, path.length * 0.55)}s`} repeatCount="indefinite" path={way} /></circle>}
-    </svg>
-  );
-}
 const listed = (s: string) => s.split(",").filter(Boolean);
 const flip = (cut: string[], l: string) => (cut.includes(l) ? cut.filter((x) => x !== l) : [...cut, l]).join(",");
 export function Routes() {

@@ -191,6 +191,8 @@ export interface Domain {
   intro: string;
   /** Headline of its front page. */
   headline: string;
+  /** Title above the code of a lesson that is not Python, such as commands and settings. */
+  examples?: string;
   goals: string[];
   /** Drawn in a square of 24 by 24, as lines. */
   icon: string;

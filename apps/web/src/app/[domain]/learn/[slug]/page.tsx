@@ -90,7 +90,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
                 ))}</ol>
               </Part>
               {!l.detail && <Part title="Under the hood"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>}
-              {l.code && <Part title="In Python"><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></Part>}
+              {l.code && <Part title={(!/^import /.test(l.code) && owner.examples) || "In Python"}><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></Part>}
               {l.detail && <>
                 <Part title="Good to know"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
                 {l.detail.compare && <Part title="Which method when"><Sheet {...l.detail.compare} /></Part>}

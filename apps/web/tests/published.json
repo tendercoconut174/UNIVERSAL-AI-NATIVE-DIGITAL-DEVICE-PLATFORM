@@ -239,5 +239,16 @@
  "imitation-learning",
  "roofline-model",
  "bootstrap",
- "multiple-comparisons"
+ "multiple-comparisons",
+  "networking:ports",
+  "networking:arp",
+  "networking:spanning-tree",
+  "networking:ospf",
+  "networking:bgp",
+  "networking:tcp-handshake",
+  "networking:flow-control",
+  "networking:udp-quic",
+  "networking:port-forwarding",
+  "networking:firewalls",
+  "networking:certificates"
 ]
