@@ -3,6 +3,8 @@ import { Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Header } from "@/components/header";
+import { PublicOnly } from "@/components/public-only";
+import { Visits } from "@/components/visits";
 import { DOMAINS } from "@/domains";
 import Link from "next/link";
 
@@ -21,16 +23,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${ui.variable} ${read.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
-        <Header domains={DOMAINS.map(({ id, short }) => ({ id, short }))} />
+        <PublicOnly><Header domains={DOMAINS.map(({ id, short }) => ({ id, short }))} /><Visits /></PublicOnly>
         <main id="main">{children}</main>
-        <footer className="mt-24 border-t">
+        <PublicOnly><footer className="mt-24 border-t">
           <div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-x-10 gap-y-4 px-4 py-8 text-sm text-soft sm:px-6">
-            <p className="max-w-md">Everything runs in your browser. There is no account, and your progress stays on this device.</p>
+            <p className="max-w-md">Everything runs in your browser. There is no account, and your progress stays on this device. We count visits without knowing who you are: <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">what is counted</Link>.</p>
             <nav aria-label="Subjects" className="flex flex-wrap gap-x-5 gap-y-2">
               {DOMAINS.map((d) => <Link key={d.id} href={`/${d.id}`} className="hover:text-ink hover:underline">{d.title}</Link>)}
             </nav>
           </div>
-        </footer>
+        </footer></PublicOnly>
       </body>
     </html>
   );

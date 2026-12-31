@@ -2,7 +2,7 @@
 
 Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (202 lessons), Wi-Fi and networking (51) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
 
-The site is a static Next.js app in `apps/web`. There is no server, no database and no account. All simulations run in the visitor's browser, and progress is kept in the browser's own storage.
+The site is a Next.js app in `apps/web`. All of its pages are static, there are no visitor accounts, all simulations run in the visitor's browser, and progress is kept in the browser's own storage. The only parts with a server are the counting of visits and the private dashboard below `/admin`. Without a database they are switched off and the site works the same.
 
 ## Run it
 
@@ -32,6 +32,26 @@ The engine knows no domain by name. It reads the definitions in `domains` and ma
 | `lib/progress.ts`, `lib/backup.ts` | What the learner has shown, kept in local storage, and the progress file |
 | `labs/kit` | Shared by all benches: charts, controls, settings, the training loop, and programs that can be edited and run |
 | `app`, `components` | Pages and layout. Everything below `app/[domain]` works for every domain |
+
+## The dashboard
+
+`/admin` shows how many people use the site, which courses and lessons they open and which countries they come from. It needs two things in the Vercel project:
+
+1. **A Postgres database.** Storage, Create Database, Neon, connected to this project for Production. This sets `DATABASE_URL`. The tables are made on first use.
+2. **`ADMIN_SETUP_CODE`**, an environment variable with at least 16 characters, for Production.
+
+Deploy again, open `/admin/setup`, and choose the password there with the setup code. The code works once. If the password is lost, change the code, deploy again and go back to `/admin/setup`.
+
+| Folder in `apps/web/src` | What it holds |
+| --- | --- |
+| `components/visits.tsx`, `app/api/visit` | Reports which page is open. The address only takes reports and gives no numbers out |
+| `server/visits.ts`, `server/pages.ts`, `server/schema.ts` | Turns a report into a visitor, a visit and a view of a course and lesson |
+| `server/stats.ts` | Every number on the dashboard |
+| `server/auth.ts`, `server/admin.ts` | Password, sessions, and `requireAdmin`, which every admin page and action calls first |
+
+**What counts.** A visitor is a browser, known by a random number in a cookie. Pages opened less than 30 minutes apart are one visit, and loading the same page again is not another view. A returning visitor made at least one visit in the period that was not their first ever. A lesson shared by two subjects counts for the course that it comes from. Bots, Vercel previews, and visitors who switched counting off on `/privacy` or in their browser (Global Privacy Control) are not counted. No network address, browser or name is stored with a visit.
+
+To try it on your own computer: `DATABASE_URL=postgres://… ADMIN_SETUP_CODE=… npm run dev`.
 
 ## Add a domain
 

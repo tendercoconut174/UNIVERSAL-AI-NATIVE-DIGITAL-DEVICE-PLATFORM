@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { CountingChoice } from "@/components/counting-choice";
+
+export const metadata: Metadata = { title: "What is counted", description: "Which numbers this site keeps about visits, and how to switch that off." };
+
+export default function Privacy() {
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <h1 className="text-4xl font-bold tracking-tight">What is counted</h1>
+      <div className="prose-lesson mt-6">
+        <p>There is no account. Your progress, answers and experiments stay in your browser and are never sent anywhere.</p>
+        <p>To see which courses are useful, we count visits. For each page you open we keep its address, the time, how long it was in view, and the country that your connection comes from.</p>
+        <p>A cookie with a random number tells us whether a browser has been here before. It lasts one year from your last visit. It is not linked to your name, your network address or your device, and we do not keep any of those with your visits. The numbers are not sold or used for advertising.</p>
+      </div>
+      <section className="mt-10 border-t pt-8" aria-label="Your choice"><CountingChoice /></section>
+    </div>
+  );
+}
