@@ -8,10 +8,11 @@ import { keyOf } from "@/domains/compile";
 import { Hero } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { worldOf, type In } from "../of";
+import { sharing } from "@/lib/site";
 
 export async function generateMetadata(p: In): Promise<Metadata> {
   const { domain } = await worldOf(p);
-  return { title: domain.title, description: domain.promise };
+  return sharing(domain.title, domain.promise, `/${domain.id}`);
 }
 
 export default async function DomainHome(p: In) {
