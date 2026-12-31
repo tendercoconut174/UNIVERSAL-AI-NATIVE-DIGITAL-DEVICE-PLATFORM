@@ -62,7 +62,7 @@
   .bench :focus-visible, .bench:focus-visible { outline-color: var(--color-goal); }
   summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   .bench summary:focus-visible, .bench a:focus-visible, .bench button:focus-visible, .bench input:focus-visible, .bench [tabindex]:focus-visible { outline-color: var(--color-goal); }
-  html { scroll-padding-top: 5rem; }
+  html { scroll-padding-top: 5rem; scroll-padding-bottom: 7rem; }
 }
 
 @layer components {
