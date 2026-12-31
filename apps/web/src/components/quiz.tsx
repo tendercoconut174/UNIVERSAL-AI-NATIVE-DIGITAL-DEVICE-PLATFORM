@@ -5,6 +5,7 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { setMark } from "@/lib/marks";
 import { setSeen } from "@/lib/progress";
 import { scoreAfter } from "@/lib/guide";
+import { orderOf } from "@/lib/num";
 import { useLab } from "@/labs/kit/params";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode }[] }) {
   const { spot } = useLab();
   const [picked, setPicked] = useState<Record<number, number[]>>({});
+  const [round, setRound] = useState(0);
 
   function choose(i: number, k: number) {
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
@@ -33,7 +35,8 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
           <fieldset key={i}>
             <legend className="mb-3 text-lg font-semibold">{x.q}</legend>
             <div className="grid gap-2">
-              {x.options.map((o, k) => {
+              {/* Shown shuffled, so position gives nothing away; `k` is still the authored index, so picks, scoring and the explanation are unchanged. The order is seeded by lesson, question and round, so it is the same on the server and in the browser and never moves mid-attempt. */}
+              {orderOf(x.options.length, `${slug}:${i}:${round}`).map((k) => {
                 const right = solved && k === x.answer;
                 const wrong = tried.includes(k) && k !== x.answer;
                 return (
@@ -41,7 +44,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
                     key={k} type="button" disabled={solved || wrong} onClick={() => choose(i, k)}
                     className={cn("flex min-h-11 items-center gap-3 rounded-lg border bg-sheet px-4 py-2.5 text-left transition-colors", !solved && !wrong && "hover:border-ink", right && "border-good bg-good/10", wrong && "text-soft line-through decoration-bad")}
                   >
-                    <span className="flex-1">{o}</span>
+                    <span className="flex-1">{x.options[k]}</span>
                     {right && <Check className="size-5 text-good" aria-label="Right" />}
                     {wrong && <X className="size-5 text-bad" aria-label="Not this one" />}
                   </button>
@@ -57,7 +60,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
       {all && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p className="font-semibold">{first === questions.length ? "All right at the first try." : `${first} of ${questions.length} right at the first try.`}</p>
-          {first < questions.length && <button type="button" onClick={() => setPicked({})} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
+          {first < questions.length && <button type="button" onClick={() => { setPicked({}); setRound(round + 1); }} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
         </div>
       )}
     </div>

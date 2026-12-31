@@ -36,6 +36,22 @@ export function pick(weights: Vec, r: () => number): number {
 }
 
 export const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+
+/** A stable number from a name (FNV-1a), so the same name always seeds the same shuffle. */
+export function seedOf(name: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/**
+ * The order to show `count` things in, shuffled by name: the same name always
+ * gives the same order (so server and browser agree, and a re-render never
+ * moves anything), while different names spread every position evenly.
+ */
+export function orderOf(count: number, name: string): number[] {
+  return shuffle(range(count), rng(seedOf(name)));
+}
 /** Carry a value through a sequence and keep every stage. */
 export function scan<T>(xs: T[], start: number, f: (carry: number, x: T, i: number) => number): number[] {
   const out: number[] = [];
