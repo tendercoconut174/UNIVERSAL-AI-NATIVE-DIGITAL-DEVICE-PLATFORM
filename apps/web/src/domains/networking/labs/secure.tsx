@@ -150,7 +150,7 @@ export function Logs() {
 const ORDER = Object.keys(COMMANDS) as Command[];
 const ASKS: Record<Command, string> = { link: "Is there a radio link?", addr: "Is there an address?", gateway: "Does the router answer?", outside: "Does the internet answer?", name: "Does the name server answer?", web: "Does the website answer?" };
 export function Diagnostics() {
-  const [p, set] = useParams({ fault: "dns" as string, cmd: "gateway" as string });
+  const [p, set] = useParams({ fault: "none" as string, cmd: "gateway" as string });
   const fault = p.fault as Fault;
   const cmd = p.cmd as Command;
   const now = run(fault, cmd);
