@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { setSeen } from "@/lib/progress";
 
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
@@ -15,7 +16,8 @@ const Ctx = createContext<Shared>({ spot: NOWHERE, slug: "", params: {}, set: ()
 /** Holds a lab's settings, so that buttons in the lesson text can change them too. */
 export function LabProvider({ spot = NOWHERE, children }: { spot?: Spot; children: React.ReactNode }) {
   const [params, setParams] = useState<Params>({});
-  const set = useCallback((p: Params) => setParams((old) => ({ ...old, ...p })), []);
+  // Changing a bench is trying it: a lab counts as begun from the first change, not only from its experiments.
+  const set = useCallback((p: Params) => { if (spot.trail) setSeen(spot.trail); setParams((old) => ({ ...old, ...p })); }, [spot.trail]);
   const [run, setRun] = useState(0);
   /** Apply an experiment: change settings and start any simulation from the beginning. */
   const setUp = useCallback((p: Params) => { set(p); setRun((n) => n + 1); }, [set]);
