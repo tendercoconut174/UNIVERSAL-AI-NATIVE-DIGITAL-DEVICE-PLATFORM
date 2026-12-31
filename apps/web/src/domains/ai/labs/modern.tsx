@@ -135,7 +135,7 @@ export function Retrieval() {
           <label className="block text-sm text-bench-soft">Ask the shoe shop something
             <input value={p.q} maxLength={120} onChange={(e) => set({ q: e.target.value })} className="mt-1.5 block w-full rounded-lg border border-bench-line bg-bench-deep px-3 py-2.5 text-base text-bench-ink" />
           </label>
-          <div><p className="mb-2 text-sm text-bench-soft">1. How close is each page to the question?</p><Odds items={ranked.slice(0, 5).map((r, i) => ({ name: r.d[0], p: r.s, note: fmt(r.s), color: i < p.k && r.s > 0.05 ? C.goal : C.soft }))} max={Math.max(0.5, ranked[0].s)} /></div>
+          <div><p className="mb-2 text-sm text-bench-soft">1. The five closest of the eight pages, by closeness to the question</p><Odds items={ranked.slice(0, 5).map((r, i) => ({ name: r.d[0], p: r.s, note: fmt(r.s), color: i < p.k && r.s > 0.05 ? C.goal : C.soft }))} max={Math.max(0.5, ranked[0].s)} /></div>
           <div><p className="mb-2 text-sm text-bench-soft">2. What the language model is sent</p>
             <pre className="overflow-x-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap">{p.on && <>Answer using only these pages.{"\n"}<span className="text-goal">{used.length ? used.map((r) => `[${r.d[0]}] ${r.d[1]}`).join("\n") : "(nothing relevant found)"}</span>{"\n"}</>}Question: {p.q}</pre>
           </div>
