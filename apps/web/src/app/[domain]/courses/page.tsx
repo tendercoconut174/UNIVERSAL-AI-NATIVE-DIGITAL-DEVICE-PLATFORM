@@ -4,7 +4,7 @@ import { keyOf } from "@/domains/compile";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Courses", (w) => w.domain.promise);
+export const generateMetadata = about("courses", "Courses", (w) => w.domain.promise);
 
 export default async function CoursesPage(p: In) {
   const { domain } = await worldOf(p);
