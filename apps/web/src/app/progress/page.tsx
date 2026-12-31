@@ -3,8 +3,9 @@ import { MySubjects } from "@/components/my-subjects";
 import { ProgressFile } from "@/components/progress-file";
 import { ownLessons, worlds } from "@/domains";
 import { Crumbs } from "@/components/tally";
+import { sharing } from "@/lib/site";
 
-export const metadata: Metadata = { title: "My progress", description: "How far you have come in each subject, and your progress as a file." };
+export const metadata: Metadata = sharing("My progress", "How far you have come in each subject, and your progress as a file.", "/progress");
 
 export default function AllProgressPage() {
   return (
