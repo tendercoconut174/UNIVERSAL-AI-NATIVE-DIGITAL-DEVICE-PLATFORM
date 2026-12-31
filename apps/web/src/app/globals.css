@@ -94,3 +94,7 @@
 .flow-back { animation-direction: reverse; }
 @keyframes flow { to { stroke-dashoffset: -13; } }
 @media (prefers-reduced-motion: reduce) { .flow, .flow-back { animation: none; } }
+
+/* Charts on the admin pages. Two series, and five steps of blue from few to many. */
+.viz { --new: #257de0; --back: #f47230; --step-1: #b6d5f8; --step-2: #84b9f3; --step-3: #338ced; --step-4: #1b64be; --step-5: #0e3d7e; --land: #e2e9e5; }
+.dark .viz { --new: #338ced; --back: #e76624; --step-1: #0f4a96; --step-2: #1b64be; --step-3: #338ced; --step-4: #6aabf1; --step-5: #b6d5f8; --land: #24372f; }
