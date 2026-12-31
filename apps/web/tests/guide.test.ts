@@ -34,14 +34,25 @@ test("a finished lesson is done, whatever its questions gave, but not mastered",
   assert.ok(!st.get("matrices")!.missing.includes("vectors"));
 });
 
-test("a course goes on where somebody stopped, then forward, then back to what was left out", () => {
+test("a course goes on at the earliest lesson that is not done, however far ahead somebody looked", () => {
   const order = ["vectors", "matrices", "derivatives"];
   const at = (seen: string[], finished: string[]) => resume(order, standings(PLACES, { ...none, seen, finished }), seen);
   assert.deepEqual(at([], []), { slug: "vectors", begun: false });
-  assert.deepEqual(at(["matrices"], []), { slug: "matrices", begun: true });
-  assert.deepEqual(at(["matrices"], ["matrices"]), { slug: "derivatives", begun: true });
+  // Peeking at a later lesson, or stopping in one, does not skip what is still open before it.
+  assert.deepEqual(at(["matrices"], []), { slug: "vectors", begun: true });
+  assert.deepEqual(at(["matrices"], ["matrices"]), { slug: "vectors", begun: true });
+  assert.deepEqual(at(["vectors", "matrices"], ["vectors"]), { slug: "matrices", begun: true });
   assert.deepEqual(at(["derivatives"], ["matrices", "derivatives"]), { slug: "vectors", begun: true });
   assert.equal(at(["derivatives"], order), null);
+});
+
+test("a look ahead is not in progress, but a visit to a ready lesson is", () => {
+  const st = standings(PLACES, { ...none, seen: ["transformers", "vectors"] });
+  assert.equal(st.get("transformers")!.state, "early");
+  assert.equal(st.get("vectors")!.state, "learning");
+  // Trying something there does count as begun, even with prerequisites missing.
+  const tried = standings(PLACES, { ...none, seen: ["transformers"], tried: ["transformers"] });
+  assert.equal(tried.get("transformers")!.state, "learning");
 });
 
 test("every link into a lesson leads to the step that holds the part", () => {
