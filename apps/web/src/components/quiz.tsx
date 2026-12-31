@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { setMark } from "@/lib/marks";
 import { setSeen } from "@/lib/progress";
@@ -14,8 +14,11 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
   const { spot } = useLab();
   const [picked, setPicked] = useState<Record<number, number[]>>({});
   const [round, setRound] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
 
   function choose(i: number, k: number) {
+    // Answered options stay focusable (aria-disabled below), so they must refuse further picks here.
+    if (picked[i]?.includes(questions[i].answer) || picked[i]?.includes(k)) return;
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
     setPicked(next);
     setSeen(spot.trail);
@@ -27,7 +30,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
   const all = questions.every((x, j) => picked[j]?.includes(x.answer));
   const first = questions.filter((x, j) => picked[j]?.[0] === x.answer).length;
   return (
-    <div className="space-y-8">
+    <div ref={box} className="space-y-8">
       {questions.map((x, i) => {
         const tried = picked[i] ?? [];
         const solved = tried.includes(x.answer);
@@ -41,8 +44,8 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
                 const wrong = tried.includes(k) && k !== x.answer;
                 return (
                   <button
-                    key={k} type="button" disabled={solved || wrong} onClick={() => choose(i, k)}
-                    className={cn("flex min-h-11 items-center gap-3 rounded-lg border bg-sheet px-4 py-2.5 text-left transition-colors", !solved && !wrong && "hover:border-ink", right && "border-good bg-good/10", wrong && "text-soft line-through decoration-bad")}
+                    key={k} type="button" aria-disabled={solved || wrong || undefined} onClick={() => choose(i, k)}
+                    className={cn("flex min-h-11 items-center gap-3 rounded-lg border bg-sheet px-4 py-2.5 text-left transition-colors", !solved && !wrong && "hover:border-ink", (solved || wrong) && "cursor-default", right && "border-good bg-good/10", wrong && "text-soft line-through decoration-bad")}
                   >
                     <span className="flex-1">{x.options[k]}</span>
                     {right && <Check className="size-5 text-good" aria-label="Right" />}
@@ -60,7 +63,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
       {all && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p className="font-semibold">{first === questions.length ? "All right at the first try." : `${first} of ${questions.length} right at the first try.`}</p>
-          {first < questions.length && <button type="button" onClick={() => { setPicked({}); setRound(round + 1); }} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
+          {first < questions.length && <button type="button" onClick={() => { setPicked({}); setRound(round + 1); requestAnimationFrame(() => box.current?.querySelector<HTMLButtonElement>("button")?.focus()); }} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
         </div>
       )}
     </div>

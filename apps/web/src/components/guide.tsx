@@ -117,7 +117,9 @@ export function WhereYouAre({ slug }: { slug: string }) {
   return (
     <div className="max-w-3xl">
       <p className="text-lg"><b className="font-semibold">Why it matters.</b> {g.at(slug).why}</p>
-      {first && !known(me) && <p data-early className="mt-2 text-[0.98rem] text-soft">It builds on {named(me.missing.map((m) => g.at(m).title))}. If that is new to you, <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">{me.missing.length === 1 && me.missing[0] === first ? "go there first" : `begin with ${g.at(first).title}`}</Link>.</p>}
+      {first && !known(me) && <p data-early className="mt-2 text-[0.98rem] text-soft">It builds on {named(me.missing.map((m) => g.at(m).title))}. {me.missing.includes(first)
+        ? <>If that is new to you, <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">begin with {g.at(first).title}</Link>.</>
+        : <>That rests in turn on earlier ideas, so if it is new to you, <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">begin with {g.at(first).title}</Link> and work forward from there.</>}</p>}
     </div>
   );
 }
