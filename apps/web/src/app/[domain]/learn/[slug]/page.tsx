@@ -18,6 +18,7 @@ import { keyOf } from "@/domains/compile";
 import { Exercises, Lab } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { spotOf, worldOf, type In } from "../../../of";
+import { sharing } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => worlds().flatMap((w) => [...w.lessons.keys()].map((slug) => ({ domain: w.domain.id, slug })));
@@ -25,7 +26,7 @@ export const generateStaticParams = () => worlds().flatMap((w) => [...w.lessons.
 export async function generateMetadata(p: In<{ slug: string }>): Promise<Metadata> {
   const e = (await worldOf(p)).lessons.get((await p.params).slug);
   // A shared lesson has several addresses. Its own domain has the main one.
-  return { title: e?.lesson.title, description: e?.lesson.summary, alternates: { canonical: `/${e?.owner.id}/learn/${e?.lesson.slug}` } };
+  return e ? sharing(e.lesson.title, e.lesson.summary, `/${e.owner.id}/learn/${e.lesson.slug}`) : {};
 }
 
 export default async function LessonPage(p: In<{ slug: string }>) {
