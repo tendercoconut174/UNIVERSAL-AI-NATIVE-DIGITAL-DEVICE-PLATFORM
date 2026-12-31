@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { BookmarkPlus, Code, RotateCcw, X } from "lucide-react";
 import { read } from "@/lib/challenge";
-import { dropRun, keepRun, runs, type Run } from "@/lib/runs";
+import { dropRun, dropRuns, keepRun, runs, type Run } from "@/lib/runs";
 import { cn } from "@/lib/utils";
 import { LabButton, Readout } from "./controls";
 import { useLab, type Params } from "./params";
@@ -48,7 +48,7 @@ export function Bench({ stage, readout, say, children, p, steps }: {
           <div className="flex flex-wrap gap-2">
             {readout && <LabButton onClick={keep}><BookmarkPlus /> Keep this run</LabButton>}
             {spot.code && <LabButton onClick={() => showCode(!code)}><Code /> {code ? "Hide the code" : "Show the code"}</LabButton>}
-            <LabButton onClick={reset}><RotateCcw /> Reset all</LabButton>
+            <LabButton onClick={reset}><RotateCcw /> Reset bench</LabButton>
           </div>
           {kept.length > 0 && <Compare slug={slug} kept={kept} />}
           {code && spot.code && <LiveCode spot={spot} p={{ ...p, steps: steps ?? 0 }} idle={steps === 0} />}
@@ -64,7 +64,8 @@ function Compare({ slug, kept }: { slug: string; kept: Run[] }) {
   const { setUp } = useLab();
   const names = (key: "settings" | "results") => [...new Set(kept.flatMap((r) => r[key].map((x) => x[0])))];
   const find = (r: Run, key: "settings" | "results", name: string) => r[key].find((x) => x[0] === name)?.[1] ?? "–";
-  const changed = names("settings").filter((n) => new Set(kept.map((r) => find(r, "settings", n))).size > 1);
+  // With one run every setting is shown: a result without its settings (such as a multiplier) looks wrong.
+  const changed = kept.length === 1 ? names("settings") : names("settings").filter((n) => new Set(kept.map((r) => find(r, "settings", n))).size > 1);
   const row = (key: "settings" | "results", n: string) => (
     <tr key={key + n} className="border-t border-bench-line">
       <th scope="row" className="py-1.5 pr-4 text-left font-normal text-bench-soft">{n}</th>
@@ -91,7 +92,7 @@ function Compare({ slug, kept }: { slug: string; kept: Run[] }) {
           {names("results").map((n) => row("results", n))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-bench-soft">{kept.length === 1 ? "Change something and keep another run to compare." : changed.length ? "Only settings that differ are listed." : "All control settings are the same in these runs."} Tap a number to set the bench up like that again.</p>
+      <p className="mt-2 text-xs text-bench-soft">{kept.length === 1 ? "Change something and keep another run to compare." : changed.length ? "Only settings that differ are listed." : "All control settings are the same in these runs."} Tap a number to set the bench up like that again. <button type="button" className="underline underline-offset-2 hover:text-bench-ink" onClick={() => dropRuns(slug)}>Clear kept runs</button></p>
     </div>
   );
 }
