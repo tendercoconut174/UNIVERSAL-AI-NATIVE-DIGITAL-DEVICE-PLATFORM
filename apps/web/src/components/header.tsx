@@ -34,7 +34,7 @@ export function Header({ domains }: { domains: { id: string; short: string }[] }
   ));
   const progress = here ? `/${here.id}/progress` : "/progress";
   return (
-    <header className="sticky top-0 z-30 border-b bg-page/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b bg-page">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-sheet focus:p-2 focus:font-semibold">Skip to content</a>
       <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="Nudge, all subjects"><Logo /></Link>

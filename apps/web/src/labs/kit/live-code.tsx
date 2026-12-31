@@ -42,7 +42,7 @@ function Program({ spot, p, idle, all }: Props & { all: Programs }) {
   return (
     <div id="code" className="scroll-mt-24 space-y-3">
       {mine === null ? (
-        <pre className="max-h-[26rem] overflow-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.8rem] leading-relaxed" tabIndex={0} aria-label="Code that follows the controls">
+        <pre className="max-h-[26rem] overflow-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]" tabIndex={0} aria-label="Code that follows the controls">
           {parts.map((x, i) => (x.live ? <b key={i} className="font-semibold text-goal">{x.t}</b> : <span key={i}>{x.t}</span>))}
         </pre>
       ) : (
@@ -75,7 +75,7 @@ function Functions({ code, domain }: { code: string; domain: string }) {
   return (
     <details className="text-sm" onToggle={(e) => { if (e.currentTarget.open && !all) fetch(`/${domain}/library.json`).then((r) => r.json()).then(setAll, () => {}); }}>
       <summary className="cursor-pointer font-semibold">How those functions are written</summary>
-      <div className="mt-3 space-y-3">{used.map((n) => <pre key={n} className="overflow-x-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.76rem] leading-relaxed">{all![n]}</pre>)}</div>
+      <div className="mt-3 space-y-3">{used.map((n) => <pre key={n} className="overflow-x-auto rounded-lg bg-bench-deep p-3 font-mono text-[0.76rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{all![n]}</pre>)}</div>
     </details>
   );
 }

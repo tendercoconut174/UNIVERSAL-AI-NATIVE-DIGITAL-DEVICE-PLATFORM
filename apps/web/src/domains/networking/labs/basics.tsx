@@ -12,7 +12,7 @@ import { Bytes, Ladder, Net, NET, TextBox, type Message } from "./parts";
 
 export function Packets() {
   const [p, set] = useParams({ say: "GET /", proto: "tcp" as string, ttl: 64, hurt: -1 });
-  const made = build({ say: p.say || " ", proto: p.proto as "tcp" | "udp", port: p.proto === "tcp" ? 80 : 53, ttl: p.ttl, from: "192.168.1.23", to: "203.0.113.80" });
+  const made = build({ say: p.say, proto: p.proto as "tcp" | "udp", port: p.proto === "tcp" ? 80 : 53, ttl: p.ttl, from: "192.168.1.23", to: "203.0.113.80" });
   const size = made.bytes.length;
   const at = Math.min(p.hurt, size - 1);
   const bytes = at < 0 ? made.bytes : made.bytes.map((b, i) => (i === at ? b ^ 1 : b));
@@ -22,7 +22,7 @@ export function Packets() {
     <Bench p={p}
       stage={<Bytes p={{ ...made, bytes }} names={["Ethernet: the next stop", "IP: the final destination", `${p.proto.toUpperCase()}: the program`, "Data"]} hurt={at} />}
       readout={[{ label: "Bytes in total", value: size }, { label: "Bytes of data", value: data }, { label: "Share that is wrapping", value: `${fmt((100 * (size - data)) / size, 0)}%`, tone: "pos" }, { label: "IP check", value: head ? "fine" : "damaged", tone: head ? "goal" : "neg" }, { label: "Data check", value: body ? "fine" : "damaged", tone: body ? "goal" : "neg" }]}
-      say={at >= 0 ? `One bit of byte ${at} was flipped on the way. ${!head ? "The next router works out the sum again, sees the damage and throws the packet away." : !body ? "Routers do not notice, because they only check the IP header. The receiver does." : "Neither of these two sums covers the Ethernet header. The check at the end of the frame, which is not shown here, would catch it."}` : "Tap any group of bytes to see what it means."}
+      say={data === 0 ? "No data at all: the packet is only wrapping. A program that has nothing to say sends nothing, but the headers still show what sending would cost." : at >= 0 ? `One bit of byte ${at} was flipped on the way. ${!head ? "The next router works out the sum again, sees the damage and throws the packet away." : !body ? "Routers do not notice, because they only check the IP header. The receiver does." : "Neither of these two sums covers the Ethernet header. The check at the end of the frame, which is not shown here, would catch it."}` : "Tap any group of bytes to see what it means."}
     >
       <TextBox wide label="What the program says" value={p.say} max={60} onChange={(say) => set({ say })} />
       <Choice label="Sent with" value={p.proto} options={[["tcp", "TCP"], ["udp", "UDP"]]} onChange={(proto) => set({ proto })} />

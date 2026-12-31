@@ -55,7 +55,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
     <LabProvider spot={spot}>
       <article className="mx-auto max-w-[90rem] px-4 sm:px-6">
         <header className="pt-5">
-          <Crumbs trail={[[w.domain.title, at], shared ? [`Shared with ${owner.title}`, `/${owner.id}`] : [course.title, back.href]]} />
+          <Crumbs trail={[[w.domain.title, at], ...(shared ? [[`Shared with ${owner.title}`, `/${owner.id}`] as [string, string]] : course.title === w.domain.title ? [] : [[course.title, back.href] as [string, string]])]} />
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
           <LessonPlace slug={key} minutes={l.minutes} line={l.summary} course={shared ? undefined : { title: course.title, href: back.href, lessons, chapters }} />
         </header>
@@ -90,7 +90,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
                 ))}</ol>
               </Part>
               {!l.detail && <Part title="Under the hood"><div className="prose-lesson"><Paragraphs items={l.hood} /></div></Part>}
-              {l.code && <Part title={(!/^import /.test(l.code) && owner.examples) || "In Python"}><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed text-bench-ink">{l.code}</pre></Part>}
+              {l.code && <Part title={(!/^import /.test(l.code) && owner.examples) || "In Python"}><pre className="overflow-x-auto rounded-lg bg-bench p-4 font-mono text-[0.84rem] leading-relaxed whitespace-pre-wrap text-bench-ink [overflow-wrap:anywhere]">{l.code}</pre></Part>}
               {l.detail && <>
                 <Part title="Good to know"><div className="prose-lesson"><Paragraphs items={l.deeper} /></div></Part>
                 {l.detail.compare && <Part title="Which method when"><Sheet {...l.detail.compare} /></Part>}

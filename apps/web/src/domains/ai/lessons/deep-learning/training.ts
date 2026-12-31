@@ -451,7 +451,7 @@ export const TRAINING: Lesson[] = [
     picture: [
       { d: { kind: "grids", items: [{ m: [[0.8, 0.3, 0.5, 0.9]], name: "values" }, "×", { m: [[1, 0, 1, 0]], name: "random mask" }, "× 2 =", { m: [[1.6, 0, 1, 0]], name: "passed on" }] }, say: "Half are switched off, and the survivors are doubled, so the next layer still receives the same total on average." },
     ],
-    bench: "Two networks with the same start and the same 50 noisy points. Only the right one uses dropout.",
+    bench: "Two networks with the same start and the same noisy points. Only the right one uses dropout.",
     experiments: [
       { try: "Train both with 40% dropout.", set: { rate: 0.4, playing: true }, see: "The left one gets steadily better on the points it has seen, while its score on new ones sinks. The right one is worse on what it has seen and holds its ground on what it has not." },
       { try: "Drop 90%.", set: { rate: 0.9, playing: true }, see: "Too much. With two or three units left at a time, it cannot learn the shape. It underfits." },

@@ -63,7 +63,7 @@ export function FirstPipe() {
 
 const CLASS = ["Owner", "Group", "Others"];
 export function Permissions() {
-  const [p, set] = useParams({ mode: 0o640, who: "ben" as string, want: "r" as string });
+  const [p, set] = useParams({ mode: 0o600, who: "ben" as string, want: "r" as string });
   const [who, want] = [p.who as Who, p.want as Want];
   const ok = may(p.mode, who, want);
   const mine = ["asha", "ben", "cara"].indexOf(who);

@@ -80,7 +80,7 @@ print(hashlib.pbkdf2_hmac("sha1", password, name, 4096, 32).hex())
       problem: "Somebody sat in front of your house for a minute and recorded your phone joining the Wi-Fi. Now they are at home with a fast computer. Nobody can slow them down, and nobody sees them. Your password is all that is left between them and your network. Is it good enough?",
       example: {
         say: "A graphics card tries about a million passwords per second. How many are there of each kind?",
-        table: { head: ["Password", "How many", "Trying all"], rows: [["8 digits", "100 million", "2 minutes"], ["8 small letters", "209 billion", "2 days"], ["10 small letters", "10 to the 14", "4 years"], ["4 random words", "10 to the 16", "116 years"]] },
+        table: { head: ["Password", "How many", "Trying all"], rows: [["8 digits", "100 million", "2 minutes"], ["8 small letters", "209 billion", "2 days"], ["10 small letters", "10 to the 14", "4 years"], ["4 random words", "about 4,000 trillion", "116 years"]] },
         then: "This only counts if the password was chosen at random. “sunshine” has 8 letters, but it stands near the top of every list and falls within a second.",
       },
       words: [

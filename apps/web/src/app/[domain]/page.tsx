@@ -60,7 +60,7 @@ export default async function DomainHome(p: In) {
           </div>
           <ul>
             {domain.tastes.map((t) => <li key={t.line} className="border-t"><Link href={at(t.lab ? `labs/${t.lab}` : `learn/${t.lesson}`)} className={row}>{t.line}<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>)}
-            {domain.projects.length > 0 && <li className="border-t"><Link href={at("projects")} className={row}>Build something: {domain.projects.length} projects with a result to show<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>}
+            {domain.projects.length > 0 && <li className="border-t"><Link href={at("projects")} className={row}>Build something: {domain.projects.length} {domain.projects.length === 1 ? "project" : "projects"} with a result to show<ArrowRight className="size-5 shrink-0 text-soft group-hover:text-brand" /></Link></li>}
           </ul>
         </section>
       </div>

@@ -14,7 +14,7 @@ const at = (v: Vec) => v as [number, number];
 
 /* -------------------------------------------------------------- vectors */
 export function AddArrows() {
-  const [p, set] = useParams({ ax: 3, ay: 1, bx: 1, by: 3, times: 1 });
+  const [p, set] = useParams({ ax: 2, ay: 2, bx: 1, by: 1, times: 1 });
   const long = [p.ax * p.times, p.ay * p.times], end = [long[0] + p.bx, long[1] + p.by];
   return (
     <Bench p={p}

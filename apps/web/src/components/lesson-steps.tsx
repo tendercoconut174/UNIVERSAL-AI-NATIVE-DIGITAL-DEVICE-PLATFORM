@@ -65,7 +65,7 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
         </ol>
       </nav>
 
-      <div className={cn("py-7 lg:py-9", benched && "grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]")}>
+      <div className={cn("pt-7 pb-24 lg:pt-9", benched && "grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]")}>
         {/* On a phone, what to do stands above the bench. */}
         {benched && <div className={cn("min-w-0 lg:sticky lg:top-20 lg:self-start", step === "try" && "max-lg:order-2")}>{bench}</div>}
         <div className={cn("min-w-0", !benched && "mx-auto max-w-3xl")}>
@@ -91,7 +91,7 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 border-t bg-page/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 z-20 -mx-4 border-t bg-page px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           {n > 0 ? <a href={`#${STEPS[n - 1][0]}`} className={side} aria-label={`Back to ${STEPS[n - 1][1]}`}><ArrowLeft className="size-4" /><span className="max-sm:sr-only">Back</span></a> : step === "more" ? <a href="#finish" className={side} aria-label="Back to the end of the lesson"><ArrowLeft className="size-4" /><span className="max-sm:sr-only">Back</span></a> : <Link href={back.href} className={side} aria-label={`Back to ${back.title}`}><ArrowLeft className="size-4" /><span className="max-sm:sr-only">{course ? "Course" : "Back"}</span></Link>}
           {step === "more" || (step === "finish" && ended) ? <Link href={onward.href} className={cn(main, "min-w-0 flex-1")}><span className="truncate">{onward.label}: {onward.title}</span><ArrowRight className="size-4 shrink-0" /></Link>

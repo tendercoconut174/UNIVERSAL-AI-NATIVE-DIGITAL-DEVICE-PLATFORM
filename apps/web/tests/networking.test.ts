@@ -29,6 +29,13 @@ test("packets carry checksums that are right, and that show damage", () => {
     const hurt = [...bytes]; hurt[22] ^= 1; assert.ok(!headerFine(hurt));
     const bad = [...bytes]; bad[bad.length - 1] ^= 1; assert.ok(headerFine(bad) && !dataFine(bad));
   }
+  // Empty data stays empty: no invented space byte, and the checks still hold.
+  for (const proto of ["tcp", "udp"] as const) {
+    const { bytes, fields } = build({ say: "", proto, port: 80, ttl: 64, from: "192.168.1.23", to: "203.0.113.80" });
+    assert.equal(bytes.length, 14 + 20 + (proto === "tcp" ? 20 : 8));
+    assert.equal(fields.at(-1)!.size, 0);
+    assert.ok(headerFine(bytes) && dataFine(bytes), `${proto} empty`);
+  }
 });
 
 test("Wi-Fi frames end with the usual check sum, and every kind can be built", () => {
