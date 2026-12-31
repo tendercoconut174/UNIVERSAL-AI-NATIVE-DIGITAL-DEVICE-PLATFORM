@@ -31,6 +31,7 @@ const classical = () => import("./classical");
 const applied = () => import("./applied");
 const clustering = () => import("./clustering");
 const maths = () => import("./maths");
+const programming = () => import("./programming");
 const methods = () => import("./methods");
 const deep = () => import("./deep");
 
@@ -43,6 +44,12 @@ export const Hero = from(play, "FirstNetwork");
 
 /** Lesson slug → its lab. The large labs under /labs start with "lab-". */
 export const LABS: Record<string, ComponentType> = {
+  "values-and-variables": from(programming, "ValuesAndVariables"),
+  "choices-and-loops": from(programming, "ChoicesAndLoops"),
+  functions: from(programming, "FunctionsBench"),
+  "lists-dictionaries-strings": from(programming, "ListsDictsStrings"),
+  "numpy-arrays": from(programming, "NumpyArrays"),
+  debugging: from(programming, "DebuggingBench"),
   vectors: from(maths, "AddArrows"),
   "length-and-distance": from(maths, "Distances"),
   "dot-product": from(algebra, "Vectors"),

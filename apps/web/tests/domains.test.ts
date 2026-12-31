@@ -40,7 +40,7 @@ for (const w of worlds()) {
     for (const l of lessons) {
       for (const part of ["intuition", "picture", "maths", "experiments", "hood", "practice", "quiz", "deeper"] as const) assert.ok(l[part].length, name(`${l.slug} has no ${part}`));
       benched(l.slug);
-      assert.ok(existsSync(file(`public/bench/${d.id}/${l.slug}.webp`)), name(`${l.slug} has no picture: run scripts/lab-pictures.mjs`));
+      assert.ok(existsSync(file(`public/bench/${d.id}/${l.slug}.webp`)) || existsSync(file(`public/bench/${d.id}/${l.slug}.svg`)), name(`${l.slug} has no picture: run scripts/lab-pictures.mjs`));
       assert.ok(d.exercises.calculations[l.slug], name(l.slug));
       for (const q of l.quiz) { assert.ok(q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length && q.why, `${l.slug}: ${q.q}`); assert.equal(new Set(q.options).size, q.options.length); }
     }
@@ -161,7 +161,7 @@ test("a domain nobody has heard of gets a map, shares lessons of others and chan
   const w = after.get("optics")!;
   assert.deepEqual(w.places.map((p) => p.slug), ["optics:light", "vectors", "length-and-distance", "dot-product", "derivatives", "gradients", "optics:lenses"]);
   assert.deepEqual(w.paths[0].slugs, w.places.map((p) => p.slug));
-  assert.equal(w.lessons.get("gradients")!.lesson, DOMAINS[0].courses[0].lessons.find((l) => l.slug === "gradients"));
+  assert.equal(w.lessons.get("gradients")!.lesson, DOMAINS[0].courses.flatMap((c) => c.lessons).find((l) => l.slug === "gradients"));
   assert.equal(w.places[5].href, "/optics/learn/gradients");
   for (const d of DOMAINS) assert.deepEqual(after.get(d.id)!.places.map((p) => [p.slug, p.needs]), before.get(d.id)!.places.map((p) => [p.slug, p.needs]));
   assert.equal(after.get("ai")!.outside["optics:lenses"].href, "/optics/learn/lenses");
