@@ -5,6 +5,13 @@ import type { Links } from "../types.ts";
  * The order of the course, the learning paths, the recommendations and the map are all worked out from it.
  */
 export const CONNECTIONS: Record<string, Links> = {
+  // Programming for AI
+  "values-and-variables": { why: "Every program in these lessons stores numbers and words under names. This is where that starts.", needs: {}, near: { vectors: "A list of numbers with a name is the next step." } },
+  "choices-and-loops": { why: "Training is a loop with a choice inside it, run millions of times. Here it is, small enough to watch.", needs: { "values-and-variables": "A loop changes a variable each time round, so names and values come first." }, near: { "gradient-descent": "The most famous loop in AI." } },
+  functions: { why: "Models, losses and layers are all functions: values in, a value out. Writing your own makes theirs readable.", needs: { "choices-and-loops": "A useful function usually loops over its inputs and chooses what to return." }, near: { "neural-networks": "A network is a function built from smaller functions." } },
+  "lists-dictionaries-strings": { why: "Data arrives as lists, lookups and text. These three containers hold nearly all of it.", needs: { functions: "Counting words or prices is a function over a list or a dictionary." }, near: { "naive-bayes": "Counting words into a dictionary, then doing sums with the counts.", embeddings: "Words become lists of numbers." } },
+  "numpy-arrays": { why: "Every snippet in this subject adds whole lists of numbers at once. Arrays are how Python does that.", needs: { "lists-dictionaries-strings": "An array is a list that calculates place by place, so lists come first." }, near: { vectors: "The same lists, seen as arrows.", matrices: "Arrays with rows and columns." } },
+  debugging: { why: "Programs break, including training programs. Finding the break by narrowing down is a learnable skill.", needs: { functions: "A bug lives in a step, and steps are functions with inputs and outputs you can inspect." }, near: { reproducibility: "A bug you can repeat is a bug you can find.", "agent-testing": "Checking behaviour you cannot simply read." } },
   // Mathematical foundations
   vectors: { why: "Every word, picture and sound reaches a model as a vector. Without them there is nothing to calculate with.", needs: {}, near: { embeddings: "Words as vectors." } },
   "length-and-distance": { why: "“Show me something similar” means: find the vector with the smallest distance.", needs: { vectors: "The distance is the length of the difference between two vectors." }, near: { "nearest-neighbours": "A whole method built on small distances.", "feature-scaling": "Distances only make sense if the columns have a common scale." } },

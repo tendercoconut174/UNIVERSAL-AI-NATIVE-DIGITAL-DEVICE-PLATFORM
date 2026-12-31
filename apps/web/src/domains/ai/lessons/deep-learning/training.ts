@@ -27,7 +27,7 @@ export const TRAINING: Lesson[] = [
     ],
     bench: "Press **One step** and go through it slowly. Blue numbers travel right, orange numbers travel left.",
     experiments: [
-      { try: "Go through one full round by hand.", set: { x: 1.5, w: 0.8, b: -0.4, y: -0.5, at: 0, playing: false }, see: "Four steps forward, four back. After the last one, w and b move, and the next loss is smaller." },
+      { try: "Go through one full round by hand.", set: { x: 1.5, w: 0.8, b: -0.4, y: -0.5, at: 0, playing: false }, see: "Eight presses walk forward and then back, box by box. On the ninth press, w and b move, and the next loss is smaller." },
       { try: "Let it run for a while.", set: { x: 1.5, w: 0.8, b: -0.4, y: -0.5, at: 0, playing: true }, see: "Each time round, the orange numbers get smaller, because there is less to complain about." },
       { try: "Set the input x to zero.", set: { x: 0, w: 0.8, b: -0.4, y: 0.5, at: 8, playing: false }, see: "The blame for w is zero. A weight whose input was silent had no part in the result, so it learns nothing this time. Only the bias does." },
       { try: "Push w and x so high that tanh saturates.", set: { x: 3, w: 2, b: 0, y: -0.5, at: 8, playing: false }, see: "The answer is badly wrong, and yet hardly any blame gets through: the slope of tanh is nearly zero out there. That is a vanishing gradient, up close." },
