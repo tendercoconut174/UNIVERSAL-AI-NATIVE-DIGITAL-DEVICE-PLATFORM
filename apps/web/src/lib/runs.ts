@@ -14,6 +14,9 @@ export function keepRun(slug: string, run: Omit<Run, "id">) {
   const mine = runs.get()[slug] ?? [];
   runs.set({ ...runs.get(), [slug]: [...mine, { ...run, id: (mine.at(-1)?.id ?? 0) + 1 }].slice(-MOST_RUNS) });
 }
+export function dropRuns(slug: string) {
+  runs.set(Object.fromEntries(Object.entries(runs.get()).filter(([s]) => s !== slug)));
+}
 export function dropRun(slug: string, id: number) {
   const { [slug]: mine = [], ...rest } = runs.get();
   const left = mine.filter((r) => r.id !== id);
