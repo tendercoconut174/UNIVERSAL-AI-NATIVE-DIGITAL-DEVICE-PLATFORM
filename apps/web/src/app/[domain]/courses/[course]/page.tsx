@@ -5,6 +5,7 @@ import { CourseOutline } from "@/components/course";
 import { Crumbs } from "@/components/tally";
 import { card, DOMAINS, ownLessons } from "@/domains";
 import { worldOf, type In } from "../../../of";
+import { sharing } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => DOMAINS.flatMap((d) => d.courses.map((c) => ({ domain: d.id, course: c.id })));
@@ -12,7 +13,7 @@ export const generateStaticParams = () => DOMAINS.flatMap((d) => d.courses.map((
 export async function generateMetadata(p: In<{ course: string }>): Promise<Metadata> {
   const [{ domain }, { course }] = [await worldOf(p), await p.params];
   const c = domain.courses.find((x) => x.id === course);
-  return { title: c?.title, description: c?.promise };
+  return c ? sharing(c.title, c.promise, `/${domain.id}/courses/${c.id}`) : {};
 }
 
 export default async function CoursePage(p: In<{ course: string }>) {
