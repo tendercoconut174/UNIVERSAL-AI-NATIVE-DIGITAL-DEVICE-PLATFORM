@@ -1,23 +1,24 @@
 "use client";
 
+import { PartBoundary } from "@/components/part-boundary";
 import { useLab } from "@/labs/kit/params";
 import { CLIENT } from "./client";
 
-/** The bench of a lesson or lab. Inside a LabProvider, so that the text around it can change its settings. */
+/** The bench of a lesson or lab. Inside a LabProvider, so that the text around it can change its settings. If the bench cannot load, the lesson around it carries on. */
 export function Lab({ domain, name }: { domain: string; name: string }) {
   const { fresh } = useLab();
   const Bench = CLIENT[domain].Lab;
-  return <Bench key={fresh} name={name} />;
+  return <PartBoundary><Bench key={fresh} name={name} /></PartBoundary>;
 }
 export function Hero({ domain }: { domain: string }) {
   const Bench = CLIENT[domain].Hero;
-  return <Bench />;
+  return <PartBoundary><Bench /></PartBoundary>;
 }
 export function Exercises({ domain, name, slug }: { domain: string; name: string; slug: string }) {
   const Tasks = CLIENT[domain].Exercises;
-  return <Tasks name={name} slug={slug} />;
+  return <PartBoundary><Tasks name={name} slug={slug} /></PartBoundary>;
 }
 export function Probe({ domain, name, onEnd }: { domain: string; name: string; onEnd: (misses: number) => void }) {
   const Task = CLIENT[domain].Probe;
-  return <Task name={name} onEnd={onEnd} />;
+  return <PartBoundary><Task name={name} onEnd={onEnd} /></PartBoundary>;
 }

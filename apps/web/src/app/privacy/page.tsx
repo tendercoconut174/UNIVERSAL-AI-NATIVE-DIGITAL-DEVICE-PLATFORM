@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { CountingChoice } from "@/components/counting-choice";
+import { sharing } from "@/lib/site";
 
-export const metadata: Metadata = { title: "What is counted", description: "Which numbers this site keeps about visits, and how to switch that off." };
+export const metadata: Metadata = sharing("What is counted", "Which numbers this site keeps about visits, and how to switch that off.", "/privacy");
 
 export default function Privacy() {
   return (

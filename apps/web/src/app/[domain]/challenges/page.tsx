@@ -2,7 +2,7 @@ import { ChallengeList } from "@/components/challenge-list";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Challenges", () => "Tasks without a recipe. Reach a goal or break something, and the bench itself decides.");
+export const generateMetadata = about("challenges", "Challenges", () => "Tasks without a recipe. Reach a goal or break something, and the bench itself decides.");
 
 export default async function ChallengesPage(p: In) {
   const w = await worldOf(p);

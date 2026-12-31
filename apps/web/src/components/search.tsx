@@ -3,26 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
-import type { Hit } from "@/app/search.json/route";
+import { find, type Hit } from "@/lib/search";
 import { cn } from "@/lib/utils";
-
-/** Titles count most, then other names for the topic, then the summary. Every word typed has to appear. The domain somebody is in comes first. */
-export function find(all: Hit[], query: string, home?: string): Hit[] {
-  const cards = [...all.filter((c) => c.home === home), ...all.filter((c) => c.home !== home)];
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return cards;
-  return cards
-    .map((c) => {
-      const title = c.title.toLowerCase();
-      const also = c.also.join(" | ").toLowerCase();
-      const rest = c.summary.toLowerCase();
-      const scores = words.map((w) => (title.startsWith(w) ? 5 : title.includes(w) ? 4 : also.includes(w) ? 3 : rest.includes(w) ? 1 : 0));
-      return { c, s: scores.every(Boolean) ? scores.reduce<number>((a, b) => a + b, 0) : 0 };
-    })
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .map((x) => x.c);
-}
 
 export function Search({ home }: { home?: string }) {
   const [cards, setCards] = useState<Hit[] | "none" | null>(null);
@@ -85,7 +67,7 @@ export function Search({ home }: { home?: string }) {
         <ul id="hits" role="listbox" aria-label="Topics" className="max-h-[55vh] overflow-y-auto p-2">
           {hits.map((c, i) => (
             <li key={c.slug} id={`hit-${i}`} role="option" aria-selected={i === at} onClick={() => go(c)} onPointerMove={() => setAt(i)} className={cn("cursor-pointer rounded-md px-3 py-2", i === at && "bg-wash")}>
-              <div className="flex items-baseline justify-between gap-3 font-semibold">{c.title}<span className="text-xs font-normal text-soft">{c.domain}</span></div>
+              <div className="flex items-baseline justify-between gap-3 font-semibold">{c.title}<span className="text-xs font-normal text-soft">{c.kind ? `${c.kind} · ${c.domain}` : c.domain}</span></div>
               <div className="text-sm text-soft">{c.summary}</div>
             </li>
           ))}

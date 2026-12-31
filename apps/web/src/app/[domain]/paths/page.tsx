@@ -4,7 +4,7 @@ import { card } from "@/domains";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Learning paths", (w) => `Short routes for a goal in ${w.domain.title}.`);
+export const generateMetadata = about("paths", "Learning paths", (w) => `Short routes for a goal in ${w.domain.title}.`);
 
 export default async function PathsPage(p: In) {
   const w = await worldOf(p);

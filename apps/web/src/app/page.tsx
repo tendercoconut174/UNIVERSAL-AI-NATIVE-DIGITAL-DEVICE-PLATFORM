@@ -3,6 +3,9 @@ import { ArrowRight } from "lucide-react";
 import { DomainIcon } from "@/components/domain-icon";
 import { MySubjects } from "@/components/my-subjects";
 import { ownLessons, worlds } from "@/domains";
+import { sharing } from "@/lib/site";
+
+export const metadata = sharing("Learn how technology works by moving the parts", "Every subject has its own courses, map, labs and projects. Every lesson has a working model that you can change, break and understand.", "/");
 
 /** The front page of the platform: choose a subject, or go on where you were. */
 export default function Home() {

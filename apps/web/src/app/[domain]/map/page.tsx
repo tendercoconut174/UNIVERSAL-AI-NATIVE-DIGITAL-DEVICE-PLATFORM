@@ -3,7 +3,7 @@ import { KnowledgeMap } from "@/components/knowledge-map";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Knowledge map", () => "Every concept, what it builds on and why, what you have learned and what you are ready for.");
+export const generateMetadata = about("map", "Knowledge map", () => "Every concept, what it builds on and why, what you have learned and what you are ready for.");
 
 export default async function MapPage(p: In) {
   const { domain } = await worldOf(p);

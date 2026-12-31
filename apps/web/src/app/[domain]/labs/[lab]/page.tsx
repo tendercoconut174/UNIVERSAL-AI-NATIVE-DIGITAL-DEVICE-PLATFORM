@@ -10,12 +10,14 @@ import { labName } from "@/domains/compile";
 import { Lab } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { spotOf, worldOf, type In } from "../../../of";
+import { sharing } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => worlds().flatMap((w) => [...w.labs.keys()].map((lab) => ({ domain: w.domain.id, lab })));
 export async function generateMetadata(p: In<{ lab: string }>): Promise<Metadata> {
-  const x = (await worldOf(p)).labs.get((await p.params).lab);
-  return { title: x?.lab.title, description: x?.lab.summary };
+  const w = await worldOf(p);
+  const x = w.labs.get((await p.params).lab);
+  return x ? sharing(x.lab.title, x.lab.summary, `/${w.domain.id}/labs/${x.lab.slug}`) : {};
 }
 
 export default async function LabPage(p: In<{ lab: string }>) {

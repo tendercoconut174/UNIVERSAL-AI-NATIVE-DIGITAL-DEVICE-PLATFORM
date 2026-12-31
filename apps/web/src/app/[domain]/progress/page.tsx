@@ -2,7 +2,7 @@ import { MyProgress } from "@/components/my-progress";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("My progress", () => "What you have mastered, what comes next, and your kept experiments.");
+export const generateMetadata = about("progress", "My progress", () => "What you have mastered, what comes next, and your kept experiments.");
 
 export default async function ProgressPage(p: In) {
   const w = await worldOf(p);
