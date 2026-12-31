@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <PublicOnly><Header domains={DOMAINS.map(({ id, short }) => ({ id, short }))} /><Visits /></PublicOnly>
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1} className="focus:outline-none">{children}</main>
         <PublicOnly><footer className="mt-24 border-t">
           <div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-x-10 gap-y-4 px-4 py-8 text-sm text-soft sm:px-6">
             <p className="max-w-md">Everything runs in your browser. There is no account, and your progress stays on this device. We count visits without knowing who you are: <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">what is counted</Link>.</p>

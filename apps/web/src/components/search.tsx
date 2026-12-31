@@ -27,12 +27,17 @@ export function find(all: Hit[], query: string, home?: string): Hit[] {
 export function Search({ home }: { home?: string }) {
   const [cards, setCards] = useState<Hit[] | "none" | null>(null);
   const box = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const leaving = useRef(false);
   const router = useRouter();
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
   const hits = Array.isArray(cards) ? find(cards, q, home).slice(0, 8) : [];
   const show = () => {
+    leaving.current = false;
     box.current?.showModal();
+    field.current?.focus();
     if (!Array.isArray(cards)) fetch("/search.json").then((r) => r.json()).then(setCards, () => setCards("none"));
   };
   const byKey = useEffectEvent(show);
@@ -51,6 +56,7 @@ export function Search({ home }: { home?: string }) {
 
   const go = (c?: Hit) => {
     if (!c) return;
+    leaving.current = true; // navigating away: do not pull focus back to the header
     box.current?.close();
     setQ("");
     setAt(0);
@@ -58,15 +64,15 @@ export function Search({ home }: { home?: string }) {
   };
   return (
     <>
-      <button type="button" onClick={show} className="flex h-10 items-center gap-2 rounded-md border bg-sheet px-3 text-sm text-soft hover:text-ink">
+      <button ref={opener} type="button" onClick={show} className="flex h-10 items-center gap-2 rounded-md border bg-sheet px-3 text-sm text-soft hover:text-ink">
         <SearchIcon className="size-4" /> <span className="hidden whitespace-nowrap sm:inline xl:hidden 2xl:inline">Find a topic</span><span className="sr-only sm:hidden xl:not-sr-only xl:block xl:whitespace-nowrap 2xl:hidden">Search</span>
       </button>
       <dialog
-        ref={box} aria-label="Find a topic" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        ref={box} aria-label="Find a topic" onClose={() => { if (!leaving.current) opener.current?.focus(); }} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-xl border bg-sheet p-0 text-ink shadow-2xl backdrop:bg-black/50"
       >
         <input
-          autoFocus role="combobox" aria-expanded aria-controls="hits" aria-activedescendant={hits[at] && `hit-${at}`} aria-label="Topic"
+          ref={field} role="combobox" aria-expanded aria-controls="hits" aria-activedescendant={hits[at] && `hit-${at}`} aria-label="Topic"
           value={q} placeholder="Type a topic"
           onChange={(e) => { setQ(e.target.value); setAt(0); }}
           onKeyDown={(e) => {
@@ -74,7 +80,7 @@ export function Search({ home }: { home?: string }) {
             if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
             if (e.key === "Enter") go(hits[at]);
           }}
-          className="w-full border-b bg-transparent px-4 py-4 text-lg outline-none"
+          className="w-full border-b bg-transparent px-4 py-4 text-lg focus-visible:-outline-offset-3"
         />
         <ul id="hits" role="listbox" aria-label="Topics" className="max-h-[55vh] overflow-y-auto p-2">
           {hits.map((c, i) => (

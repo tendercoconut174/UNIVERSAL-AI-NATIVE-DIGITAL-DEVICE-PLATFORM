@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChartNoAxesColumn, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -15,6 +15,13 @@ export function Header({ domains }: { domains: { id: string; short: string }[] }
   const path = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path; // closes by itself when the page changes
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpenOn(null); menuButton.current?.focus(); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open]);
   const here = domains.find((d) => d.id === path.split("/")[1]);
   const items: [string, string][] = here ? [["/", "All subjects"], [`/${here.id}`, here.short], ...PAGES.map(([p, name]): [string, string] => [`/${here.id}/${p}`, name])] : domains.slice(0, 7).map((d) => [`/${d.id}`, d.short]);
   const links = items.map(([href, label], i) => (
@@ -28,7 +35,7 @@ export function Header({ domains }: { domains: { id: string; short: string }[] }
   const progress = here ? `/${here.id}/progress` : "/progress";
   return (
     <header className="sticky top-0 z-30 border-b bg-page/95 backdrop-blur">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:bg-sheet focus:p-2">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-sheet focus:p-2 focus:font-semibold">Skip to content</a>
       <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="Nudge, all subjects"><Logo /></Link>
         {here && <Link href={`/${here.id}`} className="min-w-0 truncate rounded-md border px-2.5 py-1.5 text-sm font-semibold hover:bg-wash xl:hidden">{here.short}</Link>}
@@ -36,7 +43,7 @@ export function Header({ domains }: { domains: { id: string; short: string }[] }
         <div className="ml-auto flex items-center gap-2">
           <Search home={here?.id} />
           <Link href={progress} aria-label="My progress" title="My progress" className={cn("flex size-10 items-center justify-center rounded-md hover:bg-wash", path === progress && "text-brand")}><ChartNoAxesColumn className="size-5" /></Link>
-          <button type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpenOn(open ? null : path)} className="flex size-10 items-center justify-center rounded-md hover:bg-wash xl:hidden">
+          <button ref={menuButton} type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpenOn(open ? null : path)} className="flex size-10 items-center justify-center rounded-md hover:bg-wash xl:hidden">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>

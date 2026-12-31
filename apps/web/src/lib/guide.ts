@@ -69,20 +69,24 @@ export function standings(places: Place[], e: Evidence): Standings {
   const known = (s: string) => shown(s) || assumed.has(s);
   return new Map(places.map((p) => {
     const missing = p.needs.filter((n) => !known(n));
-    const begun = e.seen.includes(p.slug) || marksOf(p.slug).length > 0;
+    // A look ahead is not progress: a visit only counts as begun once nothing it needs is missing,
+    // or once something was actually tried there. Otherwise it stays "needs more first".
+    const begun = marksOf(p.slug).length > 0 || e.tried.includes(p.slug) || (e.seen.includes(p.slug) && missing.length === 0);
     const state: State = shown(p.slug) ? (p.shows.length === 0 || own.get(p.slug)! >= SOLID ? "mastered" : "learned") : assumed.has(p.slug) ? "learned" : begun ? "learning" : missing.length ? "early" : "ready";
     return [p.slug, { state, mastery: own.get(p.slug)!, assumed: assumed.has(p.slug), stuck: stuck(p.slug), missing }];
   }));
 }
 export const known = (s: Standing | undefined): boolean => s?.state === "mastered" || s?.state === "learned";
 
-/** Where to go on in a course: the lesson begun last, or else the next one that is not done. Null at the end. */
+/**
+ * Where to go on in a course or path: the earliest lesson in the order that is not done yet.
+ * Peeking ahead, or stopping in a later lesson, never skips what is still open before it.
+ * Null at the end. `begun` says whether anything in the list has been started or finished.
+ */
 export function resume(order: string[], st: Standings, seen: string[]): { slug: string; begun: boolean } | null {
-  const last = [...seen].reverse().find((s) => order.includes(s));
   const open = order.filter((s) => !known(st.get(s)));
-  const begun = last !== undefined || open.length < order.length;
-  const slug = last && open.includes(last) ? last : (open.find((s) => order.indexOf(s) > order.indexOf(last ?? "")) ?? open[0]);
-  return slug ? { slug, begun } : null;
+  const begun = open.length < order.length || order.some((s) => seen.includes(s) || st.get(s)?.state === "learning");
+  return open[0] ? { slug: open[0], begun } : null;
 }
 
 /** Everything still open on the way to the goals, in an order in which each step is prepared by the ones before. */
@@ -140,7 +144,8 @@ export function advise(places: Place[], e: Evidence, goals: string[], st = stand
     return pack(to ? { do: "repair", slug: to, because: s, kind: kinds[0] } : { do: "support", slug: s, kind: kinds[0] });
   }
   const now = recent[0];
-  if (now && st.get(now)!.state === "learning") {
+  // A recent look ahead (state "early") is answered with its first missing concept, like a begun lesson.
+  if (now && (st.get(now)!.state === "learning" || st.get(now)!.state === "early")) {
     const x = st.get(now)!;
     if (x.missing.length) return pack({ do: "prepare", slug: route(places, st, x.missing).find((s) => st.get(s)!.missing.length === 0)!, for: now });
     return pack({ do: "finish", slug: now, todo: by.get(now)!.shows.filter((k) => (e.marks[now]?.[k]?.score ?? 0) < 0.6) });
