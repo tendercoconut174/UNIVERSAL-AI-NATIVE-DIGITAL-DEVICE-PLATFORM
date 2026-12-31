@@ -3,7 +3,7 @@ import { Tex } from "@/components/text";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Resources", () => "Glossary, notation and what to read next.");
+export const generateMetadata = about("resources", "Resources", () => "Glossary, notation and what to read next.");
 const KINDS = [["watch", "To watch and follow along"], ["book", "Books"], ["paper", "Papers and standards"], ["tool", "Tools"]] as const;
 
 export default async function ResourcesPage(p: In) {
