@@ -16,7 +16,7 @@ export default async function LabsPage(p: In) {
     <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-6">
       <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [domain.title, `/${domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Interactive labs</h1>
-      <p className="mt-4 max-w-2xl text-xl text-soft">{domain.labs.length > 0 && <>{domain.labs.length === 1 ? "One large lab" : `${domain.labs.length} large labs`} where the pieces come together, and the </>}{count} benches of the lessons. Each runs the real calculation in your browser.</p>
+      <p className="mt-4 max-w-2xl text-xl text-soft">{big.length > 0 && <>{big.length === 1 ? "One large lab" : `${big.length} large labs`} where the pieces come together{skills.length > 0 && <>, {skills.length} engineering {skills.length === 1 ? "skill" : "skills"} to practise on real work</>}, and the </>}{count} benches of the lessons. Each runs the real calculation in your browser.</p>
       {big.length > 0 && <section id="large" className="mt-12 scroll-mt-20">
         <h2 className="mb-6 text-2xl font-bold tracking-tight">Large labs</h2>
         <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,7 +31,8 @@ export default async function LabsPage(p: In) {
           ))}
         </ul>
       </section>}
-      <ul className="mt-14 grid gap-x-10 md:grid-cols-2">
+      {skills.length > 0 && <h2 className="mt-14 text-2xl font-bold tracking-tight">Engineering skills</h2>}
+      <ul className="mt-2 grid gap-x-10 md:grid-cols-2">
         {skills.map((w) => (
           <li key={w.slug} className="-mb-px border-y"><Link href={`/${domain.id}/labs/${w.slug}`} className="group flex h-full items-center justify-between gap-6 py-6"><span><span className="block text-2xl font-bold tracking-tight group-hover:text-brand">{w.title}</span><span className="mt-1 block text-lg text-soft">{w.summary}</span></span><ArrowRight className="size-6 shrink-0 text-soft group-hover:text-brand" /></Link></li>
         ))}
