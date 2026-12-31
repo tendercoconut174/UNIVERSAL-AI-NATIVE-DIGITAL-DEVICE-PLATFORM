@@ -5,7 +5,7 @@ import { labName } from "@/domains/compile";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Interactive labs", (w) => `Every simulation in ${w.domain.title} in one place.`);
+export const generateMetadata = about("labs", "Interactive labs", (w) => `Every simulation in ${w.domain.title} in one place.`);
 
 export default async function LabsPage(p: In) {
   const { domain } = await worldOf(p);
