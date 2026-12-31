@@ -2,7 +2,7 @@ import { StartingCheck } from "@/components/starting-check";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
-export const generateMetadata = about("Find your starting point", () => "A few short calculations show where on the map you should begin.");
+export const generateMetadata = about("start", "Find your starting point", () => "A few short calculations show where on the map you should begin.");
 
 export default async function StartPage(p: In) {
   const { domain } = await worldOf(p);
