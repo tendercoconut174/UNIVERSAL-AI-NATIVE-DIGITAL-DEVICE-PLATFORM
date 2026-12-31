@@ -231,17 +231,17 @@ export function TransformerBlock() {
               <Cells label="The residual stream" m={stream} rows={names} cols={[...SYM, ...SYM, ...SYM]} max={1} size={30} show={false} />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <figure className={cn("transition-opacity", p.at < 1 && "opacity-15")}><Cells label="Attention in layer 1" m={r.w1} rows={names} cols={names} max={1} size={30} show={false} mark={(i, j) => r.w1[i][j] > 0.5 && i > 0} /><figcaption className="mt-1 text-xs text-bench-soft">Layer 1 looks one step back</figcaption></figure>
+              <figure className={cn("transition-opacity", (p.at < 1 || !p.use1) && "opacity-15")}><Cells label="Attention in layer 1" m={r.w1} rows={names} cols={names} max={1} size={30} show={false} mark={(i, j) => r.w1[i][j] > 0.5 && i > 0} /><figcaption className="mt-1 text-xs text-bench-soft">{p.use1 ? "Layer 1 looks one step back" : "Layer 1 is off: nothing is copied"}</figcaption></figure>
               <figure className={cn("transition-opacity", p.at < 2 && "opacity-15")}><Cells label="Attention in layer 2" m={r.w2} rows={names} cols={names} max={1} size={30} show={false} mark={(i, j) => i === seq.length - 1 && r.w2[i][j] > 0.3} /><figcaption className="mt-1 text-xs text-bench-soft">Layer 2 looks for a place that came after my letter</figcaption></figure>
             </div>
           </div>
           {p.at >= 3 && <Odds items={SYM.map((name, i) => ({ name, p: r.p[i], color: i === best ? C.goal : C.soft }))} />}
         </>
       }
-      say={["Each letter starts as a row that says only which letter it is. Row = place in the text.", "Layer 1 copies the letter before into an empty part of each row. Nothing is overwritten, only added.", `Layer 2: the last letter, ${SYM[seq[seq.length - 1]]}, asks “who has my letter just before them?” and copies what it finds there.`, "The guess is read from the last row. Tap the letters to make a new pattern and see whether it still completes it."][p.at]}
+      say={!p.use1 && p.at >= 1 ? "Layer 1 is switched off, so no row gains the letter before it. Layer 2 has nothing to find, and the guess falls apart. Switch it on and run it through again." : ["Each letter starts as a row that says only which letter it is. Row = place in the text.", "Layer 1 copies the letter before into an empty part of each row. Nothing is overwritten, only added.", `Layer 2: the last letter, ${SYM[seq[seq.length - 1]]}, asks “who has my letter just before them?” and copies what it finds there.`, "The guess is read from the last row. Tap the letters to make a new pattern and see whether it still completes it."][p.at]}
     >
       <Wide><Transport play="Run it through" playing={p.playing} onPlay={(playing) => set(playing && p.at >= 3 ? { playing, at: 0 } : { playing })} onStep={() => set({ at: (p.at + 1) % 4 })} /></Wide>
-      <Toggle label="Layer 1 switched on" on={p.use1} onChange={(use1) => set({ use1 })} />
+      <Toggle label={`Layer 1 switched ${p.use1 ? "on" : "off"}`} on={p.use1} onChange={(use1) => set({ use1 })} />
       <div className="flex flex-wrap gap-2"><LabButton disabled={seq.length >= 9} onClick={() => set({ seq: p.seq + SYM[best] })}>Append the guess</LabButton><LabButton disabled={seq.length <= 3} onClick={() => set({ seq: p.seq.slice(0, -1) })}>Remove one</LabButton></div>
     </Bench>
   );
