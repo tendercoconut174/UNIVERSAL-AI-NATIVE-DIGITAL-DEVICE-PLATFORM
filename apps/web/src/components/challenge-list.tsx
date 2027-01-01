@@ -24,7 +24,7 @@ export function ChallengeList({ items }: { items: Item[] }) {
         {SHOW.map(([k, name]) => <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)} className={cn("min-h-10 rounded-md px-4 text-sm font-semibold", show === k ? "bg-ink text-page" : "border hover:bg-wash")}>{name}</button>)}
         <p className="ml-auto text-soft">{n} of {items.length} solved</p>
       </div>
-      {seen.length === 0 && <p className="mt-10 text-lg">Nothing is left here. Well done.</p>}
+      {seen.length === 0 && <p className="mt-10 text-lg">{show === "mine" ? "Nothing is ready yet — the lessons these build on come first. The full list shows what each one needs." : show === "open" ? "Every challenge here is solved. Well done." : "Nothing is left here. Well done."}</p>}
       {[...new Set(seen.map((c) => c.level))].map((l) => (
         <section key={l} className="mt-10">
           <h2 className="mb-3 text-2xl font-bold tracking-tight">{l}</h2>

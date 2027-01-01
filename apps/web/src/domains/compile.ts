@@ -25,6 +25,8 @@ export interface Place {
   /** The lesson that a mistake of this kind points back to. */
   leans: Partial<Record<Kind, string>>;
   challenges: string[];
+  /** The lesson's own time estimate, so plans and routes quote the same minutes as the lesson page. Labs: a round visit. */
+  minutes: number;
 }
 /** The title and address of something in another domain that is related, but not on this map. */
 export interface Outside { title: string; href: string; domain: string }
@@ -111,7 +113,7 @@ export function compile(domains: Domain[]): Map<string, World> {
         group: o !== d ? `Shared: ${o.title}` : n.entry ? d.courses.find((c) => c.id === n.entry!.course)!.title : n.lab!.skill ? "Engineering skills" : "Laboratories",
         href: `/${d.id}/${pathOf(n)}`, why: n.why, needs: Object.keys(n.needs), because: n.needs, near: { ...n.near },
         shows: n.entry ? ["questions", ...(calc[n.name] ? ["calculation" as const] : []), ...(guess[n.name] ? ["prediction" as const] : []), ...(code[n.name] ? ["code" as const] : []), ...(tasks.length ? ["challenge" as const] : [])] : [],
-        leans: Object.fromEntries(leans), challenges: tasks.map((c) => keyOf(o, c.id)),
+        leans: Object.fromEntries(leans), challenges: tasks.map((c) => keyOf(o, c.id)), minutes: n.entry ? n.entry.lesson.minutes : 15,
       };
     });
     const here = new Set(places.map((p) => p.slug));

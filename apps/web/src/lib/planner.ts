@@ -74,7 +74,7 @@ export function planCandidates(
     taken.add(slug);
     out.push({
       id: `${kind}:${slug}`, kind, slug, title: place.title, href: `${place.href}${hash}`,
-      minutes: PLAN_MINUTES[kind], reason, after: [],
+      minutes: kind === "learn" || kind === "finish" ? place.minutes : PLAN_MINUTES[kind], reason, after: [],
     });
   };
 

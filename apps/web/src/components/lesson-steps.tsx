@@ -87,7 +87,7 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
                 <p className="flex items-center gap-2 font-semibold text-good"><Check className="size-5" /> Lesson done</p>
                 <h2 className="mt-2 text-3xl font-bold tracking-tight">{whole ? `You have finished ${course.title}` : course ? `${t.done} of ${t.total} lessons done` : "This lesson counts in both subjects"}</h2>
                 {course && <><Bar t={t} label={`Course: ${course.title}`} on="page" className="mt-4" /><p className="mt-2 text-soft">{t.percent}% of {course.title}{t.done < t.total && `, ${t.total - t.done} left`}</p></>}
-                {whole && <><p className="mt-5 font-semibold">You can now</p><ul className="mt-1 list-disc space-y-1 pl-5">{course.goals.map((x) => <li key={x}>{x}</li>)}</ul></>}
+                {whole && <><p className="mt-5 font-semibold">This course covered</p><p className="mt-1 text-soft">Finishing is going through it; what you have shown in the checks is what counts as mastered on your progress page.</p><ul className="mt-1 list-disc space-y-1 pl-5">{course.goals.map((x) => <li key={x}>{x}</li>)}</ul></>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link href={onward.href} className={main}>{onward.label}: {onward.title} <ArrowRight className="size-4 shrink-0" /></Link>
                   <a href="#more" className={side}>Practise more (optional)</a>

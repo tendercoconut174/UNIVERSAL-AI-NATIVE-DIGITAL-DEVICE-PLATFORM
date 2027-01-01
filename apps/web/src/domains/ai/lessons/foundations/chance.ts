@@ -11,7 +11,7 @@ export const CHANCE: Lesson[] = [
       problem: "An airline sells 105 tickets for 100 seats, because some people never turn up. How often will it have too many passengers? Nobody can say what happens on Tuesday. But over a year of flights, the share of overbooked ones can be worked out quite exactly. Probability is the tool for this.",
       example: {
         say: "Throw one die. It has six sides, and all are equally likely. To get a probability, count the cases that you want and divide by all cases.",
-        table: { head: ["What you want", "Cases that fit", "Calculation", "Probability"], rows: [["A six", "6", "1 ÷ 6", "17%"], ["An even number", "2, 4, 6", "3 ÷ 6", "50%"], ["Not a six", "1, 2, 3, 4, 5", "1 − 1/6", "83%"], ["Two sixes with two dice", "6 and 6", "1/6 × 1/6", "2.8%"]] },
+        table: { head: ["What you want", "Cases that fit", "Calculation", "Probability"], rows: [["A six", "1 (the 6)", "1 ÷ 6", "17%"], ["An even number", "2, 4, 6", "3 ÷ 6", "50%"], ["Not a six", "1, 2, 3, 4, 5", "1 − 1/6", "83%"], ["Two sixes with two dice", "6 and 6", "1/6 × 1/6", "2.8%"]] },
         then: "Two rules were used. “Not” means 1 minus the probability. “And” means multiply, as long as one die does not influence the other.",
       },
       words: [

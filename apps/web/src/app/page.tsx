@@ -5,7 +5,7 @@ import { MySubjects } from "@/components/my-subjects";
 import { ownLessons, worlds } from "@/domains";
 import { sharing } from "@/lib/site";
 
-export const metadata = sharing("Learn how technology works by moving the parts", "Every subject has its own courses, map, labs and projects. Every lesson has a working model that you can change, break and understand.", "/");
+export const metadata = sharing("Nudge: learn how technology works by moving the parts", "Every subject has its own courses, map, labs and projects. Every lesson has a working model that you can change, break and understand.", "/");
 
 /** The front page of the platform: choose a subject, or go on where you were. */
 export default function Home() {
@@ -16,6 +16,7 @@ export default function Home() {
         <div className="mx-auto max-w-[90rem] px-4 py-14 sm:px-6 lg:py-20">
           <h1 className="max-w-4xl text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-6xl">Learn how technology works by moving the parts.</h1>
           <p className="mt-5 max-w-2xl text-lg text-bench-soft">Every subject has its own courses, map, labs and projects. Every lesson has a working model that you can change, break and understand.</p>
+          <p className="mt-4 max-w-2xl text-bench-soft">Free, no account, and made for curious beginners and working engineers alike. Start with any subject — a placement check finds your level, and your progress stays on this device.</p>
         </div>
       </section>
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">

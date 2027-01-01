@@ -5,7 +5,7 @@ const MOVED = [["/learn/:slug", "/learn/:slug"], ["/level/:id", "/courses/:id"],
 
 const nextConfig: NextConfig = {
   redirects: async () => MOVED.map(([source, to]) => ({ source, destination: `/ai${to}`, permanent: true })),
-  headers: async () => [{ source: "/admin/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, { key: "Referrer-Policy", value: "same-origin" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] }],
+  headers: async () => [{ source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }] }, { source: "/admin/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, { key: "Referrer-Policy", value: "same-origin" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] }],
   turbopack: {
     rules: {
       "*.css": {

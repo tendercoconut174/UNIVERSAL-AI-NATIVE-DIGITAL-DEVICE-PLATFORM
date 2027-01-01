@@ -358,7 +358,7 @@ export const READING: Reading[] = [
   { kind: "book", title: "Mathematics for Machine Learning", by: "Deisenroth, Faisal, Ong", url: "https://mml-book.github.io", why: "Level 1, done properly. Free to read online." },
   { kind: "book", title: "An Introduction to Statistical Learning", by: "James, Witten, Hastie, Tibshirani", url: "https://www.statlearning.com", why: "The best companion to level 2. Free to read online." },
   { kind: "book", title: "Dive into Deep Learning", by: "Zhang, Lipton, Li, Smola", url: "https://d2l.ai", why: "Every idea with code that you can run. Free to read online." },
-  { kind: "book", title: "Reinforcement Learning", by: "Sutton, Barto", url: "http://incompleteideas.net/book/the-book-2nd.html", why: "The standard work, and surprisingly readable." },
+  { kind: "book", title: "Reinforcement Learning", by: "Sutton, Barto", url: "https://incompleteideas.net/book/the-book-2nd.html", why: "The standard work, and surprisingly readable." },
   { kind: "book", title: "Forecasting: Principles and Practice", by: "Hyndman, Athanasopoulos", url: "https://otexts.com/fpp3/", why: "Everything about time series, from the plainest method up. Free to read online." },
   { kind: "book", title: "Interpretable Machine Learning", by: "Christoph Molnar", url: "https://christophm.github.io/interpretable-ml-book/", why: "Shapley values and all their relatives, with what can go wrong. Free to read online." },
   { kind: "book", title: "Fairness and Machine Learning", by: "Barocas, Hardt, Narayanan", url: "https://fairmlbook.org", why: "Why the arithmetic alone cannot settle what is fair. Free to read online." },

@@ -1,5 +1,7 @@
 "use client";
 
+import { tutorEnabled } from "@/lib/tutor-enabled";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Compass, Lightbulb, MessageCircleQuestion, Play, X } from "lucide-react";
 import { useLab, useReducedMotion } from "@/labs/kit/params";
@@ -174,7 +176,7 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/tutor").then((r) => r.json()).then((d) => { if (live) setEnabled(d?.enabled === true); }, () => { if (live) setEnabled(false); });
+    tutorEnabled("/api/tutor").then((on) => { if (live) setEnabled(on); });
     return () => { live = false; };
   }, []);
 
@@ -254,7 +256,7 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
       ) : (
         <>
           {turns.length > 0 && (
-            <ol aria-label="Conversation so far" className="mt-3 space-y-3">
+            <ol aria-label="Conversation so far" aria-live="polite" className="mt-3 space-y-3">
               {turns.map((turn, i) => (
                 <li key={i} className={turn.role === "learner" ? "ml-6 rounded-xl bg-wash px-3 py-2" : "border-l-2 border-brand pl-4"}>
                   <p className="text-sm font-semibold text-brand">{turn.role === "learner" ? "You" : "Tutor"}</p>
@@ -276,7 +278,7 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={ask} disabled={busy || !question.trim()} className={cn(button, "bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
-              {busy ? "Thinking…" : turns.length ? "Send" : "Start talking"}
+              {busy ? "Thinking…" : turns.length ? "Send" : "Start talking"}{busy && <span className="sr-only" role="status">The tutor is thinking.</span>}
             </button>
             {turns.length > 0 && (
               <button type="button" onClick={clearChat} className={side}>Clear conversation</button>

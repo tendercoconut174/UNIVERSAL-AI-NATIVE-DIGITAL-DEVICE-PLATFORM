@@ -44,11 +44,12 @@ export function stored<T>(key: string, empty: T, keeping?: Keeping) {
       if (!unsaved && now !== raw) value = now === null ? empty : (JSON.parse(now) as T);
     } catch {
       // Storage is blocked or damaged: carry on with what is in memory, but say so.
-      // Marked without telling the watchers: get() runs while rendering.
-      failing.add(key);
+      // get() runs while rendering, so tell the watchers just after, not during.
+      if (!failing.has(key)) { failing.add(key); queueMicrotask(() => watchers.forEach((l) => l())); }
       return value;
     }
-    if (!unsaved) { raw = now; failing.delete(key); }
+    if (!unsaved && failing.delete(key)) queueMicrotask(() => watchers.forEach((l) => l()));
+    if (!unsaved) raw = now;
     return value;
   };
   const set = (next: T) => {

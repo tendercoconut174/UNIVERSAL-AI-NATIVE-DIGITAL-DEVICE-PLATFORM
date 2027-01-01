@@ -1,5 +1,7 @@
 "use client";
 
+import { tutorEnabled } from "@/lib/tutor-enabled";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Compass } from "lucide-react";
@@ -43,7 +45,7 @@ export function SessionPlan() {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/plan").then((r) => r.json()).then((d) => { if (live) setEnabled(d?.enabled === true); }, () => { if (live) setEnabled(false); });
+    tutorEnabled("/api/plan").then((on) => { if (live) setEnabled(on); });
     return () => { live = false; };
   }, []);
 
@@ -81,7 +83,12 @@ export function SessionPlan() {
     } finally { setBusy(false); }
   };
 
-  if (!shown.items.length) return null;
+  if (!shown.items.length) return (
+    <section id="todays-session" aria-label="Today's session" className="rounded-2xl border bg-sheet p-5 sm:p-6">
+      <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Compass className="size-6 text-brand" aria-hidden /> Today’s session</h2>
+      <p className="mt-2 max-w-2xl text-soft">Nothing is due and nothing is waiting towards “{g.goalName}” — you have done what this goal asks. Pick a new goal on the <a href={`/${g.domain.id}/paths`} className="text-ink underline underline-offset-4 hover:text-brand">learning paths</a>, or revisit a lesson from the map.</p>
+    </section>
+  );
   return (
     <section id="todays-session" aria-label="Today's session" className="rounded-2xl border bg-sheet p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -111,7 +118,7 @@ export function SessionPlan() {
                 <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{item.title}</Link>
                 <span className="text-sm text-soft tabular-nums">about {item.minutes} min</span>
                 {done && <span className="flex items-center gap-1 text-sm font-semibold text-good"><Check className="size-4" aria-hidden /> Done</span>}
-                <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} aria-label={`Open ${item.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
+                <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} tabIndex={-1} aria-hidden className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
               </div>
               <p className="mt-1 max-w-2xl text-soft">{shown.notes[item.id] ?? item.reason}</p>
             </li>
