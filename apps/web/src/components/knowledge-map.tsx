@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Flag } from "lucide-react";
 import { basis, layout, reach } from "@/lib/graph";
 import { branches, route, STATE, type State } from "@/lib/guide";
-import { setGoal } from "@/lib/progress";
+import { setActiveRoute, setGoal } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { ConnectionList, named, NextStep, StateIcon, useGuide } from "./guide";
 
@@ -100,8 +100,8 @@ export function KnowledgeMap() {
           </div>
         )}
         <div className="mt-5 flex flex-wrap gap-3">
-          {way.length > 1 && <Link href={g.at(way[0]).href} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">Begin with {g.at(way[0]).title} <ArrowRight className="size-4" /></Link>}
-          <Link href={me.href} className={cn("inline-flex min-h-11 items-center rounded-md px-5 font-semibold", way.length > 1 ? "border hover:bg-wash" : "bg-ink text-page hover:bg-ink/85")}>{st.state === "early" ? "Look ahead anyway" : me.kind === "lesson" ? "Open this lesson" : "Open"}</Link>
+          {way.length > 1 && <Link href={g.at(way[0]).href} onClick={() => setActiveRoute(g.domain.id, `Route to ${me.title}`, [...way, at], "map")} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">Begin with {g.at(way[0]).title} <ArrowRight className="size-4" /></Link>}
+          <Link href={me.href} onClick={() => setActiveRoute(g.domain.id, `Route to ${me.title}`, [...way, at], "map")} className={cn("inline-flex min-h-11 items-center rounded-md px-5 font-semibold", way.length > 1 ? "border hover:bg-wash" : "bg-ink text-page hover:bg-ink/85")}>{st.state === "early" ? "Look ahead anyway" : me.kind === "lesson" ? "Open this lesson" : "Open"}</Link>
           {g.goalId !== at && <button type="button" onClick={() => setGoal(g.domain.id, at)} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-5 font-semibold hover:bg-wash"><Flag className="size-4" /> Make this my goal</button>}
         </div>
         <div className="mt-9"><ConnectionList slug={at} /></div>

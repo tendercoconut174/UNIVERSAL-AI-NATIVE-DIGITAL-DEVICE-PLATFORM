@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLab } from "@/labs/kit/params";
+import { routeSpot } from "@/lib/active-route";
 import { known } from "@/lib/guide";
-import { setAt, setDone, setSeen } from "@/lib/progress";
+import { setAt, setDone, setSeen, useActiveRoute } from "@/lib/progress";
 import { STEPS, stepOf, type Step } from "@/lib/steps";
 import { tally } from "@/lib/tally";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,15 @@ export function LessonSteps({ slug, course, next, back, bench, idea, experiments
   const whole = course && t.done === t.total;
   // At the last lesson with others left out, the course is not over yet.
   const left = course?.lessons.at(-1) === slug ? course.lessons.find((s) => s !== slug && !known(g.st.get(s))) : undefined;
-  const onward = whole ? course.after : left ? { title: g.at(left).title, href: g.at(left).href, label: "Still open" } : next ? { ...next, label: "Next lesson" } : { ...back, label: "Back to" };
+  // Following a route (map, goal, session, path) beats course order: Next is the next step on that route.
+  const active = useActiveRoute(g.domain.id);
+  const onRoute = routeSpot(active, g.domain.id, slug);
+  const routeNext = onRoute?.after && g.places.some((p) => p.slug === onRoute.after) ? g.at(onRoute.after) : null;
+  const onward = onRoute
+    ? routeNext
+      ? { title: routeNext.title, href: routeNext.href, label: "Next on your route" }
+      : { title: "Knowledge map", href: `/${g.domain.id}/map`, label: "Route complete — back to" }
+    : whole ? course.after : left ? { title: g.at(left).title, href: g.at(left).href, label: "Still open" } : next ? { ...next, label: "Next lesson" } : { ...back, label: "Back to" };
   const benched = step === "try" || step === "more";
 
   return (

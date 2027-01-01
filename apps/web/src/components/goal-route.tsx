@@ -7,7 +7,7 @@ import {
   goalRoute, goalSummary, normaliseGoal, pickGoals, retrieveCandidates,
   type GoalCandidate, type GoalProposal,
 } from "@/lib/goal-route";
-import { setGoal, tutorConsent } from "@/lib/progress";
+import { setActiveRoute, setGoal, tutorConsent } from "@/lib/progress";
 import type { Hit } from "@/lib/search";
 import { stored } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -156,9 +156,9 @@ const route = goalRoute(g.places, g.st, ends, candidates);
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-semibold tabular-nums text-soft">{i + 1}.</span>
                   {step.goal && <span className="text-sm font-semibold text-brand">Goal</span>}
-                  <Link href={step.href} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{step.title}</Link>
+                  <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{step.title}</Link>
                   <span className="text-sm text-soft tabular-nums">about {step.minutes} min</span>
-                  <Link href={step.href} aria-label={`Open ${step.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
+                  <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} aria-label={`Open ${step.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
                 </div>
                 <p className="mt-1 max-w-2xl text-soft">{proposal?.notes[step.slug] ?? step.reason}</p>
               </li>
@@ -182,7 +182,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Link
               href={`/${g.domain.id}#todays-session`}
-              onClick={() => route.goals[0] && setGoal(g.domain.id, route.goals[0])}
+              onClick={() => { if (route.goals[0]) setGoal(g.domain.id, route.goals[0]); setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal"); }}
               className={cn(button, "bg-ink text-page hover:bg-ink/85")}
             >
               Start this route <ArrowRight className="size-4" aria-hidden />
