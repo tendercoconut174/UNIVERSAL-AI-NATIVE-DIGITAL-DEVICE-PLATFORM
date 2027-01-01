@@ -43,6 +43,9 @@ export const setAt = (slug: string, step: string) => { if (at.get()[slug] !== st
 /** The attempt log under the marks, for review scheduling. */
 export const useEvents = () => events.use();
 
+/** Whether the learner said yes to the AI tutor (talking and planning). One opt-in, withdrawable anywhere. */
+export const tutorConsent = stored<boolean>("nudge:tutor-consent", false);
+
 /** All that this browser remembers about what was done. */
 export function useSaved(): Saved {
   // First load with marks from before the log existed: seed it, once.

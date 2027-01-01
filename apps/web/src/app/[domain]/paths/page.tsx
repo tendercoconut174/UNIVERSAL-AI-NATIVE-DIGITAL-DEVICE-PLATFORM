@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LessonList, PathProgress } from "@/components/lesson-list";
+import { AdaptivePathNote } from "@/components/session-plan";
 import { card } from "@/domains";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
@@ -21,6 +22,7 @@ export default async function PathsPage(p: In) {
             <h2 className="text-2xl font-bold tracking-tight">{x.title}</h2>
             <p className="mt-2 mb-5 text-soft lg:min-h-12">{x.who}</p>
             <PathProgress title={x.title} slugs={x.slugs} path={x.id} />
+            <AdaptivePathNote slugs={x.slugs} />
             <div className="mt-6"><LessonList cards={x.slugs.flatMap((s) => (byKey.has(s) ? [card(w, byKey.get(s)!)] : []))} /></div>
           </section>
         ))}

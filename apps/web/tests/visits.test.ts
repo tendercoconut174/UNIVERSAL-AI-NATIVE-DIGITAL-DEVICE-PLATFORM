@@ -120,9 +120,10 @@ test("every admin page asks who is there, and no address gives numbers out", () 
   assert.ok(pages.length >= 3);
   for (const f of pages) assert.match(readFileSync(`src/app/${f}`, "utf8"), /await (requireAdmin|report)\(/, f);
   assert.match(readFileSync("src/server/admin.ts", "utf8"), /export async function report\([^{]*\{\s*await requireAdmin\(\);/);
-  assert.deepEqual(all.filter((f) => /^(admin|api)\/.*route\.ts$/.test(f)).sort(), ["api/tutor/route.ts", "api/visit/route.ts"]);
-  // The tutor address gives no numbers out either: only whether it is on.
+  assert.deepEqual(all.filter((f) => /^(admin|api)\/.*route\.ts$/.test(f)).sort(), ["api/plan/route.ts", "api/tutor/route.ts", "api/visit/route.ts"]);
+  // The tutor addresses give no numbers out either: only whether they are on.
   assert.doesNotMatch(readFileSync("src/app/api/tutor/route.ts", "utf8"), /stats|visits|db\(/);
+  assert.doesNotMatch(readFileSync("src/app/api/plan/route.ts", "utf8"), /stats|visits|db\(/);
   assert.doesNotMatch(readFileSync("src/app/api/visit/route.ts", "utf8"), /export (const|async function|function) (GET|HEAD)|stats/);
 });
 
