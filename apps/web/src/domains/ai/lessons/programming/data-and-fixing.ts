@@ -1,10 +1,9 @@
 import type { Lesson } from "../../../types.ts";
 
-const chapter = "Data, numbers and fixing";
 
-export const DATA_AND_FIXING: Lesson[] = [
+const DATA_AND_FIXING: Lesson[] = [
   {
-    slug: "lists-dictionaries-strings", title: "Lists, dictionaries and strings", chapter, minutes: 11, also: ["list", "dict", "dictionary", "string", "index", "slice", "key", "value", "split", "append"],
+    slug: "lists-dictionaries-strings", title: "Lists, dictionaries and strings", chapter: "Data and algorithms", minutes: 11, also: ["list", "dict", "dictionary", "string", "index", "slice", "key", "value", "split", "append"],
     summary: "Keep many values in order, look values up by name, and handle text.",
     idea: {
       what: "Lists, dictionaries and strings are three ways of keeping data together in Python. A list keeps values in order, a dictionary keeps a value under each name, and a string is text: a row of characters in order.",
@@ -68,7 +67,7 @@ export const DATA_AND_FIXING: Lesson[] = [
     ],
   },
   {
-    slug: "numpy-arrays", title: "NumPy arrays", chapter, minutes: 11, also: ["numpy", "array", "ndarray", "vectorised", "broadcasting", "shape", "axis", "elementwise", "np.array"],
+    slug: "numpy-arrays", title: "NumPy arrays", chapter: "Numbers and tables", minutes: 11, also: ["numpy", "array", "ndarray", "vectorised", "broadcasting", "shape", "axis", "elementwise", "np.array"],
     summary: "Tables of numbers that you can add, multiply and filter in one line.",
     idea: {
       what: "NumPy arrays are tables of numbers that behave like single values in arithmetic. Add a number to an array and every entry grows. Multiply two arrays and matching entries are multiplied. One short line does the work of a loop.",
@@ -133,7 +132,7 @@ export const DATA_AND_FIXING: Lesson[] = [
     ],
   },
   {
-    slug: "debugging", title: "Debugging", chapter, minutes: 10, also: ["bug", "error", "traceback", "off by one", "print debugging", "assert", "breakpoint", "NameError"],
+    slug: "debugging", title: "Debugging", chapter: "Real programs", minutes: 10, also: ["bug", "error", "traceback", "off by one", "print debugging", "assert", "breakpoint", "NameError"],
     summary: "Find why a program gives the wrong answer, step by step.",
     idea: {
       what: "Debugging is finding and fixing the cause of a program's wrong behaviour. You compare what the program should do with what it does, narrow down where the two part company, change one thing, and check again.",
@@ -196,3 +195,5 @@ export const DATA_AND_FIXING: Lesson[] = [
     ],
   },
 ];
+
+export const [LISTS_LESSON, NUMPY_LESSON, DEBUGGING_LESSON] = DATA_AND_FIXING;

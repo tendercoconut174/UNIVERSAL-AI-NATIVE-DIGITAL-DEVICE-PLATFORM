@@ -32,6 +32,9 @@ const applied = () => import("./applied");
 const clustering = () => import("./clustering");
 const maths = () => import("./maths");
 const programming = () => import("./programming");
+const programmingAlgorithms = () => import("./programming-algorithms");
+const programmingData = () => import("./programming-data");
+const programmingReal = () => import("./programming-real");
 const methods = () => import("./methods");
 const deep = () => import("./deep");
 
@@ -50,6 +53,16 @@ export const LABS: Record<string, ComponentType> = {
   "lists-dictionaries-strings": from(programming, "ListsDictsStrings"),
   "numpy-arrays": from(programming, "NumpyArrays"),
   debugging: from(programming, "DebuggingBench"),
+  "searching-and-sorting": from(programmingAlgorithms, "SearchingAndSorting"),
+  "cost-of-a-program": from(programmingAlgorithms, "CostOfProgram"),
+  "recursion-trees-graphs": from(programmingAlgorithms, "RecursionTreesGraphs"),
+  "hashing-and-sets": from(programmingAlgorithms, "HashingAndSets"),
+  "shapes-and-broadcasting": from(programmingData, "ShapesAndBroadcasting"),
+  plotting: from(programmingData, "PlottingBench"),
+  "tables-with-pandas": from(programmingData, "TablesWithPandas"),
+  "testing-your-code": from(programmingReal, "TestingYourCode"),
+  "files-and-apis": from(programmingReal, "FilesAndApis"),
+  "reading-model-code": from(programmingReal, "ReadingModelCode"),
   vectors: from(maths, "AddArrows"),
   "length-and-distance": from(maths, "Distances"),
   "dot-product": from(algebra, "Vectors"),
