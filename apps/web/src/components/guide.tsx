@@ -5,7 +5,7 @@ import { createContext, useContext, useMemo } from "react";
 import { ArrowRight, ArrowUpRight, Check, CircleDashed, CircleDot, Star, Circle } from "lucide-react";
 import type { Outside, Path, Place } from "@/domains/compile";
 import { advise, KIND, known, resume, route, STATE, standings, type Evidence, type Guidance, type Standings, type State } from "@/lib/guide";
-import { useAt, useEvidence, useGoal } from "@/lib/progress";
+import { setActiveRoute, useAt, useEvidence, useGoal } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 /** The knowledge map of one domain, without the text of its lessons. */
@@ -91,7 +91,7 @@ export function NextStep({ heading = "Your next step", dark }: { heading?: strin
       <p className="mt-1 text-2xl font-bold tracking-tight">{x.title}</p>
       <p className="mt-2 max-w-2xl text-[1.05rem] leading-relaxed">{x.why}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link href={x.href} className={cn("inline-flex min-h-11 items-center gap-2 rounded-md px-5 font-semibold", dark ? "bg-goal text-bench hover:bg-goal/85" : "bg-ink text-page hover:bg-ink/85")}>{x.act} <ArrowRight className="size-4" /></Link>
+        <Link href={x.href} onClick={() => setActiveRoute(g.domain.id, `Route to ${g.goalName}`, route(g.places, g.st, g.goals), "map")} className={cn("inline-flex min-h-11 items-center gap-2 rounded-md px-5 font-semibold", dark ? "bg-goal text-bench hover:bg-goal/85" : "bg-ink text-page hover:bg-ink/85")}>{x.act} <ArrowRight className="size-4" /></Link>
         {g.next.others.length > 0 && <span className={cn("text-[0.95rem]", soft)}>Also ready: {g.next.others.map((s, i) => <span key={s}>{i > 0 && ", "}<Link href={g.at(s).href} className="underline underline-offset-4 hover:text-brand">{g.at(s).title}</Link></span>)}</span>}
       </div>
       <p className={cn("mt-4 text-sm", soft)}>Goal: <Link href={`/${g.domain.id}/map`} className="underline underline-offset-4">{g.goalName}</Link>, {done} of {g.next.total} concepts done{g.next.left > 0 && `, ${g.next.left} left`}</p>

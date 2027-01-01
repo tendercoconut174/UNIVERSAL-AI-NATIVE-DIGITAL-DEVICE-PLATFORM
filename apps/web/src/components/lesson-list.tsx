@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Card } from "@/domains";
-import { setGoal } from "@/lib/progress";
+import { setActiveRoute, setGoal } from "@/lib/progress";
 import { counted, inWords, tally } from "@/lib/tally";
 import { StateIcon, useGuide, useResume } from "./guide";
 import { Bar } from "./tally";
@@ -41,7 +41,7 @@ export function PathProgress({ title, slugs, path }: { title: string; slugs: str
     <div>
       {t.done + t.begun > 0 && <Bar t={t} label={title} className="mb-4" />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Link href={to?.href ?? first.href} onClick={() => { if (path) setGoal(g.domain.id, path); }} className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 py-2 font-semibold text-page hover:bg-ink/85">{!to ? "Again" : to.begun ? "Continue" : "Start"}: {to?.title ?? first.title}</Link>
+        <Link href={to?.href ?? first.href} onClick={() => { if (path) setGoal(g.domain.id, path); setActiveRoute(g.domain.id, title, slugs, "path"); }} className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 py-2 font-semibold text-page hover:bg-ink/85">{!to ? "Again" : to.begun ? "Continue" : "Start"}: {to?.title ?? first.title}</Link>
         <span className="text-sm text-soft">{t.done ? `${inWords(t, what)}${to ? `, ${t.total - t.done} left` : ""}` : counted(t.total, what.slice(0, -1))}{mine && ". This is your goal"}</span>
       </div>
     </div>

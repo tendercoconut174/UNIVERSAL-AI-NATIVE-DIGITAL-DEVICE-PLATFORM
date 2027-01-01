@@ -6,6 +6,7 @@ import { merge, type Check, type Progress } from "./backup";
 import { solved } from "./challenge";
 import { evidence, type Evidence, type Saved } from "./evidence";
 import { ensureSeeded, events, marks } from "./marks";
+import { makeRoute, parseRoute, type ActiveRoute } from "./active-route";
 import { runs } from "./runs";
 import { stored } from "./store";
 
@@ -22,6 +23,18 @@ const goals = stored<Record<string, string>>("nudge:goals", {});
 export const setGoal = (domain: string, id: string) => goals.set({ ...goals.get(), [domain]: id });
 /** A goal that the domain does not know is ignored by the guide, so the old one can only mean the first domain. */
 export const useGoal = (domain: string): string => { const [all, old] = [goals.use(), goal.use()]; return all[domain] ?? old; };
+/** Domain → the ordered route being followed there, so lesson Next follows the route, not course order. */
+const activeRoutes = stored<Record<string, ActiveRoute>>("nudge:active-route", {});
+export const useActiveRoute = (domain: string): ActiveRoute | null => parseRoute(activeRoutes.use()[domain]);
+export const setActiveRoute = (domain: string, title: string, steps: string[], source: ActiveRoute["source"]) => {
+  const route = makeRoute(domain, title, steps, source);
+  if (route) activeRoutes.set({ ...activeRoutes.get(), [domain]: route });
+};
+export const clearActiveRoute = (domain: string) => {
+  const rest = { ...activeRoutes.get() };
+  delete rest[domain];
+  activeRoutes.set(rest);
+};
 /** Project → the steps that are done. */
 const steps = stored<Record<string, number[]>>("nudge:steps", {});
 export const useSteps = () => steps.use();

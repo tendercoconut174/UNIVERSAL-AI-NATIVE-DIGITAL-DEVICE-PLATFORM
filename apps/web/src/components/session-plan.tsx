@@ -8,7 +8,7 @@ import {
   adaptivePath, applyProposal, asBudget, learnerSummary, planSession, planSignature,
   PLAN_BUDGETS, PLAN_KIND, type PlanBudget, type PlanProposal,
 } from "@/lib/planner";
-import { tutorConsent, useEvents } from "@/lib/progress";
+import { setActiveRoute, tutorConsent, useEvents } from "@/lib/progress";
 import { stored } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useGuide } from "./guide";
@@ -108,10 +108,10 @@ export function SessionPlan() {
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-semibold tabular-nums text-soft">{i + 1}.</span>
                 <span className="text-sm font-semibold text-brand">{PLAN_KIND[item.kind]}</span>
-                <Link href={item.href} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{item.title}</Link>
+                <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{item.title}</Link>
                 <span className="text-sm text-soft tabular-nums">about {item.minutes} min</span>
                 {done && <span className="flex items-center gap-1 text-sm font-semibold text-good"><Check className="size-4" aria-hidden /> Done</span>}
-                <Link href={item.href} aria-label={`Open ${item.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
+                <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} aria-label={`Open ${item.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
               </div>
               <p className="mt-1 max-w-2xl text-soft">{shown.notes[item.id] ?? item.reason}</p>
             </li>
@@ -167,7 +167,7 @@ export function AdaptivePathNote({ slugs }: { slugs: string[] }) {
       <p className="font-semibold">For you, this path is {remaining.length} of {slugs.length} steps.</p>
       <p className="mt-1 text-soft">
         Skipped as already known: {skipped.map((s) => s.title).join(", ")}.
-        {remaining[0] && <> Next for you: <Link href={remaining[0].href} className="text-ink underline underline-offset-4 hover:text-brand">{remaining[0].title}</Link>.</>}
+        {remaining[0] && <> Next for you: <Link href={remaining[0].href} onClick={() => setActiveRoute(g.domain.id, "Your path", remaining.map((s) => s.slug), "path")} className="text-ink underline underline-offset-4 hover:text-brand">{remaining[0].title}</Link>.</>}
       </p>
       <details className="mt-2">
         <summary className="cursor-pointer font-semibold underline-offset-4 hover:underline">Why each step is skipped</summary>
