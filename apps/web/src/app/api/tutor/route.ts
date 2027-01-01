@@ -5,7 +5,9 @@ import { answerTutor, RateLimiter, tutorConfig, tutorEnabled } from "@/server/tu
  * The gated LLM tutor. GET says only whether it is switched on, so the
  * lesson page can leave the asking box out entirely when it is not.
  * POST answers one conversational turn about one lesson, grounded server-side in
- * that lesson's authored material. Nothing is logged; nothing is stored.
+ * that lesson's authored material. Nothing is logged; learner messages are
+ * never stored. Identical asks may be answered from the exact-match reply
+ * cache (see server/tutor-cache.ts) instead of a fresh provider call.
  * Without TUTOR_API_KEY/TUTOR_MODEL this route is inert and the site is
  * exactly the scripted tutor it was.
  */
@@ -36,6 +38,10 @@ export async function POST(request: NextRequest) {
     address: request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "",
   });
   return result.ok
-    ? Response.json(result.value, { headers: { "cache-control": "no-store" } })
+    ? Response.json(result.value, {
+        // Observability without content: was this a fresh provider call,
+        // or served from memory/Redis at no credit cost?
+        headers: { "cache-control": "no-store", "x-tutor-cache": result.cache },
+      })
     : Response.json({ error: result.error }, { status: result.status, headers: { "cache-control": "no-store" } });
 }
