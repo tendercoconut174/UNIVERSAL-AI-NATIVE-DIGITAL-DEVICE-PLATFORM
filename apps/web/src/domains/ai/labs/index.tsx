@@ -35,6 +35,7 @@ const programming = () => import("./programming");
 const programmingAlgorithms = () => import("./programming-algorithms");
 const programmingData = () => import("./programming-data");
 const programmingReal = () => import("./programming-real");
+const classicalNlp = () => import("./classical-nlp");
 const methods = () => import("./methods");
 const deep = () => import("./deep");
 
@@ -63,6 +64,14 @@ export const LABS: Record<string, ComponentType> = {
   "testing-your-code": from(programmingReal, "TestingYourCode"),
   "files-and-apis": from(programmingReal, "FilesAndApis"),
   "reading-model-code": from(programmingReal, "ReadingModelCode"),
+  "text-as-counts": from(classicalNlp, "TextAsCounts"),
+  "ngram-language-models": from(classicalNlp, "NgramLanguageModels"),
+  "text-classification": from(classicalNlp, "TextClassification"),
+  "sequence-labelling": from(classicalNlp, "SequenceLabelling"),
+  "topic-models": from(classicalNlp, "TopicModels"),
+  "summarisation": from(classicalNlp, "Summarisation"),
+  "question-answering": from(classicalNlp, "QuestionAnswering"),
+  "machine-translation": from(classicalNlp, "MachineTranslation"),
   vectors: from(maths, "AddArrows"),
   "length-and-distance": from(maths, "Distances"),
   "dot-product": from(algebra, "Vectors"),
