@@ -83,7 +83,7 @@ export function SessionPlan() {
 
   if (!shown.items.length) return null;
   return (
-    <section aria-label="Today's session" className="rounded-2xl border bg-sheet p-5 sm:p-6">
+    <section id="todays-session" aria-label="Today's session" className="rounded-2xl border bg-sheet p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <Compass className="size-6 text-brand" aria-hidden /> Today’s session
@@ -130,7 +130,8 @@ export function SessionPlan() {
                 The AI tutor can resequence this session and explain it like a teacher. If you switch it on,
                 a compact summary is sent — counts of what is mastered, due and stuck, repeated-slip tags and
                 the steps on offer — never your progress history or anything that names you. The same switch
-                covers talking through a lesson and fresh generated practice there. The plan above
+                covers talking through a lesson, fresh generated practice there, and routing a goal
+                you state in your own words. The plan above
                 works either way.
               </p>
               <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>

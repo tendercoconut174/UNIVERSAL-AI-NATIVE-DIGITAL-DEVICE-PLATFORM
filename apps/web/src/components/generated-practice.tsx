@@ -106,8 +106,8 @@ export function GeneratedPractice({ domain, slug, lesson }: {
             them. If you switch it on, a difficulty level and any repeated-slip tag are sent to
             make a set, never your progress history; an answer you write is sent only if you ask
             for feedback on it, and is not stored. Answers here count for less than the authored
-            questions above and never change your marks. The same switch covers talking and
-            session planning, and you can switch it off again at any time.
+            questions above and never change your marks. The same switch covers talking, session planning and goal routing, and you can
+            switch it off again at any time.
           </p>
           <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
             Switch on the tutor
