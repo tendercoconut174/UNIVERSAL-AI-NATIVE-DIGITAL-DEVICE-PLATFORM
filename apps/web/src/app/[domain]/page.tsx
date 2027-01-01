@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StartSubject } from "@/components/course";
 import { SessionPlan } from "@/components/session-plan";
+import { GoalRoute } from "@/components/goal-route";
 import { CourseShare } from "@/components/tally";
 import { ownLessons } from "@/domains";
 import { keyOf } from "@/domains/compile";
@@ -40,6 +41,7 @@ export default async function DomainHome(p: In) {
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
         <div className="mt-12 max-w-4xl lg:mt-16"><SessionPlan /></div>
+        <div className="mt-8 max-w-4xl"><GoalRoute /></div>
         <section className="mt-12 lg:mt-16">
           <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">{domain.courses.length === 1 ? "One course to begin with" : `${domain.courses.length} courses. Take them in this order`}</h2>
           <ol className="mt-8">
