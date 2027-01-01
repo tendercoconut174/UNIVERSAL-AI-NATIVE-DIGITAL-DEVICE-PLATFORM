@@ -32,6 +32,11 @@ export interface EvidenceEvent {
   /** A tutor hint was used before this attempt, so it shows less. `hint` is the ladder rung reached. */
   assisted?: boolean;
   hint?: number;
+  /** From a generated practice item, not authored content. Weighs less in
+   * the learner model and never sets a mark (item is always set with it). */
+  generated?: boolean;
+  /** The generated item's stable id, so repeats of one item are visible. */
+  genItem?: string;
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));

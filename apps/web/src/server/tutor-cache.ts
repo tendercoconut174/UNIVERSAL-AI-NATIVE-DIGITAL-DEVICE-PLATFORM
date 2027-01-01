@@ -188,7 +188,9 @@ interface MemoryEntry { value: CachedReply; expires: number }
 export function cleanCachedReply(raw: unknown): CachedReply | null {
   if (!raw || typeof raw !== "object") return null;
   const { answer, proposal } = raw as { answer?: unknown; proposal?: unknown };
-  if (typeof answer !== "string" || !answer.trim() || answer.length > 4000) return null;
+  // 16k, not the tutor's 4k answer cap: generated practice sets are cached
+  // as validated JSON in the same reply shape, and they are larger.
+  if (typeof answer !== "string" || !answer.trim() || answer.length > 16_000) return null;
   if (proposal === undefined) return { answer };
   if (!proposal || typeof proposal !== "object" || Array.isArray(proposal)) return { answer };
   const p = proposal as { params?: unknown; highlight?: unknown; beat?: unknown; problems?: unknown };

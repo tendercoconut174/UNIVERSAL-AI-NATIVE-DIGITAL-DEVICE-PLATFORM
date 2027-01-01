@@ -129,7 +129,8 @@ export function SessionPlan() {
               <p className="max-w-2xl text-soft">
                 The AI tutor can resequence this session and explain it like a teacher. If you switch it on,
                 a compact summary is sent — counts of what is mastered, due and stuck, repeated-slip tags and
-                the steps on offer — never your progress history or anything that names you. The plan above
+                the steps on offer — never your progress history or anything that names you. The same switch
+                covers talking through a lesson and fresh generated practice there. The plan above
                 works either way.
               </p>
               <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
