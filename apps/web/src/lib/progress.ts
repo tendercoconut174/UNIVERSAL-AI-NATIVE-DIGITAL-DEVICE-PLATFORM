@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Place } from "@/domains/compile";
 import { merge, type Check, type Progress } from "./backup";
 import { solved } from "./challenge";
 import { evidence, type Evidence, type Saved } from "./evidence";
-import { marks } from "./marks";
+import { ensureSeeded, events, marks } from "./marks";
 import { runs } from "./runs";
 import { stored } from "./store";
 
@@ -40,8 +40,13 @@ const at = stored<Record<string, string>>("nudge:at", {});
 export const useAt = () => at.use();
 export const setAt = (slug: string, step: string) => { if (at.get()[slug] !== step) at.set({ ...at.get(), [slug]: step }); };
 
+/** The attempt log under the marks, for review scheduling. */
+export const useEvents = () => events.use();
+
 /** All that this browser remembers about what was done. */
 export function useSaved(): Saved {
+  // First load with marks from before the log existed: seed it, once.
+  useEffect(() => { ensureSeeded(); }, []);
   const [d, s, c, p, t, m, k, r] = [done.use(), seen.use(), checks.use(), placed.use(), tried.use(), marks.use(), solved.use(), runs.use()];
   return useMemo(() => ({ done: d, seen: s, checks: c, placed: p, tried: t, marks: m, solved: k, runs: r }), [d, s, c, p, t, m, k, r]);
 }
@@ -51,10 +56,10 @@ export function useEvidence(domain: string, places: Place[]): Evidence {
   return useMemo(() => evidence(domain, places, saved), [domain, places, saved]);
 }
 
-export const snapshot = (): Progress => ({ done: done.get(), seen: seen.get(), checks: checks.get(), solved: solved.get(), runs: runs.get(), marks: marks.get(), placed: placed.get(), tried: tried.get(), goals: goals.get(), steps: steps.get(), at: at.get(), ...(goal.get() ? { goal: goal.get() } : {}) });
+export const snapshot = (): Progress => { ensureSeeded(); return { done: done.get(), seen: seen.get(), checks: checks.get(), solved: solved.get(), runs: runs.get(), marks: marks.get(), placed: placed.get(), tried: tried.get(), goals: goals.get(), steps: steps.get(), at: at.get(), events: events.get(), ...(goal.get() ? { goal: goal.get() } : {}) }; };
 export function restore(file: Progress) {
   const p = merge(snapshot(), file);
   done.set(p.done); seen.set(p.seen); checks.set(p.checks); solved.set(p.solved); runs.set(p.runs);
-  marks.set(p.marks!); placed.set(p.placed!); tried.set(p.tried!); goals.set(p.goals!); steps.set(p.steps!); at.set(p.at ?? {});
+  marks.set(p.marks!); placed.set(p.placed!); tried.set(p.tried!); goals.set(p.goals!); steps.set(p.steps!); at.set(p.at ?? {}); events.set(p.events ?? []);
   if (p.goal) goal.set(p.goal);
 }

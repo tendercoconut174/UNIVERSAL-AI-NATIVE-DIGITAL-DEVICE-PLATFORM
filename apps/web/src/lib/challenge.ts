@@ -31,7 +31,7 @@ export function read(slug: string, params: Reading["params"], results: Reading["
     // A task solved before marks existed counts in full.
     const old = marks.get()[slug]?.challenge?.score ?? (others.some((id) => solved.get()[id]) ? 1 : 0);
     const now = shown ? 0.25 : 1;
-    if (now > old) setMark(slug, "challenge", now, 0);
+    if (now > old) setMark(slug, "challenge", now, 0, { bench: { ...params } });
     if (!solved.get()[task.id]) solved.set({ ...solved.get(), [task.id]: new Date().toISOString().slice(0, 10) });
   }
   tell();

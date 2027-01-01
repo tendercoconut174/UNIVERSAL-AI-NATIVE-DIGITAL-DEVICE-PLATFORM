@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useMemo } from "react";
 import { ArrowRight, ArrowUpRight, Check, CircleDashed, CircleDot, Star, Circle } from "lucide-react";
 import type { Outside, Path, Place } from "@/domains/compile";
-import { advise, KIND, known, resume, route, STATE, standings, type Guidance, type Standings, type State } from "@/lib/guide";
+import { advise, KIND, known, resume, route, STATE, standings, type Evidence, type Guidance, type Standings, type State } from "@/lib/guide";
 import { useAt, useEvidence, useGoal } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ const Ctx = createContext<Atlas>({ domain: { id: "", title: "" }, places: [], pa
 export function MapProvider({ atlas, children }: { atlas: Atlas; children: React.ReactNode }) {
   return <Ctx.Provider value={atlas}>{children}</Ctx.Provider>;
 }
-export interface Guide { domain: Atlas["domain"]; outside: Atlas["outside"]; places: Place[]; paths: Path[]; at: (slug: string) => Place; st: Standings; goals: string[]; goalId: string; goalName: string; next: Guidance; seen: string[] }
+export interface Guide { domain: Atlas["domain"]; outside: Atlas["outside"]; places: Place[]; paths: Path[]; at: (slug: string) => Place; st: Standings; goals: string[]; goalId: string; goalName: string; next: Guidance; seen: string[]; evidence: Evidence }
 export const useGuide = (): Guide => useGuideFor(useContext(Ctx));
 /** The same for a domain whose pages somebody is not on. */
 export function useGuideFor({ domain, places, paths, outside }: Atlas): Guide {
@@ -25,7 +25,7 @@ export function useGuideFor({ domain, places, paths, outside }: Atlas): Guide {
     const by = new Map(places.map((p) => [p.slug, p]));
     const path = paths.find((p) => p.id === goalId) ?? (by.has(goalId) ? { id: goalId, title: by.get(goalId)!.title, goals: [goalId] } : paths[0]);
     const st = standings(places, e);
-    return { domain, outside, places, paths, at: (s: string) => by.get(s)!, st, goals: path.goals, goalId: path.id, goalName: path.title, next: advise(places, e, path.goals, st), seen: e.seen };
+    return { domain, outside, places, paths, at: (s: string) => by.get(s)!, st, goals: path.goals, goalId: path.id, goalName: path.title, next: advise(places, e, path.goals, st), seen: e.seen, evidence: e };
   }, [domain, outside, places, paths, e, goalId]);
 }
 

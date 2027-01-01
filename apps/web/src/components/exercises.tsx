@@ -95,10 +95,11 @@ function PredictionTask({ slug, task: x }: { slug: string; task: Prediction }) {
       const right = wayOf(before, settled) === pick;
       setAfter(settled);
       setPhase("over");
-      if (right) setMark(slug, "prediction", marks.get()[slug]?.prediction?.misses ? 0.6 : 1, 0); else setMiss(slug, "prediction");
+      const bench = { what: x.what, pick, before, after: settled };
+      if (right) setMark(slug, "prediction", marks.get()[slug]?.prediction?.misses ? 0.6 : 1, 0, { bench }); else setMiss(slug, "prediction", { bench });
     }, 700);
     return () => clearTimeout(t);
-  }, [settled, before, pick, slug]);
+  }, [settled, before, pick, slug, x.what]);
   const begin = () => { reset(); setUp(x.start); setPick(null); setPhase("set"); setSeen(trail); };
   const really = wayOf(before, after);
   return (
