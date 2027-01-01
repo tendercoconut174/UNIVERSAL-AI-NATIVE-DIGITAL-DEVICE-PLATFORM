@@ -24,7 +24,7 @@ export const ai: Domain = {
   icon: "M5 7a2 2 0 1 0 0-.01M5 17a2 2 0 1 0 0-.01M12 12a2 2 0 1 0 0-.01M19 12a2 2 0 1 0 0-.01M6.7 8.2l3.7 2.6M6.7 15.8l3.7-2.6M14 12h3",
   accent: { light: "#b4470b", dark: "#ff9a4d" },
   courses: [
-    { id: "programming", title: "Programming for AI", promise: "Write and read the Python that every later lesson assumes, one small program at a time.", goals: ["Store values and repeat work with loops", "Package steps into functions", "Handle lists, tables of numbers and broken programs"], lessons: programming },
+    { id: "programming", title: "Programming for AI", promise: "Write and read the Python that every later lesson assumes, one small program at a time.", goals: ["Store values and repeat work with loops", "Package steps into functions", "Search, sort and judge what a program costs", "Handle arrays, shapes, plots and tables", "Debug, test and read real model code"], lessons: programming },
     { id: "foundations", title: "Mathematical foundations", promise: "The handful of ideas everything else is built from: arrows, slopes and chance.", goals: ["Compare two things as arrows", "Say how a result changes when an input does", "Work with chance without fooling yourself"], lessons: foundations },
     { id: "machine-learning", title: "Machine learning", promise: "How a program improves from examples, and how it fools itself.", goals: ["Choose a model that fits the data", "Train it and judge it honestly", "Notice when it has only learned by heart"], lessons: machineLearning },
     { id: "deep-learning", title: "Deep learning", promise: "From one artificial neuron to networks that see, remember and pay attention.", goals: ["Follow a signal forwards and an error backwards", "Pick layers, optimizers and safeguards", "Read what a trained network has learned"], lessons: deepLearning },
@@ -35,7 +35,7 @@ export const ai: Domain = {
   ],
   connections: CONNECTIONS,
   paths: [
-    { id: "learn-to-program", title: "Learn to program for AI", who: "You have never programmed, or not for years, and want to read and write the code in these lessons.", goals: ["debugging", "numpy-arrays"] },
+    { id: "learn-to-program", title: "Learn to program for AI", who: "You have never programmed, or not for years, and want to read and write the code in these lessons.", goals: ["reading-model-code"] },
     { id: "from-zero", title: "Start from zero", who: "You know school maths and want to train your first network. New to programming? Take Learn to program for AI first.", goals: ["overfitting", "activation-functions", "backpropagation"] },
     { id: "language-models", title: "How a chatbot works", who: "You want to understand what happens between your question and the answer.", goals: ["transformers", "sampling", "chain-of-thought", "rlhf", "agents"] },
     { id: "invent", title: "Models that invent", who: "You want to know how a program can make pictures that never existed.", goals: ["gans", "latent-diffusion"] },
