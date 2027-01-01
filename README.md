@@ -60,7 +60,7 @@ To try it on your own computer: `DATABASE_URL=postgres://â€¦ ADMIN_SETUP_CODE=â€
 3. Write its benches in `labs`, and list them in `labs/index.tsx` as `LABS`, with one more called `Hero` for the front page. Exercises go into `exercises.ts`.
 4. Add a line to `domains/index.ts` and one to `domains/client.tsx`.
 5. With the site running, take the pictures: `node scripts/lab-pictures.mjs http://localhost:3000 <id>` (needs Playwright).
-6. Run `npm test`. The same checks run for every domain without new test code.
+6. Run `node scripts/bench-manifests.mjs` in `apps/web` to derive the new domain's bench manifests, after adding the domain to the list in that script and its loader to `src/labs/kit/manifests-client.ts`. Then run `npm test`. The same checks run for every domain without new test code.
 
 **Shared lessons.** To build on a lesson of another domain, name it with its domain: `"ai:probability"` or `"linux:services"`. It then appears on this domain's map together with everything it needs, opens inside this domain, and what is learned there counts in both. Under `near`, such a name is only a link.
 
@@ -74,7 +74,7 @@ To try it on your own computer: `DATABASE_URL=postgres://â€¦ ADMIN_SETUP_CODE=â€
    - `title` is the name that books use. `summary` is one plain line that says what it is, for somebody who does not know the name.
    - One lesson, one idea. Give lessons that belong to one topic the same `chapter`, and give each of them an `idea` (what it is, what problem it solves, an example with numbers, the words) and a `detail` (when to use it, when not, what goes wrong). `domains/ai/lessons/clustering.ts` is the pattern. Older lessons without a chapter are still to be rewritten this way.
 2. Add its connections, and a calculation in `exercises.ts`. A prediction and a code task are optional. `node scripts/check-predictions.mjs http://localhost:3000 <id>/<slug>` plays a prediction on the real bench.
-3. Write its bench. `useParams` holds the settings, so that the lesson's experiments can set them. `Bench`, `Plot` and `Transport` give it the usual look. Register it under the lesson's slug in `labs/index.tsx`.
+3. Write its bench. `useParams` holds the settings, so that the lesson's experiments can set them. `Bench`, `Plot` and `Transport` give it the usual look. Register it under the lesson's slug in `labs/index.tsx`, then run `node scripts/bench-manifests.mjs` in `apps/web`: it derives the bench's manifest (params, ranges, readouts) into `labs/manifests.ts`, and the tests check experiments, predictions, challenges and code programs against it.
 4. Take its picture: `node scripts/lab-pictures.mjs http://localhost:3000 <id>/<slug>`.
 5. If the calculation fits in a short program, the AI domain shows how to add it: `labs/code`, `with-code.ts`, and the third part in `client.tsx`. `node scripts/check-code.mjs http://localhost:3000 <id>/<slug>` compares its output with the bench.
 6. For a challenge, add an entry to `challenges`. `node scripts/check-challenges.mjs http://localhost:3000 <challenge or domain>` checks that the start does not count as solved and the solution does.

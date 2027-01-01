@@ -7,6 +7,8 @@ import { read } from "@/lib/challenge";
 import { dropRun, dropRuns, keepRun, runs, type Run } from "@/lib/runs";
 import { cn } from "@/lib/utils";
 import { LabButton, Readout } from "./controls";
+import { sanitiseParams } from "./manifest";
+import { manifestsOf } from "./manifests-client";
 import { useLab, type Params } from "./params";
 
 const LiveCode = dynamic(() => import("./live-code").then((m) => m.LiveCode), { ssr: false });
@@ -50,7 +52,7 @@ export function Bench({ stage, readout, say, children, p, steps }: {
             {spot.code && <LabButton onClick={() => showCode(!code)}><Code /> {code ? "Hide the code" : "Show the code"}</LabButton>}
             <LabButton onClick={reset}><RotateCcw /> Reset bench</LabButton>
           </div>
-          {kept.length > 0 && <Compare slug={slug} kept={kept} />}
+          {kept.length > 0 && <Compare slug={slug} domain={spot.domain} kept={kept} />}
           {code && spot.code && <LiveCode spot={spot} p={{ ...p, steps: steps ?? 0 }} idle={steps === 0} />}
         </div>
       )}
@@ -60,12 +62,25 @@ export function Bench({ stage, readout, say, children, p, steps }: {
 export const Wide = ({ children }: { children: React.ReactNode }) => <div className="sm:col-span-2">{children}</div>;
 
 /** Kept runs side by side. Settings that never changed are left out, since they explain nothing. */
-function Compare({ slug, kept }: { slug: string; kept: Run[] }) {
+function Compare({ slug, domain, kept }: { slug: string; domain: string; kept: Run[] }) {
   const { setUp } = useLab();
   const names = (key: "settings" | "results") => [...new Set(kept.flatMap((r) => r[key].map((x) => x[0])))];
   const find = (r: Run, key: "settings" | "results", name: string) => r[key].find((x) => x[0] === name)?.[1] ?? "–";
   // With one run every setting is shown: a result without its settings (such as a multiplier) looks wrong.
   const changed = kept.length === 1 ? names("settings") : names("settings").filter((n) => new Set(kept.map((r) => find(r, "settings", n))).size > 1);
+  // A kept run may outlive the bench it was kept on. Restore it through the
+  // bench's manifest: settings the bench no longer has are dropped and
+  // numbers clamped to the declared range, so an old run can never set the
+  // bench up in a state it cannot hold. If the manifest cannot be fetched,
+  // restore exactly as before.
+  const restore = async (run: Run) => {
+    const manifest = await manifestsOf(domain).then((all) => all[slug], () => undefined);
+    if (!manifest) { setUp({ ...run.params, playing: false, train: false }); return; }
+    const params = sanitiseParams(manifest, run.params);
+    for (const key of ["playing", "train"])
+      if (manifest.params.some((param) => param.key === key && param.kind === "boolean")) params[key] = false;
+    setUp(params);
+  };
   const row = (key: "settings" | "results", n: string) => (
     <tr key={key + n} className="border-t border-bench-line">
       <th scope="row" className="py-1.5 pr-4 text-left font-normal text-bench-soft">{n}</th>
@@ -81,7 +96,7 @@ function Compare({ slug, kept }: { slug: string; kept: Run[] }) {
             <th scope="col" className="min-w-32 py-1 pr-4 text-left font-semibold">Your runs</th>
             {kept.map((r) => (
               <th key={r.id} scope="col" className="px-1 py-1 text-left whitespace-nowrap">
-                <button type="button" className="min-h-8 rounded bg-bench-raise px-2 font-semibold hover:bg-bench-line" title="Set the bench up like this again" onClick={() => setUp({ ...r.params, playing: false, train: false })}>No. {r.id}</button>
+                <button type="button" className="min-h-8 rounded bg-bench-raise px-2 font-semibold hover:bg-bench-line" title="Set the bench up like this again" onClick={() => void restore(r)}>No. {r.id}</button>
                 <button type="button" aria-label={`Remove run ${r.id}`} className="ml-0.5 inline-flex size-8 items-center justify-center rounded align-middle text-bench-soft hover:bg-bench-raise" onClick={() => dropRun(slug, r.id)}><X className="size-3.5" /></button>
               </th>
             ))}
