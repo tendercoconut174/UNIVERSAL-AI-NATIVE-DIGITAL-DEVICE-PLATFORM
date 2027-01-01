@@ -53,6 +53,29 @@ Deploy again, open `/admin/setup`, and choose the password there with the setup 
 
 To try it on your own computer: `DATABASE_URL=postgres://… ADMIN_SETUP_CODE=… npm run dev`.
 
+## The asking tutor (optional, off by default)
+
+Lessons have a scripted guided tutor that works offline. On top of it there is an optional AI tutor learners can ask questions about the lesson they are on. It is **off unless configured**, and even then it is opt-in per learner: before consent, nothing leaves the browser.
+
+To switch it on, set these in the Vercel project (Production), then redeploy:
+
+| Variable | What it is |
+| --- | --- |
+| `TUTOR_API_KEY` | API key for an OpenAI-compatible chat-completions provider |
+| `TUTOR_MODEL` | Model name at that provider, e.g. a small fast model |
+| `TUTOR_API_BASE` | Optional. Defaults to `https://api.openai.com/v1`; point it at any OpenAI-compatible endpoint (other hosted providers, a gateway, a local model server with an https address) |
+
+How it behaves:
+
+- **Grounded.** The server builds the context from the lesson's authored material, its picture description, bench controls/readouts and prerequisite reasons. The client sends only the question, which lesson, consent, and a misconception tag if the learner just slipped. No progress history, answers or identity are sent, and questions are not logged or stored.
+- **Socratic.** The prompt requires hints before answers and refuses to complete assessed work outright, matching the scripted tutor's hint ladders.
+- **Actions are whitelisted.** The model may suggest one bench setting or picture part as structured JSON; it is validated against the bench manifest and scene ids, and the learner chooses whether to apply it. Invalid suggestions are dropped.
+- **Cost controls.** Question length, context size, output tokens and a per-address rate limit (20 questions per 10 minutes, in-memory per instance) are capped in `src/lib/llm-tutor.ts` / `src/server/tutor.ts`. Set a spend cap at the provider as the hard ceiling.
+- **Fallback.** Any provider error, timeout or rate limit answers with a plain message and the scripted tutor keeps working. Learners can withdraw consent on any lesson page.
+- **Disable instantly:** remove `TUTOR_API_KEY` (or `TUTOR_MODEL`) in Vercel and redeploy. The asking box disappears and the site is exactly as before.
+
+See `apps/web/.env.example` for the variable list without secrets.
+
 ## Add a domain
 
 1. Make a folder `domains/<id>` with an `index.ts` that exports a `Domain`. `domains/linux` is the smallest complete example.

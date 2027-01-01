@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Compass, Lightbulb, Play, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, Lightbulb, MessageCircleQuestion, Play, X } from "lucide-react";
 import { useLab, useReducedMotion } from "@/labs/kit/params";
 import { manifestsOf } from "@/labs/kit/manifests-client";
 import { misconceptionSummary } from "@/lib/misconceptions";
@@ -27,7 +27,7 @@ const side = cn(button, "border hover:bg-wash");
  * nothing is gated. The tutor speaks only from authored material — see
  * lib/tutor.ts — and moves the bench only through its manifest.
  */
-export function Tutor({ slug, beats }: { slug: string; beats: Beat[] }) {
+export function Tutor({ slug, beats, domain, lesson }: { slug: string; beats: Beat[]; domain?: string; lesson?: string }) {
   const { spot, setUp } = useLab();
   const g = useGuide();
   const events = useEvents();
@@ -72,7 +72,7 @@ export function Tutor({ slug, beats }: { slug: string; beats: Beat[] }) {
 
   if (!state?.on) {
     const begun = !!state && (state.done.length > 0 || state.at !== beats[0].id);
-    return (
+    return (<>
       <section aria-label="Guided walk" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-sheet px-4 py-3 sm:px-5">
         <p className="flex items-center gap-2 font-semibold"><Compass className="size-5 text-brand" /> Walk through it with a tutor</p>
         <p className="text-soft">Explain, predict, move the parts, check, reflect. Optional — the lesson works without it.</p>
@@ -80,10 +80,11 @@ export function Tutor({ slug, beats }: { slug: string; beats: Beat[] }) {
           {begun ? `Resume at ${beat.title.toLowerCase()}` : "Start guided"} <ArrowRight className="size-4" />
         </button>
       </section>
-    );
+      {domain && lesson && <AskTutor domain={domain} lesson={lesson} misconception={slips[0]?.tag} />}
+    </>);
   }
 
-  return (
+  return (<>
     <section aria-label="Guided walk" className="mt-5 rounded-2xl border border-brand/40 bg-sheet p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <Compass className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
@@ -133,6 +134,117 @@ export function Tutor({ slug, beats }: { slug: string; beats: Beat[] }) {
           ? <button type="button" onClick={() => move({ type: "complete" })} className={cn(button, "bg-ink text-page hover:bg-ink/85")}><Check className="size-4" /> Done — next</button>
           : <button type="button" onClick={() => { move({ type: "complete" }, false); move({ type: "dismiss" }, false); }} className={cn(button, "bg-ink text-page hover:bg-ink/85")}><Check className="size-4" /> Finish guided walk</button>}
       </div>
+    </section>
+    {domain && lesson && <AskTutor domain={domain} lesson={lesson} misconception={slips[0]?.tag} />}
+  </>);
+}
+
+/** Whether the learner said yes to asking. Kept in this browser; withdrawing is one tap. */
+const consent = stored<boolean>("nudge:tutor-consent", false);
+
+interface AskReply {
+  answer?: string;
+  error?: string;
+  proposal?: { params: Record<string, string | number | boolean>; highlight?: string; problems: string[] };
+}
+
+/**
+ * Ask the tutor a question about this lesson. Present only when the
+ * server is configured for it (GET /api/tutor), and silent until the
+ * learner opts in: before consent, nothing leaves the browser. What is
+ * sent is the question and which lesson it is about — the grounding is
+ * built on the server from authored material. Any failure falls back to
+ * the scripted tutor above, which never went away.
+ */
+function AskTutor({ domain, lesson, misconception }: { domain: string; lesson: string; misconception?: string }) {
+  const { setUp } = useLab();
+  const reduced = useReducedMotion();
+  const agreed = consent.use();
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reply, setReply] = useState<AskReply | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/tutor").then((r) => r.json()).then((d) => { if (live) setEnabled(d?.enabled === true); }, () => { if (live) setEnabled(false); });
+    return () => { live = false; };
+  }, []);
+
+  if (!enabled) return null;
+
+  const ask = async () => {
+    setBusy(true); setReply(null);
+    try {
+      const r = await fetch("/api/tutor", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ domain, slug: lesson, question, consent: true, ...(misconception ? { misconception } : {}) }),
+      });
+      const data = (await r.json().catch(() => null)) as AskReply | null;
+      setReply(data?.answer || data?.error ? data : { error: "The asking tutor could not answer just now. The guided tutor above still works." });
+    } catch {
+      setReply({ error: "The asking tutor could not answer just now. The guided tutor above still works." });
+    } finally { setBusy(false); }
+  };
+
+  const apply = () => {
+    if (!reply?.proposal || !Object.keys(reply.proposal.params).length) return;
+    setUp(reply.proposal.params);
+    window.location.hash = "try";
+    document.getElementById("bench")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+
+  return (
+    <section aria-label="Ask the tutor" className="mt-3 rounded-2xl border bg-sheet px-4 py-3 sm:px-5">
+      <p className="flex items-center gap-2 font-semibold"><MessageCircleQuestion className="size-5 text-brand" aria-hidden /> Ask about this lesson</p>
+      {!agreed ? (
+        <>
+          <p className="mt-2 text-soft">
+            An AI tutor can answer questions about this lesson. If you switch it on, your question and a
+            summary of this lesson are sent to an AI provider to write the answer. Your progress, your
+            answers and anything that names you are not sent, and questions are not stored here. You can
+            switch it off again at any time; the guided tutor above works either way.
+          </p>
+          <button type="button" onClick={() => consent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
+            Switch on asking
+          </button>
+        </>
+      ) : (
+        <>
+          <label htmlFor="tutor-question" className="mt-2 block text-soft">Your question — a hint is more likely than a straight answer, on purpose.</label>
+          <textarea
+            id="tutor-question" value={question} maxLength={1000} rows={3}
+            onChange={(e) => setQuestion(e.target.value)}
+            className="mt-2 w-full rounded-md border bg-page px-3 py-2"
+            placeholder="Why does it do that when I move this control?"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={ask} disabled={busy || !question.trim()} className={cn(button, "bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
+              {busy ? "Thinking…" : "Ask"}
+            </button>
+            <button type="button" onClick={() => { consent.set(false); setReply(null); }} className={side}>
+              Switch asking off
+            </button>
+          </div>
+          <div aria-live="polite">
+            {reply?.error && <p className="mt-3 text-soft">{reply.error}</p>}
+            {reply?.answer && (
+              <div className="mt-3 border-l-2 border-brand pl-4">
+                {reply.answer.split(/\n{2,}/).map((para, i) => (
+                  <p key={i} className="mt-2 font-serif text-[1.05rem] leading-relaxed first:mt-0"><Rich>{para}</Rich></p>
+                ))}
+                {reply.proposal && Object.keys(reply.proposal.params).length > 0 && (
+                  <button type="button" onClick={apply} className={cn(side, "mt-3")}>
+                    <Play className="size-4" /> Try the suggested bench setting
+                  </button>
+                )}
+                {reply.proposal?.highlight && <p className="mt-2 text-sm text-soft">Look at the highlighted part of the picture: {reply.proposal.highlight}.</p>}
+                {reply.proposal?.problems.map((p) => <p key={p} className="mt-2 text-sm text-soft">Left out: {p}</p>)}
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }

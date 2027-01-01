@@ -1,0 +1,41 @@
+import type { NextRequest } from "next/server";
+import { answerTutor, RateLimiter, tutorConfig, tutorEnabled } from "@/server/tutor";
+
+/**
+ * The gated LLM tutor. GET says only whether it is switched on, so the
+ * lesson page can leave the asking box out entirely when it is not.
+ * POST answers one question about one lesson, grounded server-side in
+ * that lesson's authored material. Nothing is logged; nothing is stored.
+ * Without TUTOR_API_KEY/TUTOR_MODEL this route is inert and the site is
+ * exactly the scripted tutor it was.
+ */
+const limiter = new RateLimiter();
+
+const foreign = (r: NextRequest) => {
+  const origin = r.headers.get("origin");
+  return !origin || !URL.canParse(origin) || new URL(origin).host !== r.headers.get("host");
+};
+
+export function GET() {
+  return Response.json({ enabled: tutorEnabled() }, { headers: { "cache-control": "no-store" } });
+}
+
+export async function POST(request: NextRequest) {
+  if (!tutorEnabled()) return Response.json({ error: "The asking tutor is not switched on here." }, { status: 503 });
+  if (foreign(request)) return new Response(null, { status: 403 });
+  let body: Record<string, unknown>;
+  try {
+    const text = await request.text();
+    if (text.length > 4000) throw new Error("too long");
+    body = Object(JSON.parse(text));
+  } catch { return Response.json({ error: "That question could not be read." }, { status: 400 }); }
+
+  const result = await answerTutor(body, {
+    config: tutorConfig(),
+    limiter,
+    address: request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "",
+  });
+  return result.ok
+    ? Response.json(result.value, { headers: { "cache-control": "no-store" } })
+    : Response.json({ error: result.error }, { status: result.status, headers: { "cache-control": "no-store" } });
+}

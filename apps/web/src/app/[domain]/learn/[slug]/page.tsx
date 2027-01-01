@@ -63,7 +63,7 @@ export default async function LessonPage(p: In<{ slug: string }>) {
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
           <LessonPlace slug={key} minutes={l.minutes} line={l.summary} course={shared ? undefined : { title: course.title, href: back.href, lessons, chapters }} />
         </header>
-        <Tutor slug={key} beats={deriveBeats({
+        <Tutor slug={key} domain={w.domain.id} lesson={l.slug} beats={deriveBeats({
           lesson: l,
           kinds: ["questions", ...(owner.exercises.calculations[l.slug] ? ["calculation" as const] : []), ...(owner.exercises.predictions[l.slug] ? ["prediction" as const] : []), ...(owner.exercises.code[l.slug] ? ["code" as const] : []), ...(tasks.length ? ["challenge" as const] : [])],
           prediction: owner.exercises.predictions[l.slug],
