@@ -72,7 +72,7 @@ export function Plot({ x, y, w = 560, h = 350, label, xLabel, yLabel, axes = tru
     >
       <clipPath id={clip}><rect x={l} y={t} width={w - l - r} height={h - t - b} /></clipPath>
       {axes && (
-        <g fontSize={12} fill={C.soft}>
+        <g fontSize={14} fill={C.soft}>
           {ticks(x, 6).map((v) => (
             <g key={v}><line x1={sx(v)} x2={sx(v)} y1={t} y2={h - b} stroke={C.line} strokeWidth={Math.abs(v) < 1e-9 ? 1.5 : 0.5} /><text x={sx(v)} y={h - b + 16} textAnchor="middle">{tickText(v)}</text></g>
           ))}
@@ -141,7 +141,7 @@ export function Handle({ x, y, label, onMove, color = C.goal, r = 9 }: { x: numb
   });
   return (
     <g
-      role="slider" tabIndex={0} aria-label={`${label}. Drag, or use the arrow keys`} aria-valuenow={Math.round(x * 100) / 100} aria-valuetext={`${fmt(x)}, ${fmt(y)}`}
+      role="slider" tabIndex={0} aria-label={`${label}. Drag, or use the arrow keys`} aria-valuemin={f.x[0]} aria-valuemax={f.x[1]} aria-valuenow={Math.round(x * 100) / 100} aria-valuetext={`${fmt(x)}, ${fmt(y)}`}
       className="handle cursor-grab touch-none active:cursor-grabbing"
       onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && onMove(f.at(e))}
@@ -188,13 +188,20 @@ export function Cells({ m, max, rows, cols, digits = 1, size = 40, show = true, 
     <svg viewBox={`0 0 ${w} ${h}`} role="group" aria-label={label} style={{ maxWidth: w * 1.35 }} className="block h-auto w-full select-none">
       {cols?.map((c, j) => {
         const cx = left + (j + 0.5) * size;
-        return <text key={j} x={cx} y={head - 6} fontSize={12} fill={C.soft} textAnchor={slant ? "start" : "middle"} transform={slant ? `rotate(-45 ${cx} ${head - 6})` : undefined}>{c}</text>;
+        return <text key={j} x={cx} y={head - 6} fontSize={14} fill={C.soft} textAnchor={slant ? "start" : "middle"} transform={slant ? `rotate(-45 ${cx} ${head - 6})` : undefined}>{c}</text>;
       })}
       {m.map((row, i) => (
         <g key={i}>
-          {rows && <text x={left - 7} y={head + (i + 0.5) * size + 4} fontSize={12} fill={C.soft} textAnchor="end">{rows[i]}</text>}
+          {rows && <text x={left - 7} y={head + (i + 0.5) * size + 4} fontSize={14} fill={C.soft} textAnchor="end">{rows[i]}</text>}
           {row.map((v, j) => (
-            <g key={j} onPointerDown={onCell && (() => onCell(i, j))} className={onCell && "cursor-pointer"}>
+            <g
+              key={j} onPointerDown={onCell && (() => onCell(i, j))} className={onCell && "cursor-pointer"}
+              {...(onCell ? {
+                tabIndex: 0, role: "button" as const,
+                "aria-label": `${rows?.[i] ?? `Row ${i + 1}`}, ${cols?.[j] ?? `column ${j + 1}`}: ${fmt(v, digits)}. Press Enter to change`,
+                onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCell(i, j); } },
+              } : {})}
+            >
               <rect x={left + j * size + 1} y={head + i * size + 1} width={size - 2} height={size - 2} rx={3} fill={color ? color(v) : diverge(v / top)} stroke={mark?.(i, j) ? C.goal : "none"} strokeWidth={2.5} />
               {show && <text x={left + (j + 0.5) * size} y={head + (i + 0.5) * size + 4} fontSize={Math.min(13, size / 2.8)} textAnchor="middle" fill={Math.abs(v / top) > 0.62 ? C.bench : C.ink} fontWeight={600}>{fmt(v, digits)}</text>}
             </g>

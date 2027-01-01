@@ -113,6 +113,7 @@ export function Tutor({ slug, beats }: { slug: string; beats: Beat[] }) {
       <div aria-live="polite">
         <p className="mt-4 font-serif text-[1.12rem] leading-relaxed"><Rich>{beat.prompt}</Rich></p>
         {showDetail && beat.detail && <p className="mt-3 border-l-2 border-brand pl-4 font-serif text-[1.05rem] leading-relaxed text-soft"><Rich>{beat.detail}</Rich></p>}
+        {showDetail && beat.scene && <p className="mt-3 text-[0.98rem] leading-relaxed text-soft">The picture, in words: {beat.scene.description}</p>}
         {slips.length > 0 && beat.kind === "check" && (
           <p className="mt-3 text-soft">
             You have hit the same slip {slips[0].count} times here recently.

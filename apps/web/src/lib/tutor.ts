@@ -13,6 +13,7 @@
  */
 import type { Kind, Lesson } from "../domains/types.ts";
 import { checkParams, sanitiseParams, type BenchManifest, type ParamValue } from "../labs/kit/manifest.ts";
+import { describeScene, diagramToScene, sceneHighlights } from "./scene.ts";
 
 export type BeatKind = "explain" | "predict" | "manipulate" | "check" | "reflect";
 
@@ -34,6 +35,8 @@ export interface Beat {
   /** Authored material behind the prompt, shown when the learner wants it. */
   detail?: string;
   action?: TutorAction;
+  /** The lesson picture as data: generated description plus highlightable element ids. */
+  scene?: { description: string; highlights: { id: string; label: string }[] };
 }
 
 export interface BeatInput {
@@ -72,6 +75,7 @@ export function deriveBeats({ lesson: l, kinds = ["questions"], prediction, chal
         ? `Before reading on: ${firstSentence(l.idea.problem)} What would you reach for, and why?`
         : `In your own words first: what is ${l.title.toLowerCase()} for?`,
       detail: l.idea?.what ?? l.summary,
+      ...(l.picture[0] ? { scene: { description: describeScene(diagramToScene(l.picture[0].d)), highlights: sceneHighlights(diagramToScene(l.picture[0].d)) } } : {}),
     },
     {
       id: "predict", kind: "predict", title: "Predict first", step: prediction ? "more" : "try",

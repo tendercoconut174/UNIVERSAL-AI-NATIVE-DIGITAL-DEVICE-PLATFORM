@@ -2,13 +2,28 @@ import { ArrowRight, CornerDownLeft } from "lucide-react";
 import type { Diagram as D, Tone } from "@/domains/types";
 import { cn, fmt } from "@/lib/utils";
 import { Rich } from "./text";
+import { describeScene, diagramToScene } from "@/lib/scene";
+import { Scene } from "./scene";
 
 const LINE: Record<Tone, string> = { pos: "var(--brand)", neg: "#2b7fc4", goal: "var(--good)", plain: "var(--ink)" };
 const BOX: Record<Tone, string> = {
   pos: "border-[#e07a2f]/60 bg-[#ff9a4d]/15", neg: "border-[#2b7fc4]/60 bg-[#5bb8ff]/15", goal: "border-good/50 bg-good/10", plain: "bg-wash",
 };
 
-export function Diagram({ d }: { d: D }) {
+export function Diagram({ d, highlight }: { d: D; highlight?: string }) {
+  // Curve and net diagrams render from their scene spec, with a generated
+  // text alternative; the HTML kinds are already lists/tables, so they keep
+  // their rendering and gain the same generated description for screen readers.
+  if (d.kind === "curve" || d.kind === "net") return <Scene scene={diagramToScene(d)} highlight={highlight} />;
+  return (
+    <div>
+      <p className="sr-only">{describeScene(diagramToScene(d))}</p>
+      {renderHtml(d)}
+    </div>
+  );
+}
+
+function renderHtml(d: Exclude<D, { kind: "curve" | "net" }>) {
   switch (d.kind) {
     case "flow":
       return (
@@ -33,8 +48,6 @@ export function Diagram({ d }: { d: D }) {
           {d.items.map((g, i) => typeof g === "string" ? <span key={i} className="text-lg font-semibold">{g}</span> : <Grid key={i} {...g} />)}
         </div>
       );
-    case "curve":
-      return <CurveChart d={d} />;
     case "bars": {
       const top = Math.max(...d.items.map((b) => Math.abs(b.v)));
       return (
@@ -60,8 +73,6 @@ export function Diagram({ d }: { d: D }) {
           ))}
         </div>
       );
-    case "net":
-      return <NetPicture layers={d.layers} />;
   }
 }
 
@@ -85,60 +96,3 @@ function Grid({ m, name, rows, cols }: { m: number[][]; name?: string; rows?: st
   );
 }
 
-function CurveChart({ d }: { d: Extract<D, { kind: "curve" }> }) {
-  const [w, h, p] = [460, 230, 26];
-  const sx = (v: number) => p + ((v - d.x[0]) / (d.x[1] - d.x[0])) * (w - 2 * p);
-  const sy = (v: number) => h - p - ((v - d.y[0]) / (d.y[1] - d.y[0])) * (h - 2 * p);
-  const zero = (r: [number, number]) => (r[0] <= 0 && r[1] >= 0 ? 0 : r[0]);
-  const names = d.lines.map((l) => l.name).filter(Boolean).join(", ");
-  return (
-    <div>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Chart${names ? ` of ${names}` : ""}`} className="block w-full max-w-lg overflow-visible">
-        <line x1={p} x2={w - p} y1={sy(zero(d.y))} y2={sy(zero(d.y))} stroke="var(--rule)" strokeWidth={1.5} />
-        <line x1={sx(zero(d.x))} x2={sx(zero(d.x))} y1={p} y2={h - p} stroke="var(--rule)" strokeWidth={1.5} />
-        {d.xName && <text x={w - p} y={h - 6} textAnchor="end" fontSize={12} fill="var(--soft)">{d.xName}</text>}
-        {d.yName && <text x={p} y={14} fontSize={12} fill="var(--soft)">{d.yName}</text>}
-        {d.lines.map((l, i) => {
-          let pen = false;
-          let path = "";
-          for (let k = 0; k <= 160; k++) {
-            const x = d.x[0] + ((d.x[1] - d.x[0]) * k) / 160;
-            const y = l.f(x);
-            const ok = Number.isFinite(y) && y >= d.y[0] - 1e-9 && y <= d.y[1] + 1e-9;
-            if (ok) path += `${pen ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
-            pen = ok;
-          }
-          return <path key={i} d={path} fill="none" stroke={LINE[l.tone ?? "plain"]} strokeWidth={2.5} strokeDasharray={l.dash ? "5 5" : undefined} strokeLinejoin="round" />;
-        })}
-        {d.dots?.map((q, i) => (
-          <g key={i}><circle cx={sx(q.x)} cy={sy(q.y)} r={5} fill={LINE[q.tone ?? "goal"]} />{q.name && <text x={sx(q.x) + 8} y={sy(q.y) - 8} fontSize={12} fill="var(--ink)">{q.name}</text>}</g>
-        ))}
-      </svg>
-      {names && (
-        <ul className="mt-1 flex flex-wrap gap-x-4 text-sm">
-          {d.lines.filter((l) => l.name).map((l, i) => <li key={i} className="flex items-center gap-1.5"><span className="h-0.5 w-5" style={{ background: LINE[l.tone ?? "plain"] }} />{l.name}</li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function NetPicture({ layers }: { layers: { n: number; name: string }[] }) {
-  const w = 460;
-  const h = 210;
-  const x = (l: number) => 50 + (l * (w - 100)) / (layers.length - 1);
-  const y = (l: number, i: number) => 88 + (i - (layers[l].n - 1) / 2) * Math.min(38, 160 / layers[l].n);
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Network with layers: ${layers.map((l) => `${l.name}, ${l.n} units`).join("; ")}`} className="block w-full max-w-lg">
-      {layers.slice(1).map((lay, l) => Array.from({ length: lay.n }, (_, j) => Array.from({ length: layers[l].n }, (_, i) => (
-        <line key={`${l}-${i}-${j}`} x1={x(l)} y1={y(l, i)} x2={x(l + 1)} y2={y(l + 1, j)} stroke={(i * 3 + j * 2 + l) % 3 ? "#e07a2f" : "#2b7fc4"} strokeOpacity={0.45} strokeWidth={1 + ((i + 2 * j) % 3) * 0.8} />
-      ))))}
-      {layers.map((lay, l) => (
-        <g key={l}>
-          {Array.from({ length: lay.n }, (_, i) => <circle key={i} cx={x(l)} cy={y(l, i)} r={11} fill="var(--sheet)" stroke="var(--ink)" strokeWidth={2} />)}
-          <text x={x(l)} y={h - 8} textAnchor="middle" fontSize={13} fill="var(--soft)">{lay.name}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
