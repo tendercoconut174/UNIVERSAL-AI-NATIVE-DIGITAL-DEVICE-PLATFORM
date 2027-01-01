@@ -2,15 +2,15 @@
 
 import { useRef, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
-import { setMark } from "@/lib/marks";
+import { recordAttempt, setMark } from "@/lib/marks";
 import { setSeen } from "@/lib/progress";
 import { scoreAfter } from "@/lib/guide";
 import { orderOf } from "@/lib/num";
 import { useLab } from "@/labs/kit/params";
 import { cn } from "@/lib/utils";
 
-/** Questions arrive with their text already typeset. */
-export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode }[] }) {
+/** Questions arrive with their text already typeset. `tags` names each wrong option, derived from the content where it was authored. */
+export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode; tags?: (string | undefined)[] }[] }) {
   const { spot } = useLab();
   const [picked, setPicked] = useState<Record<number, number[]>>({});
   const [round, setRound] = useState(0);
@@ -22,6 +22,13 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
     const next = { ...picked, [i]: [...(picked[i] ?? []), k] };
     setPicked(next);
     setSeen(spot.trail);
+    // Every pick joins the attempt log; a wrong one carries its tag. The
+    // mark itself still comes only when the whole quiz is answered.
+    const right = k === questions[i].answer;
+    recordAttempt(slug, "questions", {
+      outcome: right ? 1 : 0, misses: right ? 0 : 1, firstTry: !(picked[i]?.length),
+      item: i, choice: k, ...(right ? {} : { tag: questions[i].tags?.[k] ?? `item:${slug}:q${i}:c${k}` }),
+    });
     if (questions.every((x, j) => next[j]?.includes(x.answer))) {
       const wrong = questions.map((_, j) => next[j].length - 1);
       setMark(slug, "questions", wrong.reduce((s, w) => s + scoreAfter(w), 0) / questions.length, wrong.reduce((a, b) => a + b, 0));
