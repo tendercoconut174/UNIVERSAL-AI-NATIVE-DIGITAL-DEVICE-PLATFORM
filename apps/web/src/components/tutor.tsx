@@ -7,7 +7,7 @@ import { manifestsOf } from "@/labs/kit/manifests-client";
 import type { ConversationTurn, TutorBeat } from "@/lib/llm-tutor";
 import { noteTutorHelp } from "@/lib/marks";
 import { misconceptionSummary } from "@/lib/misconceptions";
-import { useEvents } from "@/lib/progress";
+import { tutorConsent as consent, useEvents } from "@/lib/progress";
 import { stored } from "@/lib/store";
 import {
   guidedMove, guidedStart, parseGuided, tutorBenchAction,
@@ -141,8 +141,6 @@ export function Tutor({ slug, beats, domain, lesson }: { slug: string; beats: Be
   </>);
 }
 
-/** Whether the learner said yes to asking. Kept in this browser; withdrawing is one tap. */
-const consent = stored<boolean>("nudge:tutor-consent", false);
 /** Conversation per lesson, held in this browser only. Capped; clearable. */
 const chat = stored<Record<string, ConversationTurn[]>>("nudge:tutor-chat", {});
 
@@ -238,7 +236,9 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
           <p className="mt-2 text-soft">
             An AI tutor can talk through this lesson with you, step by step. If you switch it on, your
             messages in this lesson, a summary of the lesson, the guided step you are on and the bench
-            settings as they stand are sent to an AI provider to write each reply. Your progress history
+            settings as they stand are sent to an AI provider to write each reply. The same switch lets
+            the tutor plan a session from a compact summary — counts, repeated slips and the steps on
+            offer, never your history. Your progress history
             and anything that names you are not sent, and messages are not stored on this site; the
             conversation is kept in this browser so it can continue, and you can clear it at any time.
             Help from the tutor before a check is recorded as assisted, like a hint. Switch it off again

@@ -11,6 +11,7 @@ import { useEvents } from "@/lib/progress";
 import { dropRun, runs } from "@/lib/runs";
 import { tally } from "@/lib/tally";
 import { NextStep, useGuide } from "./guide";
+import { SessionPlan } from "./session-plan";
 import { ProgressFile } from "./progress-file";
 import { Bar } from "./tally";
 
@@ -33,6 +34,7 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
   const day = (on: string) => new Date(`${on}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   return (
     <div className="space-y-16">
+      <SessionPlan />
       <NextStep />
       <section>
         <h2 className="text-3xl font-bold tracking-tight">{t.percent}% of {g.domain.title}</h2>
