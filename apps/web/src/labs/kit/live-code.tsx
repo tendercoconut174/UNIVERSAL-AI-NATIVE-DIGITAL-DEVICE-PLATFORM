@@ -23,7 +23,8 @@ export function LiveCode(props: Props) {
 
 /** The calculation behind the bench as a short program. Lime parts follow the controls. It can be edited and really runs. */
 function Program({ spot, p, idle, all }: Props & { all: Programs }) {
-  const parts = all.CODE[spot.name](p);
+  const program = all.CODE[spot.name];
+  const parts = program ? program(p) : [];
   const live = plain(parts);
   const [mine, setMine] = useState<string | null>(null);
   const [out, setOut] = useState<Reply | "running" | null>(null);
@@ -31,6 +32,10 @@ function Program({ spot, p, idle, all }: Props & { all: Programs }) {
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
   const code = mine ?? live;
+  // The with-code list and the programs are checked against each other in
+  // tests; if they ever drift, the bench keeps working and only the code
+  // view is missing, instead of the whole bench falling over.
+  if (!program) return <p className="text-sm text-bench-soft">The code behind this bench is not available.</p>;
 
   const run = () => {
     stop.current?.();
