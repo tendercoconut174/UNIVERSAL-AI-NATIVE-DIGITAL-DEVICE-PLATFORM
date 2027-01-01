@@ -21,6 +21,7 @@ import { spotOf, worldOf, type In } from "../../../of";
 import { misconceptionTag } from "@/lib/misconceptions";
 import { deriveBeats, misconceptionResponse, quizHints } from "@/lib/tutor";
 import { Tutor } from "@/components/tutor";
+import { GeneratedPractice } from "@/components/generated-practice";
 import { sharing } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -118,6 +119,9 @@ export default async function LessonPage(p: In<{ slug: string }>) {
                 hints: quizHints({ why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) }),
                 replies: q.options.map((o, choice) => choice === q.answer ? undefined : misconceptionResponse(misconceptionTag({ slug: key, item, choice, option: o, why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) }), { mistakes: l.detail?.mistakes, title: l.title })),
               }))} />
+              <div id="in-generated-practice" className="scroll-mt-20">
+                <GeneratedPractice domain={w.domain.id} slug={key} lesson={l.slug} />
+              </div>
             </section>
           }
           more={

@@ -69,7 +69,7 @@ function append(partial: Omit<EvidenceEvent, "id" | "at">) {
  */
 export function recordAttempt(
   slug: string, kind: Kind,
-  attempt: Pick<EvidenceEvent, "outcome" | "misses" | "firstTry" | "item" | "choice" | "tag" | "bench" | "assisted" | "hint">,
+  attempt: Pick<EvidenceEvent, "outcome" | "misses" | "firstTry" | "item" | "choice" | "tag" | "bench" | "assisted" | "hint" | "generated" | "genItem">,
 ) {
   append({ slug, kind, ...attempt });
 }

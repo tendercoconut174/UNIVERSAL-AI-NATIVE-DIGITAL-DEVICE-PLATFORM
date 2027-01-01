@@ -8,6 +8,7 @@
 import type { Place } from "../domains/compile.ts";
 import type { Kind } from "../domains/types.ts";
 import { seedEvents, type EvidenceEvent } from "./events.ts";
+import { FREE_TEXT_WEIGHT, GENERATED_WEIGHT } from "./practice.ts";
 import { ENOUGH, known, mastery, standings, WEIGHT, type Evidence, type Standings } from "./guide.ts";
 
 /**
@@ -54,14 +55,19 @@ export interface KindEstimate {
  */
 export function estimateKind(events: EvidenceEvent[], slug: string, kind: Kind): KindEstimate {
   const mine = events.filter((e) => e.slug === slug && e.kind === kind);
-  const hasPicks = mine.some((e) => e.item !== undefined);
+  const hasPicks = mine.some((e) => e.item !== undefined && !e.generated);
   let alpha = 1, beta = 1, lastSuccess: string | undefined, lastShown: string | undefined;
   for (const e of mine) {
     if (!lastShown || e.at > lastShown) lastShown = e.at;
     if (!e.miss && e.outcome >= 0.6 && (!lastSuccess || e.at > lastSuccess)) lastSuccess = e.at;
     if (e.miss) { beta += 1; continue; }
     // An assisted success is real, but it shows less: half the weight.
-    const help = e.assisted ? 0.5 : 1;
+    // A generated item shows less again until its quality is proven, and
+    // a model-judged free-text answer (tagged gen:free) less than that.
+    // The factors multiply, so assisted generated evidence is quarter-weight.
+    const generated = e.generated
+      ? GENERATED_WEIGHT * (e.genItem?.startsWith("gen:free:") ? FREE_TEXT_WEIGHT : 1) : 1;
+    const help = (e.assisted ? 0.5 : 1) * generated;
     if (e.item !== undefined) { alpha += help * e.outcome; beta += help * (1 - e.outcome); continue; }
     if (kind === "questions" && !e.seed && hasPicks) continue;
     const w = (WEIGHT[kind] ?? 1) * help;

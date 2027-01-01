@@ -238,7 +238,9 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
             messages in this lesson, a summary of the lesson, the guided step you are on and the bench
             settings as they stand are sent to an AI provider to write each reply. The same switch lets
             the tutor plan a session from a compact summary — counts, repeated slips and the steps on
-            offer, never your history. Your progress history
+            offer, never your history — and write fresh practice for a lesson from a difficulty level
+            and any repeated-slip tag; an answer you write there is sent only if you ask for feedback
+            on it, and is not stored. Your progress history
             and anything that names you are not sent, and messages are not stored on this site; the
             conversation is kept in this browser so it can continue, and you can clear it at any time.
             Help from the tutor before a check is recorded as assisted, like a hint. Switch it off again

@@ -130,7 +130,7 @@ export function planCandidates(
   const shaky = places
     .filter((p) => { const s = st.get(p.slug)!; return s.state === "learned" && !s.assumed; })
     .sort((a, b) => st.get(a.slug)!.mastery - st.get(b.slug)!.mastery);
-  for (const p of shaky) add("practice", p.slug, `Done, but shown at ${Math.round(st.get(p.slug)!.mastery * 100)}%. Practice here firms it up.`, "#in-check");
+  for (const p of shaky) add("practice", p.slug, `Done, but shown at ${Math.round(st.get(p.slug)!.mastery * 100)}%. Practice here firms it up — fresh generated practice waits under the questions.`, "#in-generated-practice");
 
   return out;
 }

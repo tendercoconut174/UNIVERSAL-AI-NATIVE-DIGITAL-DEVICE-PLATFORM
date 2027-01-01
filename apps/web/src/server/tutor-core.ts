@@ -82,6 +82,46 @@ export type TutorResult =
  * and steadier answers are the ones worth caching and reusing. */
 export const TUTOR_SAMPLING = { temperature: 0.3, maxTokens: TUTOR_LIMITS.maxTokens } as const;
 
+
+/**
+ * One lesson's grounding, built server-side from compiled authored
+ * material — shared by the tutor, session planning's neighbours and
+ * generated practice, so every model surface teaches from the same page.
+ * Also returns every stem the lesson already asks (quiz, calculation,
+ * prediction, code, practice lines), which generated items must not
+ * near-duplicate. Null when the domain or lesson does not exist.
+ */
+export function lessonGrounding(domain: unknown, slug: unknown, misconception?: unknown) {
+  if (typeof domain !== "string" || typeof slug !== "string") return null;
+  const w = world(domain);
+  const entry = w?.lessons.get(slug);
+  if (!w || !entry) return null;
+  const lesson = entry.lesson;
+  const place = w.places.find((p) => p.name === slug && p.kind === "lesson");
+  const titleOf = (key: string) => w.places.find((p) => p.slug === key)?.title ?? key;
+  const needs = (place?.needs ?? []).map((key) => ({ title: titleOf(key), because: place!.because[key] ?? "" }));
+  const scene = lesson.picture[0]
+    ? { description: describeScene(diagramToScene(lesson.picture[0].d)), highlights: sceneHighlights(diagramToScene(lesson.picture[0].d)) }
+    : undefined;
+  const manifest = MANIFESTS[entry.owner.id]?.[lesson.slug];
+  const exercises = entry.owner.exercises;
+  const calculation = exercises.calculations[lesson.slug];
+  const authoredStems = [
+    ...lesson.quiz.map((q) => q.q),
+    ...lesson.practice,
+    ...(calculation ? calculation.sets.map((set) => calculation.ask(...set)) : []),
+    ...(exercises.predictions[lesson.slug] ? [exercises.predictions[lesson.slug].ask] : []),
+    ...(exercises.code[lesson.slug] ? [exercises.code[lesson.slug].task] : []),
+  ];
+  return {
+    world: w, entry, lesson, manifest, authoredStems,
+    grounding: groundingOf(
+      lesson, entry.owner.title, manifest, scene, needs,
+      typeof misconception === "string" ? misconception : undefined,
+    ),
+  };
+}
+
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 /**
@@ -103,27 +143,19 @@ export async function answerTutor(
   if (typeof ask.domain !== "string" || typeof ask.slug !== "string") {
     return { ok: false, status: 400, error: "That lesson does not exist." };
   }
-  const w = world(ask.domain);
-  const entry = w?.lessons.get(ask.slug);
-  if (!w || !entry) return { ok: false, status: 404, error: "That lesson does not exist." };
+  const found = lessonGrounding(ask.domain, ask.slug, ask.misconception);
+  if (!found) return { ok: false, status: 404, error: "That lesson does not exist." };
   if (!deps.limiter.allow(deps.address, deps.now)) {
     return { ok: false, status: 429, error: "Too many messages for now. The guided tutor below still works; try again in a few minutes." };
   }
 
-  const lesson = entry.lesson;
-  const place = w.places.find((p) => p.name === ask.slug && p.kind === "lesson");
-  const titleOf = (key: string) => w.places.find((p) => p.slug === key)?.title ?? key;
-  const needs = (place?.needs ?? []).map((key) => ({ title: titleOf(key), because: place!.because[key] ?? "" }));
-  const scene = lesson.picture[0]
-    ? { description: describeScene(diagramToScene(lesson.picture[0].d)), highlights: sceneHighlights(diagramToScene(lesson.picture[0].d)) }
-    : undefined;
-  const manifest = MANIFESTS[entry.owner.id]?.[lesson.slug];
-  const grounding = groundingOf(
-    lesson, entry.owner.title, manifest, scene, needs,
-    typeof ask.misconception === "string" ? ask.misconception : undefined,
-    asBeat(ask.beat),
-    benchSummary(manifest, ask.bench),
-  );
+  const { manifest } = found;
+  const beat = asBeat(ask.beat);
+  const grounding = {
+    ...found.grounding,
+    ...(beat ? { beat } : {}),
+    benchState: benchSummary(manifest, ask.bench),
+  };
   const transcript = cleanTranscript(ask.transcript);
   const messages = tutorMessages(grounding, ask.question as string, transcript);
 
