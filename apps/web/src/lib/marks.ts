@@ -51,14 +51,14 @@ function append(partial: Omit<EvidenceEvent, "id" | "at">) {
  */
 export function recordAttempt(
   slug: string, kind: Kind,
-  attempt: Pick<EvidenceEvent, "outcome" | "misses" | "firstTry" | "item" | "choice" | "tag" | "bench">,
+  attempt: Pick<EvidenceEvent, "outcome" | "misses" | "firstTry" | "item" | "choice" | "tag" | "bench" | "assisted" | "hint">,
 ) {
   append({ slug, kind, ...attempt });
 }
 
 export function setMark(
   slug: string, kind: Kind, score: number, misses: number,
-  extra: Pick<EvidenceEvent, "firstTry" | "tag" | "bench" | "miss"> = {},
+  extra: Pick<EvidenceEvent, "firstTry" | "tag" | "bench" | "miss" | "assisted" | "hint"> = {},
 ) {
   // Seed before the old mark is overwritten, or it would be lost to the log.
   append({
@@ -67,12 +67,13 @@ export function setMark(
     ...(extra.tag ? { tag: extra.tag } : {}),
     ...(extra.bench ? { bench: extra.bench } : {}),
     ...(extra.miss ? { miss: true } : {}),
+    ...(extra.assisted ? { assisted: true, hint: extra.hint ?? 1 } : {}),
   });
   const all = marks.get();
   marks.set({ ...all, [slug]: { ...all[slug], [kind]: { score, misses, on: today() } } });
 }
 /** One more mistake. What was shown before stays until the attempt is over. */
-export function setMiss(slug: string, kind: Kind, extra: Pick<EvidenceEvent, "tag" | "bench"> = {}) {
+export function setMiss(slug: string, kind: Kind, extra: Pick<EvidenceEvent, "tag" | "bench" | "assisted" | "hint"> = {}) {
   const old = marks.get()[slug]?.[kind];
   // The event records the failure and the misses so far; its outcome is the
   // preserved score, so folding the log still gives exactly these marks.

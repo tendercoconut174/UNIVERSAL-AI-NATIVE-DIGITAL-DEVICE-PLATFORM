@@ -13,6 +13,8 @@ import { setPlaced, setSeen, usePlaced } from "@/lib/progress";
 import { firstNumber } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 import { StateIcon, useGuide } from "./guide";
+import { assistedScore, calculationHints, codeHints, predictionHints } from "@/lib/tutor";
+import { Hints } from "./tutor";
 
 const button = "inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold";
 const Box = ({ kind, title, children }: { kind: Kind; title: string; children: React.ReactNode }) => <section id={KIND[kind].part} data-exercise={kind} className="scroll-mt-24 border-t pt-6"><h3 className="mb-3 text-xl font-bold tracking-tight">{title}</h3>{children}</section>;
@@ -27,16 +29,17 @@ export function typed(text: string): number {
 export const near = (got: number, want: number) => Math.abs(got - want) <= Math.max(0.02 * Math.abs(want), 1e-9);
 
 /** One set of numbers. `onEnd` hears how many mistakes it took. */
-export function Calculation({ task: c, set, onMiss, onEnd, once }: { task: Sum; set: number; onMiss?: () => void; onEnd: (misses: number) => void; /** One attempt only, as in the starting check. */ once?: boolean }) {
+export function Calculation({ task: c, set, onMiss, onEnd, once, hints }: { task: Sum; set: number; onMiss?: () => void; onEnd: (misses: number, hint?: number) => void; /** One attempt only, as in the starting check. */ once?: boolean; /** Tutor ladder. Absent in the starting check, where help would spoil the placing. */ hints?: boolean }) {
   const n = c.sets[set % c.sets.length];
   const [text, setText] = useState("");
   const [misses, setMisses] = useState(0);
   const [state, setState] = useState<"open" | "wrong" | "odd" | "right" | "shown">("open");
+  const [hint, setHint] = useState(0);
   const over = state === "right" || state === "shown";
   const answer = () => {
     const v = typed(text);
     if (!Number.isFinite(v)) return setState("odd");
-    if (near(v, c.answer(...n))) { setState("right"); return onEnd(misses); }
+    if (near(v, c.answer(...n))) { setState("right"); return onEnd(misses, hint); }
     const m = misses + 1;
     setMisses(m);
     onMiss?.();
@@ -55,6 +58,7 @@ export function Calculation({ task: c, set, onMiss, onEnd, once }: { task: Sum; 
         {state === "right" && `Right. ${c.how(...n)}`}
         {state === "shown" && `This is how it goes: ${c.how(...n)}`}
       </p>
+      {hints && !over && <Hints ladder={calculationHints(c.how(...n))} level={hint} onHint={setHint} />}
     </form>
   );
 }
@@ -66,7 +70,7 @@ function CalculationTask({ slug, task }: { slug: string; task: Sum }) {
   const [missed, setMissed] = useState(0);
   return (
     <Box kind="calculation" title="Work it out">
-      <Calculation key={set} task={task} set={set} onMiss={() => { setSeen(trail); setMiss(slug, "calculation"); setMissed(missed + 1); }} onEnd={(m) => { setSeen(trail); setMark(slug, "calculation", scoreAfter(m), m); setOver(true); }} />
+      <Calculation key={set} task={task} set={set} hints onMiss={() => { setSeen(trail); setMiss(slug, "calculation"); setMissed(missed + 1); }} onEnd={(m, hint = 0) => { setSeen(trail); setMark(slug, "calculation", assistedScore(scoreAfter(m), hint), m, hint ? { assisted: true, hint } : {}); setOver(true); }} />
       {(over || missed >= 3) && <button type="button" onClick={() => { setSet(set + 1); setOver(false); setMissed(0); }} className={cn(button, "mt-3 border text-sm hover:bg-wash")}><RotateCcw className="size-4" /> Another one, with new numbers</button>}
     </Box>
   );
@@ -84,6 +88,7 @@ function PredictionTask({ slug, task: x }: { slug: string; task: Prediction }) {
   const [pick, setPick] = useState<Way | null>(null);
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
+  const [hint, setHint] = useState(0);
   const at = (want: Record<string, unknown>) => reading?.slug === slug && Object.entries(want).every(([k, v]) => reading.params[k] === undefined || reading.params[k] === v);
   const value = reading?.slug === slug ? reading.results.find((r) => r[0] === x.what)?.[1] : undefined;
   const ready = phase === "set" && at(x.start) && value !== undefined;
@@ -96,11 +101,12 @@ function PredictionTask({ slug, task: x }: { slug: string; task: Prediction }) {
       setAfter(settled);
       setPhase("over");
       const bench = { what: x.what, pick, before, after: settled };
-      if (right) setMark(slug, "prediction", marks.get()[slug]?.prediction?.misses ? 0.6 : 1, 0, { bench }); else setMiss(slug, "prediction", { bench });
+      const help = hint ? { assisted: true, hint } : {};
+      if (right) setMark(slug, "prediction", assistedScore(marks.get()[slug]?.prediction?.misses ? 0.6 : 1, hint), 0, { bench, ...help }); else setMiss(slug, "prediction", { bench, ...help });
     }, 700);
     return () => clearTimeout(t);
-  }, [settled, before, pick, slug, x.what]);
-  const begin = () => { reset(); setUp(x.start); setPick(null); setPhase("set"); setSeen(trail); };
+  }, [settled, before, pick, slug, x.what, hint]);
+  const begin = () => { reset(); setUp(x.start); setPick(null); setHint(0); setPhase("set"); setSeen(trail); };
   const really = wayOf(before, after);
   return (
     <Box kind="prediction" title="Predict, then see">
@@ -114,6 +120,7 @@ function PredictionTask({ slug, task: x }: { slug: string; task: Prediction }) {
           </div>
           <p aria-live="polite" className="mt-3 min-h-6">{phase === "moved" && "The bench is working it out…"}{phase === "over" && `${pick === really ? "You saw it coming." : "Not this time."} ${x.because}`}</p>
           {phase === "over" && pick !== really && <button type="button" onClick={begin} className={cn(button, "mt-3 border text-sm hover:bg-wash")}><RotateCcw className="size-4" /> Set it up again</button>}
+          {phase !== "over" && <Hints ladder={predictionHints(x)} level={hint} onHint={setHint} />}
         </>
       )}
     </Box>
@@ -129,6 +136,7 @@ function CodeExercise({ slug, task: x }: { slug: string; task: CodeTask }) {
   const [busy, setBusy] = useState(false);
   const [misses, setMisses] = useState(0);
   const [seenAnswer, setSeenAnswer] = useState(false);
+  const [hint, setHint] = useState(0);
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
   const passed = rows?.length === x.tests.length && rows.every((r) => r === "ok");
@@ -141,8 +149,8 @@ function CodeExercise({ slug, task: x }: { slug: string; task: CodeTask }) {
       const got = x.tests.map((_, i) => r.rows.find((q) => q.label === String(i))?.value ?? "no result");
       setError(r.error ?? "");
       setRows(r.error ? null : got);
-      if (!r.error && got.every((g) => g === "ok")) setMark(slug, "code", seenAnswer ? 0.25 : Math.max(0.6, scoreAfter(misses)), 0);
-      else { setMisses(misses + 1); setMiss(slug, "code"); }
+      if (!r.error && got.every((g) => g === "ok")) setMark(slug, "code", seenAnswer ? 0.25 : assistedScore(Math.max(0.6, scoreAfter(misses)), hint), 0, hint || seenAnswer ? { assisted: true, hint: seenAnswer ? 3 : hint } : {});
+      else { setMisses(misses + 1); setMiss(slug, "code", hint ? { assisted: true, hint } : {}); }
     });
   };
   return (
@@ -158,6 +166,7 @@ function CodeExercise({ slug, task: x }: { slug: string; task: CodeTask }) {
         {rows && <ul className="space-y-1.5 font-mono text-sm">{x.tests.map(([args, want], i) => <li key={i} className={cn("break-words", rows[i] === "ok" ? "text-good" : "text-bad")}>{rows[i] === "ok" ? "✓" : "✗"} {x.name}({args.map((a) => literal(a).replace(/^\((.*=>.*)\)$/, "$1")).join(", ")}) → {rows[i] === "ok" ? JSON.stringify(want) : `${rows[i]}, but should be ${JSON.stringify(want)}`}</li>)}</ul>}
         {passed && <p className="mt-3 text-good">All tests pass. {seenAnswer ? "Now try to write it once without looking." : "You could build this part yourself."}</p>}
       </div>
+      {!passed && !seenAnswer && <Hints ladder={codeHints(x)} level={hint} onHint={(level) => { setHint(level); if (level >= 3) { setSeenAnswer(true); setMine(x.solution); setRows(null); } }} />}
       <p className="mt-3 text-sm text-soft">JavaScript. It runs on your device.</p>
     </Box>
   );

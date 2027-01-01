@@ -30,6 +30,7 @@ const isEvent = (v: unknown): v is EvidenceEvent => record(v)
   && typeof v.outcome === "number" && v.outcome >= 0 && v.outcome <= 1
   && typeof v.misses === "number" && v.misses >= 0
   && maybe(v.firstTry, (x) => typeof x === "boolean") && maybe(v.seed, (x) => typeof x === "boolean") && maybe(v.miss, (x) => typeof x === "boolean")
+  && maybe(v.assisted, (x) => typeof x === "boolean") && maybe(v.hint, (x) => typeof x === "number" && x >= 0 && x <= 3)
   && maybe(v.item, (x) => typeof x === "number") && maybe(v.choice, (x) => typeof x === "number")
   && maybe(v.tag, (x) => typeof x === "string")
   && maybe(v.bench, (x) => record(x) && Object.values(x).every(scalar));

@@ -29,6 +29,9 @@ export interface EvidenceEvent {
   seed?: boolean;
   /** A failed attempt. `outcome` is the preserved mark score, for folding. */
   miss?: boolean;
+  /** A tutor hint was used before this attempt, so it shows less. `hint` is the ladder rung reached. */
+  assisted?: boolean;
+  hint?: number;
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
