@@ -87,7 +87,7 @@ export function NextStep({ heading = "Your next step", dark }: { heading?: strin
   const soft = dark ? "text-bench-soft" : "text-soft";
   return (
     <section aria-label={heading} data-next={g.next.advice.do} className={cn("rounded-2xl p-5 sm:p-6", dark ? "bg-bench-raise text-bench-ink" : "bg-wash")}>
-      <p className={cn("text-sm font-semibold", soft)}>{heading}</p>
+      <h2 className={cn("text-sm font-semibold", soft)}>{heading}</h2>
       <p className="mt-1 text-2xl font-bold tracking-tight">{x.title}</p>
       <p className="mt-2 max-w-2xl text-[1.05rem] leading-relaxed">{x.why}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">

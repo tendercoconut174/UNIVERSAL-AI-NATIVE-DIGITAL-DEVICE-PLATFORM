@@ -17,8 +17,19 @@ interface Props { spot: Spot; p: Params; idle: boolean }
 export function LiveCode(props: Props) {
   const { domain } = props.spot;
   const [all, setAll] = useState<Programs | null>(null);
-  useEffect(() => { let on = true; CLIENT[domain].programs?.().then((m) => { if (on) setAll(m); }); return () => { on = false; }; }, [domain]);
-  return all ? <Program {...props} all={all} /> : <p className="text-sm text-bench-soft">Fetching the code…</p>;
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let on = true;
+    const load = CLIENT[domain].programs?.();
+    if (!load) { queueMicrotask(() => { if (on) setFailed(true); }); return () => { on = false; }; }
+    load.then((m) => { if (on) setAll(m); }, () => { if (on) setFailed(true); });
+    return () => { on = false; };
+  }, [domain, tries]);
+  if (all) return <Program {...props} all={all} />;
+  return failed
+    ? <p className="text-sm text-bench-soft">The code could not be loaded. <button type="button" className="font-semibold underline underline-offset-4" onClick={() => { setFailed(false); setTries(tries + 1); }}>Try again</button></p>
+    : <p className="text-sm text-bench-soft">Fetching the code…</p>;
 }
 
 /** The calculation behind the bench as a short program. Lime parts follow the controls. It can be edited and really runs. */

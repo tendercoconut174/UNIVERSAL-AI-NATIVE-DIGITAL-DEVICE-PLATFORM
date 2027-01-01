@@ -134,7 +134,7 @@ export function goalRoute(
         ? `Prepares ${dependent.title}: ${dependent.because[slug] ?? place.why}`
         : place.why;
     }
-    return { slug, title: place.title, href: place.href, minutes: GOAL_MINUTES[place.kind], reason, goal: isGoal };
+    return { slug, title: place.title, href: place.href, minutes: place.kind === "lesson" ? place.minutes : GOAL_MINUTES[place.kind], reason, goal: isGoal };
   });
   const skipped = places
     .filter((p) => closure.has(p.slug) && known(st.get(p.slug)))

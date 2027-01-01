@@ -1,5 +1,7 @@
 "use client";
 
+import { tutorEnabled } from "@/lib/tutor-enabled";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Lightbulb, RotateCcw, Sparkles, X } from "lucide-react";
 import { estimateKind } from "@/lib/learner";
@@ -47,7 +49,7 @@ export function GeneratedPractice({ domain, slug, lesson }: {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/practice").then((r) => r.json()).then((d) => { if (live) setEnabled(d?.enabled === true); }, () => { if (live) setEnabled(false); });
+    tutorEnabled("/api/practice").then((on) => { if (live) setEnabled(on); });
     return () => { live = false; };
   }, []);
 
@@ -83,7 +85,7 @@ export function GeneratedPractice({ domain, slug, lesson }: {
         setVariant(nextVariant);
         setNote(data.dropped?.length
           ? `Checked before showing: ${data.dropped.length} generated ${data.dropped.length === 1 ? "item was" : "items were"} dropped (${data.dropped[0]}).`
-          : "Every item was machine-checked before showing.");
+          : "Every item was checked for form and clarity before showing; the AI tutor wrote it, so treat its key as fallible.");
         requestAnimationFrame(() => heading.current?.focus());
       } else {
         setNote(data?.error ?? "Fresh practice could not be made just now. The questions above still stand.");
@@ -116,7 +118,7 @@ export function GeneratedPractice({ domain, slug, lesson }: {
       ) : (
         <>
           <p className="mt-2 max-w-2xl text-soft">
-            New items for this lesson, at a {difficulty} level, machine-checked before showing.
+            New items for this lesson, at a {difficulty} level, written by the AI tutor and checked for form before showing. They count for less than the authored questions and never change your marks.
             They count for less than the authored questions and never change your marks.
           </p>
           {!set && (
@@ -236,7 +238,7 @@ function Calc({ item, index, slug, hinted, hint, shownHint }: ItemProps<Extract<
     <form onSubmit={(e) => { e.preventDefault(); if (!over) answer(); }}>
       <p className="text-lg font-semibold"><Rich>{item.stem}</Rich></p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <input aria-label="Your answer" type="text" inputMode="text" autoComplete="off" value={text} readOnly={over}
+        <input aria-label="Your answer" type="text" inputMode="decimal" autoComplete="off" value={text} readOnly={over}
           onChange={(e) => { setText(e.target.value); if (state !== "open") setState("open"); }}
           className="min-h-11 w-36 rounded-md border bg-page px-3 text-lg tabular-nums" />
         {!over && <button type="submit" className={cn(button, "bg-ink text-page hover:bg-ink/85")}>Check</button>}

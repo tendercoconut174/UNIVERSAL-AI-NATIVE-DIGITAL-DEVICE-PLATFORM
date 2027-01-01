@@ -1,5 +1,7 @@
 "use client";
 
+import { tutorEnabled } from "@/lib/tutor-enabled";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Route } from "lucide-react";
@@ -48,15 +50,15 @@ export function GoalRoute() {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/goal").then((r) => r.json()).then((d) => { if (live) setEnabled(d?.enabled === true); }, () => { if (live) setEnabled(false); });
+    tutorEnabled("/api/goal").then((on) => { if (live) setEnabled(on); });
     return () => { live = false; };
   }, []);
 
   const loadHits = () => {
-    if (hits === null)
+    if (hits === null || hits === "none")
       fetch("/search.json").then((r) => r.json()).then(setHits, () => setHits("none"));
   };
-  useEffect(() => { if (goal) loadHits(); });
+  useEffect(() => { if (goal) loadHits(); }, [goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const candidates: GoalCandidate[] = goal && Array.isArray(hits)
     ? retrieveCandidates(hits, goal, g.domain.id).filter((c) => g.places.some((p) => p.slug === c.slug))
@@ -101,8 +103,13 @@ const route = goalRoute(g.places, g.st, ends, candidates);
   };
 
   const hours = route.minutes >= 60
-    ? `about ${Math.round(route.minutes / 6) / 10} hours`
+    ? `about ${Math.round(route.minutes / 6) / 10} hour${Math.round(route.minutes / 6) / 10 === 1 ? "" : "s"}`
     : `about ${route.minutes} minutes`;
+  const examples: Record<string, string> = {
+    ai: "A goal like “I want to build a chatbot for my shop” or “why do transformers hallucinate?”",
+    networking: "A goal like “why does my Wi-Fi drop in the back room?” or “I want to set up a safe home network”",
+    linux: "A goal like “I want a small computer that runs by itself” or “who may read this file, and why?”",
+  };
 
   return (
     <section aria-label="Route to your goal" className="rounded-2xl border bg-sheet p-5 sm:p-6">
@@ -110,8 +117,8 @@ const route = goalRoute(g.places, g.st, ends, candidates);
         <Route className="size-6 text-brand" aria-hidden /> Say it in your own words
       </h2>
       <p className="mt-2 max-w-2xl text-soft">
-        A goal like “I want to build a chatbot for my shop” or “why do transformers hallucinate?”
-        becomes a route through the map — what it builds on, in order, skipping what you already know.
+        {examples[g.domain.id] ?? "A goal in your own words"} becomes a route through the map —
+        what it builds on, in order, skipping what you already know.
       </p>
       <form
         className="mt-4 flex flex-wrap gap-2"
@@ -158,7 +165,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
                   {step.goal && <span className="text-sm font-semibold text-brand">Goal</span>}
                   <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} className="font-semibold underline-offset-4 hover:text-brand hover:underline">{step.title}</Link>
                   <span className="text-sm text-soft tabular-nums">about {step.minutes} min</span>
-                  <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} aria-label={`Open ${step.title}`} className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
+                  <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} tabIndex={-1} aria-hidden className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
                 </div>
                 <p className="mt-1 max-w-2xl text-soft">{proposal?.notes[step.slug] ?? step.reason}</p>
               </li>

@@ -14,6 +14,7 @@ export function Experiments({ items }: { items: { try: React.ReactNode; see: Rea
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState<number[]>([]);
   const x = items[at];
+  if (!x) return null;
   const open = shown.includes(at);
   const show = () => {
     if (x.set) setUp(x.set);
@@ -23,7 +24,7 @@ export function Experiments({ items }: { items: { try: React.ReactNode; see: Rea
     // What moves should be on the screen, together with what to look for. The text has to be there first.
     setTimeout(() => {
       const box = document.getElementById("bench")?.getBoundingClientRect();
-      if (box && (box.bottom < 200 || box.top > window.innerHeight * 0.4)) window.scrollBy({ top: box.top - window.innerHeight * 0.36, behavior: "smooth" });
+      if (box && (box.bottom < 200 || box.top > window.innerHeight * 0.4)) window.scrollBy({ top: box.top - window.innerHeight * 0.36, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }, 60);
   };
   return (

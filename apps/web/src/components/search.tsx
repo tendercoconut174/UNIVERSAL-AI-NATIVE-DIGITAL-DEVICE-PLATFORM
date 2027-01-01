@@ -17,6 +17,7 @@ export function Search({ home }: { home?: string }) {
   const [at, setAt] = useState(0);
   const hits = Array.isArray(cards) ? find(cards, q, home).slice(0, 8) : [];
   const show = () => {
+    if (box.current?.open) return;
     leaving.current = false;
     box.current?.showModal();
     field.current?.focus();
@@ -26,8 +27,8 @@ export function Search({ home }: { home?: string }) {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement).closest?.("input:not([type=range]), textarea");
-      if (((e.metaKey || e.ctrlKey) && e.key === "k") || (e.key === "/" && !typing)) {
+      const typing = (e.target as HTMLElement).closest?.("input:not([type=range]), textarea, select, [contenteditable]");
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing)) {
         e.preventDefault();
         byKey();
       }

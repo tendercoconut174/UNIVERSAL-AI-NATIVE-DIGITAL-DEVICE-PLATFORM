@@ -49,7 +49,7 @@ export function Calculation({ task: c, set, onMiss, onEnd, once, hints }: { task
     <form onSubmit={(e) => { e.preventDefault(); if (!over) answer(); }}>
       <p className="text-lg">{c.ask(...n)}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <input aria-label="Your answer" type="text" inputMode="text" autoComplete="off" value={text} readOnly={over} onChange={(e) => { setText(e.target.value); if (state !== "open") setState("open"); }} className="min-h-11 w-36 rounded-md border bg-sheet px-3 text-lg tabular-nums" />
+        <input aria-label="Your answer" type="text" inputMode="decimal" autoComplete="off" value={text} readOnly={over} onChange={(e) => { setText(e.target.value); if (state !== "open") setState("open"); }} className="min-h-11 w-36 rounded-md border bg-sheet px-3 text-lg tabular-nums" />
         {!over && <button type="submit" className={cn(button, "bg-ink text-page hover:bg-ink/85")}>Check</button>}
       </div>
       <p aria-live="polite" className={cn("mt-3 min-h-6", state === "right" && "text-good")}>
