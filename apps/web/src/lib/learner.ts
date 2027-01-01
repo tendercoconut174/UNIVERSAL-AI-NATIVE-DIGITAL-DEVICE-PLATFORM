@@ -60,9 +60,11 @@ export function estimateKind(events: EvidenceEvent[], slug: string, kind: Kind):
     if (!lastShown || e.at > lastShown) lastShown = e.at;
     if (!e.miss && e.outcome >= 0.6 && (!lastSuccess || e.at > lastSuccess)) lastSuccess = e.at;
     if (e.miss) { beta += 1; continue; }
-    if (e.item !== undefined) { alpha += e.outcome; beta += 1 - e.outcome; continue; }
+    // An assisted success is real, but it shows less: half the weight.
+    const help = e.assisted ? 0.5 : 1;
+    if (e.item !== undefined) { alpha += help * e.outcome; beta += help * (1 - e.outcome); continue; }
     if (kind === "questions" && !e.seed && hasPicks) continue;
-    const w = WEIGHT[kind] ?? 1;
+    const w = (WEIGHT[kind] ?? 1) * help;
     alpha += w * e.outcome;
     beta += w * (1 - e.outcome) + (e.seed ? 0.25 * Math.min(e.misses, 4) : 0);
   }

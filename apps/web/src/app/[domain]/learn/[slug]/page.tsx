@@ -19,6 +19,8 @@ import { Exercises, Lab } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { spotOf, worldOf, type In } from "../../../of";
 import { misconceptionTag } from "@/lib/misconceptions";
+import { deriveBeats, misconceptionResponse, quizHints } from "@/lib/tutor";
+import { Tutor } from "@/components/tutor";
 import { sharing } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -61,6 +63,12 @@ export default async function LessonPage(p: In<{ slug: string }>) {
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
           <LessonPlace slug={key} minutes={l.minutes} line={l.summary} course={shared ? undefined : { title: course.title, href: back.href, lessons, chapters }} />
         </header>
+        <Tutor slug={key} beats={deriveBeats({
+          lesson: l,
+          kinds: ["questions", ...(owner.exercises.calculations[l.slug] ? ["calculation" as const] : []), ...(owner.exercises.predictions[l.slug] ? ["prediction" as const] : []), ...(owner.exercises.code[l.slug] ? ["code" as const] : []), ...(tasks.length ? ["challenge" as const] : [])],
+          prediction: owner.exercises.predictions[l.slug],
+          challenges: tasks.length,
+        })} />
         <LessonSteps
           slug={key} next={next} back={back}
           course={shared ? undefined : { title: course.title, href: back.href, lessons, goals: course.goals, after: onward }}
@@ -106,7 +114,10 @@ export default async function LessonPage(p: In<{ slug: string }>) {
             <section id="in-check" className="scroll-mt-20">
               <h2 className="text-2xl font-bold tracking-tight">{l.quiz.length === 1 ? "One quick question" : `${l.quiz.length} quick questions`}</h2>
               <p className="mt-1 mb-7 text-soft">Only to help you remember. You can skip them and finish the lesson.</p>
-              <Quiz slug={key} questions={l.quiz.map((q, item) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich>, tags: q.options.map((o, choice) => choice === q.answer ? undefined : misconceptionTag({ slug: key, item, choice, option: o, why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) })) }))} />
+              <Quiz slug={key} questions={l.quiz.map((q, item) => ({ q: <Rich>{q.q}</Rich>, options: q.options.map((o, i) => <Rich key={i}>{o}</Rich>), answer: q.answer, why: <Rich>{q.why}</Rich>, tags: q.options.map((o, choice) => choice === q.answer ? undefined : misconceptionTag({ slug: key, item, choice, option: o, why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) })),
+                hints: quizHints({ why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) }),
+                replies: q.options.map((o, choice) => choice === q.answer ? undefined : misconceptionResponse(misconceptionTag({ slug: key, item, choice, option: o, why: q.why, mistakes: l.detail?.mistakes, terms: l.idea?.words.map((w) => w.term) }), { mistakes: l.detail?.mistakes, title: l.title })),
+              }))} />
             </section>
           }
           more={

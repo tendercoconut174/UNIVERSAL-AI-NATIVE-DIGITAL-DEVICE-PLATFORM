@@ -8,11 +8,14 @@ import { scoreAfter } from "@/lib/guide";
 import { orderOf } from "@/lib/num";
 import { useLab } from "@/labs/kit/params";
 import { cn } from "@/lib/utils";
+import { assistedScore, type HintLadder } from "@/lib/tutor";
+import { Hints } from "./tutor";
 
-/** Questions arrive with their text already typeset. `tags` names each wrong option, derived from the content where it was authored. */
-export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode; tags?: (string | undefined)[] }[] }) {
+/** Questions arrive with their text already typeset. `tags` names each wrong option, `replies` is what the tutor says when it is picked, and `hints` is its ladder — all derived from the content where it was authored. */
+export function Quiz({ slug, questions }: { slug: string; questions: { q: React.ReactNode; options: React.ReactNode[]; answer: number; why: React.ReactNode; tags?: (string | undefined)[]; replies?: (string | undefined)[]; hints?: HintLadder }[] }) {
   const { spot } = useLab();
   const [picked, setPicked] = useState<Record<number, number[]>>({});
+  const [hinted, setHinted] = useState<Record<number, number>>({});
   const [round, setRound] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
@@ -28,10 +31,15 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
     recordAttempt(slug, "questions", {
       outcome: right ? 1 : 0, misses: right ? 0 : 1, firstTry: !(picked[i]?.length),
       item: i, choice: k, ...(right ? {} : { tag: questions[i].tags?.[k] ?? `item:${slug}:q${i}:c${k}` }),
+      ...(hinted[i] ? { assisted: true, hint: hinted[i] } : {}),
     });
     if (questions.every((x, j) => next[j]?.includes(x.answer))) {
       const wrong = questions.map((_, j) => next[j].length - 1);
-      setMark(slug, "questions", wrong.reduce((s, w) => s + scoreAfter(w), 0) / questions.length, wrong.reduce((a, b) => a + b, 0));
+      const deepest = Math.max(0, ...questions.map((_, j) => hinted[j] ?? 0));
+      setMark(slug, "questions",
+        wrong.reduce((s, w, j) => s + assistedScore(scoreAfter(w), hinted[j] ?? 0), 0) / questions.length,
+        wrong.reduce((a, b) => a + b, 0),
+        deepest ? { assisted: true, hint: deepest } : {});
     }
   }
   const all = questions.every((x, j) => picked[j]?.includes(x.answer));
@@ -62,15 +70,16 @@ export function Quiz({ slug, questions }: { slug: string; questions: { q: React.
               })}
             </div>
             <p aria-live="polite" className={cn("mt-3 text-[1.02rem]", !tried.length && "sr-only")}>
-              {solved ? x.why : tried.length ? "Not that one. Try it on the bench, then pick again." : ""}
+              {solved ? x.why : tried.length ? (x.replies?.[tried.at(-1)!] ?? "Not that one. Try it on the bench, then pick again.") : ""}
             </p>
+            {!solved && x.hints && <Hints ladder={x.hints} level={hinted[i] ?? 0} onHint={(level) => setHinted({ ...hinted, [i]: level })} />}
           </fieldset>
         );
       })}
       {all && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p className="font-semibold">{first === questions.length ? "All right at the first try." : `${first} of ${questions.length} right at the first try.`}</p>
-          {first < questions.length && <button type="button" onClick={() => { setPicked({}); setRound(round + 1); requestAnimationFrame(() => box.current?.querySelector<HTMLButtonElement>("button")?.focus()); }} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
+          {first < questions.length && <button type="button" onClick={() => { setPicked({}); setHinted({}); setRound(round + 1); requestAnimationFrame(() => box.current?.querySelector<HTMLButtonElement>("button")?.focus()); }} className="inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold hover:bg-wash"><RotateCcw className="size-4" /> Ask me again</button>}
         </div>
       )}
     </div>
