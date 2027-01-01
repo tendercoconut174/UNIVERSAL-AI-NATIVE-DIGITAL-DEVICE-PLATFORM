@@ -4,7 +4,7 @@ import { answerTutor, RateLimiter, tutorConfig, tutorEnabled } from "@/server/tu
 /**
  * The gated LLM tutor. GET says only whether it is switched on, so the
  * lesson page can leave the asking box out entirely when it is not.
- * POST answers one question about one lesson, grounded server-side in
+ * POST answers one conversational turn about one lesson, grounded server-side in
  * that lesson's authored material. Nothing is logged; nothing is stored.
  * Without TUTOR_API_KEY/TUTOR_MODEL this route is inert and the site is
  * exactly the scripted tutor it was.
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
   try {
     const text = await request.text();
-    if (text.length > 4000) throw new Error("too long");
+    if (text.length > 16_000) throw new Error("too long"); // question + capped transcript + bench summary
     body = Object(JSON.parse(text));
   } catch { return Response.json({ error: "That question could not be read." }, { status: 400 }); }
 

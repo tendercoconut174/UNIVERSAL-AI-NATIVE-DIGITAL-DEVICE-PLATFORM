@@ -4,8 +4,8 @@ import { MANIFESTS as linuxManifests } from "../domains/linux/labs/manifests.ts"
 import { MANIFESTS as networkingManifests } from "../domains/networking/labs/manifests.ts";
 import type { BenchManifest } from "../labs/kit/manifest.ts";
 import {
-  groundingOf, parseReply, questionProblem, tutorMessages, validateProposal,
-  TUTOR_LIMITS, type TutorProposal,
+  asBeat, benchSummary, cleanTranscript, groundingOf, parseReply, questionProblem,
+  tutorMessages, validateProposal, TUTOR_LIMITS, type TutorProposal,
 } from "../lib/llm-tutor.ts";
 import { describeScene, diagramToScene, sceneHighlights } from "../lib/scene.ts";
 
@@ -60,7 +60,11 @@ const MANIFESTS: Record<string, Record<string, BenchManifest>> = {
   ai: aiManifests, networking: networkingManifests, linux: linuxManifests,
 };
 
-export interface TutorAsk { domain?: unknown; slug?: unknown; question?: unknown; consent?: unknown; misconception?: unknown }
+export interface TutorAsk {
+  domain?: unknown; slug?: unknown; question?: unknown; consent?: unknown; misconception?: unknown;
+  /** Guided beat, client-held transcript and bench params — all revalidated here. */
+  beat?: unknown; transcript?: unknown; bench?: unknown;
+}
 export interface TutorAnswer { answer: string; proposal?: TutorProposal }
 export type TutorResult =
   | { ok: true; value: TutorAnswer }
@@ -87,7 +91,7 @@ export async function answerTutor(
   const entry = w?.lessons.get(ask.slug);
   if (!w || !entry) return { ok: false, status: 404, error: "That lesson does not exist." };
   if (!deps.limiter.allow(deps.address, deps.now)) {
-    return { ok: false, status: 429, error: "Too many questions for now. The guided tutor below still works; try asking again in a few minutes." };
+    return { ok: false, status: 429, error: "Too many messages for now. The guided tutor below still works; try again in a few minutes." };
   }
 
   const lesson = entry.lesson;
@@ -101,7 +105,10 @@ export async function answerTutor(
   const grounding = groundingOf(
     lesson, entry.owner.title, manifest, scene, needs,
     typeof ask.misconception === "string" ? ask.misconception : undefined,
+    asBeat(ask.beat),
+    benchSummary(manifest, ask.bench),
   );
+  const transcript = cleanTranscript(ask.transcript);
 
   const fetchFn = deps.fetchFn ?? fetch;
   let reply: string;
@@ -111,7 +118,7 @@ export async function answerTutor(
       headers: { "content-type": "application/json", authorization: `Bearer ${deps.config.key}` },
       body: JSON.stringify({
         model: deps.config.model,
-        messages: tutorMessages(grounding, ask.question as string),
+        messages: tutorMessages(grounding, ask.question as string, transcript),
         max_tokens: TUTOR_LIMITS.maxTokens,
         temperature: 0.3,
       }),
