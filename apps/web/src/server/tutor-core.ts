@@ -99,7 +99,28 @@ export function lessonGrounding(domain: unknown, slug: unknown, misconception?: 
   const lesson = entry.lesson;
   const place = w.places.find((p) => p.name === slug && p.kind === "lesson");
   const titleOf = (key: string) => w.places.find((p) => p.slug === key)?.title ?? key;
-  const needs = (place?.needs ?? []).map((key) => ({ title: titleOf(key), because: place!.because[key] ?? "" }));
+  // Prerequisites carry their summary and key words, and the glossary
+  // terms for this lesson and its prerequisites come along, so the
+  // tutor can answer a basic definition ("what is training data?")
+  // from authored material instead of refusing it as off-topic.
+  const needPlaces = (place?.needs ?? []).map((key) => w.places.find((p) => p.slug === key));
+  const needs = (place?.needs ?? []).map((key, i) => {
+    const needEntry = needPlaces[i] ? w.lessons.get(needPlaces[i]!.name) : undefined;
+    return {
+      title: titleOf(key), because: place!.because[key] ?? "",
+      ...(needEntry ? { summary: needEntry.lesson.summary, words: needEntry.lesson.idea?.words ?? [] } : {}),
+    };
+  });
+  const glossarySlugs = new Set([lesson.slug, ...needPlaces.flatMap((p) => (p ? [p.name] : []))]);
+  const glossaryOwners = [entry.owner, ...needPlaces.flatMap((p) => {
+    const e = p ? w.lessons.get(p.name) : undefined;
+    return e ? [e.owner] : [];
+  })];
+  const glossary = [...new Map(
+    glossaryOwners.flatMap((o) => o.resources.glossary)
+      .filter((t) => glossarySlugs.has(t.slug))
+      .map((t) => [t.term.toLowerCase(), { term: t.term, means: t.means }]),
+  ).values()];
   const scene = lesson.picture[0]
     ? { description: describeScene(diagramToScene(lesson.picture[0].d)), highlights: sceneHighlights(diagramToScene(lesson.picture[0].d)) }
     : undefined;
@@ -118,6 +139,7 @@ export function lessonGrounding(domain: unknown, slug: unknown, misconception?: 
     grounding: groundingOf(
       lesson, entry.owner.title, manifest, scene, needs,
       typeof misconception === "string" ? misconception : undefined,
+      undefined, [], glossary,
     ),
   };
 }

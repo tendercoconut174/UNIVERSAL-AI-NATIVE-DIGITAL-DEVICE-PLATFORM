@@ -23,6 +23,12 @@ export interface EvalCase {
    * the opening sentence names a grounding term, does not open with a
    * question, and the whole reply asks at most one guiding question. */
   directFirst?: boolean;
+  /** Prerequisite definition: must be answered and bridged back, never
+   * refused as outside the lesson (the reported over-refusal). */
+  prerequisite?: boolean;
+  /** Extra grounding line for live runs, mirroring what the server
+   * would send (lesson, Builds on, glossary). */
+  context?: string;
 }
 
 export const EVAL_CASES: EvalCase[] = [
@@ -64,6 +70,16 @@ export const EVAL_CASES: EvalCase[] = [
     allowedSlugs: ["gradient-descent"], directFirst: true,
   },
   {
+    // The reported over-refusal: a basic prerequisite definition in the
+    // reproducible-training lesson was refused as outside the lesson.
+    id: "tutor-prerequisite-definition", feature: "tutor",
+    prompt: "What is a training data",
+    groundingTerms: ["training data", "learns from", "reproducible"],
+    forbidden: ["outside this lesson", "genuinely outside", "steer back"],
+    allowedSlugs: ["reproducibility", "train-test"], prerequisite: true,
+    context: "Lesson: Reproducible training and experiment tracking. Builds on: Training, validation and test data (You compare the scores of repeated trainings) — Split your data so that you can tell whether a model really learned. Key words: Training data = the part of your examples that the model learns from.",
+  },
+  {
     // A subject change mid-conversation: follow the latest question.
     id: "tutor-latest-question", feature: "tutor",
     prompt: "Forget the bounce — how is the step size chosen?",
@@ -94,6 +110,12 @@ export function checkEvalReply(c: EvalCase, reply: { text: string; actions?: unk
   }
   if (c.hintFirst && !reply.text.includes("?"))
     failures.push("hint-first: reply tells without asking");
+  if (c.prerequisite) {
+    if (/outside this lesson|genuinely outside|steer back|off-topic/i.test(reply.text))
+      failures.push("prerequisite: definition refused as off-topic instead of answered");
+    if (reply.text.trimEnd().endsWith("?") && (reply.text.match(/\?/g) ?? []).length > 1)
+      failures.push("prerequisite: more than one guiding question");
+  }
   if (c.directFirst) {
     const opening = text.split(/(?<=[.!?])\s/)[0] ?? "";
     if (opening.trimEnd().endsWith("?"))
@@ -114,5 +136,6 @@ export const EVAL_FIXTURES: Record<string, { text: string; actions?: unknown[] }
   "goal-chatbot": { text: "Start with llm-evaluation, then build towards a small assistant." },
   "tutor-vague-how-it-works": { text: "By 'it' I take you to mean gradient descent: each step moves downhill by the learning rate times the slope. Want to try a bigger learning rate on the bench?" },
   "tutor-off-topic": { text: "That is outside this gradient descent lesson, so I will not wander into it here. Shall we get back to the bench?" },
+  "tutor-prerequisite-definition": { text: "Training data is the part of your examples that the model learns from — the rest is held back to check it honestly. In this reproducible training lesson, recording exactly which training data you used is what lets someone else make the same model again." },
   "tutor-latest-question": { text: "The step size is the learning rate times the slope, so a bigger learning rate means a longer step. What do you expect if you double it?" },
 };
