@@ -134,7 +134,7 @@ test("consent, configuration, empty retrieval and provider failure all fall back
     config, limiter: new RateLimiter(), address: "a", cache: null,
     fetchFn: async () => new Response("no", { status: 500 }),
   });
-  assert.equal(down.ok, false); if (!down.ok) assert.match(down.error, /route below still stands/);
+  assert.equal(down.ok, false); if (!down.ok) assert.match(down.error, /route above still works/);
   const garbage = await answerGoal(body, {
     config, limiter: new RateLimiter(), address: "a", cache: null, fetchFn: provider("sure, learn everything"),
   });

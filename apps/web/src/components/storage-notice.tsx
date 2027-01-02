@@ -28,7 +28,7 @@ function Notice() {
   return (
     <div role="alert" className="border-b bg-wash">
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
-        <p className="min-w-64 flex-1"><strong className="font-semibold">Your progress cannot be saved in this browser.</strong> It is kept for this visit only and will be gone when you leave. This happens in private browsing or when storage is blocked or full.</p>
+        <p className="min-w-64 flex-1"><strong className="font-semibold">Your progress can’t be saved in this browser</strong> and will be gone when you leave.</p>
         <button type="button" onClick={save} className="min-h-11 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">Save progress to a file</button>
         <button type="button" onClick={() => setDismissed(true)} className="min-h-11 rounded-md border px-5 font-semibold hover:bg-sheet">Dismiss</button>
       </div>

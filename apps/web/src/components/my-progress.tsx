@@ -42,7 +42,7 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
         <Bar t={t} label={g.domain.title} className="mt-4 h-4" />
         <p className="mt-2 text-soft">{t.done} of {t.total} lessons done{t.done < t.total && `, ${t.total - t.done} left`}</p>
         <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-5">{([["Done", t.done], ["In progress", t.begun], ["Not started", t.open], ["Mastered", count("mastered", lessons)], ["Challenges solved", `${challenges.filter((c) => solved[c]).length} of ${challenges.length}`]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-4xl font-bold tabular-nums">{v}</dd></div>)}</dl>
-        <p className="mt-4 max-w-2xl text-soft">A lesson is done when you have gone through it to the end. It is mastered when you have also solved most of its optional exercises.</p>
+        <p className="mt-4 max-w-2xl text-soft">Done = finished. Mastered = most exercises solved too.</p>
         <ul className="mt-8 space-y-4">
           {levels.map((l) => {
             const mine = g.places.filter((x) => x.group === l);
@@ -52,13 +52,13 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
         </ul>
       </section>
       <section className="grid gap-12 md:grid-cols-2">
-        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Ready for you</h2><ul>{open.map((l) => <li key={l.slug} className="border-t"><Link href={l.href} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul><p className="mt-3 text-soft"><Link href={`/${g.domain.id}/map`} className="text-ink underline underline-offset-4 hover:text-brand">See them on the map</Link></p></div>
-        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Worth another look</h2>{again.length ? <ul>{again.map((l) => <li key={l.slug} className="border-t"><Link href={`${l.href}#in-check`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul> : <p className="border-t pt-3.5 text-soft">Concepts that are shaky or not yet mastered appear here.</p>}</div>
+        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Ready for you</h2><ul>{open.map((l) => <li key={l.slug} className="border-t"><Link href={l.href} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul></div>
+        <div><h2 className="mb-3 text-2xl font-bold tracking-tight">Worth another look</h2>{again.length ? <ul>{again.map((l) => <li key={l.slug} className="border-t"><Link href={`${l.href}#in-check`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{l.title}<ArrowRight className="size-5 text-soft group-hover:text-brand" /></Link></li>)}</ul> : <p className="border-t pt-3.5 text-soft">Nothing shaky right now.</p>}</div>
       </section>
       {due.length > 0 && (
         <section>
           <h2 className="mb-3 text-2xl font-bold tracking-tight">Due for review</h2>
-          <p className="max-w-2xl text-soft">You showed these earlier, and they stay done. Showing something once is not the same as keeping it, so after time away a short return is worth it. The kept figure is an estimate from when you last showed it, not a new mark.</p>
+          <p className="max-w-2xl text-soft">Still done. A short return helps it stick; “kept” is an estimate.</p>
           <ul className="mt-4">{due.slice(0, 8).map((l) => (
             <li key={l.slug} className="border-t">
               <Link href={`${l.href}#in-check`} className="group flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5 hover:text-brand">
@@ -72,7 +72,7 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
       )}
       <section>
         <h2 className="mb-3 text-2xl font-bold tracking-tight">Your experiments</h2>
-        {histories.length === 0 && <p className="border-t pt-3.5 text-soft">Press “Keep this run” on any bench. Your runs are collected here, with their settings and results.</p>}
+        {histories.length === 0 && <p className="border-t pt-3.5 text-soft">Runs you keep on a bench appear here.</p>}
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">{histories.map(([slug, list]) => (
           <div key={slug} className="min-w-0 border-t pt-3.5">
             <h3 className="font-semibold"><Link href={g.at(slug).href} className="hover:text-brand hover:underline hover:underline-offset-4">{g.at(slug).title}</Link></h3>

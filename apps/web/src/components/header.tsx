@@ -215,7 +215,7 @@ export function Header({ domains }: { domains: Subject[] }) {
                 ))}
               </div>
             ) : (
-              <p className="text-soft">Choose a subject above to see its courses, labs and resources.</p>
+              <p className="text-soft">Choose a subject above.</p>
             )}
             <div className="border-t pt-4">
               <Link href={progress} aria-current={path === progress ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-base hover:bg-wash", path === progress && "bg-wash font-semibold text-brand")}>

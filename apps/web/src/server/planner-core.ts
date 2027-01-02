@@ -111,7 +111,7 @@ export async function answerPlan(
   const candidates = cleanCandidates(ask.candidates, ask.domain);
   if (!candidates.length) return { ok: false, status: 400, error: "There is nothing to plan yet." };
   if (!deps.limiter.allow(deps.address, deps.now))
-    return { ok: false, status: 429, error: "Too many plans for now. The plan below still stands; try again in a few minutes." };
+    return { ok: false, status: 429, error: "Too many plans for now. Try again in a few minutes." };
 
   const w = world(ask.domain)!;
   const summary = cleanSummary(ask.summary, w.domain.title, clip(ask.goal, 120) || "the path", budget);
@@ -183,7 +183,7 @@ export async function answerPlan(
 
   const value = cache && key ? await cache.dedupe(key, produce) : await produce();
   if (!value)
-    return { ok: false, status: 502, error: "The planning tutor could not answer just now. The plan below still stands." };
+    return { ok: false, status: 502, error: "The tutor couldn’t answer. The plan above still works." };
   if (cache && key) await cache.set(key, value, now);
   if (cache && key && scope && semanticVector) await cache.semanticSet(scope, key, semanticVector, value, now);
   return { ok: true, value: revive(value), cache: key ? "miss" : "off" };

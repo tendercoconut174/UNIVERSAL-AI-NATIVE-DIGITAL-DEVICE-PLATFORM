@@ -18,7 +18,7 @@ import {
  * as the ends of the route, or ask one clarifying question. Its reply
  * is whitelist-validated, cached by normalised goal (exact, then
  * semantic over the goal text in the same subject), and any failure
- * is a plain error the UI turns into "the route below still stands".
+ * is a plain error the UI turns into "the route above still works".
  */
 
 export interface GoalAsk {
@@ -84,7 +84,7 @@ export async function answerGoal(
   if (!candidates.length)
     return { ok: false, status: 422, error: "No lesson here matches those words yet. Try naming the thing itself — a topic, a tool, a question." };
   if (!deps.limiter.allow(deps.address, deps.now))
-    return { ok: false, status: 429, error: "Too many goals for now. The route below still stands; try again in a few minutes." };
+    return { ok: false, status: 429, error: "Too many goals for now. Try again in a few minutes." };
 
   const w = world(ask.domain)!;
   const summary = cleanGoalSummary(ask.summary);
@@ -160,7 +160,7 @@ export async function answerGoal(
 
   const value = cache && key ? await cache.dedupe(key, produce) : await produce();
   if (!value)
-    return { ok: false, status: 502, error: "The routing tutor could not answer just now. The route below still stands." };
+    return { ok: false, status: 502, error: "The tutor couldn’t answer. The route above still works." };
   if (cache && key) await cache.set(key, value, now);
   if (cache && key && scope && semanticVector) await cache.semanticSet(scope, key, semanticVector, value, now);
   return { ok: true, value: revive(value), cache: key ? "miss" : "off" };

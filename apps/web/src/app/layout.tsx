@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" tabIndex={-1} className="focus:outline-none">{children}</main>
         <PublicOnly><footer className="mt-24 border-t">
           <div className="mx-auto flex max-w-[90rem] flex-wrap justify-between gap-x-10 gap-y-4 px-4 py-8 text-sm text-soft sm:px-6">
-            <p className="max-w-md">No account, and your progress stays on this device. The optional AI tutor sends only what you type to it, and only if you switch it on. We count visits without knowing who you are: <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">what is counted</Link>.</p>
+            <p className="max-w-md">Free. No account needed. <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">Privacy</Link></p>
             <nav aria-label="Subjects" className="flex flex-wrap gap-x-5 gap-y-2">
               {DOMAINS.map((d) => <Link key={d.id} href={`/${d.id}`} className="hover:text-ink hover:underline">{d.title}</Link>)}
             </nav>

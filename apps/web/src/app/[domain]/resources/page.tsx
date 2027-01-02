@@ -4,7 +4,7 @@ import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
 
 export const generateMetadata = about("resources", "Resources", () => "Glossary, notation and what to read next.");
-const KINDS = [["watch", "To watch and follow along"], ["book", "Books"], ["paper", "Papers and standards"], ["tool", "Tools"]] as const;
+const KINDS = [["watch", "Watch"], ["book", "Books"], ["paper", "Papers"], ["tool", "Tools"]] as const;
 
 export default async function ResourcesPage(p: In) {
   const { domain } = await worldOf(p);
@@ -14,7 +14,7 @@ export default async function ResourcesPage(p: In) {
       <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [domain.title, `/${domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Resources</h1>
       <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-        {[["glossary", "Glossary"], ["notation", "Reading the formulas"], ["reading", "Where to go next"]].map(([id, t]) => <a key={id} href={`#${id}`} className="underline underline-offset-4 hover:text-brand">{t}</a>)}
+        {[["glossary", "Glossary"], ["notation", "Notation"], ["reading", "Reading"]].map(([id, t]) => <a key={id} href={`#${id}`} className="underline underline-offset-4 hover:text-brand">{t}</a>)}
       </nav>
 
       <section id="glossary" className="mt-14 scroll-mt-20">
@@ -27,14 +27,14 @@ export default async function ResourcesPage(p: In) {
       </section>
 
       <section id="notation" className="mt-20 scroll-mt-20">
-        <h2 className="text-3xl font-bold tracking-tight">Reading the formulas</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Notation</h2>
         <dl className="mt-6 gap-x-12 md:columns-2">
           {NOTATION.map((n) => <div key={n.tex} className="grid break-inside-avoid grid-cols-[8rem_1fr] items-center gap-4 border-t py-3"><dt className="text-lg"><Tex>{n.tex}</Tex></dt><dd className="text-soft">{n.means}</dd></div>)}
         </dl>
       </section>
 
       <section id="reading" className="mt-20 scroll-mt-20">
-        <h2 className="text-3xl font-bold tracking-tight">Where to go next</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Reading</h2>
         <div className="mt-6 grid gap-x-12 gap-y-10 md:grid-cols-3">
           {KINDS.filter(([k]) => READING.some((r) => r.kind === k)).map(([k, name]) => (
             <div key={k}><h3 className="mb-3 text-xl font-bold">{name}</h3>

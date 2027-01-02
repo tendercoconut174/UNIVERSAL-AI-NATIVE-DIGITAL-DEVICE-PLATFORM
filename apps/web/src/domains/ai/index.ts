@@ -18,7 +18,7 @@ import { WORKSHOPS } from "./workshops.ts";
 export const ai: Domain = {
   id: "ai", title: "AI and machine learning", short: "AI",
   promise: "From a single arrow to transformers and agents, with a working model in every lesson.",
-  intro: "You need school maths. Everything else is built up from there, one working model at a time.",
+  intro: "You need school maths.",
   headline: "Learn how AI works by moving the parts.",
   goals: ["Explain what happens inside a neural network and a language model", "Train, test and shrink models of your own", "Find out why a model fails, and fix it", "Keep data, models and assistants healthy once they are live"],
   icon: "M5 7a2 2 0 1 0 0-.01M5 17a2 2 0 1 0 0-.01M12 12a2 2 0 1 0 0-.01M19 12a2 2 0 1 0 0-.01M6.7 8.2l3.7 2.6M6.7 15.8l3.7-2.6M14 12h3",
@@ -53,7 +53,7 @@ export const ai: Domain = {
   exercises: { calculations: CALCULATIONS, predictions: PREDICTIONS, code: CODE_TASKS },
   challenges: CHALLENGES,
   resources: { glossary: GLOSSARY, notation: NOTATION, reading: READING },
-  hero: "This network is learning right now, in your browser. Give it new points and it changes its mind.",
+  hero: "",
   tastes: [
     { lesson: "linear-regression", line: "Move a line by hand, then let gradient descent do it" },
     { lesson: "convolutional-networks", line: "Draw a picture and slide a filter over it" },

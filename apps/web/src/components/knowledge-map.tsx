@@ -88,7 +88,7 @@ export function KnowledgeMap() {
           })}
         </svg>
       </div>
-      <p className="mt-2 text-sm text-soft">Coloured lines: what it builds on. Dashed: where it leads. Dotted: related. The dot marks your next step. Round boxes are labs and engineering skills.{shared.length > 0 && ` A bar on the left marks lessons shared with ${named(shared)}.`}</p>
+      <p className="mt-2 text-sm text-soft">Lines: builds on · dashed: leads to · dotted: related · dot: next step · round: lab/skill.{shared.length > 0 && ` Bar: shared with ${named(shared)}.`}</p>
 
       <section aria-live="polite" className="mt-9">
         <h2 className="flex flex-wrap items-center gap-x-3 text-3xl font-bold tracking-tight">{me.title}<span className="inline-flex items-center gap-1.5 text-base font-semibold text-soft"><StateIcon state={st.state} />{STATE[st.state]}{me.shows.length > 0 && st.mastery > 0 && `, ${Math.round(st.mastery * 100)}% shown`}</span></h2>
@@ -96,7 +96,7 @@ export function KnowledgeMap() {
         {way.length > 1 && (
           <div className="mt-4 max-w-3xl">
             <p>{way.length - 1 === 1 ? "One concept comes first" : `${way.length - 1} concepts come first`}: {way.slice(0, -1).map((s, i) => <span key={s}>{i > 0 && ", "}<button type="button" onClick={() => setPicked(s)} className="underline underline-offset-4 hover:text-brand">{g.at(s).title}</button></span>)}.</p>
-            {arms.length > 1 && <p className="mt-2 text-soft">{arms.length} separate ways lead here, and you can take them in any order: {arms.map((a) => `${g.at(a.slug).title} (${a.steps.length} ${a.steps.length === 1 ? "step" : "steps"})`).join(", ")}.</p>}
+            {arms.length > 1 && <p className="mt-2 text-soft">{arms.length} ways lead here: {arms.map((a) => `${g.at(a.slug).title} (${a.steps.length} ${a.steps.length === 1 ? "step" : "steps"})`).join(", ")}.</p>}
           </div>
         )}
         <div className="mt-5 flex flex-wrap gap-3">

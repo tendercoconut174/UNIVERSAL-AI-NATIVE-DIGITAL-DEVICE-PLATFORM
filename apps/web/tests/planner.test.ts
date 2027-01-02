@@ -150,7 +150,7 @@ test("consent, configuration and provider failure all fall back plainly", async 
     config, limiter: new RateLimiter(), address: "a", cache: null,
     fetchFn: async () => new Response("no", { status: 500 }),
   });
-  assert.equal(down.ok, false); if (!down.ok) assert.match(down.error, /plan below still stands/);
+  assert.equal(down.ok, false); if (!down.ok) assert.match(down.error, /plan above still works/);
   const garbage = await answerPlan(body, {
     config, limiter: new RateLimiter(), address: "a", cache: null, fetchFn: provider("sure, do whatever"),
   });

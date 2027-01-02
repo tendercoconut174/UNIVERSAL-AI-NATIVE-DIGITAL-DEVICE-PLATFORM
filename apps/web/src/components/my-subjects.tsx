@@ -33,8 +33,8 @@ export function MySubjects({ domains, all }: { domains: Subject[]; all?: boolean
   const whole = touched.every((id) => reports[id]) ? together(touched.map((id) => reports[id].t), domains.reduce((s, d) => s + d.lessons, 0)) : null;
   return (
     <section className="mt-10 lg:mt-14">
-      {!all && <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">Go on where you were</h2>}
-      <div data-whole className="mb-7 min-h-11 max-w-xl">{whole && <><Bar t={whole} label="All subjects" /><p className="mt-2 text-soft">All subjects together: {inWords(whole)}</p></>}</div>
+      {!all && <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">Continue</h2>}
+      <div data-whole className="mb-7 min-h-11 max-w-xl">{whole && <><Bar t={whole} label="All subjects" /><p className="mt-2 text-soft">{inWords(whole)}</p></>}</div>
       <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{show.map((id) => (
         <li key={id} data-subject={id} className="min-h-60 rounded-2xl bg-wash p-5 sm:p-6">{reports[id] ? <Card {...reports[id]} /> : <p className="text-2xl font-bold tracking-tight"><Link href={`/${id}`}>{domains.find((d) => d.id === id)!.title}</Link></p>}</li>
       ))}</ul>

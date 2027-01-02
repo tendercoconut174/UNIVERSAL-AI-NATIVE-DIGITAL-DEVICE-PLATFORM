@@ -90,15 +90,15 @@ const route = goalRoute(g.places, g.st, ends, candidates);
         goalStore.set({ ...goalStore.get(), [g.domain.id]: { goal: text, proposal: data } });
         setGoalText(text); setDraft(text);
         setNote(data.clarify
-          ? "One question first, so the route goes to the right place."
+          ? ""
           : data.problems?.length
             ? `Routed by the tutor. Left out: ${data.problems.join(" ")}`
             : "Routed by the tutor.");
       } else {
-        setNote(data?.error ?? "The routing tutor could not answer just now. The route below still stands.");
+        setNote(data?.error ?? "The tutor couldn’t answer. The route above still works.");
       }
     } catch {
-      setNote("The routing tutor could not answer just now. The route below still stands.");
+      setNote("The tutor couldn’t answer. The route above still works.");
     } finally { setBusy(false); }
   };
 
@@ -106,9 +106,9 @@ const route = goalRoute(g.places, g.st, ends, candidates);
     ? `about ${Math.round(route.minutes / 6) / 10} hour${Math.round(route.minutes / 6) / 10 === 1 ? "" : "s"}`
     : `about ${route.minutes} minutes`;
   const examples: Record<string, string> = {
-    ai: "A goal like “I want to build a chatbot for my shop” or “why do transformers hallucinate?”",
-    networking: "A goal like “why does my Wi-Fi drop in the back room?” or “I want to set up a safe home network”",
-    linux: "A goal like “I want a small computer that runs by itself” or “who may read this file, and why?”",
+    ai: "I want to build a chatbot for my shop…",
+    networking: "Why does my Wi-Fi drop in the back room?…",
+    linux: "I want a small computer that runs by itself…",
   };
 
   return (
@@ -116,10 +116,6 @@ const route = goalRoute(g.places, g.st, ends, candidates);
       <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
         <Route className="size-6 text-brand" aria-hidden /> Say it in your own words
       </h2>
-      <p className="mt-2 max-w-2xl text-soft">
-        {examples[g.domain.id] ?? "A goal in your own words"} becomes a route through the map —
-        what it builds on, in order, skipping what you already know.
-      </p>
       <form
         className="mt-4 flex flex-wrap gap-2"
         onSubmit={(e) => { e.preventDefault(); if (shownDraft.trim()) findRoute(shownDraft); }}
@@ -128,7 +124,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
         <input
           id="goal-words" value={shownDraft} maxLength={300}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="I want to…"
+          placeholder={examples[g.domain.id] ?? "I want to…"}
           className="min-h-11 min-w-0 flex-1 rounded-md border bg-page px-3"
         />
         <button type="submit" disabled={!shownDraft.trim()} className={cn(button, "bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
@@ -139,12 +135,11 @@ const route = goalRoute(g.places, g.st, ends, candidates);
       <div aria-live="polite">
         {goal && hits === null && <p className="mt-4 text-soft">Looking through the map…</p>}
         {goal && hits === "none" && (
-          <p className="mt-4 text-soft">The list of topics could not be loaded. Check your connection and try again.</p>
+          <p className="mt-4 text-soft">Could not load topics. Check your connection.</p>
         )}
         {goal && Array.isArray(hits) && !candidates.length && (
           <p className="mt-4 max-w-2xl text-soft">
-            No lesson here matches those words yet. Try naming the thing itself — a topic, a tool, a question —
-            or browse the <Link href={`/${g.domain.id}/map`} className="text-ink underline underline-offset-4 hover:text-brand">knowledge map</Link>.
+            No match yet. Try different words, or browse the <Link href={`/${g.domain.id}/map`} className="text-ink underline underline-offset-4 hover:text-brand">map</Link>.
           </p>
         )}
       </div>
@@ -155,7 +150,6 @@ const route = goalRoute(g.places, g.st, ends, candidates);
           <p className="mt-4 text-soft">
             {route.steps.length} {route.steps.length === 1 ? "step" : "steps"}, {hours} of lessons,
             ending at {route.goals.map((s) => g.at(s).title).join(" and ")}.
-            {refined ? " Ends chosen by the tutor from the lessons your words matched." : " Found from the words in your goal."}
           </p>
           <ol className="mt-2">
             {route.steps.map((step, i) => (
@@ -167,7 +161,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
                   <span className="text-sm text-soft tabular-nums">about {step.minutes} min</span>
                   <Link href={step.href} onClick={() => setActiveRoute(g.domain.id, `Route: ${goal}`, route.steps.map((s) => s.slug), "goal")} tabIndex={-1} aria-hidden className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
                 </div>
-                <p className="mt-1 max-w-2xl text-soft">{proposal?.notes[step.slug] ?? step.reason}</p>
+                {proposal?.notes[step.slug] && <p className="mt-1 max-w-2xl text-soft">{proposal.notes[step.slug]}</p>}
               </li>
             ))}
           </ol>
@@ -194,7 +188,6 @@ const route = goalRoute(g.places, g.st, ends, candidates);
             >
               Start this route <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <span className="text-sm text-soft">Today’s session will plan towards {route.goals[0] ? g.at(route.goals[0]).title : "this goal"}.</span>
           </div>
         </>
       )}
@@ -227,11 +220,9 @@ const route = goalRoute(g.places, g.st, ends, candidates);
           {!agreed ? (
             <>
               <p className="max-w-2xl text-soft">
-                The AI tutor can read your goal properly — choose the truer ends from the lessons your
-                words matched, explain the route, or ask one clarifying question. If you switch it on,
-                your goal and a compact summary are sent — how many lessons you know and a few titles —
-                never your progress history or anything that names you. The same switch covers talking
-                through a lesson, session planning and fresh practice. The route above works either way.
+                The tutor can refine this route. Switching it on sends your goal and a short summary
+                (how many lessons you know, a few titles) — never your history or anything naming you.
+                The same switch covers the lesson tutor, session planning and practice. This route works either way.
               </p>
               <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
                 Switch on the tutor
@@ -240,7 +231,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => void askTutor(goal)} disabled={busy} className={cn(button, "bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
-                {busy ? "Routing…" : refined || proposal?.clarify ? "Ask the tutor again" : "Refine this route with the tutor"}
+                {busy ? "Routing…" : refined || proposal?.clarify ? "Ask the tutor again" : "Refine with the tutor"}
               </button>
               <button type="button" onClick={() => tutorConsent.set(false)} className={side}>Switch the tutor off</button>
             </div>

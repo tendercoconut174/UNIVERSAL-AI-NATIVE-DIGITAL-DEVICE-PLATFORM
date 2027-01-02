@@ -103,13 +103,11 @@ export function GeneratedPractice({ domain, slug, lesson }: {
       {!agreed ? (
         <>
           <p className="mt-2 max-w-2xl text-soft">
-            The AI tutor can write fresh practice for this lesson at your level — questions, a
-            calculation, and one explain-in-your-own-words — checked by machine before you see
-            them. If you switch it on, a difficulty level and any repeated-slip tag are sent to
-            make a set, never your progress history; an answer you write is sent only if you ask
-            for feedback on it, and is not stored. Answers here count for less than the authored
-            questions above and never change your marks. The same switch covers talking, session planning and goal routing, and you can
-            switch it off again at any time.
+            Fresh practice at your level, machine-checked before you see it. Switching it on sends
+            a difficulty level and any repeated-slip tag — never your history. Written answers are
+            sent only for feedback and aren’t stored. Answers count for less than the authored
+            questions and never change your marks. The same switch covers the lesson tutor,
+            session planning and goal routing. Switch off any time.
           </p>
           <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
             Switch on the tutor
@@ -118,8 +116,7 @@ export function GeneratedPractice({ domain, slug, lesson }: {
       ) : (
         <>
           <p className="mt-2 max-w-2xl text-soft">
-            New items for this lesson, at a {difficulty} level, written by the AI tutor and checked for form before showing. They count for less than the authored questions and never change your marks.
-            They count for less than the authored questions and never change your marks.
+            {difficulty} level. Counts for less than the authored questions; never changes your marks.
           </p>
           {!set && (
             <button type="button" onClick={() => generate(0)} disabled={busy} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
