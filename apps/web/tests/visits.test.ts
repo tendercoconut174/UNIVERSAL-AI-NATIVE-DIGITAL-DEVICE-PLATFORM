@@ -120,12 +120,14 @@ test("every admin page asks who is there, and no address gives numbers out", () 
   assert.ok(pages.length >= 3);
   for (const f of pages) assert.match(readFileSync(`src/app/${f}`, "utf8"), /await (requireAdmin|report)\(/, f);
   assert.match(readFileSync("src/server/admin.ts", "utf8"), /export async function report\([^{]*\{\s*await requireAdmin\(\);/);
-  assert.deepEqual(all.filter((f) => /^(admin|api)\/.*route\.ts$/.test(f)).sort(), ["api/account/route.ts", "api/authoring/route.ts", "api/goal/route.ts", "api/plan/route.ts", "api/practice/route.ts", "api/tutor/route.ts", "api/visit/route.ts"]);
+  assert.deepEqual(all.filter((f) => /^(admin|api)\/.*route\.ts$/.test(f)).sort(), ["api/account/route.ts", "api/authoring/route.ts", "api/capstone/assess/route.ts", "api/goal/route.ts", "api/plan/route.ts", "api/practice/route.ts", "api/tutor/route.ts", "api/visit/route.ts"]);
   // The tutor addresses give no numbers out either: only whether they are on.
   assert.doesNotMatch(readFileSync("src/app/api/tutor/route.ts", "utf8"), /stats|visits|db\(/);
   assert.doesNotMatch(readFileSync("src/app/api/plan/route.ts", "utf8"), /stats|visits|db\(/);
   assert.doesNotMatch(readFileSync("src/app/api/practice/route.ts", "utf8"), /stats|visits|db\(/);
   assert.doesNotMatch(readFileSync("src/app/api/goal/route.ts", "utf8"), /stats|visits|db\(/);
+  // The capstone assessment address gives no numbers out either.
+  assert.doesNotMatch(readFileSync("src/app/api/capstone/assess/route.ts", "utf8"), /stats|visits|db\(/);
   // The authoring address is the administrator's alone and gives no numbers out.
   assert.match(readFileSync("src/app/api/authoring/route.ts", "utf8"), /await isAdmin\(\)/);
   assert.doesNotMatch(readFileSync("src/app/api/authoring/route.ts", "utf8"), /stats|visits|db\(/);
