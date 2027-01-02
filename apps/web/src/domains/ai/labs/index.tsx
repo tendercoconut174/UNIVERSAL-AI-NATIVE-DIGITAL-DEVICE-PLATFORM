@@ -41,6 +41,7 @@ const deep = () => import("./deep");
 
 const opsModels = () => import("./ops-models");
 const opsLive = () => import("./ops-live");
+const safety = () => import("./safety");
 
 const play = () => import("./play");
 /** On the front page of the domain. */
@@ -291,4 +292,11 @@ export const LABS: Record<string, ComponentType> = {
   "logs-and-traces": from(shift, "ThreeTraces"),
   "root-cause": from(opsLive, "RootCause"),
   "lab-operations-room": from(opsLive, "OpsRoom"),
+
+  "privacy-and-differential-privacy": from(safety, "PrivacyBudget"),
+  "red-teaming": from(safety, "RedTeam"),
+  "provenance-and-watermarking": from(safety, "Provenance"),
+  "content-moderation": from(safety, "Moderation"),
+  "governance-and-regulation": from(safety, "Governance"),
+  "incidents-and-oversight": from(safety, "Incidents"),
 };
