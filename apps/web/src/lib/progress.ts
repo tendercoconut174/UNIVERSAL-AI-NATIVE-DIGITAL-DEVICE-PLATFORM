@@ -49,6 +49,11 @@ export const setDone = (slug: string) => { if (!done.get().includes(slug)) done.
 export const setTried = (slug: string, i: number) => { const now = tried.get()[slug] ?? []; if (!now.includes(i)) tried.set({ ...tried.get(), [slug]: [...now, i] }); };
 export const setPlaced = (slugs: string[], yes = true) => placed.set([...placed.get().filter((s) => !slugs.includes(s)), ...(yes ? slugs : [])]);
 export const usePlaced = () => placed.use();
+/** Placement answers per domain+goal, so the check can be left and resumed. Local only. */
+const placementAnswers = stored<Record<string, { slug: string; right: boolean }[]>>("nudge:placement", {});
+export const usePlacementAnswers = (key: string) => placementAnswers.use()[key] ?? [];
+export const setPlacementAnswers = (key: string, answers: { slug: string; right: boolean }[]) =>
+  placementAnswers.set({ ...placementAnswers.get(), [key]: answers });
 
 /** Lesson → the step that was open last, so that somebody comes back to the very place. */
 const at = stored<Record<string, string>>("nudge:at", {});

@@ -18,8 +18,8 @@ const part = (labs: () => Promise<Labs>, tasks: () => Promise<Tasks>, programs?:
   Exercises: dynamic(() => Promise.all([tasks(), import("@/components/exercises")]).then(([t, { Exercises }]) => function DomainExercises({ name, slug }: { name: string; slug: string }) {
     return <Exercises slug={slug} calculation={t.CALCULATIONS[name]} prediction={t.PREDICTIONS[name]} code={t.CODE_TASKS[name]} />;
   })),
-  Probe: dynamic(() => Promise.all([tasks(), import("@/components/exercises")]).then(([t, { Calculation }]) => function DomainProbe({ name, onEnd }: { name: string; onEnd: (misses: number) => void }) {
-    return <Calculation task={t.CALCULATIONS[name]} set={2} once onEnd={onEnd} />;
+  Probe: dynamic(() => Promise.all([tasks(), import("@/components/exercises")]).then(([t, { Calculation }]) => function DomainProbe({ name, set = 2, onEnd }: { name: string; set?: number; onEnd: (misses: number) => void }) {
+    return <Calculation task={t.CALCULATIONS[name]} set={set} once onEnd={onEnd} />;
   })),
   programs,
 });

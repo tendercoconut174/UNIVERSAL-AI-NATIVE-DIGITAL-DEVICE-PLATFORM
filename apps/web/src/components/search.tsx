@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, X } from "lucide-react";
 import { find, type Hit } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,7 @@ export function Search({ home }: { home?: string }) {
         className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-xl border bg-sheet p-0 text-ink shadow-2xl backdrop:bg-black/50"
       >
         <input
-          ref={field} role="combobox" aria-expanded aria-controls="hits" aria-activedescendant={hits[at] && `hit-${at}`} aria-label="Topic"
+          ref={field} role="combobox" aria-expanded={hits.length > 0} aria-haspopup="listbox" aria-autocomplete="list" aria-controls="hits" aria-activedescendant={hits[at] && `hit-${at}`} aria-label="Topic"
           value={q} placeholder="Type a topic"
           onChange={(e) => { setQ(e.target.value); setAt(0); }}
           onKeyDown={(e) => {
@@ -65,6 +65,10 @@ export function Search({ home }: { home?: string }) {
           }}
           className="w-full border-b bg-transparent px-4 py-4 text-lg focus-visible:-outline-offset-3"
         />
+        <div className="flex items-center justify-between px-4 pt-2">
+          <p aria-live="polite" className="text-sm text-soft">{cards === null ? "One moment…" : cards === "none" ? "Could not load topics. Check your connection." : q ? `${hits.length} topic${hits.length === 1 ? "" : "s"}` : "Suggestions"}</p>
+          <button type="button" aria-label="Close search" onClick={() => box.current?.close()} className="flex size-10 items-center justify-center rounded-md hover:bg-wash"><X className="size-5" /></button>
+        </div>
         <ul id="hits" role="listbox" aria-label="Topics" className="max-h-[55vh] overflow-y-auto p-2">
           {hits.map((c, i) => (
             <li key={c.slug} id={`hit-${i}`} role="option" aria-selected={i === at} onClick={() => go(c)} onPointerMove={() => setAt(i)} className={cn("cursor-pointer rounded-md px-3 py-2", i === at && "bg-wash")}>
@@ -72,7 +76,7 @@ export function Search({ home }: { home?: string }) {
               <div className="text-sm text-soft">{c.summary}</div>
             </li>
           ))}
-          {!hits.length && <li className="px-3 py-4 text-soft">{cards === null ? "One moment…" : cards === "none" ? "Could not load topics. Check your connection." : `No topic matches “${q}”.`}</li>}
+          {!hits.length && q && Array.isArray(cards) && <li className="px-3 py-4 text-soft">No topic matches “{q}”.</li>}
         </ul>
       </dialog>
     </>

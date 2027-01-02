@@ -18,7 +18,7 @@ export function Exercises({ domain, name, slug }: { domain: string; name: string
   const Tasks = CLIENT[domain].Exercises;
   return <PartBoundary><Tasks name={name} slug={slug} /></PartBoundary>;
 }
-export function Probe({ domain, name, onEnd }: { domain: string; name: string; onEnd: (misses: number) => void }) {
+export function Probe({ domain, name, set = 2, onEnd }: { domain: string; name: string; set?: number; onEnd: (misses: number) => void }) {
   const Task = CLIENT[domain].Probe;
-  return <PartBoundary><Task name={name} onEnd={onEnd} /></PartBoundary>;
+  return <PartBoundary><Task name={name} set={set} onEnd={onEnd} /></PartBoundary>;
 }

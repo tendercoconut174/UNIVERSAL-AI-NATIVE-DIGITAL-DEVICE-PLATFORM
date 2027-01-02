@@ -65,7 +65,7 @@ export function KnowledgeMap() {
       </div>
       <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">{ORDER.map((k) => <li key={k} className="flex items-center gap-2"><svg width="24" height="16" aria-hidden><rect x="1" y="1" width="22" height="14" rx="4" strokeWidth="2" strokeDasharray={k === "early" ? "3 3" : undefined} className={LOOK[k]} /></svg>{STATE[k]}</li>)}</ul>
       <div ref={box} tabIndex={0} role="region" aria-label="Knowledge map. It scrolls in both directions." className="mt-3 max-h-[68vh] overflow-auto rounded-xl border bg-page">
-        <svg width={wide} height={high} viewBox={`0 0 ${wide} ${high}`} className="block" role="group" aria-label="Concepts and what they build on">
+        <svg width={wide} height={high} viewBox={`0 0 ${wide} ${high}`} className="block" aria-hidden="true">
           {[false, true].map((lit) => nodes.map((n) => n.needs.filter((q) => spots.has(q)).map((q) => {
             const on = inWay(n.slug) && inWay(q);
             const ahead = (q === at || after.has(q)) && after.has(n.slug);
@@ -78,8 +78,8 @@ export function KnowledgeMap() {
             const k = g.st.get(n.slug)!.state;
             const lit = inWay(n.slug) || after.has(n.slug) || near.includes(n.slug);
             return (
-              <g key={n.slug} data-place={n.slug} data-state={k} transform={`translate(${s.x} ${s.y})`} role="button" tabIndex={-1} aria-label={`${n.title}, ${STATE[k].toLowerCase()}`} onClick={() => setPicked(n.slug)} className={cn("cursor-pointer transition-opacity", !lit && "opacity-45 hover:opacity-100")}>
-                <rect width={W} height={H} rx={n.kind === "lesson" ? 7 : H / 2} strokeWidth={n.slug === at ? 3.5 : 1.5} strokeDasharray={k === "early" && n.slug !== at ? "4 4" : undefined} className={cn(LOOK[k], n.slug === at && "stroke-brand")} />
+              <g key={n.slug} data-place={n.slug} data-state={k} transform={`translate(${s.x} ${s.y})`} onClick={() => setPicked(n.slug)} className="cursor-pointer">
+                <rect width={W} height={H} rx={n.kind === "lesson" ? 7 : H / 2} strokeWidth={n.slug === at ? 3.5 : 1.5} strokeDasharray={k === "early" && n.slug !== at ? "4 4" : undefined} className={cn(LOOK[k], n.slug === at && "stroke-brand")} opacity={lit ? 1 : 0.45} />
                 {n.home !== g.domain.id && <rect x={3} y={7} width={4} height={H - 14} rx={2} className="fill-ink" />}
                 <text x={W / 2} y={H / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight={600} className={k === "mastered" ? "fill-page" : "fill-ink"} textLength={n.title.length > 28 ? W - 14 : undefined} lengthAdjust="spacingAndGlyphs">{n.title}</text>
                 {n.slug === suggested && <circle cx={W} cy={0} r={6} className="fill-brand stroke-page" strokeWidth={2} />}
@@ -88,6 +88,19 @@ export function KnowledgeMap() {
           })}
         </svg>
       </div>
+      <details className="mt-3">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">All concepts as a list</summary>
+        {groups.map((l) => (
+          <div key={l} className="mt-3">
+            <h3 className="text-sm font-semibold tracking-wide text-soft uppercase">{l}</h3>
+            <ul className="mt-1 columns-1 gap-8 sm:columns-2 lg:columns-3">
+              {g.places.filter((p) => p.group === l).map((p) => (
+                <li key={p.slug}><button type="button" onClick={() => setPicked(p.slug)} aria-current={p.slug === at ? "true" : undefined} className="inline-flex min-h-11 items-center gap-2 text-left hover:text-brand"><StateIcon state={g.st.get(p.slug)!.state} />{p.title}<span className="text-sm text-soft">{STATE[g.st.get(p.slug)!.state]}</span></button></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
       <p className="mt-2 text-sm text-soft">Lines: builds on · dashed: leads to · dotted: related · dot: next step · round: lab/skill.{shared.length > 0 && ` Bar: shared with ${named(shared)}.`}</p>
 
       <section aria-live="polite" className="mt-9">

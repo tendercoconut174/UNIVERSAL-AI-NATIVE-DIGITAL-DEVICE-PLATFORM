@@ -63,6 +63,10 @@
   summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   .bench summary:focus-visible, .bench a:focus-visible, .bench button:focus-visible, .bench input:focus-visible, .bench [tabindex]:focus-visible { outline-color: var(--color-goal); }
   html { scroll-padding-top: 5rem; scroll-padding-bottom: 7rem; }
+  /* Zoom and narrow screens: media and code shrink or scroll, never push the page sideways. */
+  img, video { max-width: 100%; height: auto; }
+  pre { overflow-x: auto; }
+  table { display: block; max-width: 100%; overflow-x: auto; }
 }
 
 @layer components {
@@ -98,3 +102,8 @@
 /* Charts on the admin pages. Two series, and five steps of blue from few to many. */
 .viz { --new: #257de0; --back: #f47230; --step-1: #b6d5f8; --step-2: #84b9f3; --step-3: #338ced; --step-4: #1b64be; --step-5: #0e3d7e; --land: #e2e9e5; }
 .dark .viz { --new: #338ced; --back: #e76624; --step-1: #0f4a96; --step-2: #1b64be; --step-3: #338ced; --step-4: #6aabf1; --step-5: #b6d5f8; --land: #24372f; }
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight !important; }
+  svg text { fill: CanvasText; }
+}
