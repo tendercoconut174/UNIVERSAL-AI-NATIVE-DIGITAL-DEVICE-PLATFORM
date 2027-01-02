@@ -112,7 +112,7 @@ export function analyticsDelta(
       continue;
     }
     if (e.item !== undefined) {
-      const item = `${e.generated ? "gen-" : ""}${e.kind}-${e.item}`;
+      const item = `${e.exam ? "exam-" : e.generated ? "gen-" : ""}${e.kind}-${e.item}`;
       add("item_attempt", e.slug, `${item}-${e.outcome >= 0.5 ? "right" : "wrong"}-${band}`);
       if (e.firstTry) add("item_first_try", e.slug, item);
       if (e.assisted || (e.hint ?? 0) > 0) add("item_hint", e.slug, item);

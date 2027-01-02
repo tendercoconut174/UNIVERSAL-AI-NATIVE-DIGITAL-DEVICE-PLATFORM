@@ -37,6 +37,9 @@ export interface EvidenceEvent {
   generated?: boolean;
   /** The generated item's stable id, so repeats of one item are visible. */
   genItem?: string;
+  /** From a mastery exam attempt (its id). Unaided and unseen, so the
+   * learner model weighs it more; item is always set with it. */
+  exam?: string;
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
