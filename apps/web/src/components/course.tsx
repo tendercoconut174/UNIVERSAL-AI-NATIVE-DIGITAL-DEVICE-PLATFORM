@@ -22,7 +22,7 @@ export function StartSubject({ courses }: { courses: number }) {
         <Link data-start href={to?.href ?? `/${g.domain.id}/projects`} className={cn(main, "bg-goal text-bench hover:bg-goal/85")}>{!to ? "Build a project" : to.begun ? "Continue" : "Start learning"} <ArrowRight className="size-5" /></Link>
         <Link href={`/${g.domain.id}/courses`} className={cn(main, "bg-bench-raise hover:bg-bench-line")}>{courses === 1 ? "See the course" : `See all ${courses} courses`}</Link>
       </div>
-      <p className="mt-3 text-bench-soft">{to ? <>{to.begun ? "Next" : "First lesson"}: {to.title}</> : "You have finished every lesson."}</p>
+      <p className="mt-3 text-bench-soft">{to ? <>{to.begun ? "Next" : "First lesson"}: {to.title}</> : "Done."}</p>
       {t.done + t.begun > 0 && <div data-share className="mt-4 max-w-md"><Bar t={t} label={g.domain.title} on="bench" /><p className="mt-2 text-sm text-bench-soft">{inWords(t)}{t.begun > 0 && `. ${t.begun} in progress`}. <Link href={`/${g.domain.id}/progress`} className="underline underline-offset-4 hover:text-bench-ink">My progress</Link></p></div>}
     </div>
   );

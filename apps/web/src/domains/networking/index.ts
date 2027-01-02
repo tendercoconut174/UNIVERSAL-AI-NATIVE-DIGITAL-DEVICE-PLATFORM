@@ -13,7 +13,7 @@ import { WORKSHOPS } from "./workshops.ts";
 export const networking: Domain = {
   id: "networking", title: "Wi-Fi and networking", short: "Networks",
   promise: "From a single packet to WPA3 and real faults, with a working network in every lesson.",
-  intro: "You need no experience. You start with the bytes of one packet and end with finding faults in a real network.",
+  intro: "No experience needed.",
   headline: "Learn how networks work by breaking them.",
   examples: "On a real computer",
   goals: ["Read a packet and a Wi-Fi frame byte by byte", "Set up a safe access point and explain every line", "Find out why “the internet does not work”"],
@@ -37,7 +37,7 @@ export const networking: Domain = {
   exercises: { calculations: CALCULATIONS, predictions: PREDICTIONS, code: CODE_TASKS },
   challenges: CHALLENGES,
   resources: { glossary: GLOSSARY, notation: NOTATION, reading: READING },
-  hero: "This packet has to get from A to G. Tap a link to cut it, and see whether it still finds a way.",
+  hero: "Tap a link to cut it.",
   tastes: [
     { lesson: "packets", line: "Damage one bit of a packet and see who notices" },
     { lesson: "wpa2-handshake", line: "Prove a password without ever saying it" },

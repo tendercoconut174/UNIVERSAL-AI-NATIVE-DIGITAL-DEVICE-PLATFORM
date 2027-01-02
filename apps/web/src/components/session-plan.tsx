@@ -76,17 +76,17 @@ export function SessionPlan() {
         planStore.set({ ...planStore.get(), [g.domain.id]: { signature, proposal: data } });
         setNote(data.problems?.length ? `Sequenced by the tutor. Left out: ${data.problems.join(" ")}` : "Sequenced by the tutor.");
       } else {
-        setNote(data?.error ?? "The planning tutor could not answer just now. The plan below still stands.");
+        setNote(data?.error ?? "The tutor couldn’t answer. The plan above still works.");
       }
     } catch {
-      setNote("The planning tutor could not answer just now. The plan below still stands.");
+      setNote("The tutor couldn’t answer. The plan above still works.");
     } finally { setBusy(false); }
   };
 
   if (!shown.items.length) return (
     <section id="todays-session" aria-label="Today's session" className="rounded-2xl border bg-sheet p-5 sm:p-6">
       <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Compass className="size-6 text-brand" aria-hidden /> Today’s session</h2>
-      <p className="mt-2 max-w-2xl text-soft">Nothing is due and nothing is waiting towards “{g.goalName}” — you have done what this goal asks. Pick a new goal on the <a href={`/${g.domain.id}/paths`} className="text-ink underline underline-offset-4 hover:text-brand">learning paths</a>, or revisit a lesson from the map.</p>
+      <p className="mt-2 max-w-2xl text-soft">Done — nothing due towards “{g.goalName}”. <a href={`/${g.domain.id}/paths`} className="text-ink underline underline-offset-4 hover:text-brand">Pick a new goal</a>.</p>
     </section>
   );
   return (
@@ -120,26 +120,20 @@ export function SessionPlan() {
                 {done && <span className="flex items-center gap-1 text-sm font-semibold text-good"><Check className="size-4" aria-hidden /> Done</span>}
                 <Link href={item.href} onClick={() => setActiveRoute(g.domain.id, "Today’s session", shown.items.map((i) => i.slug), "session")} tabIndex={-1} aria-hidden className="ml-auto text-soft hover:text-brand"><ArrowRight className="size-5" /></Link>
               </div>
-              <p className="mt-1 max-w-2xl text-soft">{shown.notes[item.id] ?? item.reason}</p>
+              {(shown.notes[item.id] || (item.kind !== "learn" && item.kind !== "finish")) && <p className="mt-1 max-w-2xl text-soft">{shown.notes[item.id] ?? item.reason}</p>}
             </li>
           );
         })}
       </ol>
-      <p className="mt-2 text-sm text-soft">
-        Planned from what you have shown so far — repeated slips first, then what has faded, then the next new step.
-        Doing a step updates the plan; nothing is ticked by hand.
-      </p>
       {enabled && (
         <div className="mt-4 border-t pt-4">
           {!agreed ? (
             <>
               <p className="max-w-2xl text-soft">
-                The AI tutor can resequence this session and explain it like a teacher. If you switch it on,
-                a compact summary is sent — counts of what is mastered, due and stuck, repeated-slip tags and
-                the steps on offer — never your progress history or anything that names you. The same switch
-                covers talking through a lesson, fresh generated practice there, and routing a goal
-                you state in your own words. The plan above
-                works either way.
+                The tutor can resequence this session. Switching it on sends a short summary
+                (counts mastered/due/stuck, repeated-slip tags, the steps on offer) — never your
+                history or anything naming you. The same switch covers the lesson tutor, practice
+                and goal routing. This plan works either way.
               </p>
               <button type="button" onClick={() => tutorConsent.set(true)} className={cn(button, "mt-3 bg-ink text-page hover:bg-ink/85")}>
                 Switch on the tutor
@@ -148,7 +142,7 @@ export function SessionPlan() {
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={askTutor} disabled={busy} className={cn(button, "bg-ink text-page hover:bg-ink/85 disabled:opacity-50")}>
-                {busy ? "Planning…" : sequenced ? "Ask the tutor again" : "Sequence this with the tutor"}
+                {busy ? "Planning…" : sequenced ? "Ask the tutor again" : "Sequence with the tutor"}
               </button>
               <button type="button" onClick={() => tutorConsent.set(false)} className={side}>Switch the tutor off</button>
             </div>
@@ -171,13 +165,13 @@ export function AdaptivePathNote({ slugs }: { slugs: string[] }) {
   if (!skipped.length) return null;
   return (
     <div className="mt-4 rounded-xl bg-wash p-4">
-      <p className="font-semibold">For you, this path is {remaining.length} of {slugs.length} steps.</p>
+      <p className="font-semibold">{remaining.length} of {slugs.length} steps for you.</p>
       <p className="mt-1 text-soft">
-        Skipped as already known: {skipped.map((s) => s.title).join(", ")}.
-        {remaining[0] && <> Next for you: <Link href={remaining[0].href} onClick={() => setActiveRoute(g.domain.id, "Your path", remaining.map((s) => s.slug), "path")} className="text-ink underline underline-offset-4 hover:text-brand">{remaining[0].title}</Link>.</>}
+        Skipped: {skipped.map((s) => s.title).join(", ")}.
+        {remaining[0] && <> Next: <Link href={remaining[0].href} onClick={() => setActiveRoute(g.domain.id, "Your path", remaining.map((s) => s.slug), "path")} className="text-ink underline underline-offset-4 hover:text-brand">{remaining[0].title}</Link>.</>}
       </p>
       <details className="mt-2">
-        <summary className="cursor-pointer font-semibold underline-offset-4 hover:underline">Why each step is skipped</summary>
+        <summary className="cursor-pointer font-semibold underline-offset-4 hover:underline">Why skipped</summary>
         <ul className="mt-2 space-y-1 text-soft">
           {skipped.map((s) => <li key={s.slug}><span className="font-semibold text-ink">{s.title}</span> — {s.why}</li>)}
         </ul>

@@ -139,20 +139,20 @@ export function AccountPanel({ full = false }: { full?: boolean }) {
     if (!ok) { setSaid({ text: String(data.error ?? "That did not work. Try again."), bad: true }); return; }
     if (shownMode === "reset") { setSaid({ text: String(data.said ?? "Done. Sign in with your new password.") }); setMode("login"); return; }
     await refresh();
-    setSaid({ text: "Signed in. Your progress from this browser is syncing to your account — nothing is lost, and learning here still works signed out." });
+    setSaid({ text: "Signed in. Syncing…" });
   };
 
   if (learner) {
     return (
       <section aria-label="Your account" className="rounded-lg border bg-sheet p-5">
         <h2 className="text-2xl font-bold tracking-tight">Your account</h2>
-        <p className="mt-2 text-soft">Signed in as <strong className="text-ink">{learner.email}</strong>. Progress syncs across your devices; this browser keeps its own copy too, so learning works offline and signed out.</p>
+        <p className="mt-2 text-soft">Signed in as <strong className="text-ink">{learner.email}</strong>.</p>
         <p role="status" className="mt-2 text-sm text-soft">
-          {syncState === "syncing" ? "Syncing…" : syncState === "synced" ? "Synced." : queued ? "Changes are queued and will sync when you are back online." : "Sync is on."}
+          {syncState === "syncing" ? "Syncing…" : syncState === "synced" ? "Synced." : queued ? "Changes queued — will sync when back online." : "Sync is on."}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className={quiet} onClick={() => void sync()}>Sync now</button>
-          <button type="button" className={quiet} onClick={async () => { await call({ action: "logout" }); await refresh(); setSaid({ text: "Signed out. Everything you learned stays in this browser." }); }}>Sign out</button>
+          <button type="button" className={quiet} onClick={async () => { await call({ action: "logout" }); await refresh(); setSaid({ text: "Signed out." }); }}>Sign out</button>
           <label className="flex min-h-11 items-center gap-2">
             <input type="checkbox" checked={learner.analyticsConsent} onChange={async (e) => { await call({ action: "analytics-consent", on: e.target.checked }); await refresh(); }} />
             Count my learning in aggregated analytics
@@ -167,12 +167,11 @@ export function AccountPanel({ full = false }: { full?: boolean }) {
   return (
     <section aria-label="Optional account" className="rounded-lg border bg-sheet p-5">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="text-2xl font-bold tracking-tight">Keep your progress everywhere — optional</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Sync progress (optional)</h2>
         {!full && <button type="button" className="shrink-0 text-soft underline underline-offset-4 hover:text-ink" onClick={() => dismissed.set(true)}>No thanks</button>}
       </div>
       <p className="mt-2 max-w-2xl text-soft">
-        You do not need an account to learn here — every lesson, the tutor, planning and practice work without one, and progress kept only in this browser is a permanent, first-class option.
-        An account simply syncs that progress across your devices, and will hold your credential when exams arrive.
+Optional. Syncs progress across devices; learning never needs an account.
       </p>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Account">
         {(["signup", "login", "reset"] as const).map((m) => (
@@ -220,10 +219,10 @@ export function AccountPanel({ full = false }: { full?: boolean }) {
           </>
         )}
         {shownMode === "reset" && !status.emailReset && !hasResetToken && (
-          <p className="text-soft">Password reset by email is not switched on here yet. Your progress in this browser is unaffected, and learning needs no account.</p>
+          <p className="text-soft">Email password reset isn’t available yet.</p>
         )}
         <button type="submit" disabled={busy} className={button}>
-          {busy ? "Working…" : shownMode === "signup" ? "Create optional account" : shownMode === "login" ? "Sign in" : hasResetToken ? "Set new password" : "Email me a reset link"}
+          {busy ? "Working…" : shownMode === "signup" ? "Create account" : shownMode === "login" ? "Sign in" : hasResetToken ? "Set new password" : "Email me a reset link"}
         </button>
       </form>
       <p role="status" className={cn("mt-3 min-h-6", said?.bad && "text-bad")}>{said?.text}</p>
@@ -239,7 +238,7 @@ function AccountDanger({ refresh, setSaid }: { refresh: () => Promise<Status>; s
     const url = URL.createObjectURL(new Blob([JSON.stringify(data.export, null, 1)], { type: "application/json" }));
     Object.assign(document.createElement("a"), { href: url, download: "nudge-account-export.json" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    setSaid({ text: "Exported. It holds your account details and synced progress." });
+    setSaid({ text: "Exported." });
   };
   return (
     <div className="mt-6 border-t pt-5">
@@ -254,7 +253,7 @@ function AccountDanger({ refresh, setSaid }: { refresh: () => Promise<Status>; s
             const { ok, data } = await call({ action: "delete", password });
             if (!ok) { setSaid({ text: String(data.error ?? "Deletion failed."), bad: true }); return; }
             await refresh();
-            setSaid({ text: "Account deleted. Progress in this browser remains yours, and learning continues without an account." });
+            setSaid({ text: "Account deleted." });
           }}>
           Delete account
         </button>

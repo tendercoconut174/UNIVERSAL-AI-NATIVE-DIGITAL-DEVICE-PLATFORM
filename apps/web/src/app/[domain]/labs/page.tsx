@@ -9,14 +9,12 @@ export const generateMetadata = about("labs", "Interactive labs", (w) => `Every 
 
 export default async function LabsPage(p: In) {
   const { domain } = await worldOf(p);
-  const count = domain.courses.reduce((n, c) => n + c.lessons.length, 0);
   const big = domain.labs.filter((w) => !w.skill);
   const skills = domain.labs.filter((w) => w.skill);
   return (
     <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-6">
       <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [domain.title, `/${domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Interactive labs</h1>
-      <p className="mt-4 max-w-2xl text-xl text-soft">{big.length > 0 && <>{big.length === 1 ? "One large lab" : `${big.length} large labs`} where the pieces come together{skills.length > 0 && <>, {skills.length} engineering {skills.length === 1 ? "skill" : "skills"} to practise on real work</>}, and the </>}{count} benches of the lessons. Each runs the real calculation in your browser.</p>
       {big.length > 0 && <section id="large" className="mt-12 scroll-mt-20">
         <h2 className="mb-6 text-2xl font-bold tracking-tight">Large labs</h2>
         <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">

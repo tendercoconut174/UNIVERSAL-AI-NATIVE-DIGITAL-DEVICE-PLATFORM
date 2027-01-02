@@ -72,7 +72,7 @@ export function Search({ home }: { home?: string }) {
               <div className="text-sm text-soft">{c.summary}</div>
             </li>
           ))}
-          {!hits.length && <li className="px-3 py-4 text-soft">{cards === null ? "One moment…" : cards === "none" ? "The list of topics could not be loaded. Check your connection and open the search again." : `No topic matches “${q}”.`}</li>}
+          {!hits.length && <li className="px-3 py-4 text-soft">{cards === null ? "One moment…" : cards === "none" ? "Could not load topics. Check your connection." : `No topic matches “${q}”.`}</li>}
         </ul>
       </dialog>
     </>

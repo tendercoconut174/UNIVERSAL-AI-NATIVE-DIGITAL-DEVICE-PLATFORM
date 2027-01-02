@@ -5,7 +5,7 @@ import { basics } from "./lessons/basics.ts";
 export const linux: Domain = {
   id: "linux", title: "Linux essentials", short: "Linux",
   promise: "The five ideas that every server, router and small computer rests on.",
-  intro: "This is a short course. You need no experience, and nothing you type here can break anything.",
+  intro: "No experience needed.",
   headline: "Learn Linux by taking it apart.",
   examples: "On a real computer",
   goals: ["Answer questions about a file with one line", "Say who may do what with a file, and why", "Keep a program running after a crash or a power cut"],
@@ -59,7 +59,7 @@ export const linux: Domain = {
       { kind: "tool", title: "systemd manual pages", by: "systemd project", url: "https://www.freedesktop.org/software/systemd/man/latest/", why: "Every line that a service file can have." },
     ],
   },
-  hero: "Five small programs answer a question that none of them was written for.",
+  hero: "",
   tastes: [
     { lesson: "pipelines", line: "Find an intruder in sixty lines of log" },
     { lesson: "permissions", line: "Lock an owner out of their own file" },

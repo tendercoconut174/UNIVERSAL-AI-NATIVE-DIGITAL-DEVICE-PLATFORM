@@ -7,11 +7,9 @@ import Link from "next/link";
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">Something went wrong on this page</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Something went wrong</h1>
       <p className="mt-3 text-soft">
-        Your progress is kept in this browser and has not been touched. Try again,
-        or go back to the subjects and carry on from there. If it keeps happening,
-        saving your progress to a file from the progress page keeps it safe.
+Your progress is untouched. Try again.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" onClick={reset} className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">Try again</button>

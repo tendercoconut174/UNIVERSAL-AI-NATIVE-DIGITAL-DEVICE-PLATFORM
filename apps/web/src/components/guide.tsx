@@ -53,28 +53,27 @@ export function explain(g: Guide): { title: string; why: string; href: string; a
   switch (a.do) {
     case "repair": return {
       title: `Go back to ${t(a.slug)}`, href: g.at(a.slug).href, act: "Close this gap",
-      why: `${t(a.because)} did not go well yet, and the ${KIND[a.kind].name.toLowerCase()} there rests on ${t(a.slug)}. ${reason(a.because, a.slug) ?? ""} Then return to ${t(a.because)}.`,
+      why: `${t(a.because)} rests on ${t(a.slug)}. ${reason(a.because, a.slug) ?? ""} Then return.`,
     };
     case "support": return {
       title: `Try ${t(a.slug)} on the bench`, href: `${g.at(a.slug).href}#in-experiments`, act: "Go to the experiments",
-      why: `You know everything it builds on, but the ${KIND[a.kind].name.toLowerCase()} did not work out yet. Do the experiments, watch what changes, and then try again with new numbers.`,
+      why: `You know its foundations; the ${KIND[a.kind].name.toLowerCase()} didn’t work yet. Try the experiments, then retry.`,
     };
     case "finish": return {
       title: `Finish ${t(a.slug)}`, href: g.at(a.slug).href, act: "Continue",
-      why: a.todo.length ? "You have begun this lesson. Go through it to the end, and the next one opens." : "You have begun. Set up three experiments or keep a run.",
+      why: a.todo.length ? "You’ve begun — finish it to open the next." : "You have begun. Set up three experiments or keep a run.",
     };
     case "prepare": return {
       title: `First: ${t(a.slug)}`, href: g.at(a.slug).href, act: "Start here",
-      why: `You have looked at ${t(a.for)}. It needs ${t(a.slug)}${reason(a.for, a.slug) ? `: ${lower(reason(a.for, a.slug))}` : " further down."}`,
+      why: `${t(a.for)} needs ${t(a.slug)}${reason(a.for, a.slug) ? `: ${lower(reason(a.for, a.slug))}` : "."}`,
     };
     case "learn": {
       const from = a.from.at(-1);
-      const base = a.from.length ? `You know ${named(a.from.map(t))}, and that is all it needs. ${reason(a.slug, from!)}` : "It needs nothing before it.";
-      const opens = a.opens.length ? ` It opens ${named(a.opens.slice(0, 3).map(t))} on your way to “${g.goalName}”.` : g.goals.includes(a.slug) ? ` It is one of the ends of your path “${g.goalName}”.` : "";
-      return { title: t(a.slug), href: g.at(a.slug).href, act: "Start this lesson", why: base + opens + (a.quick ? " You got the last lessons right at the first try, so you may skip to the last step if this looks familiar." : "") };
+      const base = a.from.length ? `${reason(a.slug, from!) ?? ""}` : "";
+      return { title: t(a.slug), href: g.at(a.slug).href, act: "Start this lesson", why: base + (a.quick ? " Last lessons were right first try — skip ahead if this looks familiar." : "") };
     }
     case "arrived": return a.slug
-      ? { title: `You have reached “${g.goalName}”`, href: `/${g.domain.id}/map`, act: "Choose a new goal", why: `Everything on this path is done. ${t(a.slug)} is ready for you, or pick another goal on the map.` }
+      ? { title: `You have reached “${g.goalName}”`, href: `/${g.domain.id}/map`, act: "Choose a new goal", why: `Everything here is done. ${t(a.slug)} is ready, or pick a new goal.` }
       : { title: "You have finished the whole map", href: `/${g.domain.id}/projects`, act: "Open the projects", why: "Every concept is done. Now build something." };
   }
 }
@@ -116,10 +115,10 @@ export function WhereYouAre({ slug }: { slug: string }) {
   const first = route(g.places, g.st, me.missing).find((s) => g.st.get(s)!.missing.length === 0);
   return (
     <div className="max-w-3xl">
-      <p className="text-lg"><b className="font-semibold">Why it matters.</b> {g.at(slug).why}</p>
-      {first && !known(me) && <p data-early className="mt-2 text-[0.98rem] text-soft">It builds on {named(me.missing.map((m) => g.at(m).title))}. {me.missing.includes(first)
-        ? <>If that is new to you, <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">begin with {g.at(first).title}</Link>.</>
-        : <>That rests in turn on earlier ideas, so if it is new to you, <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">begin with {g.at(first).title}</Link> and work forward from there.</>}</p>}
+      <p className="text-lg">{g.at(slug).why}</p>
+      {first && !known(me) && <p data-early className="mt-2 text-[0.98rem] text-soft">Builds on {named(me.missing.map((m) => g.at(m).title))}. {me.missing.includes(first)
+        ? <>Begin with <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">{g.at(first).title}</Link>.</>
+        : <>Begin with <Link href={g.at(first).href} className="text-ink underline underline-offset-4 hover:text-brand">{g.at(first).title}</Link>.</>}</p>}
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default async function ChallengesPage(p: In) {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [w.domain.title, `/${w.domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Challenges</h1>
-      <p className="mt-4 mb-8 max-w-2xl text-xl text-soft">Tasks without a recipe. Reach a goal, or break something on purpose. The bench measures whether you did it.</p>
+      <p className="mt-4 mb-8 max-w-2xl text-xl text-soft">Reach a goal, or break something.</p>
       <ChallengeList items={items} />
     </div>
   );
