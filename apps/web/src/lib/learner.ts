@@ -19,6 +19,8 @@ import { ENOUGH, known, mastery, standings, WEIGHT, type Evidence, type Standing
 export const HALF_LIFE_DAYS = 45;
 /** Even a strong lesson is worth another look after this long unshown. */
 export const REVIEW_AFTER_DAYS = 60;
+/** Exam items weigh double in the posterior: no hints, no tutor, fresh sampling. */
+export const EXAM_WEIGHT = 2;
 
 const DAY = 86400000;
 const when = (now: Date | string) => (now instanceof Date ? now.getTime() : Date.parse(now));
@@ -67,7 +69,8 @@ export function estimateKind(events: EvidenceEvent[], slug: string, kind: Kind):
     // The factors multiply, so assisted generated evidence is quarter-weight.
     const generated = e.generated
       ? GENERATED_WEIGHT * ((e.genItem?.startsWith("gen:free:") || e.genItem?.startsWith("gen:teach:")) ? FREE_TEXT_WEIGHT : 1) : 1;
-    const help = (e.assisted ? 0.5 : 1) * generated;
+    // Exam evidence is unaided and sampled unseen: double weight.
+    const help = (e.assisted ? 0.5 : 1) * generated * (e.exam ? EXAM_WEIGHT : 1);
     if (e.item !== undefined) { alpha += help * e.outcome; beta += help * (1 - e.outcome); continue; }
     if (kind === "questions" && !e.seed && hasPicks) continue;
     const w = (WEIGHT[kind] ?? 1) * help;
