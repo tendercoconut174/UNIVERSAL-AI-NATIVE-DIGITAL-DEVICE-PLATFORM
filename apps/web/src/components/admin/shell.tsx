@@ -13,6 +13,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Admin" className="flex items-center">
             <Link href="/admin" className={item}>Dashboard</Link>
             <Link href="/admin/authoring" className={item}>Authoring</Link>
+            <Link href="/admin/learners" className={item}>Learners</Link>
             <Link href="/admin/password" className={item}>Password</Link>
           </nav>
           <form action={leave}><button className={`${item} border font-semibold`}>Log out</button></form>

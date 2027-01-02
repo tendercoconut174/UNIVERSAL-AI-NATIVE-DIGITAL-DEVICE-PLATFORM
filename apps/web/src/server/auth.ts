@@ -15,7 +15,11 @@ export async function hash(password: string): Promise<string> {
   const salt = randomBytes(16);
   return `${salt.toString("base64")}.${(await stretch(password, salt)).toString("base64")}`;
 }
-async function fits(password: string, kept: string): Promise<boolean> {
+/** Whether a password matches a stored scrypt hash. Shared with learner accounts. */
+export async function verifyPassword(password: string, kept: string): Promise<boolean> {
+  try { return await fitsInner(password, kept); } catch { return false; }
+}
+async function fitsInner(password: string, kept: string): Promise<boolean> {
   const [salt, key] = kept.split(".").map((x) => Buffer.from(x, "base64"));
   return timingSafeEqual(await stretch(password, salt), key);
 }
@@ -68,7 +72,7 @@ export async function setUp(db: Db, code: string | undefined, given: string, pas
 export async function logIn(db: Db, password: string, who: string): Promise<Outcome> {
   if (!(await mayTry(db, who))) return { error: "wait" };
   const { rows: [admin] } = await db.query<{ password: string }>("select password from admin");
-  if (!admin || password.length > 1000 || !(await fits(password, admin.password))) return { error: "wrong" };
+  if (!admin || password.length > 1000 || !(await verifyPassword(password, admin.password))) return { error: "wrong" };
   await forgive(db, who);
   return begin(db);
 }

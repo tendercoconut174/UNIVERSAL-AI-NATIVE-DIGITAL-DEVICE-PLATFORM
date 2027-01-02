@@ -9,8 +9,10 @@ import { ensureSeeded, events, marks } from "./marks";
 import { makeRoute, parseRoute, type ActiveRoute } from "./active-route";
 import { runs } from "./runs";
 import { stored } from "./store";
+import type { SyncState } from "./account";
+import type { GuidedState } from "./tutor";
 
-/** Everything here is kept in this browser only; there are no accounts. */
+/** Everything here is kept in this browser. An optional account syncs a copy; learning never needs one. */
 const done = stored<string[]>("nudge:done", []);
 const seen = stored<string[]>("nudge:seen", []);
 const checks = stored<Record<string, Check>>("nudge:checks", {});
@@ -78,4 +80,38 @@ export function restore(file: Progress) {
   done.set(p.done); seen.set(p.seen); checks.set(p.checks); solved.set(p.solved); runs.set(p.runs);
   marks.set(p.marks!); placed.set(p.placed!); tried.set(p.tried!); goals.set(p.goals!); steps.set(p.steps!); at.set(p.at ?? {}); events.set(p.events ?? []);
   if (p.goal) goal.set(p.goal);
+}
+
+/** Whether the learner said yes to aggregated analytics. Separate from the tutor switch. */
+export const analyticsConsent = stored<boolean>("nudge:analytics-consent", false);
+/** When this browser's state last changed, for sync tie-breaking. */
+const changedAt = stored<string>("nudge:changed-at", "");
+export const touchChanged = () => changedAt.set(new Date().toISOString());
+
+const readKey = <T,>(key: string, empty: T): T => {
+  try { const raw = localStorage.getItem(key); return raw === null ? empty : (JSON.parse(raw) as T); } catch { return empty; }
+};
+const writeKey = (key: string, value: unknown) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage notice covers it */ }
+  window.dispatchEvent(new StorageEvent("storage", { key }));
+};
+/** Everything an account syncs, gathered from this browser. */
+export function collectSync(): SyncState {
+  return {
+    progress: snapshot(),
+    guided: readKey<Record<string, GuidedState>>("nudge:guided", {}),
+    activeRoutes: activeRoutes.get(),
+    tutorConsent: tutorConsent.get(),
+    analyticsConsent: analyticsConsent.get(),
+    updatedAt: changedAt.get() || new Date().toISOString(),
+  };
+}
+/** Adopts the merged state the server returned. Merge already happened; nothing is lost. */
+export function applySync(state: SyncState) {
+  restore(state.progress);
+  writeKey("nudge:guided", state.guided);
+  activeRoutes.set(state.activeRoutes);
+  tutorConsent.set(state.tutorConsent);
+  analyticsConsent.set(state.analyticsConsent);
+  changedAt.set(state.updatedAt);
 }
