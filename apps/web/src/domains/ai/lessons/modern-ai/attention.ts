@@ -57,8 +57,8 @@ export const ATTENTION: Lesson[] = [
     },
     practice: ["Prices and context limits are counted in tokens. As a rule of thumb for English, 100 tokens are about 75 words.", "Many services have a page or a function that shows how a text is cut. Look at your own texts there, above all at tables, code and names."],
     quiz: [
-      { q: "You double the size of the vocabulary. What happens to texts?", options: ["They become longer in tokens", "They become shorter in tokens"], answer: 1, why: "More ready-made chunks, so fewer are needed. The price is a larger embedding table and output layer." },
-      { q: "Does the tokenizer learn together with the model?", options: ["Yes", "No, it is made first and then stays fixed"], answer: 1, why: "It is built from text statistics before training. Changing it later would scramble every row of the embedding table." },
+      { q: "You double the size of the vocabulary. What happens to texts?", options: ["They become longer, because each chunk now holds less", "They become shorter, because larger chunks are available", "They stay the same length; only the embedding table grows"], answer: 1, why: "More ready-made chunks, so fewer are needed. The price is a larger embedding table and output layer." },
+      { q: "Does the tokenizer learn together with the model?", options: ["Yes, it is retrained with the model at every step", "No, it is made first and then stays fixed during training", "Only the rare tokens are relearned while the rest stay fixed"], answer: 1, why: "It is built from text statistics before training. Changing it later would scramble every row of the embedding table." },
     ],
     deeper: ["Real tokenizers work on **bytes**, not letters, so nothing can ever be unknown: any emoji or script can be spelled out in bytes. Some researchers want to drop tokenizers altogether and let the model read raw bytes, grouped as it sees fit. It works, but so far it costs more compute."],
   },
@@ -119,8 +119,8 @@ export const ATTENTION: Lesson[] = [
     },
     practice: ["Everything in this formula is a matrix product, so a GPU handles all words of a sentence in parallel. A recurrent network has to go through them one after another. This difference in speed is what made training on trillions of words affordable."],
     quiz: [
-      { q: "You swap two words in X, with no position information. What happens to the output?", options: ["The same rows, swapped too", "Completely different rows"], answer: 0, why: "Attention does not know about order. That is why the positional encoding lesson exists." },
-      { q: "Which numbers does training change?", options: ["The attention shares", "$W_Q$, $W_K$ and $W_V$"], answer: 1, why: "The shares are worked out afresh for every sentence. Only the three matrices are learned." },
+      { q: "You swap two words in X, with no position information. What happens to the output?", options: ["The same rows, swapped in the same way as the words", "Completely different rows, since attention mixes everything", "The same rows in the original order, ignoring the swap"], answer: 0, why: "Attention does not know about order. That is why the positional encoding lesson exists." },
+      { q: "Which numbers does training change?", options: ["The attention shares, which are stored for each sentence", "$W_Q$, $W_K$ and $W_V$, the three learned matrices", "The shares and the matrices, both updated by gradient descent"], answer: 1, why: "The shares are worked out afresh for every sentence. Only the three matrices are learned." },
     ],
     deeper: ["Compare a normal layer with attention. In a normal layer, the weights are fixed after training. In attention, the mixing weights are **computed from the input itself**. In that sense a transformer builds a new small network for each sentence it reads.", "If the queries come from one text and the keys and values from another, it is called **cross-attention**. You will meet it in the lesson on encoders and decoders."],
   },
@@ -180,7 +180,7 @@ export const ATTENTION: Lesson[] = [
     practice: ["You can remove many heads from a trained model with hardly any loss. During training, it still seems to help to have them.", "When a model writes, keys and values are kept in memory for every head. So newer models let several heads **share** them. The next lesson shows what that saves."],
     quiz: [
       { q: "Width 768, 12 heads. How many numbers does each head's query have?", options: ["768", "64", "12"], answer: 1, why: "768 / 12 = 64." },
-      { q: "Why not just use one head with the full width?", options: ["It can produce only one pattern of shares per word", "It would be slower"], answer: 0, why: "One softmax gives one distribution. To look at two places for two reasons, you need two heads." },
+      { q: "Why not just use one head with the full width?", options: ["It can produce only one pattern of shares per word", "It would be slower, since one large head cannot be split", "It could not use positional information in its queries"], answer: 0, why: "One softmax gives one distribution. To look at two places for two reasons, you need two heads." },
     ],
     deeper: ["Two heads in different layers can work together. If the first writes “the word before me was X” into each word, a second can search for “places that come right after my own word” and copy what is there. Such a pair is an **induction head**. You will build one on the bench of the transformer lesson."],
   },
@@ -239,8 +239,8 @@ export const ATTENTION: Lesson[] = [
     },
     practice: ["Mistral 7B used a sliding window of 4,096 tokens. Llama 3 8B has 32 heads and 8 sets of keys and values. The DeepSeek models use latent attention.", "If you only use models through a service, you meet all this in the price: long prompts cost more, and stored prompts cost less, because their keys and values are already there."],
     quiz: [
-      { q: "A model has 32 heads and shares keys and values in groups of 4. What does the cache need, compared with before?", options: ["A quarter", "Half", "The same"], answer: 0, why: "There are 8 sets instead of 32. The queries are not stored at all." },
-      { q: "With a window of 1,000 words, can the last layer know anything about word 1 of a text with 5,000?", options: ["No, it is outside the window", "Yes, if there are enough layers"], answer: 1, why: "Each layer passes news on by almost 1,000 words. After six layers it can have arrived." },
+      { q: "A model has 32 heads and shares keys and values in groups of 4. What does the cache need, compared with before?", options: ["A quarter, since 8 key/value sets replace the 32", "Half, since keys and values are each stored once", "The same, since every head still needs its own cache"], answer: 0, why: "There are 8 sets instead of 32. The queries are not stored at all." },
+      { q: "With a window of 1,000 words, can the last layer know anything about word 1 of a text with 5,000?", options: ["No, word 1 is outside the window of the last layer", "Yes, if there are enough layers to pass the news along", "Only if the window is widened again at the last layer"], answer: 1, why: "Each layer passes news on by almost 1,000 words. After six layers it can have arrived." },
     ],
     deeper: ["Which places should all words see? In early designs this was fixed, for example every hundredth word. Newer ones let the model choose: a cheap first look decides which blocks of the text deserve a careful one. DeepSeek and others have trained large models with such **learned sparse** attention.", "Another way out is a different design without any table. That is the subject of the lesson on state-space models."],
   },
@@ -298,8 +298,8 @@ export const ATTENTION: Lesson[] = [
     },
     practice: ["The first transformer (2017) used the waves of this lesson. BERT and GPT-2 used learned tables. Most language models since about 2022 turn the queries and keys instead.", "For pictures, the row and the column each get a pattern of their own."],
     quiz: [
-      { q: "Why not simply add the number 1, 2, 3 … to the vector?", options: ["Large positions would swamp the meaning of the word", "Computers cannot add integers to vectors"], answer: 0, why: "At position 5,000 the word would be invisible. The waves always stay between −1 and 1." },
-      { q: "Does a convolution need positional encoding?", options: ["Usually not, since its window already has an order", "Yes, always"], answer: 0, why: "The filter has a left and a right. Attention does not." },
+      { q: "Why not simply add the number 1, 2, 3 … to the vector?", options: ["Large positions would swamp the meaning of the word itself", "Computers cannot add a plain integer to a learned vector", "The numbers would repeat every thousand positions or so"], answer: 0, why: "At position 5,000 the word would be invisible. The waves always stay between −1 and 1." },
+      { q: "Does a convolution need positional encoding?", options: ["Usually not, since its window already has a left and a right", "Yes, always; without it a convolution cannot tell order", "Only for the first layer, after which order is forgotten"], answer: 0, why: "The filter has a left and a right. Attention does not." },
     ],
     deeper: ["Look at the lower rows of the heat map: they hardly change over 60 positions. Those are the slow hands, there for texts thousands of words long. If a model never sees long texts in training, it never learns to read them. A context window is therefore as much a question of training as of memory."],
   },
@@ -359,8 +359,8 @@ export const ATTENTION: Lesson[] = [
     },
     practice: ["Look into the settings file of an open model. There you find “rope_theta” (the base, 10,000 or up to a million) and often “rope_scaling”, the slowing down.", "A larger base makes all pairs slower and is chosen for models that should read long texts from the start."],
     quiz: [
-      { q: "Query and key both move 500 words further into the text. What happens to their score?", options: ["It gets smaller", "It stays the same"], answer: 1, why: "Both are turned by the same extra angle, so the angle between them does not change." },
-      { q: "Why are there fast and slow pairs?", options: ["To measure both small and large distances", "To save memory"], answer: 0, why: "A fast pair separates neighbours but repeats itself soon. A slow one does not repeat, but hardly notices one step." },
+      { q: "Query and key both move 500 words further into the text. What happens to their score?", options: ["It gets smaller, because both words are further away", "It stays the same, since both turn by the same angle", "It grows, because later positions get larger rotations"], answer: 1, why: "Both are turned by the same extra angle, so the angle between them does not change." },
+      { q: "Why are there fast and slow pairs?", options: ["To measure both small and large distances between words", "To save memory by storing fewer position numbers overall", "To let each head ignore position when it wants to"], answer: 0, why: "A fast pair separates neighbours but repeats itself soon. A slow one does not repeat, but hardly notices one step." },
     ],
     deeper: ["Rotary embeddings (Su and others, 2021) unite two ideas: the place is given in absolute terms, one word at a time, and yet the score depends only on distances. That is convenient for the cache, because the key of an earlier word never has to be changed.", "Some newer models leave positions out in part of their layers. The causal mask alone already gives a hint of the order, since the first word sees one word and the tenth sees ten."],
   },

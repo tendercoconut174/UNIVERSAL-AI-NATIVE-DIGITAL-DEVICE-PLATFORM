@@ -60,8 +60,8 @@ export const REDUCTION: Lesson[] = [
     },
     practice: ["PCA is a good first look at any data set: plot the first two components and see whether groups appear. It also speeds up methods that suffer from many features, such as nearest neighbours. Scale the features first. Otherwise the one measured in the largest units wins."],
     quiz: [
-      { q: "Two features always have the same value. How many components keep everything?", options: ["1", "2"], answer: 0, why: "All points lie on one line, so one number says where." },
-      { q: "PCA keeps 95% of the spread. Has it kept what you need to tell two classes apart?", options: ["Yes, nearly all of it", "Not necessarily"], answer: 1, why: "PCA never sees the labels. The difference that matters to you may lie in the 5% it dropped." },
+      { q: "Two features always have the same value. How many components keep everything?", options: ["1 component keeps everything", "2 components are still needed", "0 components, since they repeat"], answer: 0, why: "All points lie on one line, so one number says where." },
+      { q: "PCA keeps 95% of the spread. Has it kept what you need to tell two classes apart?", options: ["Yes, nearly all of it", "Not necessarily", "Yes, if the classes are balanced"], answer: 1, why: "PCA never sees the labels. The difference that matters to you may lie in the 5% it dropped." },
     ],
     deeper: ["**When only positive parts make sense,** as with words in texts or ingredients, non-negative matrix factorization (NMF) splits the data into parts that can only be added. They are often easier to name.", "An **autoencoder** is the neural version of PCA. With straight layers it finds the same plane, and with bends it can follow curved shapes."],
   },
@@ -121,8 +121,8 @@ export const REDUCTION: Lesson[] = [
     },
     practice: ["In biology, maps of single cells are made this way, with one dot per cell and an island for each type. Teams that work with language models draw their embeddings to see which questions from users belong to one topic. In all these cases, the map gives an idea, and a check in the original data has to follow."],
     quiz: [
-      { q: "On a t-SNE map, island A is twice as far from C as from B. What do you know?", options: ["A and B are more alike than A and C", "Hardly anything about the distances"], answer: 1, why: "Only near neighbours are kept. The places of whole islands are largely an accident." },
-      { q: "You see clear clumps with a perplexity of 5, and none with 30. What now?", options: ["Take the picture with the clumps", "Doubt the clumps, and check in the original data"], answer: 1, why: "Real groups survive a change of the settings. Noise alone produces clumps when the perplexity is small." },
+      { q: "On a t-SNE map, island A is twice as far from C as from B. What do you know?", options: ["A and B are more alike than A and C", "Hardly anything about the distances", "A and C are twice as different"], answer: 1, why: "Only near neighbours are kept. The places of whole islands are largely an accident." },
+      { q: "You see clear clumps with a perplexity of 5, and none with 30. What now?", options: ["Take the picture with the clear clumps in it", "Doubt the clumps, and check in the original data", "Raise perplexity until clumps come back"], answer: 1, why: "Real groups survive a change of the settings. Noise alone produces clumps when the perplexity is small." },
     ],
     deeper: ["**Why the longer tail?** A flat map has much less room than a space with ten dimensions. If the same curve were used, everything would be crowded into the middle. The t distribution allows middling distances in the data to become large ones on the map.", "**What UMAP does differently.** It builds a network of nearest neighbours and then lays it out on the plane. It does not compare every pair, only neighbours and a few random others. That makes it fast enough for millions of items."],
   },

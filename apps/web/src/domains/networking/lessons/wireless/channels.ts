@@ -67,7 +67,7 @@ FlatB       6     71      2437 MHz
     practice: ["Look at what is there before you choose. A Wi-Fi analyser app shows all networks with channel and strength. Then take 1, 6 or 11, whichever has the fewest strong neighbours."],
     quiz: [
       { q: "Your neighbours are on 1 and 6. Which channel do you take?", options: ["3", "8", "11"], answer: 2, why: "It is the only one that overlaps with neither." },
-      { q: "Everybody around uses 1, 6 and 11. Is channel 4 a clever choice?", options: ["No, it is disturbed by two of them and disturbs both", "Yes, nobody is there"], answer: 0, why: "Nobody has that number, but the air there is taken." },
+      { q: "Everybody around uses 1, 6 and 11. Is channel 4 a clever choice?", options: ["No, it is disturbed by two of them and disturbs both", "Yes, nobody is there, so the channel is completely free", "Yes, if the router lowers its power on that channel"], answer: 0, why: "Nobody has that number, but the air there is taken." },
     ],
     deeper: ["In Europe and India, channel 13 is allowed as well, and some use 1, 5, 9 and 13. This gives four channels with a very small overlap. It works only if all neighbours do the same, and some devices from the USA cannot see channel 13 at all. Other things live in this band too: Bluetooth, which jumps around busy channels, wireless cameras, and microwave ovens around channel 9."],
   },
@@ -134,7 +134,7 @@ $ journalctl -u hostapd | grep DFS                    # did a radar chase it awa
     practice: ["Give all bands the same name and let the devices choose. For the few that choose badly, make a second name that exists only at 2.4 GHz and call it something like Home-Things. Sensors, lamps and printers go there, and everything that needs speed stays out."],
     quiz: [
       { q: "Why is 5 GHz usually better in a block of flats?", options: ["It goes through walls more easily", "It has room for many networks side by side", "It uses more power"], answer: 1, why: "It even gets through walls less well. That helps too: the neighbours are quieter." },
-      { q: "What must an access point do on a radar channel?", options: ["Listen first, and leave when it hears a radar", "Send with half the power", "Ask the weather service"], answer: 0, why: "The radar was there first. This rule is called DFS." },
+      { q: "What must an access point do on a radar channel?", options: ["Listen first, and leave when it hears a radar", "Send with half the power until the radar has passed", "Ask the weather service which channel it may use"], answer: 0, why: "The radar was there first. This rule is called DFS." },
     ],
     deeper: ["For 6 GHz many countries allow only weak access points inside buildings, because radio links and satellites use the band as well. A stronger sender has to ask a database on the internet which channels are free at its place (**AFC**). How much of the band is open differs from country to country, and some have given the upper half to mobile networks. Look up the rules for yours before you pay extra for 6 GHz."],
   },

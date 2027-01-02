@@ -61,7 +61,7 @@ export const TREES: Lesson[] = [
     },
     practice: ["Hospitals like small trees, because a nurse can follow one on paper. Trees do not care about the scale of features, cope with missing values, and can be explained to a customer. On their own they are rarely the most accurate, which brings us to forests."],
     quiz: [
-      { q: "The true border runs diagonally. What will a tree draw?", options: ["A diagonal line", "A staircase"], answer: 1, why: "It can only cut along one feature at a time, so it approximates a slope with steps." },
+      { q: "The true border runs diagonally. What will a tree draw?", options: ["A diagonal line, like the truth", "A staircase of axis-aligned cuts", "A circle around each class"], answer: 1, why: "It can only cut along one feature at a time, so it approximates a slope with steps." },
       { q: "Which box has the highest impurity?", options: ["10 orange, 0 blue", "5 orange, 5 blue", "9 orange, 1 blue"], answer: 1, why: "Half and half is as mixed as it gets: 2 × 0.5 × 0.5 = 0.5." },
     ],
     deeper: ["Instead of Gini you can use **entropy**, the average number of yes-or-no questions still needed to name the class. The gain is then the information, in bits, that a question gives you. In practice the two almost always choose the same cut."],
@@ -120,8 +120,8 @@ export const TREES: Lesson[] = [
     },
     practice: ["For ordinary tables of data, such as loans, sales or patient records, forests are the usual first serious model. They need hardly any preparation. Many teams use one to see quickly which features matter, and then decide whether a more careful model is worth the effort."],
     quiz: [
-      { q: "Will adding ever more trees make a forest overfit?", options: ["Yes, quickly", "No, it just stops improving"], answer: 1, why: "More voters only steady the vote. Depth and noise can cause overfitting, the number of trees does not." },
-      { q: "All trees are trained on the same data with the same settings and no randomness. What does the vote add?", options: ["A lot", "Nothing"], answer: 1, why: "They would be identical. Voting needs disagreement." },
+      { q: "Will adding ever more trees make a forest overfit?", options: ["Yes, quickly, as trees memorise", "No, it just stops improving", "Yes, once there are over 100 trees"], answer: 1, why: "More voters only steady the vote. Depth and noise can cause overfitting, the number of trees does not." },
+      { q: "All trees are trained on the same data with the same settings and no randomness. What does the vote add?", options: ["A lot, by voting", "Nothing at all", "A little, by averaging"], answer: 1, why: "They would be identical. Voting needs disagreement." },
     ],
     deeper: ["Boosting takes the opposite route. A forest averages strong, jumpy trees to reduce variance. **Boosting** adds weak, stiff trees one after another, each trained on what the previous ones got wrong, to reduce bias. It is gradient descent in disguise: every new tree is one step down the slope of the loss."],
   },
@@ -184,7 +184,7 @@ export const TREES: Lesson[] = [
     practice: ["For tables, this is usually the model to beat: credit risk, demand, prices, clicks, ranking of search results. Start with the default settings, a rate of 0.05 and early stopping. That alone often beats a neural network that somebody tuned for a week. For small tables, networks that were pretrained on millions of invented tables, such as TabPFN, have become serious rivals."],
     quiz: [
       { q: "What is the second tree trained on?", options: ["The same targets as the first", "What the first one got wrong", "A random part of the columns only"], answer: 1, why: "It predicts the residuals. Added to the first tree, it brings the sum closer to the data." },
-      { q: "What happens if you add far too many trees?", options: ["In a random forest it hardly hurts, in boosting it overfits", "It hurts both in the same way"], answer: 0, why: "A forest averages, so more trees only make the average steadier. Boosting keeps reducing the training error, and after a while only noise is left to learn." },
+      { q: "What happens if you add far too many trees?", options: ["In a random forest it hardly hurts, in boosting it overfits", "It hurts both in exactly the same way", "Boosting stops improving, forests overfit"], answer: 0, why: "A forest averages, so more trees only make the average steadier. Boosting keeps reducing the training error, and after a while only noise is left to learn." },
     ],
     deeper: ["The recipe works for any loss with a slope: absolute error, the lopsided quantile loss for forecasts with a range, or the log loss for yes and no, where the residual is label minus probability. The first famous version, **AdaBoost** (1995), did not speak of slopes. It gave more weight to examples that were still misclassified, and later turned out to be the same recipe with an exponential loss."],
   },

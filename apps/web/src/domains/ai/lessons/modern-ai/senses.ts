@@ -123,8 +123,8 @@ export const SENSES: Lesson[] = [
     },
     practice: ["Searching your photos for “dog on a beach” works like this, without anyone having tagged them. Such models also guide image generators, describe pictures for blind people and read charts and receipts."],
     quiz: [
-      { q: "You want to add the category “zebra” to a CLIP classifier. What do you need?", options: ["Thousands of zebra photos", "Just the text “a photo of a zebra”"], answer: 1, why: "Encode the text, compare, done. This is **zero-shot** classification." },
-      { q: "CLIP is shown an apple with a paper label that says “iPod”. It answered “iPod”. Why?", options: ["Text in pictures is a strong cue in web images", "Apples look like iPods"], answer: 0, why: "It learned from web pictures, where writing often names the thing shown. This is a real, documented attack." },
+      { q: "You want to add the category “zebra” to a CLIP classifier. What do you need?", options: ["Thousands of labelled zebra photos to train a new head", "Just the text “a photo of a zebra”, encoded and compared", "A zebra example in every prompt the classifier ever sees"], answer: 1, why: "Encode the text, compare, done. This is **zero-shot** classification." },
+      { q: "CLIP is shown an apple with a paper label that says “iPod”. It answered “iPod”. Why?", options: ["Text in pictures is a strong cue in the web images it learned from", "Apples and iPods share shapes that CLIP cannot tell apart", "The label covered the apple, so only the word was visible"], answer: 0, why: "It learned from web pictures, where writing often names the thing shown. This is a real, documented attack." },
     ],
     deeper: ["There are two main designs. **Late fusion** joins a finished vision encoder to a finished language model by a small adapter: cheap and quick to build. **Early fusion** trains one model on mixed sequences of picture, text and sound tokens from the start. That is costlier, but such a model can also produce pictures and speech, not only read them.", "Video is the hardest, as an hour of it gives far more tokens than a book. So most models look at a few pictures per second. How sound is turned into tokens is the subject of the next lesson."],
   },
@@ -186,7 +186,7 @@ export const SENSES: Lesson[] = [
     practice: ["An open model such as Whisper runs on a laptop and handles about a hundred languages.", "The microphone counts more than the model. A headset in a quiet room beats any improvement of the software."],
     quiz: [
       { q: "The network gives “b-oo-o-k”. Which word is that with the CTC rules?", options: ["bok", "book", "boook"], answer: 1, why: "Repeats are joined first: b-o-o-k. The dash between the o's keeps them apart. Then the dashes are dropped." },
-      { q: "Why are frames not made much shorter, to be exact in time?", options: ["The pitch can then no longer be told", "The files would be too large"], answer: 0, why: "To recognise a pitch, you need several of its vibrations. A deep voice with 100 hertz vibrates only once in 10 milliseconds." },
+      { q: "Why are frames not made much shorter, to be exact in time?", options: ["The pitch can then no longer be told from the vibrations", "The audio files would become too large to store or stream", "Shorter frames would need a much larger vocabulary of sounds"], answer: 0, why: "To recognise a pitch, you need several of its vibrations. A deep voice with 100 hertz vibrates only once in 10 milliseconds." },
     ],
     deeper: ["Labelled speech is expensive, plain recordings are not. So models such as **wav2vec 2.0** first learn from sound alone: parts are hidden and must be guessed. After that, a few minutes to hours of labelled speech are enough for a usable result. This opened the way for languages with little data.", "Newer assistants skip the text in between: they take in sound tokens and answer with sound tokens. So they can also hear and express tone, laughter and pauses."],
   },
@@ -248,8 +248,8 @@ export const SENSES: Lesson[] = [
     },
     practice: ["I-JEPA learns from images, V-JEPA from video. V-JEPA 2 was first trained on about a million hours of video and then, with only some 62 hours of robot data, could plan simple movements for a robot arm by imagining the result of each action. That is the hope behind **world models**: learn how things behave by watching, then plan."],
     quiz: [
-      { q: "Why does JEPA not produce pictures?", options: ["It never learns to go from summaries back to pixels", "It is too small"], answer: 0, why: "It has no decoder. Its product is the encoder: a good representation for other tasks." },
-      { q: "The loss of your JEPA drops to exactly 0 within minutes. What now?", options: ["Celebrate", "Check whether all embeddings are the same"], answer: 1, why: "That is the signature of collapse." },
+      { q: "Why does JEPA not produce pictures?", options: ["It never learns to go from summaries back to pixels", "It is too small to hold a decoder alongside the encoder", "Producing pictures would make its summaries less abstract"], answer: 0, why: "It has no decoder. Its product is the encoder: a good representation for other tasks." },
+      { q: "The loss of your JEPA drops to exactly 0 within minutes. What now?", options: ["Celebrate: zero loss means the representations are perfect", "Check whether all the embeddings have collapsed to the same", "Lower the learning rate so the loss falls more slowly"], answer: 1, why: "That is the signature of collapse." },
     ],
     deeper: ["Is predicting pixels or words really the wrong path to understanding? Opinions differ. Text is already a highly condensed summary of the world, so predicting it directly works very well. For video, most of the signal is detail nobody needs. This may be why language models flourished first, and why the argument about the right target is mainly about vision and robotics."],
   },

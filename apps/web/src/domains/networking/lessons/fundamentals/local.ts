@@ -199,7 +199,7 @@ bridge vlan show`,
     },
     practice: ["The usual plan for a small firm: staff, guests, cameras and phones each get a VLAN and an address range of their own. Access points carry one network name per VLAN. The rules between them sit in the router: a camera may talk to the recorder and to nobody else. Then a camera with an old fault in its software is an annoyance and not a catastrophe."],
     quiz: [
-      { q: "Two devices are connected to the same switch but in different VLANs. How can they talk?", options: ["Directly", "Through a router", "Not at all"], answer: 1, why: "For the switch, these are separate networks. Only a router has a foot in both." },
+      { q: "Two devices are connected to the same switch but in different VLANs. How can they talk?", options: ["Directly, since they share one switch", "Through a router", "Not at all, even through a router"], answer: 1, why: "For the switch, these are separate networks. Only a router has a foot in both." },
       { q: "Where is the tag with the VLAN number?", options: ["On every frame, everywhere", "Only on the cable between switches", "In the IP header"], answer: 1, why: "Normal devices never see it. The switch adds it for the trunk and takes it off again." },
     ],
     deeper: ["In large data centres, 4,094 numbers are not enough. There, Ethernet frames are packed into UDP packets (**VXLAN**, with 24 bits for the number) and sent over ordinary routing. A separation is only as good as its settings: on sockets for users, switch off trunking, so that a laptop cannot pretend to be a switch."],
@@ -268,7 +268,7 @@ bridge link show                              # state forwarding or blocking
     },
     practice: ["Many small switches without settings have no spanning tree. If somebody plugs both ends of one cable into such a box, the storm begins, and it reaches every other switch behind it. Managed switches can guard against it: they close a socket when a message from another switch arrives where only a computer should be (**BPDU guard**)."],
     quiz: [
-      { q: "Why does a circle hurt an Ethernet network more than a circle of routers?", options: ["Cables are faster", "A frame has no time to live, so nothing ever stops it"], answer: 1, why: "In a circle of routers, an IP packet dies after at most 255 steps. A frame does not die, and it is copied as well." },
+      { q: "Why does a circle hurt an Ethernet network more than a circle of routers?", options: ["Cables are faster, so frames pile up before switches react", "A frame has no time to live, so nothing ever stops it", "Ethernet frames grow at every switch until they fill the cable"], answer: 1, why: "In a circle of routers, an IP packet dies after at most 255 steps. A frame does not die, and it is copied as well." },
       { q: "Four switches are joined by five cables. How many does spanning tree block?", options: ["1", "2", "4"], answer: 1, why: "Three cables join four switches. 5 − 3 = 2 are left over." },
     ],
     deeper: ["Radia Perlman invented the method in 1985. The blocked cables cost money and do nothing, so networks have looked for something better ever since. Two switches can act as one towards their neighbours (MLAG), or the network between them is routed and VLANs are carried on top (VXLAN with EVPN). Spanning tree often stays switched on at the edge, as a protection against mistakes."],

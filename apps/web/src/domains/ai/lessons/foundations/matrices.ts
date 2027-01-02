@@ -57,7 +57,7 @@ export const MATRICES: Lesson[] = [
     practice: ["A photo filter that turns colour into grey is a matrix with one row, which mixes red, green and blue. Games use matrices to place every object on the screen. In a large language model, nearly all of the billions of parameters are entries of matrices."],
     quiz: [
       { q: "A matrix has 3 rows and 4 columns. What goes in, and what comes out?", options: ["4 numbers in, 3 out", "3 numbers in, 4 out", "4 numbers in, 4 out"], answer: 0, why: "Each row needs one number per column, so 4 go in. Each of the 3 rows gives one result." },
-      { q: "A matrix is multiplied by [0, 1]. What is the result?", options: ["Its second row", "Its second column"], answer: 1, why: "None of the first column and one of the second. That is why the columns show where the basic arrows land." },
+      { q: "A matrix is multiplied by [0, 1]. What is the result?", options: ["Its second row, read across", "Its second column, top to bottom", "Its diagonal, top to bottom"], answer: 1, why: "None of the first column and one of the second. That is why the columns show where the basic arrows land." },
     ],
     deeper: ["**Why “linear”?** A matrix treats sums and multiples fairly: $A(\\mathbf{x}+\\mathbf{y}) = A\\mathbf{x}+A\\mathbf{y}$ and $A(k\\mathbf{x}) = kA\\mathbf{x}$. Any rule with these two properties can be written as a matrix. A shift is not among them, since it moves the centre. That is why a network layer is a matrix plus a separate list of shifts, called the bias."],
   },
@@ -113,8 +113,8 @@ export const MATRICES: Lesson[] = [
     },
     practice: ["When a language model reads your question, it multiplies matrices for every layer and every word, and nearly all of its computing time goes there. Chips for AI are compared by how many of these multiplications they manage in a second."],
     quiz: [
-      { q: "A is 3×4 and B is 4×2. What size is AB?", options: ["4×4", "3×2", "They cannot be multiplied"], answer: 1, why: "The 4s match and disappear. What is left is 3×2." },
-      { q: "Is AB the same as BA?", options: ["Always", "Usually not"], answer: 1, why: "Turning and then stretching is not the same as stretching and then turning." },
+      { q: "A is 3×4 and B is 4×2. What size is AB?", options: ["4×4, from the inner numbers", "3×2, from the outer numbers", "They cannot be multiplied at all"], answer: 1, why: "The 4s match and disappear. What is left is 3×2." },
+      { q: "Is AB the same as BA?", options: ["Always, order never matters", "Usually not; the order matters here", "Only when both are square"], answer: 1, why: "Turning and then stretching is not the same as stretching and then turning." },
     ],
     deeper: ["**Fewer multiplications than you would think.** In 1969 Volker Strassen found that two 2 × 2 matrices can be multiplied with 7 multiplications instead of 8. Repeated on blocks, this beats n³ for large sizes. In practice, chips mostly use the plain method, because moving the numbers through memory costs more time than multiplying them."],
   },
@@ -170,8 +170,8 @@ export const MATRICES: Lesson[] = [
     },
     practice: ["Navigation satellites tell your phone its position by solving a small set of equations. If all the satellites stand close together in the sky, the matrix is nearly singular and your position on the map jumps about. Linear regression, too, can be solved in one step this way."],
     quiz: [
-      { q: "A matrix has the determinant 0. What does that mean?", options: ["It changes nothing", "It presses everything flat and cannot be undone", "All of its entries are 0"], answer: 1, why: "Areas become 0. Many points land on the same place, so nobody can tell where they came from." },
-      { q: "What is the rank of [[1, 2], [3, 6]]?", options: ["1", "2"], answer: 0, why: "The second row is three times the first. Only one independent direction is left." },
+      { q: "A matrix has the determinant 0. What does that mean?", options: ["It changes nothing: every arrow stays where it was", "It flattens everything and cannot be undone", "All of its entries are exactly zero"], answer: 1, why: "Areas become 0. Many points land on the same place, so nobody can tell where they came from." },
+      { q: "What is the rank of [[1, 2], [3, 6]]?", options: ["1, since rows are multiples", "2, since there are two rows", "0, since the determinant is zero"], answer: 0, why: "The second row is three times the first. Only one independent direction is left." },
     ],
     deeper: ["**Low rank saves space.** A table of 1,000 × 1,000 numbers whose rows are all multiples of one row has rank 1. It can be stored as two lists of 1,000 numbers, which is 2,000 instead of a million. Recommendations and LoRA, a cheap way to adapt large models, rest on this. The next but one lesson shows how to find the best copy of low rank."],
   },
@@ -228,8 +228,8 @@ export const MATRICES: Lesson[] = [
     },
     practice: ["Google's first ranking of web pages was the strongest eigenvector of a giant matrix of links: follow links at random for long enough, and the share of time spent on each page settles. The natural frequencies of a bridge are eigenvalues too, and engineers make sure that wind and footsteps do not hit them."],
     quiz: [
-      { q: "A matrix has the eigenvalues 0.9 and 0.5. What happens to any arrow after a hundred steps?", options: ["It grows without limit", "It shrinks to almost nothing", "It keeps turning"], answer: 1, why: "Every part is multiplied by at most 0.9 a hundred times, and 0.9 to the power of 100 is about 0.00003." },
-      { q: "A matrix turns [2, 1] into [8, 4]. What do you know?", options: ["[2, 1] is an eigenvector with the eigenvalue 4", "[2, 1] is not an eigenvector", "The eigenvalue is 8"], answer: 0, why: "[8, 4] is 4 × [2, 1]. The direction stayed the same." },
+      { q: "A matrix has the eigenvalues 0.9 and 0.5. What happens to any arrow after a hundred steps?", options: ["It grows without limit", "It shrinks to almost nothing", "It keeps turning, same size"], answer: 1, why: "Every part is multiplied by at most 0.9 a hundred times, and 0.9 to the power of 100 is about 0.00003." },
+      { q: "A matrix turns [2, 1] into [8, 4]. What do you know?", options: ["[2, 1] is an eigenvector, eigenvalue 4", "[2, 1] is not an eigenvector, since it grew", "The eigenvalue is 8, the first entry"], answer: 0, why: "[8, 4] is 4 × [2, 1]. The direction stayed the same." },
     ],
     deeper: ["**Positive definite.** If a symmetric matrix has only positive eigenvalues, it is called positive definite, and the landscape that it describes is a bowl. Then there is exactly one lowest point. In training, the ratio of the largest to the smallest eigenvalue says how stretched the bowl is, and so how slowly gradient descent crawls."],
   },
@@ -286,8 +286,8 @@ export const MATRICES: Lesson[] = [
     },
     practice: ["LoRA adapts a large language model by learning a change of low rank, often 8 or 16, instead of changing millions of numbers per matrix. Early search engines split a table of words and documents this way, so that a search for “car” also found pages about “automobile”."],
     quiz: [
-      { q: "What does a small singular value say about a layer?", options: ["It hardly matters and can be dropped", "It is the most important one"], answer: 0, why: "Dropping the smallest ones gives the best possible copy with fewer layers." },
-      { q: "A table has 1,000 rows and 1,000 columns. How many numbers does a copy with 10 layers need?", options: ["About 1,000,000", "About 20,000", "10"], answer: 1, why: "10 × (1,000 + 1,000 + 1) = 20,010, which is 2% of a million." },
+      { q: "What does a small singular value say about a layer?", options: ["It hardly matters and can be dropped", "It is the most important one", "It matters more than the rest"], answer: 0, why: "Dropping the smallest ones gives the best possible copy with fewer layers." },
+      { q: "A table has 1,000 rows and 1,000 columns. How many numbers does a copy with 10 layers need?", options: ["About 1,000,000 numbers in all", "About 20,000 numbers in all", "About 10 numbers, one per layer"], answer: 1, why: "10 × (1,000 + 1,000 + 1) = 20,010, which is 2% of a million." },
     ],
     deeper: ["**Condition number.** The largest singular value divided by the smallest says how much errors can grow when you undo the matrix. That is what ruined the letter in the lesson on the inverse. **Pseudo-inverse.** Turn every layer around and use 1/σ in place of σ, skipping the zeros. The result gives the best answer to equations that have none or many."],
   },

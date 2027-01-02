@@ -60,9 +60,9 @@ export const REAL_PROGRAMS: Lesson[] = [
     },
     practice: ["The code task for this lesson mirrors the runner: write `bill(price, count)` returning the total with 10% off bills of 20 or more, in JavaScript spelling. Its tests include the ordinary case, zero items, and the boundary `bill(5, 4) == 18` — the test that catches `>` where `>=` belongs. Before running it, predict each result by hand."],
     quiz: [
-      { q: "A discount starts at a total of 20 pounds. Which single test best checks the rule?", options: ["bill(4, 3), total 12", "bill(5, 4), total exactly 20", "bill(6, 5), total 30"], answer: 1, why: "Only the boundary input separates “more than 20” from “20 or more”. The others pass under both rules." },
-      { q: "Every test passes. What have you proved?", options: ["The program is correct", "The program is fast", "The program gives the expected answers on the inputs you chose"], answer: 2, why: "Tests cover chosen inputs only. An untested edge case can still be wrong, as the bench shows." },
-      { q: "Why seed the random choices in a test?", options: ["So a failure happens the same way every run and can be investigated", "To make the program faster", "Seeds make random numbers more random"], answer: 0, why: "A seed fixes the sequence, so the failing case is reproducible instead of vanishing on the next run." },
+      { q: "A discount starts at a total of 20 pounds. Which single test best checks the rule?", options: ["bill(4, 3), total 12, below the limit", "bill(5, 4), total exactly 20", "bill(6, 5), total 30, above the limit"], answer: 1, why: "Only the boundary input separates “more than 20” from “20 or more”. The others pass under both rules." },
+      { q: "Every test passes. What have you proved?", options: ["The program is correct for every input", "The program is fast enough for its users", "The program matches expectations on chosen inputs"], answer: 2, why: "Tests cover chosen inputs only. An untested edge case can still be wrong, as the bench shows." },
+      { q: "Why seed the random choices in a test?", options: ["So a failure repeats the same way and can be investigated", "To make the program run faster in tests", "Seeds make random numbers more random overall"], answer: 0, why: "A seed fixes the sequence, so the failing case is reproducible instead of vanishing on the next run." },
     ],
     deeper: [
       "**Coverage is not correctness.** Tools can report that every line ran during tests, yet the boundary value was never tried. Lines covered and cases covered are different claims.",
@@ -125,9 +125,9 @@ export const REAL_PROGRAMS: Lesson[] = [
     },
     practice: ["On paper, write the request for today’s cake orders, header included, and the dictionary expected back. Then write what your program does for 404, 429, and malformed JSON under a 200."],
     quiz: [
-      { q: "A reply has status 200 but its body is not valid JSON. What should the program do?", options: ["Trust it; 200 means all is well", "Treat it as a failed reply and handle the error", "Ask again immediately, hundreds of times"], answer: 1, why: "The status and the body are separate checks. A 200 with a garbled body holds no usable answer." },
-      { q: "Where must an API key never go?", options: ["In an Authorization header", "In an environment variable", "In code pushed to a public repository, or in the request address"], answer: 2, why: "Repositories and addresses are copied and logged; anyone finding the key can spend your allowance." },
-      { q: "The API replies 429 with “retry after 30 seconds”. The right move is…", options: ["Wait at least 30 seconds, then retry, waiting longer if it happens again", "Retry at once until it works", "Send the same request from many programs at once"], answer: 0, why: "A rate limit is a request to slow down. Immediate retries deepen the penalty and can get the key blocked." },
+      { q: "A reply has status 200 but its body is not valid JSON. What should the program do?", options: ["Trust it; 200 means all is well in the reply", "Treat it as a failed reply and handle the error", "Ask again immediately, hundreds of times over"], answer: 1, why: "The status and the body are separate checks. A 200 with a garbled body holds no usable answer." },
+      { q: "Where must an API key never go?", options: ["In an Authorization header sent to the API", "In an environment variable on your machine", "In public code, or in the request address"], answer: 2, why: "Repositories and addresses are copied and logged; anyone finding the key can spend your allowance." },
+      { q: "The API replies 429 with “retry after 30 seconds”. The right move is…", options: ["Wait 30 seconds, then retry, waiting longer if repeated", "Retry at once until it finally works", "Send the same request from many programs at once"], answer: 0, why: "A rate limit is a request to slow down. Immediate retries deepen the penalty and can get the key blocked." },
     ],
     deeper: [
       "**Files are APIs too.** Training data arrives as CSV or JSON with the same traps: numbers as strings, missing values, malformed rows.",
@@ -192,8 +192,8 @@ export const REAL_PROGRAMS: Lesson[] = [
     practice: ["Read the bench program aloud, saying each name’s shape before stepping to it. Then set `test_size=0.5` on paper and predict the new shapes and the score’s jumpiness. That habit is this chapter’s capstone."],
     quiz: [
       { q: "120 rows are split with test_size=0.25. How many rows train the model, and how many test it?", options: ["30 train, 90 test", "60 and 60", "90 train, 30 test"], answer: 2, why: "A quarter of 120 is 30 held back for testing, leaving 90 for training." },
-      { q: "Why score on held-back rows rather than training rows?", options: ["The model may have memorised its training rows, so that score flatters it", "Training rows have no answers", "It is faster"], answer: 0, why: "Held-back rows stand for unseen data; a training score can be perfect while the model generalises badly." },
-      { q: "Changing only the seed moved the score from 0.93 to 0.87. The lesson is…", options: ["Seed 7 is the correct seed", "One score from one split is a sample; check another seed before concluding", "The program is broken"], answer: 1, why: "The seed chose different data and split; each of 30 test rows is worth about 0.033." },
+      { q: "Why score on held-back rows rather than training rows?", options: ["The model may have memorised its training rows", "Training rows have no answers to score against", "It is faster to score the smaller set"], answer: 0, why: "Held-back rows stand for unseen data; a training score can be perfect while the model generalises badly." },
+      { q: "Changing only the seed moved the score from 0.93 to 0.87. The lesson is…", options: ["Seed 7 is the one correct seed to use", "One score from one split is only a sample", "The program must be broken somewhere inside"], answer: 1, why: "The seed chose different data and split; each of 30 test rows is worth about 0.033." },
     ],
     deeper: [
       "**Cross-validation.** Rotate which quarter is held back and average the scores: no single split gets the final word.",

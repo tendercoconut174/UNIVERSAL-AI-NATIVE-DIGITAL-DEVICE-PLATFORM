@@ -63,8 +63,8 @@ export const ADAPTING: Lesson[] = [
     },
     practice: ["Put the fixed part first and the changing part last. Many services store the beginning of a prompt and charge less for it the next time.", "For difficult questions, let the model reason before it answers. For programs, ask for a fixed format. Both have their own lessons, which come next."],
     quiz: [
-      { q: "Your prompt has three examples, all of them easy. What is the most useful change?", options: ["Add three more easy ones", "Replace one by a case on the border, with the answer you want"], answer: 1, why: "Easy cases fit every reading of the task. A case on the border tells the readings apart." },
-      { q: "What changes inside the model when it learns from examples in the prompt?", options: ["Its weights are adjusted a little", "Nothing. Only what it computes for this text changes"], answer: 1, why: "With the next prompt, everything is forgotten. Fine-tuning changes weights, a prompt does not." },
+      { q: "Your prompt has three examples, all of them easy. What is the most useful change?", options: ["Add three more easy ones, so the pattern is clearer still", "Replace one by a case on the border, with the answer you want", "Remove the examples and describe the task in more detail"], answer: 1, why: "Easy cases fit every reading of the task. A case on the border tells the readings apart." },
+      { q: "What changes inside the model when it learns from examples in the prompt?", options: ["Its weights are adjusted a little by each example shown", "Nothing in the weights; only this text's computation changes", "Its tokenizer learns the new words used in the examples"], answer: 1, why: "With the next prompt, everything is forgotten. Fine-tuning changes weights, a prompt does not." },
     ],
     deeper: ["What you leave out matters as much as what you put in. A long context full of things that might be useful distracts the model and costs money. Choosing what it sees at each step (instructions, documents, results of tools, a summary of what happened) is called **context engineering**."],
   },
@@ -123,8 +123,8 @@ export const ADAPTING: Lesson[] = [
     },
     practice: ["Many services let you set how much a model may think, by a level or a number of words. Start low and raise it for the tasks that fail.", "For calculations with many digits, a tool is better than any chain: let the model write a small program and run it."],
     quiz: [
-      { q: "Why does writing steps help a model that is not changed in any way?", options: ["It can use its own text as a memory and spend more calculation", "It becomes more careful because it was asked nicely"], answer: 0, why: "Every written word brings another pass through the network, and the notes are part of the context." },
-      { q: "Seven chains give seven different answers. What does that tell you?", options: ["Take the first one", "The model is unsure, and none of them deserves trust"], answer: 1, why: "Agreement is a sign of a right answer. If there is none, the task needs another way or a person." },
+      { q: "Why does writing steps help a model that is not changed in any way?", options: ["It can use its own text as a memory and spend more calculation", "It becomes more careful because it was asked nicely to think", "Writing steps switches it into a slower, exact arithmetic mode"], answer: 0, why: "Every written word brings another pass through the network, and the notes are part of the context." },
+      { q: "Seven chains give seven different answers. What does that tell you?", options: ["Take the first one; later chains only add random noise", "The model is unsure, and none of them deserves much trust", "Take the longest chain, since it did the most thinking"], answer: 1, why: "Agreement is a sign of a right answer. If there is none, the task needs another way or a person." },
     ],
     deeper: ["Thinking longer has its own scaling curve: with more effort per question, results on mathematics and programming rise steadily, at first quickly and then slowly. This gives a second way to spend money besides training larger models.", "A model can also search: write several beginnings, judge them, and continue only the best (a **tree of thoughts**). The lesson on planning and search shows the basic idea."],
   },
@@ -182,7 +182,7 @@ export const ADAPTING: Lesson[] = [
     },
     practice: ["Most services offer this under names such as “structured outputs” or “JSON schema”. For models on your own computer there are libraries that do the same.", "Choose clear field names. “delivery_date” with a short description helps the model more than “d2”."],
     quiz: [
-      { q: "The schema is enforced. Can the program still get a wrong value?", options: ["Yes, the form is right but the content may not be", "No, everything is checked"], answer: 0, why: "Enforcing means crossing out what does not fit. A wrong but allowed value fits." },
+      { q: "The schema is enforced. Can the program still get a wrong value?", options: ["Yes, the form can be right while the content is wrong", "No, enforcing the schema checks every value it contains", "Only if the schema allows free text in some field or other"], answer: 0, why: "Enforcing means crossing out what does not fit. A wrong but allowed value fits." },
       { q: "Where should a field “reasoning” stand if you want better results?", options: ["At the end, as an explanation", "Before the result"], answer: 1, why: "The model writes from top to bottom. Only what stands above the result can help it." },
     ],
     deeper: ["Tokens and the characters of JSON do not match: one token may contain a quotation mark, a comma and the start of the next name. Fast methods work out in advance which tokens are possible in which state, so that hardly any time is lost for each word.", "The same technique can enforce more than JSON: a date, a move in chess, or the grammar of a programming language."],
@@ -247,8 +247,8 @@ export const ADAPTING: Lesson[] = [
     },
     practice: ["The usual order: a good prompt with examples, then retrieval, and only then fine-tuning.", "Nobody trains all the weights for a small task any more. The lesson on LoRA shows how to train less than one percent of them."],
     quiz: [
-      { q: "Your company's prices change every week. How should the assistant learn them?", options: ["Fine-tune weekly", "Look them up when needed"], answer: 1, why: "Fine-tuning is slow, costly and imprecise for facts. Retrieval gives the current price and a source." },
-      { q: "What does a base model do with the prompt “Write a poem about rain”?", options: ["Always writes a poem", "Continues the text in a likely way, perhaps with more assignments"], answer: 1, why: "It might take it for a list of homework tasks. Instruction tuning is what makes it obey." },
+      { q: "Your company's prices change every week. How should the assistant learn them?", options: ["Fine-tune it weekly on the new price list each time", "Look the prices up when needed, from a current source", "Ask each customer to paste the current prices into the chat"], answer: 1, why: "Fine-tuning is slow, costly and imprecise for facts. Retrieval gives the current price and a source." },
+      { q: "What does a base model do with the prompt “Write a poem about rain”?", options: ["Always writes a poem, since that is what was asked for", "Continues the text in a likely way, perhaps with more assignments", "Refuses, since a base model cannot follow any instruction"], answer: 1, why: "It might take it for a list of homework tasks. Instruction tuning is what makes it obey." },
     ],
     deeper: ["Some results suggest that surprisingly few, very good examples are enough. One study tuned a 65-billion-parameter model on just 1,000 carefully chosen conversations and got a capable assistant. Quality and variety count for more than quantity, because the examples select a behaviour and do not build it."],
   },

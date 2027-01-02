@@ -59,7 +59,7 @@ export const FEATURES: Lesson[] = [
     practice: ["In competitions on tables, the winners often use the same boosted trees as everybody else. What sets them apart is the features. In companies, good features are kept in a shared store, so that the team for fraud and the team for marketing do not both have to build “orders in the last 30 days”."],
     quiz: [
       { q: "You predict taxi demand and have the date and time of each ride. Which feature is most likely to help?", options: ["Seconds since 1970", "Weekday and hour", "The number of the ride"], answer: 1, why: "Demand follows the rhythm of the week and the day. The other two only grow." },
-      { q: "Incomes range from 10,000 to 50 million. What does the logarithm do for a linear model?", options: ["It keeps a few huge values from deciding everything", "It removes the outliers"], answer: 0, why: "All values stay, but the distance between them now follows ratios and not differences." },
+      { q: "Incomes range from 10,000 to 50 million. What does the logarithm do for a linear model?", options: ["It stops a few huge values deciding everything", "It removes the outliers from the data", "It turns income into a category label"], answer: 0, why: "All values stay, but the distance between them now follows ratios and not differences." },
     ],
     deeper: ["**Three ways to choose features.** Filter: keep those that go together with the answer. Wrap: add or drop one at a time and test. Embed: let the model do it, with the lasso or the importances of a forest. The filter is fast and overlooks pairs that only help together.", "**Who needs what?** Trees do not care about the scale of a column or its logarithm, because they only ask whether a value lies above a limit. Ratios and differences between columns help them too."],
   },
@@ -119,7 +119,7 @@ export const FEATURES: Lesson[] = [
     practice: ["Deep networks scale not only their inputs but also the values between the layers, with batch or layer normalization. The reason is the same: if some numbers are far larger than others, training becomes slow and unstable."],
     quiz: [
       { q: "Which model does not care whether income is given in rupees or in thousands?", options: ["K-nearest neighbours", "A decision tree", "K-means"], answer: 1, why: "It only compares each value with a limit, and the limit moves along with the unit. The other two measure distances." },
-      { q: "A new customer arrives. With which mean do you scale the income?", options: ["The mean from the training data", "The mean of today's customers"], answer: 0, why: "The model learned with those numbers. With other ones, the same income would mean something else." },
+      { q: "A new customer arrives. With which mean do you scale the income?", options: ["The mean from the training data", "The mean of today's customers", "The mean of all customers ever seen"], answer: 0, why: "The model learned with those numbers. With other ones, the same income would mean something else." },
     ],
     deeper: ["**Scaling is not the same as making values bell-shaped.** Standardising shifts and stretches, but a lopsided column stays lopsided. For that, take the logarithm or a quantile transformation.", "**Scaling a row** is something different again: dividing each row by its length, so that only the direction counts. It is common for texts and embeddings."],
   },
@@ -179,8 +179,8 @@ export const FEATURES: Lesson[] = [
     },
     practice: ["Libraries for boosted trees handle categories themselves. CatBoost is named after them: it uses target averages from earlier rows only, so that no row sees its own answer. In language models each word is a category with 100,000 possible values, and the embedding is what replaces one-hot there."],
     quiz: [
-      { q: "Which column may be written as 1, 2, 3?", options: ["Country", "Size: small, medium, large", "Brand"], answer: 1, why: "It has a natural order. Whether the steps are equally large is another question, but the order is real." },
-      { q: "A town has a single order of 500, and the overall average is 50. What should target encoding say?", options: ["500", "A value much closer to 50"], answer: 1, why: "One order is weak evidence. Smoothing keeps the town near the average until there are more." },
+      { q: "Which column may be written as 1, 2, 3?", options: ["Country, coded in alphabetical order", "Size: small, medium, large", "Brand, coded by how common it is"], answer: 1, why: "It has a natural order. Whether the steps are equally large is another question, but the order is real." },
+      { q: "A town has a single order of 500, and the overall average is 50. What should target encoding say?", options: ["500, the town's only order", "Much closer to 50", "Exactly 50, the overall average"], answer: 1, why: "One order is weak evidence. Smoothing keeps the town near the average until there are more." },
     ],
     deeper: ["**For linear models, one column is redundant.** If a city is not Delhi, Pune or Kochi, it must be Surat. With a constant in the model, people leave one column out (dummy coding), or use a penalty, which makes this unnecessary.", "**The hashing trick** sends each value to one of, say, 1,000 columns by a fixed rule. It needs no list of the values and accepts that some share a column. It suits streams with ever new values."],
   },
@@ -241,8 +241,8 @@ export const FEATURES: Lesson[] = [
     },
     practice: ["In medicine, the gaps are often the most telling part: nobody orders a rare blood test without a reason. Election polls fight with the third kind of gap, since people who refuse to answer may vote differently from those who do. No formula cures this, only other ways of asking."],
     quiz: [
-      { q: "A bathroom scale stops working above 150 kg. What kind of gap is this?", options: ["Pure chance", "It depends on the missing value itself"], answer: 1, why: "Exactly the high weights are missing. The mean of the rest is too low, whatever you fill in." },
-      { q: "Why add a column “was missing”?", options: ["The model can learn that the gap means something", "It makes the filled value correct"], answer: 0, why: "The guess stays a guess. But if people with a gap behave differently, the model can now use this." },
+      { q: "A bathroom scale stops working above 150 kg. What kind of gap is this?", options: ["Pure chance, unrelated to weight", "It depends on the missing value itself", "It depends on the day of the week"], answer: 1, why: "Exactly the high weights are missing. The mean of the rest is too low, whatever you fill in." },
+      { q: "Why add a column “was missing”?", options: ["The model can learn that the gap means something", "It makes the filled value correct again", "It lets the model drop those rows later"], answer: 0, why: "The guess stays a guess. But if people with a gap behave differently, the model can now use this." },
     ],
     deeper: ["**Multiple imputation** fills the gaps several times, each time with some randomness, does the whole calculation with each version, and combines the results. The scatter between the versions shows how much the gaps cost you in certainty.", "**You cannot tell from the data alone** whether values are missing by chance or because of themselves. You can only test how much the result would change if the hidden values were, say, 20% higher than you think."],
   },

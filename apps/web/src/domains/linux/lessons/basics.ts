@@ -29,7 +29,7 @@ export const basics: Lesson[] = [
     ],
     practice: ["`journalctl -u ssh | grep Failed | wc -l` counts failed logins. `ps aux | sort -rnk 3 | head -5` shows which programs keep the processor busy. Whoever knows six small programs rarely has to look for a large one."],
     quiz: [
-      { q: "Why does `sort` stand before `uniq -c`?", options: ["uniq needs numbers", "uniq only sees equal lines that follow each other", "It is faster"], answer: 1, why: "It remembers a single line, the last one." },
+      { q: "Why does `sort` stand before `uniq -c`?", options: ["uniq sorts the lines itself before it counts them", "uniq only sees equal lines that follow each other", "sort removes the equal lines so uniq can count faster"], answer: 1, why: "It remembers a single line, the last one." },
       { q: "What does `grep -v 200` keep?", options: ["Lines with 200", "Lines without 200", "The first 200 lines"], answer: 1, why: "-v turns the condition round." },
     ],
     deeper: ["Each program has two outputs: one for results and one for errors. A pipe carries only the first, so an error still appears on the screen instead of disturbing the count. With `2>&1` you join them. For questions with sums and conditions, `awk` is a small language of its own that replaces several steps at once."],
@@ -61,7 +61,7 @@ export const basics: Lesson[] = [
     ],
     practice: ["Where things are: settings in **/etc**, data that changes such as logs in **/var**, programs in **/usr**, people in **/home**, short-lived things in **/tmp**. Disks and memory cards are hung into this one tree with **mount**. There are no drive letters. “df -h” shows how full they are, “du -sh *” what takes the space. A common use of symbolic links: “current” leads to the folder of the version in use, and an update only turns the link."],
     quiz: [
-      { q: "A file has two hard links. You delete one with rm. What happens?", options: ["The other name still leads to the full content", "The other name leads nowhere"], answer: 0, why: "rm removes a name. The content goes only when the last name is gone and no program has the file open." },
+      { q: "A file has two hard links. You delete one with rm. What happens?", options: ["The other name still leads to the full content", "The other name leads nowhere", "Both names are removed, because they share one inode"], answer: 0, why: "rm removes a name. The content goes only when the last name is gone and no program has the file open." },
       { q: "You are in /var/log. Which path leads to /var/lib?", options: ["./lib", "../lib", "/lib"], answer: 1, why: "“..” goes up to /var, and from there to lib." },
     ],
     deeper: ["Hard links work only within one disk, because the numbers count only there, and not for folders, since that could make circles. The count of names stands in the second column of “ls -l”, the number in “ls -i”. A disk can also run out of **numbers** although there is space, for example with millions of tiny files: “df -i” shows it. And data that was written may still be in memory: before you pull out a card, unmount it, or it will be missing something."],
@@ -96,7 +96,7 @@ export const basics: Lesson[] = [
     practice: ["“Permission denied” is a question with a clear answer: who am I (`id`), whose is it (`ls -l`), and which row applies to me? Then change exactly one bit, or the owner. Do not reach for 777. The key files of `ssh` refuse to work unless they have mode 600."],
     quiz: [
       { q: "What does mode 755 mean for others?", options: ["Read and run", "Everything", "Nothing"], answer: 0, why: "5 is 4 + 1, so r and x." },
-      { q: "The owner has no r, but the group has. The owner is also in the group. May the owner read the file?", options: ["Yes, through the group", "No, only the owner's row counts"], answer: 1, why: "The first class that fits decides alone." },
+      { q: "The owner has no r, but the group has. The owner is also in the group. May the owner read the file?", options: ["Yes, through the group", "No, only the owner's row counts", "Yes, the widest row counts"], answer: 1, why: "The first class that fits decides alone." },
     ],
     deeper: ["Nine bits are not always enough. **Access control lists** (`setfacl`) add rules for single users. **Capabilities** cut the power of root into pieces, so that a web server may open port 80 and nothing else. SELinux and AppArmor add rules that even root has to obey."],
   },
@@ -135,8 +135,8 @@ $ kill 4711                    # ask
 $ kill -9 4711                 # force, only if asking did not help`,
     practice: ["When a computer is slow, ask in this order: is a core overloaded (top), is memory short (free), is the disk busy (iostat), or is the program waiting for the network? “Free” memory is often close to zero on a healthy system, because Linux uses it to remember files and gives it back when needed. To keep one service from starving the others, limit it with systemd: **MemoryMax=** and **CPUWeight=**. Containers use the same means."],
     quiz: [
-      { q: "A computer has 8 cores and a load of 6. What does this mean?", options: ["It is overloaded", "Everybody gets a core at once"], answer: 1, why: "The load has to be compared with the number of cores. Up to 8, nobody has to queue." },
-      { q: "Why should you not begin with kill -9?", options: ["The program cannot save or tidy up", "It does not work with all programs"], answer: 0, why: "Open files, locks and half-finished work stay behind." },
+      { q: "A computer has 8 cores and a load of 6. What does this mean?", options: ["It is overloaded", "Everybody gets a core at once", "Six cores are switched off"], answer: 1, why: "The load has to be compared with the number of cores. Up to 8, nobody has to queue." },
+      { q: "Why should you not begin with kill -9?", options: ["The program cannot save or tidy up", "It does not work with all programs", "It deletes the program file"], answer: 0, why: "Open files, locks and half-finished work stay behind." },
     ],
     deeper: ["Every process has a parent that started it, and at the top is number 1, usually systemd. If a parent does not ask for the result of a child that has ended, the child stays in the list as a **zombie**: it takes no memory, only a number. If the parent ends first, process 1 takes over the children. **Swap** moves memory that is rarely used to the disk. A little of it softens peaks. If a system is constantly swapping, it is so slow that being killed would be kinder."],
   },
@@ -170,8 +170,8 @@ $ kill -9 4711                 # force, only if asking did not help`,
       "Things that run now and then, such as a backup at night, need no service that runs all the time. A **timer** starts one (`OnCalendar=daily`), and with `Persistent=true` it makes up for a night when the computer was off. The older way is a line in `crontab`. To look after a computer from afar, use **SSH** with a key pair: the public half lies on the server, the private one stays with you. Then switch off logging in with passwords, because programs try them all day long.",
     ],
     quiz: [
-      { q: "The state is “failed” and the journal says “start request repeated too quickly”. What happened?", options: ["The program is missing", "It failed five times within ten seconds", "The computer is too slow"], answer: 1, why: "The first failure is further up in the journal. That is the one to read." },
-      { q: "A service with Restart=on-failure ends with status 0. What does systemd do?", options: ["It starts it again", "Nothing"], answer: 1, why: "Status 0 means success." },
+      { q: "The state is “failed” and the journal says “start request repeated too quickly”. What happened?", options: ["The program is missing, so systemd cannot start it at all", "It failed five times within ten seconds", "The computer is too slow to start it within ten seconds"], answer: 1, why: "The first failure is further up in the journal. That is the one to read." },
+      { q: "A service with Restart=on-failure ends with status 0. What does systemd do?", options: ["It starts it again at once", "Nothing, it stays stopped", "It starts it again after a delay"], answer: 1, why: "Status 0 means success." },
     ],
     deeper: ["A program can hang without stopping, and then no restart rule helps. With `WatchdogSec=`, the program must report regularly, and systemd restarts it if it falls silent. Containers know the same ideas under other names: restart policies, and health checks that decide whether a program that runs is also working."],
   },

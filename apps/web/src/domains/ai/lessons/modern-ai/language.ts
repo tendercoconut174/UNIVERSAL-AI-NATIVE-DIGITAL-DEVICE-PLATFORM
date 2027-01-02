@@ -61,8 +61,8 @@ export const LANGUAGE: Lesson[] = [
     },
     practice: ["A confident wrong answer is not a malfunction. It is this loop doing its job where the right answer was not in its reach.", "A model that has only been trained on plain text is called a **base model**. It continues texts, and does not answer questions. How it becomes an assistant is shown in the lesson on fine-tuning."],
     quiz: [
-      { q: "You ask the same question twice and get two different answers. Why?", options: ["The model learned something in between", "The next token is drawn at random from a distribution"], answer: 1, why: "At temperature 0 you would get (almost) the same answer each time." },
-      { q: "A model's loss is 1 bit per token. Roughly how sure is it?", options: ["As unsure as with a coin toss, on average", "Completely sure"], answer: 0, why: "One bit is one yes-or-no question. **Perplexity** 2 says the same thing: as if choosing between 2 equally likely options." },
+      { q: "You ask the same question twice and get two different answers. Why?", options: ["The model learned something new between the two questions", "The next token is drawn at random from a distribution", "The prompt was tokenized differently the second time round"], answer: 1, why: "At temperature 0 you would get (almost) the same answer each time." },
+      { q: "A model's loss is 1 bit per token. Roughly how sure is it?", options: ["As unsure as with a coin toss, on average over tokens", "Completely sure, since one bit is the smallest loss possible", "As unsure as choosing among ten equally likely words"], answer: 0, why: "One bit is one yes-or-no question. **Perplexity** 2 says the same thing: as if choosing between 2 equally likely options." },
     ],
     deeper: ["Is predicting words the same as understanding? To predict the last word of a detective novel, you have to follow the plot. Tests inside models show that they build up more than word statistics, for example a map of cities or the state of a board game. At the same time they make mistakes that no person would make. Both belong to an honest picture."],
   },
@@ -126,8 +126,8 @@ export const LANGUAGE: Lesson[] = [
     },
     practice: ["Many services set reasonable limits by themselves, and some reasoning models do not let you change the temperature at all.", "If you want ten different ideas, asking for ten in one answer often works better than drawing ten times. The model sees what it has already said."],
     quiz: [
-      { q: "The model is 98% sure of the next word. What does top-k with k = 50 do?", options: ["It keeps 49 other words in the draw", "It keeps only the right one"], answer: 0, why: "It always keeps 50. In a long text, some of these rare draws will happen. Top-p of 90% would keep only one word here." },
-      { q: "You raise the temperature from 0.5 to 1. Does the order of the words change?", options: ["Yes", "No, only the distances between them"], answer: 1, why: "The best word stays the best. It only loses some of its lead." },
+      { q: "The model is 98% sure of the next word. What does top-k with k = 50 do?", options: ["It keeps 49 other words in the draw alongside the favourite", "It keeps only the right one, since 98% beats the cutoff", "It renormalises the 98% up to certainty before drawing"], answer: 0, why: "It always keeps 50. In a long text, some of these rare draws will happen. Top-p of 90% would keep only one word here." },
+      { q: "You raise the temperature from 0.5 to 1. Does the order of the words change?", options: ["Yes, hotter sampling promotes rare words above common ones", "No, only the distances between their chances shrink", "Yes, but only for words below the top-k cutoff"], answer: 1, why: "The best word stays the best. It only loses some of its lead." },
     ],
     deeper: ["Drawing can also make a model faster. In **speculative decoding**, a small model writes a few words ahead, and the large one checks them all at once. It accepts or rejects them in such a way that the result has exactly the same distribution as if the large one had written alone. You meet this again in the lesson on fast inference."],
   },
@@ -187,8 +187,8 @@ export const LANGUAGE: Lesson[] = [
     },
     practice: ["Open collections such as FineWeb describe every step and its effect, and are a good place to start reading.", "The people who build large models say again and again that work on data brings more than work on the design of the network."],
     quiz: [
-      { q: "A page occurs 1,000 times in the data. What is the main damage?", options: ["The model learns it by heart, and other text is left out", "The file becomes too large"], answer: 0, why: "It is read a thousand times, at the cost of a thousand other pages." },
-      { q: "A model gets 95% on an old public exam and 60% on a new one of the same difficulty. What is likely?", options: ["The new exam is unfair", "The old exam was in its training data"], answer: 1, why: "Public exams are copied all over the web. This is contamination." },
+      { q: "A page occurs 1,000 times in the data. What is the main damage?", options: ["The model learns it by heart, and other text is left out", "The training file becomes too large to store on one disk", "Duplicates make the loss look worse than it really is"], answer: 0, why: "It is read a thousand times, at the cost of a thousand other pages." },
+      { q: "A model gets 95% on an old public exam and 60% on a new one of the same difficulty. What is likely?", options: ["The new exam is unfair, since public exams are easier", "The old exam was probably in its training data all along", "The model forgot the subject between the two sittings"], answer: 1, why: "Public exams are copied all over the web. This is contamination." },
     ],
     deeper: ["Good text is limited. Three ways out are in use: reading good sources several times, letting models write new texts (see Synthetic data), and moving to other sources such as speech and video.", "The question of what may be used is not settled. Courts and lawmakers in many countries are working on copyright and consent. Whoever builds a collection should note the source and licence of each part."],
   },
@@ -250,7 +250,7 @@ export const LANGUAGE: Lesson[] = [
     practice: ["Many models today read far more than twenty tokens per weight, some of them more than a thousand. Training is paid for once, while **use** is paid for with every answer, so a small model that has read too much is the cheaper choice. The quality of the text counts as well: removing duplicates, spam and exam questions, and choosing what is instructive, moves the whole curve."],
     quiz: [
       { q: "You have a fixed budget and double the size of the model. What happens to the text it can read?", options: ["It doubles", "It halves", "It stays the same"], answer: 1, why: "Size times text is the budget, up to the factor 6." },
-      { q: "Why do companies train small models on far more text than the “best” mix says?", options: ["They have not read the study", "A small model costs less at every answer"], answer: 1, why: "The law asks for the lowest loss per training budget. It leaves out what the model costs in use." },
+      { q: "Why do companies train small models on far more text than the “best” mix says?", options: ["They have not read the study, or do not believe its result", "A small model costs less at every answer it ever gives", "Small models always reach a lower loss than large ones"], answer: 1, why: "The law asks for the lowest loss per training budget. It leaves out what the model costs in use." },
     ],
     deeper: ["An earlier study (Kaplan and others, 2020) recommended much larger models with less text. The difference came partly from how the learning rate was lowered in its runs, a reminder that even laws depend on careful experiments. Good text on the web is limited, so newer work looks at other ways to spend: synthetic data, training on rewards, and **thinking longer** when answering, which has a scaling curve of its own."],
   },

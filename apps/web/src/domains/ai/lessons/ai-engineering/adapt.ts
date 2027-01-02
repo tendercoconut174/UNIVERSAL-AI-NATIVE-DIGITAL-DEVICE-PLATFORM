@@ -63,7 +63,7 @@ export const ADAPT: Lesson[] = [
     practice: ["A provider can keep one large model in memory and use a different adapter for every customer.", "Image generators use adapters for styles. People share thousands of small files for one base model."],
     quiz: [
       { q: "A matrix is 1,000 × 1,000. How many numbers does a rank-8 LoRA train?", options: ["8,000", "16,000", "1,000,000"], answer: 1, why: "8 × (1,000 + 1,000) = 16,000." },
-      { q: "Is a model slower with LoRA when it is used?", options: ["Yes, always", "Not if you add $BA$ into $W$ once after training"], answer: 1, why: "After merging, it is an ordinary matrix of the original size." },
+      { q: "Is a model slower with LoRA when it is used?", options: ["Yes, always; the extra matrices run on every single request", "Not if you add $BA$ into $W$ once, after training has finished", "Only for the first token, after which the merged weights are cached"], answer: 1, why: "After merging, it is an ordinary matrix of the original size." },
     ],
     deeper: ["Which layers to adapt, and how large the rank and the learning rate should be, matters more than the exact variant. **DoRA** separates length and direction of the weights and often gives slightly better results. For small and medium datasets, a well-set LoRA matches full fine-tuning in many tests. For very large ones, full tuning wins."],
   },
@@ -126,7 +126,7 @@ export const ADAPT: Lesson[] = [
     },
     practice: ["A sensible order for a product: start with a smaller pretrained model. Quantize it, since that is easy and nearly free. Distil if you have a lot of traffic on a narrow task. Prune whole layers or units last.", "After each step, run your own evaluation."],
     quiz: [
-      { q: "You set 90% of the weights to zero, scattered everywhere, and the model is not faster. Why?", options: ["The zeros are still multiplied", "The pruning failed"], answer: 0, why: "Ordinary matrix code does not skip zeros. Remove whole rows and columns, or use sparse kernels." },
+      { q: "You set 90% of the weights to zero, scattered everywhere, and the model is not faster. Why?", options: ["The zeros are still multiplied by ordinary matrix code as before", "The pruning failed, and the weights quietly grew back during use", "90% zeros is not enough; speed only comes beyond 99% sparsity"], answer: 0, why: "Ordinary matrix code does not skip zeros. Remove whole rows and columns, or use sparse kernels." },
       { q: "Pruned to half and quantized from 16 to 4 bits. About how much smaller is it?", options: ["2 times", "6 times", "8 times"], answer: 2, why: "2 × 4 = 8, minus a little for storing positions." },
     ],
     deeper: ["The **lottery ticket** hypothesis says that a large untrained network contains a small one that would do just as well if it were trained alone from the same start. You only find out which one after training the large one. So large networks may learn well because they contain many such tickets.", "Another way to save is **factorisation**: one large matrix becomes the product of two thin ones, as in LoRA. It suits layers whose weights follow a few strong directions."],

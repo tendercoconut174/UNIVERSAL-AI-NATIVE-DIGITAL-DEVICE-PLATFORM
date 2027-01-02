@@ -68,8 +68,8 @@ $ sudo tcpdump -i mon0 -e -n 'type mgt and not subtype beacon'
     },
     practice: ["To record such frames, a network card has to be in **monitor mode**, which Linux supports for many cards. Only record networks that are yours or for which you have permission. In many countries, anything else is against the law."],
     quiz: [
-      { q: "A network is “hidden”, its beacons carry no name. Is it safe from strangers?", options: ["Yes, nobody can find it", "No, the name appears when a device connects"], answer: 1, why: "The phone has to say the name in its association request, in the clear. Its owner's phone even calls for it on the road." },
-      { q: "What can a stranger see of an encrypted data frame?", options: ["Nothing", "Who sends to whom, and how much", "The contents"], answer: 1, why: "The addresses and the length are in the clear. Only the contents are encrypted." },
+      { q: "A network is “hidden”, its beacons carry no name. Is it safe from strangers?", options: ["Yes, nobody can find it at all", "No, the name appears when a device connects", "Yes, if the password is long"], answer: 1, why: "The phone has to say the name in its association request, in the clear. Its owner's phone even calls for it on the road." },
+      { q: "What can a stranger see of an encrypted data frame?", options: ["Nothing, encryption hides the whole frame from strangers", "Who sends to whom, and how much", "The contents, but not who sent them or to whom"], answer: 1, why: "The addresses and the length are in the clear. Only the contents are encrypted." },
     ],
     deeper: ["Since addresses are visible, a phone could be followed through a city. Modern phones therefore invent a new MAC address for each network. This breaks everything that recognises devices by their address, such as filters or fixed DHCP addresses. A filter for MAC addresses was never a protection anyway: a valid address can be read from the air and copied."],
   },
@@ -141,8 +141,8 @@ $ journalctl -u wpa_supplicant | grep CONNECTED     # on a laptop: when did it c
     },
     practice: ["The most frequent mistake when planning is access points that shout. With full power each can be heard everywhere, and phones stick to the first. Better have more of them with less power, about 15 to 20 dB apart in the middle of each room, and on different channels."],
     quiz: [
-      { q: "A laptop is stuck to a far access point although a near one is free. Who has to act?", options: ["The access points", "The laptop, since it decides. The network can only ask or throw it out"], answer: 1, why: "In Wi-Fi the client chooses. In mobile networks it is the other way round, there the network leads the phone." },
-      { q: "What does 802.11r shorten?", options: ["The search for access points", "Getting in again after the change"], answer: 1, why: "The keys are ready. The search is made shorter by 802.11k." },
+      { q: "A laptop is stuck to a far access point although a near one is free. Who has to act?", options: ["The access points, which hand the laptop over themselves", "The laptop, since it decides where it connects", "The router, which assigns each laptop to an access point"], answer: 1, why: "In Wi-Fi the client chooses. The network can only ask, or throw it out. In mobile networks it is the other way round, there the network leads the phone." },
+      { q: "What does 802.11r shorten?", options: ["The search for access points", "Getting in again after the change", "Finding a quieter channel"], answer: 1, why: "The keys are ready. The search is made shorter by 802.11k." },
     ],
     deeper: ["In the log you can recognise a change by a new BSSID with the same name, often “CTRL-EVENT-CONNECTED” with another address. The address of the device itself should stay the same: both access points must lead into the same network. If they lead into different ones, the change works, but all connections break. In large halls a controller, or a tunnel to a central place, makes sure that it stays one network."],
   },
@@ -208,7 +208,7 @@ print(round(same_radio([600, 600, 72])))         # 58: one bad step spoils it al
     practice: ["A cable that is already there is worth looking for: old telephone wires often have four pairs, and a television cable can carry a network with an adapter (MoCA). Even one single box on a cable makes the whole mesh better, because all steps behind it get shorter."],
     quiz: [
       { q: "Two steps on the same radio, each with 400 Mbit/s. What is left at most?", options: ["400", "200", "800"], answer: 1, why: "Each piece of data has to go through the air twice, on the same channel." },
-      { q: "Where should a repeater stand?", options: ["In the room without Wi-Fi", "Halfway, where the signal is still good", "Next to the router"], answer: 1, why: "It can only pass on what it receives well itself." },
+      { q: "Where should a repeater stand?", options: ["In the room without Wi-Fi, where the signal is weakest", "Halfway, where the signal is still good", "Next to the router, where the signal is strongest"], answer: 1, why: "It can only pass on what it receives well itself." },
     ],
     deeper: ["The word mesh is used for two things. In a real mesh every box can talk to every other and picks its way freely, which there is a standard for (802.11s). Most sets for the home build a simple tree towards the router. Wi-Fi 7 helps both: a box can use two bands at the same time for the link to the next one, so the border between “same radio” and “radio of its own” gets blurred."],
   },

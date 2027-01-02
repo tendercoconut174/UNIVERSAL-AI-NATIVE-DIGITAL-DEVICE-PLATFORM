@@ -58,7 +58,7 @@ const DATA_AND_FIXING: Lesson[] = [
     practice: ["Almost every AI program starts with these three: text is split into words, word counts live in dictionaries, and table rows are lists. When data seems lost, print the container and its length first."],
     quiz: [
       { q: "What is [10, 20, 30, 40][1:3]?", options: ["[10, 20, 30]", "[20, 30]", "[20, 30, 40]"], answer: 1, why: "Places 1 and 2 are taken. The stop place, 3, is left out, so 40 is not included." },
-      { q: "prices = {'tea': 2}. What does prices['coffee'] do?", options: ["It stops with a KeyError", "It gives 0", "It gives None"], answer: 0, why: "A missing key is an error in Python. Use prices.get('coffee', 0) when a spare value is what you want." },
+      { q: "prices = {'tea': 2}. What does prices['coffee'] do?", options: ["It stops with a KeyError", "It gives 0 for the missing drink", "It gives None for the missing drink"], answer: 0, why: "A missing key is an error in Python. Use prices.get('coffee', 0) when a spare value is what you want." },
       { q: "Which of these can be changed in place?", options: ["A string", "A number", "A list"], answer: 2, why: "Lists and dictionaries are mutable. Strings are not: lower() returns a new string." },
     ],
     deeper: [
@@ -123,7 +123,7 @@ const DATA_AND_FIXING: Lesson[] = [
     practice: ["Data for AI is usually an array: one row per example, one column per measurement. Normalising a column or keeping rows that pass a test are single lines. Follow the shape of each array."],
     quiz: [
       { q: "grid holds [[1, 2], [3, 4]]. What is (grid + 10).sum()?", options: ["20", "30", "50"], answer: 2, why: "The sum starts at 10 and each of the 4 entries grows by 10, so 10 + 40 = 50." },
-      { q: "What does np.array([1, 2]) + np.array([3, 4]) give?", options: ["[1, 2, 3, 4]", "array([4, 6])", "An error"], answer: 1, why: "Arrays add entry by entry. Plain Python lists would join into [1, 2, 3, 4] instead." },
+      { q: "What does np.array([1, 2]) + np.array([3, 4]) give?", options: ["[1, 2, 3, 4], joined end to end", "array([4, 6])", "An error, since shapes differ"], answer: 1, why: "Arrays add entry by entry. Plain Python lists would join into [1, 2, 3, 4] instead." },
       { q: "Which line keeps only the entries above 5?", options: ["grid[grid > 5]", "grid > 5", "grid.sum(axis=0)"], answer: 0, why: "grid > 5 alone gives true and false values. Putting that test in brackets keeps the entries that pass." },
     ],
     deeper: [
@@ -185,9 +185,9 @@ const DATA_AND_FIXING: Lesson[] = [
     },
     practice: ["Keep the failing input as a test, even a one-line assert. AI code needs this: a silent off-by-one still gives a plausible number. Expected, got, inspect, one change, retest."],
     quiz: [
-      { q: "A total comes out exactly one item short. What do you suspect first?", options: ["An off-by-one loop that stops early", "The computer is too slow", "The list is too long"], answer: 0, why: "A gap equal to the missing item points at the counting. Inspect the middle values to confirm where the steps stop." },
-      { q: "A function returns only the first price. What is the likely cause?", options: ["The list was empty", "print used the value up", "The return sits inside the loop"], answer: 2, why: "An indented return ends the function on the first turn of the loop. Move it out, level with the for." },
-      { q: "What is the best first move with a long traceback?", options: ["Change the line it names and rerun", "Read the last line, which says what went wrong", "Delete the function and start again"], answer: 1, why: "The last line names the error. The lines above it show the path the program took to get there." },
+      { q: "A total comes out exactly one item short. What do you suspect first?", options: ["An off-by-one loop that stops early", "The computer is too slow to finish", "The list is too long to count fully"], answer: 0, why: "A gap equal to the missing item points at the counting. Inspect the middle values to confirm where the steps stop." },
+      { q: "A function returns only the first price. What is the likely cause?", options: ["The list was empty from the start", "print used the value up completely", "The return sits inside the loop"], answer: 2, why: "An indented return ends the function on the first turn of the loop. Move it out, level with the for." },
+      { q: "What is the best first move with a long traceback?", options: ["Change the line it names and rerun it", "Read the last line: what went wrong", "Delete the function and start again"], answer: 1, why: "The last line names the error. The lines above it show the path the program took to get there." },
     ],
     deeper: [
       "**Tests that stay.** Kept asserts grow into a test suite; pytest runs hundreds of checks in seconds. Write the test from the bug you just fixed.",

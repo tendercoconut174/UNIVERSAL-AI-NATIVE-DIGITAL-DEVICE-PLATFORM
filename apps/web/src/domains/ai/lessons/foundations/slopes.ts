@@ -56,7 +56,7 @@ export const SLOPES: Lesson[] = [
     practice: ["Your phone's map turns positions into speed by taking a derivative. A bank asks how much a loan book loses if interest rates rise by one percent, and that is a derivative too."],
     quiz: [
       { q: "The slope of the error with respect to a weight is −3. What should you do with the weight to reduce the error?", options: ["Increase it", "Decrease it", "Leave it alone"], answer: 0, why: "A negative slope means more weight, less error. So turn it up." },
-      { q: "Why not choose h = 0.0000000000000001 to get a perfect slope?", options: ["It would take too long", "The computer rounds the two results to the same number"], answer: 1, why: "Computers keep about 16 digits. When h is that small, the difference drowns in rounding and the answer is rubbish." },
+      { q: "Why not choose h = 0.0000000000000001 to get a perfect slope?", options: ["It would take too long to compute", "Both results round to the same number", "The slope becomes infinite there"], answer: 1, why: "Computers keep about 16 digits. When h is that small, the difference drowns in rounding and the answer is rubbish." },
     ],
     deeper: ["**Close up, everything is a line.** Near a point, a smooth function is almost the same as its tangent: $f(x+h) \\approx f(x) + f'(x)\\,h$. Gradient descent relies on this and nothing else. The better guess that also uses the bend of the curve is the subject of the last lesson in this chapter."],
   },
@@ -114,8 +114,8 @@ export const SLOPES: Lesson[] = [
     },
     practice: ["Weather models, bridge designs and delivery routes are all tuned by gradients: compute how the cost changes with every setting at once, then move all of them a little."],
     quiz: [
-      { q: "The gradient at your position is [0, 0]. Where are you?", options: ["Certainly at the lowest point", "Somewhere flat: a bottom, a top or a saddle"], answer: 1, why: "Zero slope only means flat. What kind of flat depends on how the ground curves." },
-      { q: "A model has 7 billion weights. How many numbers are in its gradient?", options: ["One", "2", "7 billion"], answer: 2, why: "One slope for each weight. That is also why training needs so much more memory than using a model." },
+      { q: "The gradient at your position is [0, 0]. Where are you?", options: ["Certainly at the lowest point in the whole landscape", "Somewhere flat: bottom, top or saddle", "At the highest point, without doubt"], answer: 1, why: "Zero slope only means flat. What kind of flat depends on how the ground curves." },
+      { q: "A model has 7 billion weights. How many numbers are in its gradient?", options: ["One number for the whole model", "2 numbers, one for each end", "7 billion, one for each weight"], answer: 2, why: "One slope for each weight. That is also why training needs so much more memory than using a model." },
     ],
     deeper: [
       "**Always across the contour lines.** Along a contour line the height does not change, so the dot product of the gradient with that direction must be zero. On the bench, the white arrow crosses the colour bands at a right angle every time.",
@@ -173,8 +173,8 @@ export const SLOPES: Lesson[] = [
     },
     practice: ["Exchange rates work this way: rupees to dollars to yen. So does a price rise in fuel that passes into transport and then into food."],
     quiz: [
-      { q: "Ten steps each have a rate of 0.5. What reaches the start?", options: ["About 5", "About 0.5", "About 0.001"], answer: 2, why: "0.5 multiplied by itself ten times is about 0.001. This is the **vanishing gradient** problem." },
-      { q: "And if each rate were 2?", options: ["About 20", "About 1,000"], answer: 1, why: "2¹⁰ = 1,024. That is the opposite trouble, exploding gradients. Good designs keep the rates near 1." },
+      { q: "Ten steps each have a rate of 0.5. What reaches the start?", options: ["About 5, adding the rates", "About 0.5 in total", "About 0.001 in total"], answer: 2, why: "0.5 multiplied by itself ten times is about 0.001. This is the **vanishing gradient** problem." },
+      { q: "And if each rate were 2?", options: ["About 20 in total", "About 1,000 in total", "About 20,000 in total"], answer: 1, why: "2¹⁰ = 1,024. That is the opposite trouble, exploding gradients. Good designs keep the rates near 1." },
     ],
     deeper: ["**With many inputs and outputs**, the rate of each step is a table of slopes, and the chain rule becomes matrix multiplication. Nobody builds those tables in practice. A library only needs each step to say “given the slope at my output, here is the slope at my input”. This is called a vector–Jacobian product."],
   },

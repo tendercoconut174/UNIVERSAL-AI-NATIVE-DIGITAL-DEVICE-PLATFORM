@@ -138,7 +138,7 @@ interface eth1
     },
     practice: ["Planned work is easier than a break: raise the cost of a link first. All routers move their traffic away while the link still works, and nobody loses a packet. Then pull the cable. Large networks do this many times a day."],
     quiz: [
-      { q: "Who works out the ways in OSPF?", options: ["One central computer", "Every router for itself, with the same map"], answer: 1, why: "So there is no central part that could fail. The price is that maps can differ for a moment." },
+      { q: "Who works out the ways in OSPF?", options: ["One central computer for all of them", "Every router for itself, with the same map", "The provider sends finished tables"], answer: 1, why: "So there is no central part that could fail. The price is that maps can differ for a moment." },
       { q: "A link breaks. Which part of the waiting can last longest?", options: ["Calculating", "Passing on the news", "Noticing the break"], answer: 2, why: "Calculating and passing on take milliseconds. Without a signal from the cable, noticing takes up to 40 seconds." },
     ],
     deeper: ["In the older method, RIP, each router hears from its neighbours only how far everything is. When a place disappears, two routers can each believe that the other still has a way, and count up slowly: 3, 4, 5 and so on (**counting to infinity**). RIP stops at 16. OSPF avoids this, because everybody sees the map. For very large networks the map is cut into **areas**, and routers know the details only of their own."],
@@ -207,7 +207,7 @@ rpki
     },
     practice: ["In February 2008 a provider in Pakistan wanted to block YouTube at home. Its more exact announcement escaped to the world, and YouTube was gone for about two hours. It was the third experiment above, by accident. In October 2021 Facebook withdrew its own announcements by mistake, and disappeared for about six hours. Even its name servers could not be reached."],
     quiz: [
-      { q: "A network hears of two ways to the same range: a short one through its provider and a long one through a customer. Which does it take?", options: ["The short one", "The one through the customer"], answer: 1, why: "The customer pays for the traffic, the provider wants to be paid. Money comes before length." },
+      { q: "A network hears of two ways to the same range: a short one through its provider and a long one through a customer. Which does it take?", options: ["The short one", "The one through the customer", "Both, half the traffic each"], answer: 1, why: "The customer pays for the traffic, the provider wants to be paid. Money comes before length." },
       { q: "Why did a false /24 win against the true /22?", options: ["It was announced earlier", "It is more exact", "It was nearer"], answer: 1, why: "Routers always use the longest prefix that fits, wherever it came from." },
     ],
     deeper: [

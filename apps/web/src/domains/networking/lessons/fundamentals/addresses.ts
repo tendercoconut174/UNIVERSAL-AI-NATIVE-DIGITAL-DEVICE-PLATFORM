@@ -64,7 +64,7 @@ print(ipaddress.ip_address("192.168.10.130") in net)  # False: ask the router`,
     practice: ["In a company, printers, guests and cash registers get networks of their own. A guest then cannot reach a register directly, because the packet has to pass a router, and the router can refuse."],
     quiz: [
       { q: "How many devices fit into a /24?", options: ["256", "254", "24"], answer: 1, why: "8 bits give 256 addresses. The first and the last are reserved." },
-      { q: "You make the prefix one longer. What happens to the network?", options: ["It splits into two halves", "It becomes twice as large"], answer: 0, why: "One more bit names the network, so one fewer is left for devices." },
+      { q: "You make the prefix one longer. What happens to the network?", options: ["It splits into two halves", "It becomes twice as large", "It keeps its size, only the name grows"], answer: 0, why: "One more bit names the network, so one fewer is left for devices." },
     ],
     deeper: [
       "The addresses beginning with 10, 172.16 to 172.31 and 192.168 are private: anybody may use them, and no router on the internet passes them on. Your home router replaces them with its own public address on the way out. With 32 bits there are only 4.3 billion addresses, which is why IPv6 has 128. There, nearly every home network is a /64, and nobody counts devices any more.",
@@ -136,7 +136,7 @@ $ ping -6 fe80::1%wlan0        # a link address needs the name of the port`,
     practice: ["About half of those who use Google now come over IPv6, and in India it is more than two thirds. Most networks run both side by side (**dual stack**). A browser tries both and takes what answers first. This can hide faults: if IPv6 is broken, pages open after a short wait, and nobody knows why. Test the two separately with “ping -4” and “ping -6”."],
     quiz: [
       { q: "What is the short form of 2001:db8:0:0:1:0:0:1?", options: ["2001:db8::1::1", "2001:db8::1:0:0:1", "2001:db8:1:1"], answer: 1, why: "“::” may stand only once. With two runs of the same length, the first is shortened." },
-      { q: "Devices have public addresses with IPv6. Who protects them?", options: ["Nobody, IPv6 is unsafe", "The firewall in the router, which still lets in only answers"], answer: 1, why: "Being reachable and being allowed in are two things. The lesson on firewalls takes them apart." },
+      { q: "Devices have public addresses with IPv6. Who protects them?", options: ["Nobody, a public address is open to every packet", "The firewall in the router, which lets in only answers", "The provider, which hides the devices behind one address"], answer: 1, why: "Being reachable and being allowed in are two things. The lesson on firewalls takes them apart." },
     ],
     deeper: ["How do networks with only IPv6 reach old servers? The router translates (**NAT64**), and a DNS server invents an IPv6 address for names that have none (DNS64). Many mobile networks work like this. Private addresses exist as well (fd00::/8), for things that should never be seen outside. A prefix from the provider may change, and then all addresses at home change with it. So use names, not addresses."],
   },

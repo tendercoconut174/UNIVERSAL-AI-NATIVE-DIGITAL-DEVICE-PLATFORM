@@ -61,7 +61,7 @@ export const LABELS: Lesson[] = [
     practice: ["Hospitals have millions of scans and few that an expert has marked. Pretrain on all of them, then fine-tune on the marked few. The same recipe works for speech in languages with little transcribed audio, and for sensor data from machines."],
     quiz: [
       { q: "Where do the correct answers come from?", options: ["From human annotators", "From the data itself"], answer: 1, why: "The hidden part is the answer." },
-      { q: "A pretrained model scores badly at the puzzle but gives excellent features. Is that a problem?", options: ["No, the features are the goal", "Yes, the puzzle is the goal"], answer: 0, why: "The puzzle is only a means. You judge a representation by the tasks you use it for." },
+      { q: "A pretrained model scores badly at the puzzle but gives excellent features. Is that a problem?", options: ["No; the features are the goal, and the puzzle is only a means", "Yes; a model that fails its puzzle has learned nothing useful", "Only if the downstream task resembles the puzzle closely"], answer: 0, why: "The puzzle is only a means. You judge a representation by the tasks you use it for." },
     ],
     deeper: ["To compare two encoders, use a **linear probe**: freeze the encoder and train only a linear classifier on top. If that works, the information is there and easy to reach.", "There are three large families. Models that fill gaps or predict the next step are covered here. Contrastive learning is the next lesson. Models that predict the vector of the hidden part, not the part itself, are in the lesson on JEPA."],
   },
@@ -123,7 +123,7 @@ export const LABELS: Lesson[] = [
     },
     practice: ["Face unlock on a phone learned like this: photos of the same person together, all others apart. You can then add a new person without any retraining. Text search works in the same way, with questions and matching passages as pairs, and CLIP does it with pictures and captions."],
     quiz: [
-      { q: "You use strong recolouring as an alteration. For which task might the features be bad?", options: ["Telling cats from dogs", "Telling ripe from unripe tomatoes"], answer: 1, why: "You have taught the model that colour does not matter. For tomatoes, it does." },
+      { q: "You use strong recolouring as an alteration. For which task might the features be bad?", options: ["Telling cats from dogs in ordinary colour photographs", "Telling ripe from unripe tomatoes, where colour is the signal", "Telling day scenes from night scenes in street photographs"], answer: 1, why: "You have taught the model that colour does not matter. For tomatoes, it does." },
       { q: "Loss is zero for a method without negatives, after a minute. What is the likely reason?", options: ["Collapse", "Excellent data"], answer: 0, why: "If every output is the same vector, all pairs match." },
     ],
     deeper: ["**BYOL** and **DINO** need no negatives. They learn from a slowly moving copy of themselves. They are a good choice for small batches.", "**VICReg** has a penalty for features that stop varying or copy each other. That prevents collapse directly.", "Contrastive losses balance two aims: partners close together (**alignment**), and everything spread evenly (**uniformity**). You can see both on the bench."],
@@ -184,8 +184,8 @@ export const LABELS: Lesson[] = [
     },
     practice: ["Self-driving cars train on simulated accidents. Banks share artificial transactions, so that no customer is exposed. Small language models are trained on explanations written by larger ones. In every case, keep a **test set of real data** that no generated example has touched."],
     quiz: [
-      { q: "Which kind of generated data is the safest to train on?", options: ["Essays that sound good", "Programs that pass their tests"], answer: 1, why: "The tests bring in information from outside the model. “Sounds good” is only the model's own taste." },
-      { q: "You must share patient data and make a synthetic copy. Is privacy guaranteed?", options: ["Yes, no row is real", "No, a model can repeat rare cases it has memorised"], answer: 1, why: "An unusual patient may be reproduced almost exactly. Guarantees need extra methods, such as differential privacy." },
+      { q: "Which kind of generated data is the safest to train on?", options: ["Essays that sound good to the model that wrote them itself", "Programs that pass their tests, checked from outside the model", "Dialogues that a second model rates as fluent and natural"], answer: 1, why: "The tests bring in information from outside the model. “Sounds good” is only the model's own taste." },
+      { q: "You must share patient data and make a synthetic copy. Is privacy guaranteed?", options: ["Yes; no row is real, so no patient can be recognised in it", "No; a model can repeat rare cases it has memorised from training", "Yes, as long as names and addresses are removed from every row"], answer: 1, why: "An unusual patient may be reproduced almost exactly. Guarantees need extra methods, such as differential privacy." },
     ],
     deeper: ["Does the growing amount of AI text on the web doom future models? Studies that **replace** real data in each round see collapse. Studies that let real data **accumulate** next to the synthetic data mostly do not. The practical lesson is dull and important: know where your data came from."],
   },

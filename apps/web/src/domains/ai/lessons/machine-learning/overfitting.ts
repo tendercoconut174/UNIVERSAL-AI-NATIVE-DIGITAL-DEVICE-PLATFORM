@@ -59,8 +59,8 @@ export const OVERFITTING: Lesson[] = [
     },
     practice: ["In real training you plot both errors as training goes on. When the validation error stops falling and starts to rise, you stop. That is **early stopping**, and it is the cheapest protection there is."],
     quiz: [
-      { q: "Training error 2%, validation error 19%. What is wrong?", options: ["Underfitting", "Overfitting"], answer: 1, why: "A big gap between seen and unseen data. Try more data, regularization or a simpler model." },
-      { q: "Training error 18%, validation error 19%. What helps?", options: ["More data of the same kind", "A more capable model, or better features"], answer: 1, why: "It cannot even fit what it has seen. More of the same would not help." },
+      { q: "Training error 2%, validation error 19%. What is wrong?", options: ["Underfitting the training data", "Overfitting the training data", "Neither; such gaps are normal"], answer: 1, why: "A big gap between seen and unseen data. Try more data, regularization or a simpler model." },
+      { q: "Training error 18%, validation error 19%. What helps?", options: ["More data of the same kind as before", "A more capable model, or better features", "A smaller model with fewer features"], answer: 1, why: "It cannot even fit what it has seen. More of the same would not help." },
     ],
     deeper: ["Modern networks have far more parameters than training examples, can memorise everything, and generalise well anyway. If you keep increasing the size past the point of perfect memorisation, the error on new data often comes down a second time. This is called **double descent**. One explanation: among the many models that fit perfectly, gradient descent tends to find a smooth one."],
   },
@@ -119,8 +119,8 @@ export const OVERFITTING: Lesson[] = [
     },
     practice: ["This gives you a diagnosis. High error on training data as well: bias, so use a stronger model. Low on training and high on new data: variance, so use more data, more regularization or an average of several models."],
     quiz: [
-      { q: "You average ten models that make independent mistakes. What shrinks?", options: ["Bias", "Variance", "Noise"], answer: 1, why: "Independent wobbles cancel. A mistake that all ten share stays." },
-      { q: "Can any model beat the noise term?", options: ["Yes, with enough data", "No"], answer: 1, why: "It is the part of the answer that your features do not contain. Only better features can help." },
+      { q: "You average ten models that make independent mistakes. What shrinks?", options: ["Bias, the shared mistake", "Variance, the wobble", "Noise in the answers"], answer: 1, why: "Independent wobbles cancel. A mistake that all ten share stays." },
+      { q: "Can any model beat the noise term?", options: ["Yes, with enough data and a big model", "No, not with these features", "Yes, if the model memorises the data"], answer: 1, why: "It is the part of the answer that your features do not contain. Only better features can help." },
     ],
     deeper: ["The formula is exact for squared error. For yes-or-no decisions the two parts interact in odd ways: more variance can even help, if it pushes some wrong answers over the line. And for very large networks, variance can fall again as they grow, which is another view of double descent."],
   },
@@ -182,8 +182,8 @@ export const OVERFITTING: Lesson[] = [
     },
     practice: ["Geneticists use lasso to pick a handful of genes out of twenty thousand. Practically every large language model is trained with weight decay. Dropout, data augmentation and early stopping are regularization too: anything that stops the model from memorising."],
     quiz: [
-      { q: "You have 5,000 features and suspect that about 20 matter. Which penalty?", options: ["Ridge", "Lasso"], answer: 1, why: "Lasso sets the useless ones to exactly zero." },
-      { q: "How do you choose λ?", options: ["By the training error", "By the validation error", "It is always 0.01"], answer: 1, why: "The training error always prefers λ = 0." },
+      { q: "You have 5,000 features and suspect that about 20 matter. Which penalty?", options: ["Ridge, which shrinks all weights", "Lasso, which sets many to zero", "Neither penalty can drop features"], answer: 1, why: "Lasso sets the useless ones to exactly zero." },
+      { q: "How do you choose λ?", options: ["By the training error alone", "By the validation error", "It is always 0.01 in practice"], answer: 1, why: "The training error always prefers λ = 0." },
     ],
     deeper: [
       "Both penalties are beliefs in disguise. Ridge is what you get if you believed, before seeing any data, that weights follow a bell curve around zero. Lasso corresponds to a sharp peak at zero with heavier tails: “probably nothing, but if something, then maybe a lot”. Regularized fitting finds the most probable weights given both the belief and the data.",

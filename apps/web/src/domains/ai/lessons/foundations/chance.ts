@@ -55,8 +55,8 @@ export const CHANCE: Lesson[] = [
     },
     practice: ["A language model gives every possible next word a probability and then draws one. A spam filter gives each mail a probability and moves it if the number is high enough. Clouds promise “99.9% available”, which allows 8.8 hours of failure in a year."],
     quiz: [
-      { q: "A system has three parts, and each one works with a probability of 0.9, independently. How likely is it that all three work?", options: ["90%", "About 73%", "27%"], answer: 1, why: "0.9 × 0.9 × 0.9 = 0.729. Long chains of parts fail more often than one would think." },
-      { q: "A coin showed heads four times in a row. How likely is heads now?", options: ["50%", "Less, because tails is due", "More, because heads is on a run"], answer: 0, why: "The coin does not remember. If it is fair, every toss is 50%." },
+      { q: "A system has three parts, and each one works with a probability of 0.9, independently. How likely is it that all three work?", options: ["90%, the same as one part alone", "About 73% for all three", "27% for all three"], answer: 1, why: "0.9 × 0.9 × 0.9 = 0.729. Long chains of parts fail more often than one would think." },
+      { q: "A coin showed heads four times in a row. How likely is heads now?", options: ["50%, as on every fair toss", "Less: tails is due now", "More: heads is on a run"], answer: 0, why: "The coin does not remember. If it is fair, every toss is 50%." },
     ],
     deeper: ["**Two views.** For some, a probability is how often something happens in the long run. For others, it is how strongly you believe something, and it may be used for things that happen only once. The rules are the same for both. The second view is called Bayesian, and the next lesson has its main tool."],
   },
@@ -114,7 +114,7 @@ export const CHANCE: Lesson[] = [
     practice: ["Spam filters, fraud alerts and airport scanners all look for rare things in a huge crowd. A fraud model that is “99% accurate” may still be wrong about most of the payments it blocks. Naive Bayes, a classic text classifier with its own lesson, is this rule applied once per word."],
     quiz: [
       { q: "A detector catches 99% of fraud and wrongly flags 1% of honest payments. 1 payment in 1,000 is fraud. Of the flagged payments, roughly how many are fraud?", options: ["99%", "50%", "9%"], answer: 2, why: "In 100,000 payments, 99 frauds are caught and 999 honest ones are flagged. 99 out of 1,098 is about 9%." },
-      { q: "“P(flagged | ill)” and “P(ill | flagged)” are…", options: ["the same thing", "different questions with different answers"], answer: 1, why: "Nearly all cats are animals, but few animals are cats. Mixing these up is one of the most common mistakes in statistics." },
+      { q: "“P(flagged | ill)” and “P(ill | flagged)” are…", options: ["the same thing, just written backwards", "different questions, different answers", "the same whenever both are rare"], answer: 1, why: "Nearly all cats are animals, but few animals are cats. Mixing these up is one of the most common mistakes in statistics." },
     ],
     deeper: ["**Odds make it easy.** Write the prior as a ratio: 1 ill to 99 healthy. The evidence multiplies it by 0.90 ÷ 0.09 = 10. The result is 10 to 99, or about 9%. Each new independent piece of evidence is one more multiplication, and in logarithms one more addition. A logistic regression adds up evidence in just this way."],
   },
@@ -171,8 +171,8 @@ export const CHANCE: Lesson[] = [
     },
     practice: ["Nearly every neural network has a layer that subtracts the mean and divides by the standard deviation, called normalisation. Factories stop a machine if a part is more than three standard deviations away from the target."],
     quiz: [
-      { q: "Values: 1, 1, 1, 97. Which number describes a typical value better?", options: ["The mean, 25", "The median, 1"], answer: 1, why: "Three of the four values are 1. The mean of 25 describes none of them." },
-      { q: "Every value is raised by 10. What happens to the standard deviation?", options: ["It rises by 10", "It stays the same", "It doubles"], answer: 1, why: "All values move together, and so does the mean. The distances to it do not change." },
+      { q: "Values: 1, 1, 1, 97. Which number describes a typical value better?", options: ["The mean, 25", "The median, 1", "The largest value, 97"], answer: 1, why: "Three of the four values are 1. The mean of 25 describes none of them." },
+      { q: "Every value is raised by 10. What happens to the standard deviation?", options: ["It rises by 10 with the values", "It stays the same", "It doubles when values rise"], answer: 1, why: "All values move together, and so does the mean. The distances to it do not change." },
     ],
     deeper: ["**Why square, and not just drop the minus signs?** The average absolute distance is a good measure too, and extremes disturb it less. Squares have a great advantage, though: variances of independent parts simply add up. And the value with the smallest total squared distance to all others is exactly the mean. For absolute distances, it is the median."],
   },
@@ -228,7 +228,7 @@ export const CHANCE: Lesson[] = [
     },
     practice: ["An opinion poll of 1,000 people has an error of about 3 points, because of the square root rule, and it hardly matters whether the country has five million people or five hundred million. Image generators begin with a picture of pure noise, in which every pixel is drawn from a bell curve."],
     quiz: [
-      { q: "You want your estimate to be 10 times more precise. How much more data do you need?", options: ["10 times", "100 times"], answer: 1, why: "Error shrinks with the square root, so 10 times better costs 10² = 100 times the data." },
+      { q: "You want your estimate to be 10 times more precise. How much more data do you need?", options: ["10 times as much", "100 times as much", "1,000 times as much"], answer: 1, why: "Error shrinks with the square root, so 10 times better costs 10² = 100 times the data." },
       { q: "Exam scores have mean 60 and standard deviation 10. Roughly how many people score above 80?", options: ["About 2%", "About 16%", "About 32%"], answer: 0, why: "80 is two standard deviations up. About 5% lie outside two, half of them above." },
     ],
     deeper: ["**Heavy tails in language.** In text, a handful of words makes up half of everything written, and most words are rare. This shapes tokenizers, and it is why models struggle with rare facts. **Several dimensions.** Bell curves also exist for vectors. They then need a mean for every direction and a table of how the directions vary together, the covariance matrix."],
@@ -342,8 +342,8 @@ export const CHANCE: Lesson[] = [
     },
     practice: ["Investors mix shares with low correlation, so that not everything falls on the same day. Before training a model, many teams look at the correlation matrix and drop one of any two columns that correlate above 0.95."],
     quiz: [
-      { q: "The correlation between x and y is 0. What follows?", options: ["x and y have nothing to do with each other", "There is no straight-line relation, but there may be another"], answer: 1, why: "A perfect U-shape has a correlation of 0 as well." },
-      { q: "Cities with more doctors have more sick people. What is the likely reason?", options: ["Doctors make people sick", "Large cities have more of both"], answer: 1, why: "The size of the city is the third thing behind both. Compare per 1,000 inhabitants instead." },
+      { q: "The correlation between x and y is 0. What follows?", options: ["x and y have nothing at all to do with each other", "No straight-line relation; another may exist", "x causes y, but only very weakly"], answer: 1, why: "A perfect U-shape has a correlation of 0 as well." },
+      { q: "Cities with more doctors have more sick people. What is the likely reason?", options: ["Doctors make people sick", "Large cities have more of both", "Sick people move to towns"], answer: 1, why: "The size of the city is the third thing behind both. Compare per 1,000 inhabitants instead." },
     ],
     deeper: ["**The covariance matrix.** For data with many columns, write the covariances of all pairs into a table. Its eigenvectors are the main directions of the cloud, and PCA is nothing else. **Partial correlation** asks what is left between two columns once a third one is taken into account. It can remove a relation, and even turn its sign around, which is known as Simpson's paradox."],
   },

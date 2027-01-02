@@ -60,8 +60,8 @@ export const DATA_AND_ALGORITHMS: Lesson[] = [
     },
     practice: ["Predict worst-case binary comparisons at 1,000,000 names, then check on the bench. Sort [4, 1, 3, 2] by hand both ways, counting comparisons (6 each) — then find four numbers where they differ."],
     quiz: [
-      { q: "Binary search is run on the unsorted list [7, 2, 9, 4] looking for 4. What can go wrong?", options: ["Nothing; it works on any list", "It is slower but still correct", "It can report 4 absent, because discarding a half assumes the list is sorted"], answer: 2, why: "It checks the middle, 2, keeps the right half, then checks 9 and discards everything from there on — including the 4. Without order, “the half that cannot contain it” is a guess." },
-      { q: "A sorted list doubles from 1,000 to 2,000 names. Worst-case binary comparisons go from 10 to…", options: ["20", "11", "10, unchanged"], answer: 1, why: "Doubling adds one halving. Linear search would double to 2,000." },
+      { q: "Binary search is run on the unsorted list [7, 2, 9, 4] looking for 4. What can go wrong?", options: ["Nothing; it works on any list, sorted or not", "It is slower but still finds the right answer", "It can report 4 absent, because halves assume order"], answer: 2, why: "It checks the middle, 2, keeps the right half, then checks 9 and discards everything from there on — including the 4. Without order, “the half that cannot contain it” is a guess." },
+      { q: "A sorted list doubles from 1,000 to 2,000 names. Worst-case binary comparisons go from 10 to…", options: ["20 comparisons, twice as many", "11 comparisons, one more halving", "10 comparisons, unchanged"], answer: 1, why: "Doubling adds one halving. Linear search would double to 2,000." },
       { q: "Insertion sort is run on eight bars that are already sorted. How many comparisons?", options: ["7", "28", "0"], answer: 0, why: "Each later bar is compared once with its neighbour and left in place. Bubble sort still makes all 28." },
     ],
     deeper: [
@@ -127,7 +127,7 @@ export const DATA_AND_ALGORITHMS: Lesson[] = [
     practice: ["Work out operations at $n = 10^6$ per family: 1; about 20; a million; about twenty million; a trillion. At a hundred million operations a second, how long is each?"],
     quiz: [
       { q: "Program A does $100n$ operations and program B does $n^2$. At $n = 10{,}000$, which does fewer?", options: ["A: 1,000,000 against B’s 100,000,000", "B, because it has no constant factor", "They are equal"], answer: 0, why: "Past $n = 100$ the square pulls away. Growth beats constants." },
-      { q: "An $O(n^2)$ program takes 4 seconds at some input size. The input doubles. Expect roughly…", options: ["4 seconds; size does not matter", "8 seconds", "16 seconds"], answer: 2, why: "Doubling $n$ quadruples $n^2$. Four times the work is about four times the time: 16 seconds." },
+      { q: "An $O(n^2)$ program takes 4 seconds at some input size. The input doubles. Expect roughly…", options: ["4 seconds; size does not matter", "8 seconds, twice the work", "16 seconds, four times the work"], answer: 2, why: "Doubling $n$ quadruples $n^2$. Four times the work is about four times the time: 16 seconds." },
       { q: "What does $O(1)$ promise?", options: ["The operation is instant", "The cost does not grow as $n$ grows", "The program does one operation in total"], answer: 1, why: "A dict lookup is $O(1)$ at ten entries or ten million. It may take time; it does not multiply." },
     ],
     deeper: [
@@ -192,9 +192,9 @@ export const DATA_AND_ALGORITHMS: Lesson[] = [
     },
     practice: ["Predict `explore(6)` — bottom and total calls — then check. Find a library-to-station route from the neighbour lists. Write `count_items` for a menu three levels deep."],
     quiz: [
-      { q: "What does the base case do in a recursive function?", options: ["Makes it faster", "Names the function", "Answers the smallest problem directly, so the calls can stop and unwind"], answer: 2, why: "Without it, each call makes another for ever. With it, answers begin at the bottom and combine on the way back up." },
+      { q: "What does the base case do in a recursive function?", options: ["Makes each call faster than the last", "Names the function for later calls", "Answers the smallest problem directly, stopping calls"], answer: 2, why: "Without it, each call makes another for ever. With it, answers begin at the bottom and combine on the way back up." },
       { q: "`explore` calls itself twice per call. At depth 5, how many calls sit at the bottom?", options: ["32", "10", "5"], answer: 0, why: "The bottom row doubles each level: 1, 2, 4, 8, 16, 32. That is $2^5$, and 63 calls in all." },
-      { q: "In `paths = {\"cafe\": [\"park\", \"market\"], …}`, what is `paths[\"cafe\"]`?", options: ["The number of places", "The cafe’s neighbours: the places one path away", "Every route from the cafe"], answer: 1, why: "A dict of lists stores direct neighbours only. Longer routes are found by following those lists from place to place." },
+      { q: "In `paths = {\"cafe\": [\"park\", \"market\"], …}`, what is `paths[\"cafe\"]`?", options: ["The number of places in the map", "The cafe's neighbours, one path away", "Every route starting from the cafe"], answer: 1, why: "A dict of lists stores direct neighbours only. Longer routes are found by following those lists from place to place." },
     ],
     deeper: [
       "**Remembering answers.** Naive Fibonacci recomputes values exponentially often. Storing answers in a dict — memoisation — turns the tree into a chain.",
@@ -258,8 +258,8 @@ export const DATA_AND_ALGORITHMS: Lesson[] = [
     },
     practice: ["100 entries, 25 buckets: expected chain length? And if buckets double? Predict the longest chain at 4 buckets before setting it; explain why 12 buckets leaves a chain of 3."],
     quiz: [
-      { q: "Why is `x in some_set` fast even when the set is huge?", options: ["Sets are kept sorted", "The hash of `x` names one bucket, and only that short chain is checked", "Python remembers recent answers"], answer: 1, why: "The lookup computes where `x` must live and looks only there." },
-      { q: "Two words hash to the same bucket. What happens?", options: ["One overwrites the other", "An error is raised", "They share the bucket as a chain, and lookups check both"], answer: 2, why: "Collisions are expected and handled. They only hurt when chains grow long, which more buckets prevent." },
+      { q: "Why is `x in some_set` fast even when the set is huge?", options: ["Sets are kept sorted, so search is binary", "The hash names one bucket; only its chain is checked", "Python remembers recent answers in a cache"], answer: 1, why: "The lookup computes where `x` must live and looks only there." },
+      { q: "Two words hash to the same bucket. What happens?", options: ["One overwrites the other in the bucket", "An error is raised and the program stops", "They share the bucket as a chain; both are checked"], answer: 2, why: "Collisions are expected and handled. They only hurt when chains grow long, which more buckets prevent." },
       { q: "120 entries are spread over 30 buckets. The expected chain length is…", options: ["4", "30", "120"], answer: 0, why: "Expected chain length is the load: entries divided by buckets, $120 / 30 = 4$. Doubling the buckets would halve it to 2." },
     ],
     deeper: [

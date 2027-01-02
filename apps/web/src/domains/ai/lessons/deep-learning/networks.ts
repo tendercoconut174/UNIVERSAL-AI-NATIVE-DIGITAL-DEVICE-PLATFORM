@@ -58,8 +58,8 @@ export const NETWORKS: Lesson[] = [
     },
     practice: ["You will rarely see a lone perceptron at work. But the sum inside it, $\\mathbf{w}\\cdot\\mathbf{x}+b$, sits in every unit of every network, billions of times over."],
     quiz: [
-      { q: "A weight is strongly negative. What does its input do?", options: ["Nothing", "Argues against firing"], answer: 1, why: "When that input is on, it pulls the sum down." },
-      { q: "What does the bias do to the border line?", options: ["Turns it", "Shifts it without turning it"], answer: 1, why: "The weights set the direction, the bias sets the position." },
+      { q: "A weight is strongly negative. What does its input do?", options: ["Nothing at all happens", "Argues against firing", "It always makes it fire"], answer: 1, why: "When that input is on, it pulls the sum down." },
+      { q: "What does the bias do to the border line?", options: ["Turns it to a new angle", "Shifts it without turning it", "Makes both sides longer"], answer: 1, why: "The weights set the direction, the bias sets the position." },
     ],
     deeper: ["Rosenblatt's rule comes with a proof: if a separating line exists, it will be found after a finite number of mistakes. If the widest possible margin is $\\gamma$ and the points lie within radius $R$, there are at most $(R/\\gamma)^2$ mistakes, no matter how many points or dimensions there are."],
   },
@@ -122,7 +122,7 @@ export const NETWORKS: Lesson[] = [
     practice: ["Everything after this lesson is a variation. Convolutional networks share weights across an image. Transformers let the units look at each other. Underneath it is still mix and bend."],
     quiz: [
       { q: "A network has layers of 10, 20 and 5 units. How many weights, not counting biases?", options: ["35", "300", "1,000"], answer: 1, why: "10 × 20 + 20 × 5 = 300." },
-      { q: "Two hidden units always produce the same value. What can you say?", options: ["The network is twice as sure", "One of them is wasted"], answer: 1, why: "The next layer learns nothing from the second. This is what happens if you start with equal weights." },
+      { q: "Two hidden units always produce the same value. What can you say?", options: ["The network is twice as sure", "One of them is wasted", "The network learns twice as fast"], answer: 1, why: "The next layer learns nothing from the second. This is what happens if you start with equal weights." },
     ],
     deeper: ["The **universal approximation theorem** says that a single hidden layer, if wide enough, can come as close as you like to any continuous function. It does not say how wide, or that training will find it. Depth is the practical answer: some functions that a deep network expresses with a few hundred units would need exponentially many in a single layer."],
   },
@@ -182,8 +182,8 @@ export const NETWORKS: Lesson[] = [
     },
     practice: ["A rule of thumb: ReLU or GELU in hidden layers, no activation at the end for predicting a quantity, a sigmoid for yes or no, and a softmax for choosing one out of many."],
     quiz: [
-      { q: "You build a 50-layer network and forget the activations. What do you have?", options: ["A very powerful model", "A linear model that is slow to train"], answer: 1, why: "All the matrices collapse into a single one." },
-      { q: "Why did ReLU make deep networks trainable?", options: ["Its slope is 1 wherever it is active, so gradients do not shrink", "Its output is always between 0 and 1"], answer: 0, why: "1 × 1 × 1 … stays 1. For the sigmoid it is a quarter times a quarter times a quarter." },
+      { q: "You build a 50-layer network and forget the activations. What do you have?", options: ["A very powerful deep model", "A linear model that is slow to train", "A model that cannot train at all"], answer: 1, why: "All the matrices collapse into a single one." },
+      { q: "Why did ReLU make deep networks trainable?", options: ["Its slope is 1 when active, so gradients survive", "Its output is always between 0 and 1, like a chance", "It has more weights than the older activations"], answer: 0, why: "1 × 1 × 1 … stays 1. For the sigmoid it is a quarter times a quarter times a quarter." },
     ],
     deeper: ["A ReLU network is piecewise linear: it cuts its input space into flat regions, with a different linear function on each. The number of regions can grow exponentially with depth but only polynomially with width. That is a concrete reason why deep beats wide."],
   },

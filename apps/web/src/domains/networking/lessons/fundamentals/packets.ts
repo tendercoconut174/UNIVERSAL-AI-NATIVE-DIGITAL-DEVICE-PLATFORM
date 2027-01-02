@@ -62,7 +62,7 @@ export const PACKETS: Lesson[] = [
     practice: ["Wireshark and tcpdump show you exactly this view of your own traffic: the bytes, and the fields that they stand for. If a program and a server disagree, the packets show which one is right."],
     quiz: [
       { q: "Your computer asks a web server on another continent. Whose MAC address is in the Ethernet header?", options: ["The web server's", "Your router's", "Your provider's"], answer: 1, why: "The outer envelope only names the next stop. The IP header names the far end." },
-      { q: "Which header does a router have to change?", options: ["The IP header, because the time to live goes down", "The TCP header, because the port changes", "None"], answer: 0, why: "It takes one from the counter and corrects the sum. A plain router leaves TCP alone. A home router that shares one address also rewrites ports." },
+      { q: "Which header does a router have to change?", options: ["The IP header, because the time to live goes down", "The TCP header, because the port changes at each router", "None, a router passes every header on unchanged"], answer: 0, why: "It takes one from the counter and corrects the sum. A plain router leaves TCP alone. A home router that shares one address also rewrites ports." },
     ],
     deeper: ["The sum over the header is simple enough to be done for every packet, and weak: two swapped words give the same result. IPv6 dropped it, because Ethernet, Wi-Fi and TCP check anyway. The largest packet on Ethernet normally holds 1,500 bytes, which leaves 1,460 for data after IP and TCP. You will meet this number again."],
   },
@@ -130,7 +130,7 @@ Connection to 203.0.113.80 443 port [tcp/https] succeeded!`,
     practice: ["Some numbers are worth knowing by heart: 22 SSH, 25 mail, 53 DNS, 80 and 443 the web, 3306 and 5432 databases, 3389 remote desktop. If a log shows many knocks at 22 or 3389, that is not aimed at you. Programs try every address on the internet, all day."],
     quiz: [
       { q: "Two tabs of your browser show pages of the same server, port 443. How are the answers kept apart?", options: ["By the port on your side", "By the port on the server", "By the MAC address"], answer: 0, why: "Each connection got another free port on your side. The other three values are the same." },
-      { q: "You get “refused” from a computer. What do you know?", options: ["The computer is off", "The computer is there, but nothing listens on this port", "The password is wrong"], answer: 1, why: "Somebody had to send the refusal. A computer that is off is silent." },
+      { q: "You get “refused” from a computer. What do you know?", options: ["The computer is off and cannot answer at all", "The computer is there, but nothing listens on this port", "The password is wrong, so the computer refuses the login"], answer: 1, why: "Somebody had to send the refusal. A computer that is off is silent." },
     ],
     deeper: ["On Linux, ports below 1,024 are reserved for the administrator by default, so that no ordinary user can pretend to be the web server. A program can start with these rights, open port 443 and then give the rights away. **ICMP**, the protocol behind ping, has no ports at all: it speaks about the network itself, and the system answers without any program."],
   },

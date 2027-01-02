@@ -68,7 +68,7 @@ def reward_loss(reward_model, prompt, winner, loser):
     },
     practice: ["This step turned clumsy language models into helpful assistants.", "It also explains some of their weaknesses. Flattery, long answers and too much certainty are things that voters tend to reward."],
     quiz: [
-      { q: "Why ask for comparisons, not for marks from 1 to 10?", options: ["People agree more on which is better than on a number", "It produces more data per click"], answer: 0, why: "One person's 7 is another's 9. “This one is better” travels well." },
+      { q: "Why ask for comparisons, not for marks from 1 to 10?", options: ["People agree more on which answer is better than on a number", "Comparisons produce more training data from each click people make", "Marks from 1 to 10 cannot be averaged across different raters"], answer: 0, why: "One person's 7 is another's 9. “This one is better” travels well." },
       { q: "Voters prefer longer answers, whatever they say. What will the assistant do?", options: ["Become more thorough", "Pad its answers"], answer: 1, why: "It optimises what is rewarded. You can correct for length when you train the judge." },
     ],
     deeper: ["In **constitutional AI**, a model judges answers by a written set of principles. People write the rules and not each vote. This scales better when millions of comparisons are needed.", "An open question is **scalable oversight**: how do you give feedback on work that you could no longer check yourself?"],
@@ -130,8 +130,8 @@ def reward_loss(reward_model, prompt, winner, loser):
     },
     practice: ["DPO is popular for open models, because it needs only pairs and an ordinary training loop.", "The usual order is: pretrain, fine-tune on good examples, then a round or two of DPO. Keep some pairs aside to measure agreement."],
     quiz: [
-      { q: "What does DPO leave out, compared with RLHF?", options: ["The human preferences", "The separate reward model and the reinforcement learning", "The starting model"], answer: 1, why: "The preferences go straight into the loss. The starting model stays, as the point of reference." },
-      { q: "The loss is falling, but answers get worse. What is a likely reason?", options: ["The votes reward something other than quality", "β is exactly right"], answer: 0, why: "The loss measures agreement with the votes. If voters prefer length or charm, the model learns that." },
+      { q: "What does DPO leave out, compared with RLHF?", options: ["The human preferences, which DPO no longer needs at all", "The separate reward model and the reinforcement learning stage", "The starting model, which DPO replaces with the tuned one"], answer: 1, why: "The preferences go straight into the loss. The starting model stays, as the point of reference." },
+      { q: "The loss is falling, but answers get worse. What is a likely reason?", options: ["The votes reward something other than quality, such as length", "β is exactly right, so the loss falls while quality must fall", "The starting model is too strong and pulls answers back to itself"], answer: 0, why: "The loss measures agreement with the votes. If voters prefer length or charm, the model learns that." },
     ],
     deeper: ["The formula is not a guess. The best model for a reward with a penalty for drifting is $\\pi^*(y) \\propto \\pi_{\\text{start}}(y)\\,e^{r(y)/\\beta}$. Solve it for $r$, put it into the usual model for votes, and the part that cannot be computed cancels out.", "**KTO** needs no pairs, only a thumb up or down for single answers. Use it if that is what your users give you. **IPO** changes the loss so that settled pairs cannot be driven to extremes, which helps with few and clean votes."],
   },
@@ -205,8 +205,8 @@ print(advantages([reward(a, "42") for a in answers]))   # [-0.577, 1.732, -0.577
     },
     practice: ["Reasoning models are trained like this. They learn to write longer, to check themselves and to start again, because this leads to right results more often.", "The checker is the most important part. Spend more time on it than on the settings of the training."],
     quiz: [
-      { q: "All eight answers to a question were right. What does the model learn from it?", options: ["That all eight ways are good", "Nothing"], answer: 1, why: "None did better than its group, so every advantage is zero." },
-      { q: "Your checker accepts any program that ends without an error. What will happen?", options: ["The model learns to write correct programs", "The model learns to write programs that do nothing"], answer: 1, why: "A program that does nothing ends without an error. The model learns what is rewarded, not what you meant." },
+      { q: "All eight answers to a question were right. What does the model learn from it?", options: ["That all eight ways are good and should be made more likely", "Nothing; none did better than its group, so advantages are zero", "That the question is too easy and should be made harder next time"], answer: 1, why: "None did better than its group, so every advantage is zero." },
+      { q: "Your checker accepts any program that ends without an error. What will happen?", options: ["The model learns to write correct programs that pass real tests", "The model learns to write programs that do nothing and exit cleanly", "The checker rejects empty programs, so nothing changes at all"], answer: 1, why: "A program that does nothing ends without an error. The model learns what is rewarded, not what you meant." },
     ],
     deeper: ["GRPO became widely known with DeepSeek-R1 in early 2025. Later variants change the details. **DAPO**, for example, skips groups in which all rewards are equal and draws new questions instead. This saves the most when many tasks are too easy or too hard.", "Learning only from the final result can reward working that is wrong but lucky. A **process reward** gives points for each step. It needs a judge for steps, and that judge can be fooled as well."],
   },
