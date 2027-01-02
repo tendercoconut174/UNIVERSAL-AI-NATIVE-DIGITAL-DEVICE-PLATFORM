@@ -17,10 +17,10 @@ test("every lesson picture becomes a valid, serialisable scene", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(scene)), scene, `${slug} scene must survive JSON`);
     assert.ok(describeScene(scene).length > 20, `${slug} description too thin`);
   }
-  // Measured inventory: 373 diagrams; curve+net are the SVG families the
+  // Measured inventory: 379 diagrams; curve+net are the SVG families the
   // scene renderer draws, the rest keep accessible HTML rendering.
-  assert.equal(diagrams.length, 373);
-  assert.deepEqual(Object.fromEntries(kinds), { flow: 215, tokens: 40, cells: 23, bars: 61, chart: 30, net: 4 });
+  assert.equal(diagrams.length, 379);
+  assert.deepEqual(Object.fromEntries(kinds), { flow: 220, tokens: 41, cells: 23, bars: 61, chart: 30, net: 4 });
 });
 
 test("generated text alternatives carry the data, not just a label", () => {

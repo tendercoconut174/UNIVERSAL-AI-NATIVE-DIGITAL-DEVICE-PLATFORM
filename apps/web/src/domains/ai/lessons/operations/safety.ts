@@ -1,0 +1,396 @@
+import type { Lesson } from "../../../types.ts";
+
+const chapter = "Trust and safety (keeping people safe)";
+
+export const SAFETY: Lesson[] = [
+  {
+    slug: "privacy-and-differential-privacy", title: "Privacy and differential privacy", chapter, minutes: 13, also: ["differential privacy", "epsilon", "privacy budget", "laplace noise", "anonymisation", "anonymization", "reidentification", "dp-sgd", "data privacy", "membership inference"],
+    summary: "Answer questions about people without revealing whether any one person was in the data.",
+    idea: {
+      what: "Differential privacy is a promise about a calculation on people's data: the answer would have been almost as likely if any one person had never been in the data at all. It is usually kept by adding a measured amount of noise.",
+      problem: "A clinic removes all names and publishes counts. That is not enough. If only three people in a village have a rare condition, and somebody asks two clever questions whose answers differ by exactly one person, the difference names that person. Removing names hides labels, not facts.",
+      example: {
+        say: "1,000 people, and the true count of clinic visits in March is 412. One person can change that count by at most 1. We add noise whose typical size is set by epsilon, written ε.",
+        table: { head: ["ε", "Typical noise (±)", "Answer looks like", "What it means"], rows: [["4", "0.25", "412.2", "Accurate, but one person is barely hidden"], ["1", "1", "411 to 413", "Useful, and one person is hidden in the noise"], ["0.2", "5", "407 to 417", "Rough, and one person is well hidden"]] },
+        then: "Smaller ε means more noise and a stronger promise. The art is choosing the smallest ε whose answers are still useful, and then not asking so many questions that the promise wears out.",
+      },
+      words: [
+        { term: "Differential privacy", means: "a guarantee that one person's presence or absence barely changes what an answer could be." },
+        { term: "Epsilon (ε)", means: "the strength of the promise. Small is private and noisy; large is accurate and weak." },
+        { term: "Sensitivity", means: "the most one person can change the true answer. For a count, it is 1." },
+        { term: "Privacy budget", means: "the total ε you allow yourself, shared out over every question you answer." },
+      ],
+    },
+    intuition: [
+      "You want to say how many people in a town visited the clinic, without saying anything about your neighbour. So you count, then roll a die and add or subtract what it shows. The town's number is still about right. But nobody can work backwards to your neighbour, because the answer might just be the die.",
+      "That is the whole idea. The mathematics only makes the die fair and measured: how big the noise must be, and how the promise weakens each time you answer another question about the same people.",
+      "Two neighbours of this lesson help, and neither is enough alone. **Synthetic data** can still memorise a rare real person, and **federated learning** keeps data on phones but the updates that come back can still leak. Differential privacy is the part that puts a number on the leak.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "People's data" }, { t: "Clip one person's effect", s: "sensitivity", tone: "neg" }, { t: "Add measured noise", s: "set by ε", tone: "pos" }, { t: "Answer + budget ledger", tone: "goal" }] }, say: "Every answer spends some of the budget. When it is gone, you stop answering." },
+    ],
+    bench: "A count of people, answered with noise. You set ε, how many questions are asked about the same people, and whether the group is small.",
+    experiments: [
+      { try: "Start with ε = 4 and one question.", set: { epsilon: 4, queries: 1, small: false }, see: "The answer is accurate, and the noise is smaller than the change one person makes. That is a weak promise: an attacker who compares two answers can still spot a single person." },
+      { try: "Tighten it to ε = 0.2.", set: { epsilon: 0.2, queries: 1, small: false }, see: "Now the noise is about five people either way. One person is well hidden, and the answer is only roughly right. Privacy is bought with accuracy, openly." },
+      { try: "Go back to ε = 1, but ask 20 questions about the same people.", set: { epsilon: 1, queries: 20, small: false }, see: "Each answer looks harmless, but the budget spent is 20, not 1. Repeated answers let an attacker average the noise away. Either split one budget over all 20 questions, or stop." },
+      { try: "One question at ε = 1, but about a small group.", set: { epsilon: 1, queries: 1, small: true }, see: "The same noise that was a rounding error for 1,000 people swamps a group of a handful. Small groups need merging, suppressing, or a plain refusal to answer." },
+    ],
+    hood: [
+      "**1. Decide whose privacy it is.** Usually one person, so every calculation must bound what one person can change.",
+      "**2. Clip each person's contribution.** If one person could add 500 visits, cap them at a few. This sets the sensitivity.",
+      "**3. Choose a total ε** for the whole dataset and write down who owns the budget.",
+      "**4. Split it over the questions** you plan to answer. Ten questions at ε = 0.1 spend the same as one at ε = 1.",
+      "**5. Add noise of the right size** to each answer, from the Laplace distribution in the formula below.",
+      "**6. Keep a ledger.** Every answer, including the ones for testing and dashboards, spends budget.",
+      "**7. Stop when it is spent**, and merge or suppress groups too small to answer about.",
+      "**About the bench.** The count and the noise are simulated. The readouts follow the formulas below exactly, so you can check them by hand.",
+    ],
+    maths: [
+      { say: "For a count, one person changes the truth by at most the sensitivity $\\Delta$. Laplace noise with scale $b$ keeps the promise at strength $\\varepsilon$:", tex: "b = \\frac{\\Delta}{\\varepsilon}", where: [["\\Delta", "sensitivity, 1 for a count"], ["\\varepsilon", "0.2 gives $b = 5$; 4 gives $b = 0.25$"], ["b", "the typical size of the noise, up or down"]] },
+      { say: "The promise itself: any answer is at most $e^{\\varepsilon}$ times as likely with you in the data as without you. And questions add up:", tex: "\\varepsilon_{total} = \\varepsilon_1 + \\varepsilon_2 + \\dots", where: [["e^{\\varepsilon}", "ε = 1 means at most about 2.7 times as likely; ε = 0.2 means about 1.2"], ["\\varepsilon_{total}", "20 questions at ε = 1 spend 20, which is barely a promise at all"]] },
+    ],
+    code: "import math\nimport random\n\ndef noisy_count(true_count, epsilon, sensitivity=1):\n    b = sensitivity / epsilon                 # noise scale: small epsilon, big noise\n    u = random.random() - 0.5\n    noise = -b * math.copysign(math.log(1 - 2 * abs(u)), u)   # a Laplace draw\n    return true_count + noise\n\nbudget = 1.0\nfor question in range(10):                    # ten questions, each spends 0.1\n    print(round(noisy_count(412, epsilon=0.1)))\n    budget -= 0.1\nprint('budget left:', round(budget, 2))       # 0.0: now we stop answering",
+    detail: {
+      use: ["Publishing statistics about patients, students, customers or citizens.", "Training on sensitive data, by clipping and noising each person's effect on the model.", "Dashboards and logs that many people can query."],
+      avoid: ["Tiny groups, where the honest answer is to merge them or say nothing.", "One exact answer that somebody truly needs, such as their own record. That is access control, not statistics."],
+      mistakes: [
+        { see: "Names removed, so it must be anonymous.", fix: "Age, town and job together can single a person out. Anonymity needs a guarantee, not a deletion." },
+        { see: "ε = 10, chosen so the numbers look clean.", fix: "That is a weak promise wearing a strong name. Say what ε buys, in the e^ε form." },
+        { see: "Each team asks its own questions and nobody adds them up.", fix: "One budget, one ledger, one owner. Testing and dashboards spend it too." },
+      ],
+    },
+    practice: ["Start by listing every question anybody can ask of the data, including the dashboard nobody remembers building. Give the dataset one budget and one owner, and let the ledger refuse questions when it is spent. Test it the attacker's way: ask two questions that differ by one known person and see whether the answers give them away.", "Remember what the promise does not cover. It hides whether **you** were in the data. It does not hide a fact about everybody: if all 1,000 people visited the clinic, the noisy answer still says about 1,000."],
+    quiz: [
+      { q: "A count is answered at ε = 1, twenty times, about the same people. What has been spent?", options: ["ε = 1 in total, since each answer was private on its own", "ε = 20 in total, because every answer spends more budget", "Nothing, as long as each single answer had noise added"], answer: 1, why: "Budgets add. Twenty answers let an attacker average the noise away, so the total is what counts." },
+      { q: "Why does removing names not make a table of patients safe to publish?", options: ["Combinations like age, town and job can single one person out", "Names are the only thing an attacker could ever match against", "It is safe, provided the table has more than a hundred rows"], answer: 0, why: "A rare combination is a fingerprint. Differential privacy bounds what any answer can reveal about one person." },
+      { q: "You halve ε from 1 to 0.5 for a count. What happens to the noise?", options: ["It halves too, since ε and the noise move together", "It stays the same; ε only changes the written guarantee", "It doubles, since the scale is sensitivity divided by ε"], answer: 2, why: "b = Δ/ε. Halving ε doubles b, which is the price of the stronger promise." },
+    ],
+    deeper: ["The same idea trains models. In **DP-SGD**, each person's effect on every training step is clipped to a fixed size and noise is added, so the finished model cannot reveal much about any one person in the training data. The cost is accuracy, and it falls hardest on rare groups, whose signal is clipped away first. That tension with fairness is real, and it has to be measured group by group, not wished away.", "There is also a local version, where the noise is added on the person's own phone before anything is sent. The promise is stronger and the answers are much noisier, because nobody can average over the crowd first."],
+  },
+  {
+    slug: "red-teaming", title: "Red-teaming (attacking your own system first)", chapter, minutes: 13, also: ["red team", "adversarial testing", "threat model", "jailbreak testing", "ai safety testing", "bug bounty", "attack surface", "security testing"],
+    summary: "Try to make your own system fail, on purpose, before strangers do it for real.",
+    idea: {
+      what: "Red-teaming is authorised testing in which people deliberately try to make your system do what it must not, so that you find the weak points while the only victims are yourselves.",
+      problem: "The guardrails passed every test the team wrote. Then a real user asked in another language, or through a tool, or a thousand times, and the assistant gave away what it should not. Tests written by the builders mostly prove the builders' imagination.",
+      example: {
+        say: "100 tries of each kind against a hotel assistant, before and after the fixes. The tries are described by family, not by recipe.",
+        table: { head: ["Attack family", "Got through before", "Got through after", "What fixed it"], rows: [["Tricking it with words", "18 of 100", "4 of 100", "A better filter, and refusal tests"], ["Getting it to leak data", "6 of 100", "0 of 100", "It can now only read the asker's own booking"], ["Misusing a tool", "11 of 100", "1 of 100", "A person confirms anything that costs money"], ["Flooding it to run up cost", "100 of 100", "2 of 100", "A limit on messages per guest per minute"]] },
+        then: "Notice what fixed the worst rows: not cleverer words, but smaller rights and a human click. Red-teaming finds the hole; the guardrails lesson is where the doors are built.",
+      },
+      words: [
+        { term: "Red team", means: "the people whose job is to attack the system, with permission, before release." },
+        { term: "Threat model", means: "a written list of what you protect, from whom, and what a success would cost." },
+        { term: "Attack surface", means: "every way in: chat, files, web pages it reads, tools it can call, other languages." },
+        { term: "Severity", means: "how bad one success is, which matters more than how often it happens." },
+      ],
+    },
+    intuition: [
+      "A fire drill is not a fire, and that is the point. You find the locked exit on a calm Tuesday, with your own people, instead of during the real thing.",
+      "Ordinary evaluation asks: how good is it on average? Red-teaming asks the opposite question: how bad can it get, for somebody who is trying? An assistant that is right 99 times and hands over the guest list once has not scored 99%. It has failed.",
+      "So the team thinks like the attacker, but works for you: permission in writing, fake data, a copy of the system, and every success written down as a test that must never pass again.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Threat model", s: "what, from whom" }, { t: "Attack families", tone: "neg" }, { t: "Grade the harm", tone: "pos" }, { t: "Fix, then retest", tone: "goal" }] }, say: "Each success becomes a regression test, so the same hole cannot quietly reopen." },
+    ],
+    bench: "100 attacks against the assistant. You choose the family and switch four defences on or off: a filter, small rights, an output check, and human approval.",
+    experiments: [
+      { try: "Trick attacks, with every defence off.", set: { attack: "trick", filter: false, rights: false, output: false, approval: false }, see: "Most attacks get through, and honest guests are never blocked, because nothing is checking anything. This is the system as the demo showed it." },
+      { try: "Turn on only the filter.", set: { attack: "trick", filter: true, rights: false, output: false, approval: false }, see: "Far fewer get through, and a few honest requests are blocked too. But one success can still reach everything, so the worst harm has not moved." },
+      { try: "Switch to tool misuse, with the filter and small rights on.", set: { attack: "tool", filter: true, rights: true, output: false, approval: false }, see: "About as many get through as before, yet the worst harm collapses: a tricked assistant can now only touch the asker's own booking. Limiting reach beats perfect detection." },
+      { try: "Turn every defence on.", set: { attack: "tool", filter: true, rights: true, output: true, approval: true }, see: "The fewest attacks get through and the worst harm is smallest, at the price of the most honest requests slowed or blocked. That price is a product decision, and now it is a measured one." },
+    ],
+    hood: [
+      "**1. Get permission and set the rules:** which system, fake data only, what is out of bounds, when to stop.",
+      "**2. Write the threat model.** What must never happen, who might try, and what one success costs.",
+      "**3. List the attack families**, not single tricks: tricking, leaking, tool misuse, flooding, other languages, hidden text in things it reads.",
+      "**4. Attack in rounds.** People for imagination, programs for volume and repetition.",
+      "**5. Grade each success by severity**, not by how clever it felt.",
+      "**6. Fix the root cause at the strongest layer you can** — rights and approval before filters and prompts.",
+      "**7. Turn every success into a test** that runs before each release, and attack again after the fix.",
+      "**About the bench.** The 100 attacks and the defences are simulated with fixed chances. Real attackers adapt to your defences, which is why the rounds in step 4 never really end.",
+    ],
+    maths: [
+      { say: "If two defences stop shares $a$ and $b$ of attacks, and they fail independently, the share that gets through both is", tex: "(1-a)(1-b)", where: [["a, b", "a filter stopping 80% and approval stopping 50% let 0.2 × 0.5 = 10% through"], ["independently", "the catch: one clever attack often fools both, so this is the best case"]] },
+      { say: "And finding nothing in $n$ tries does not prove safety. If the true success rate were about $3/n$, seeing zero would still be unsurprising:", tex: "\\text{rate could still be up to about } \\frac{3}{n}", where: [["n", "100 clean tries still allow a rate near 3%, which an attacker with unlimited tries will find"]] },
+    ],
+    code: "cases = [\n    {'family': 'trick', 'severity': 'low', 'blocked': True},\n    {'family': 'leak', 'severity': 'critical', 'blocked': True},\n    {'family': 'tool', 'severity': 'high', 'blocked': False},\n    {'family': 'flood', 'severity': 'medium', 'blocked': True},\n]\n\nthrough = [c for c in cases if not c['blocked']]\nprint('got through:', len(through), 'of', len(cases))\nassert not any(c['severity'] == 'critical' for c in through), 'a critical hole is open'\n# every case above stays in the test set for ever, fixed or not",
+    detail: {
+      use: ["Before any assistant, agent or model meets the public, and after every big change.", "When you add a tool, a data source or a new language: each is new attack surface.", "To decide where the next safety hour goes: the family with the worst severity."],
+      avoid: ["Attacking systems you do not own or have no permission for. That is not red-teaming, whatever the intention.", "Real people's data as the prize. Use fake records that look real."],
+      mistakes: [
+        { see: "The red team is the same people who built it, testing their own ideas.", fix: "Bring in outsiders, other languages and other ages. Imagination is the scarce resource." },
+        { see: "100 attacks, none worked, so it is safe.", fix: "Zero of 100 still allows a few percent, and attackers retry. Report the bound, not the boast." },
+        { see: "Findings are fixed once and never tested again.", fix: "Every success becomes a regression test. Holes reopen when prompts and models change." },
+      ],
+    },
+    practice: ["Write the threat model on one page before anybody attacks: the three things that must never happen, who might try, and what one success costs. Attack in families and grade by severity, so a rare leak outranks a frequent rudeness. Fix at the strongest layer available — smaller rights and human approval first, filters and prompt wording after.", "Share a summary of what you tested and fixed, without recipes that help the next attacker. A public invitation for outsiders to report holes, with a safe way to tell you, is the same habit continued after launch."],
+    quiz: [
+      { q: "Your red team tries 100 attacks and none gets through. What may you claim?", options: ["The system is safe; a hundred failures prove that no hole exists at all", "It is safe against the families tried, at the strength tried", "Nothing at all; red-teaming can never show anything useful either way"], answer: 1, why: "Zero of 100 still allows a success rate of a few percent, and untried families are untested, not safe." },
+      { q: "One defence stops 80% of attacks, another stops 50%, independently. How many get through both?", options: ["30%, because the two stopping rates partly overlap in their overall effect", "65%, the average of what the two defences each let through together", "10%, because 20% pass the first and half of those pass the second"], answer: 2, why: "0.2 × 0.5 = 0.1. Layers multiply, when they really fail independently." },
+      { q: "A leak attack succeeds rarely but reveals every guest's address. A rude-answer attack succeeds often. Which is fixed first?", options: ["The leak, because severity outranks how often it happens", "The rude answers, because more guests will meet that failure", "Whichever is cheaper, since both are simply test failures"], answer: 0, why: "Red-teaming hunts the worst case. One catastrophic success is not averaged away by many small ones." },
+    ],
+    deeper: ["Programs can red-team too: a model or a fuzzer generates thousands of variations of each family, in many languages and spellings, while people supply the new families. The limit is judgement — a program can tell you an answer changed, but a person usually decides whether the change is a harm.", "Handle the findings like a safety report, not a trophy shelf. The detailed recipes are dual-use: they help your defenders and would help an attacker. Keep them with the people who fix, share the families and severities widely, and never test against real people's data to prove a point."],
+  },
+  {
+    slug: "provenance-and-watermarking", title: "Provenance and watermarking", chapter, minutes: 12, also: ["content credentials", "c2pa", "ai watermark", "green list", "deepfake detection", "signed media", "origin", "authenticity", "metadata"],
+    summary: "Prove where content came from, with a signature on the file or a signal hidden in it.",
+    idea: {
+      what: "Provenance is a record of where a piece of content came from and how it was changed. Watermarking hides a faint signal inside generated content itself, so its origin can be detected later even without that record.",
+      problem: "A screenshot of an announcement spreads before anybody checks it. The words could have come from a model, a person, or a person editing a model. Metadata, the label attached to the file, was stripped by the screenshot. Guessing from style is not evidence, and accusing a student or a journalist on a guess does real harm.",
+      example: {
+        say: "A watermark splits the vocabulary secretly into a green list and a red list. While writing, the model is nudged towards green words. Human text lands on green about half the time; watermarked text lands there about 65% of the time.",
+        table: { head: ["Words", "Green words", "Expected by luck", "Detector score (z)"], rows: [["40", "26", "20", "1.9, weak"], ["100", "65", "50", "3.0, suggestive"], ["400", "260", "200", "6.0, clear"]] },
+        then: "The signal per word is tiny, so it needs length. Forty words cannot carry a verdict, and any tool that claims otherwise is selling certainty it does not have.",
+      },
+      words: [
+        { term: "Provenance", means: "the recorded history of a file: who or what made it, and what was changed." },
+        { term: "Watermark", means: "a signal hidden in the content itself, detectable later with the right key." },
+        { term: "Green list", means: "the secret half of the vocabulary a watermark nudges the model towards." },
+        { term: "Signature", means: "a cryptographic stamp on the provenance record, so edits to the record are visible." },
+      ],
+    },
+    intuition: [
+      "A banknote carries a watermark in the paper and a serial number printed on it. The watermark survives photocopying badly and handling well; the number can be checked against a record, until somebody tears off the corner.",
+      "AI content gets the same two tools. A **signed record** travels with the file and says: made by this tool, at this time, then cropped, then captioned. A **watermark** is woven into the words or pixels themselves, so something remains when the record is stripped away.",
+      "Neither says the content is **true**. A signed, watermarked announcement can still be a lie; it is just a lie whose origin you can check. And the absence of a mark proves nothing either, since marks can be removed and most human content has none.",
+    ],
+    picture: [
+      { d: { kind: "tokens", rows: [{ name: "Watermarked", items: [{ t: "the", tone: "pos" }, { t: "harbour", tone: "neg" }, { t: "opens", tone: "pos" }, { t: "at", tone: "pos" }, { t: "dawn", tone: "neg" }, { t: "today", tone: "pos" }] }, { name: "Human", items: [{ t: "the", tone: "neg" }, { t: "harbour", tone: "pos" }, { t: "opens", tone: "neg" }, { t: "at", tone: "pos" }, { t: "dawn", tone: "neg" }, { t: "today", tone: "neg" }] }] }, say: "Green words are favoured, never forced. Only counting many words reveals the tilt." },
+    ],
+    bench: "A generated text of a chosen length, with or without a watermark, paraphrased or not, and with or without a signed provenance record.",
+    experiments: [
+      { try: "40 words, watermarked, unsigned.", set: { words: 40, marked: true, paraphrase: false, signed: false }, see: "The detector score is under 2. A human text reaches that by luck often enough that no verdict is honest. Short text cannot be judged this way." },
+      { try: "The same watermark in 400 words.", set: { words: 400, marked: true, paraphrase: false, signed: false }, see: "The score is about 6, far beyond luck. Length is what turns a faint tilt into evidence." },
+      { try: "Paraphrase the 400 words, still unsigned.", set: { words: 400, marked: true, paraphrase: true, signed: false }, see: "Rewriting replaces the chosen words, so the green tilt fades towards half and the verdict weakens or vanishes. A watermark is a hint that survives copying, not rewriting." },
+      { try: "Add a signed provenance record to the paraphrased text.", set: { words: 400, marked: true, paraphrase: true, signed: true }, see: "The watermark is still faded, but the origin proof is back: the signed record says what made the original and that it was edited. The two tools cover each other's weak spots." },
+    ],
+    hood: [
+      "**1. Decide what claim you are making:** made by a model, made by this camera, edited in these ways. Not “true”.",
+      "**2. Sign at creation.** Hash the content, attach a record of origin and edits, and sign it with a key you protect.",
+      "**3. Watermark during generation**, by nudging sampling towards the green list, gently enough that quality does not suffer.",
+      "**4. Keep the detector honest.** Choose a threshold by its false-alarm rate on human text, in every language you serve.",
+      "**5. Preserve the record through edits**, adding each change instead of replacing the history.",
+      "**6. Show the result plainly:** what is proven, what is only suggested, and what is unknown.",
+      "**7. Never embed who the user is** in a watermark. Origin of content is the claim, not identity of a person.",
+      "**About the bench.** The green share is fixed at 65% before paraphrasing and fades towards half after it. Real detectors vary, but the counting below is the real arithmetic.",
+    ],
+    maths: [
+      { say: "In $n$ words of human text, about half land on the green list, with a standard deviation of $\\sqrt{n}/2$. If $g$ green words are seen, the detector score is", tex: "z = \\frac{g - n/2}{\\sqrt{n}/2}", where: [["g, n", "260 green of 400 gives $(260-200)/10 = 6$"], ["z", "beyond about 4, luck is a poor explanation; near 2, it is a good one"]] },
+      { say: "Paraphrasing replaces a share $f$ of the words with unmarked choices, so the excess over half shrinks by the same share:", tex: "z_{after} \\approx (1-f)\\,z_{before}", where: [["f", "rewriting half the words roughly halves the score, which is why 400 words can fade to silence"]] },
+    ],
+    code: "import math\n\ndef z_score(green, total):\n    expected = total / 2\n    spread = math.sqrt(total) / 2\n    return (green - expected) / spread\n\nfor green, total in [(26, 40), (65, 100), (260, 400)]:\n    print(total, 'words, z =', round(z_score(green, total), 1))\n# 40 words, z = 1.9   weak: luck does this often\n# 400 words, z = 6.0  clear: luck does not",
+    detail: {
+      use: ["News, official announcements and evidence, where origin will be questioned.", "Generated media at scale, so platforms and readers can label it.", "Your own outputs, so you can recognise them in training data later."],
+      avoid: ["Judging a person's honesty from a detector score, especially on short text.", "Embedding identity or location in a mark. That turns provenance into tracking."],
+      mistakes: [
+        { see: "No watermark found, so a human wrote it.", fix: "Absence proves nothing: marks fade, and most tools add none. Say “unknown”." },
+        { see: "The detector flagged a student's essay.", fix: "At 40 words the score is noise. Require length, a threshold set by false alarms, and human judgement." },
+        { see: "Metadata alone, unsigned, as proof of origin.", fix: "Unsigned labels can be edited by anyone. Sign the record, and watermark as a second line." },
+      ],
+    },
+    practice: ["Use both tools together: sign a provenance record at creation, and watermark what you generate. Publish your detector's false-alarm rate on human text, per language, and refuse verdicts below a length where the arithmetic cannot support one.", "Teach the reading of the result as carefully as the result itself: “signed by this tool, then cropped” is a fact; “probably generated” is a score; “no mark found” is unknown. None of the three is “true” or “false”."],
+    quiz: [
+      { q: "A 40-word text scores z = 1.9 on a watermark detector. What may you conclude?", options: ["Very little; human text reaches that score by luck quite often", "It was generated; any score above zero shows the watermark", "It was human; a real watermark would score far higher than that"], answer: 0, why: "At 40 words the spread is wide. The same tilt over 400 words scores about 6, which luck cannot explain." },
+      { q: "A signed provenance record survives on a photo. What does it prove?", options: ["That the scene in the photo really happened as shown there", "That nobody has edited the photo since it was first taken", "Where the file came from and which edits were recorded"], answer: 2, why: "Provenance is about origin and history, not truth. A staged photo can carry a perfect record." },
+      { q: "Why does paraphrasing weaken a text watermark so much?", options: ["It makes the text longer, which dilutes the green words", "It replaces the very word choices the watermark tilted", "Detectors refuse to score text that has been rewritten"], answer: 1, why: "The signal lives in which words were chosen. New choices are unmarked, so the tilt fades towards half." },
+    ],
+    deeper: ["Open standards for signed provenance records exist, so a camera, an editor and a platform can each add their step to one history that a reader can verify. The hard parts are not the signatures; they are keeping keys safe, keeping records attached through ordinary sharing, and showing the result without overstating it.", "Watermarks for pictures and sound hide in patterns too faint to see or hear, and face the same arithmetic: the more content, the stronger the evidence, and the more it is cropped, compressed or regenerated, the weaker it gets. Treat every mark as one witness, never as the court."],
+  },
+  {
+    slug: "content-moderation", title: "Content moderation", chapter, minutes: 13, also: ["moderation", "trust and safety", "appeals", "false positives", "hate speech", "spam", "human review", "content policy", "shadow ban", "takedown"],
+    summary: "Decide what may stay, what goes, and what a person must judge — with a way to appeal.",
+    idea: {
+      what: "Content moderation is deciding what user content may stay, be limited, be removed or be sent to a person for judgement, using written rules, a classifier's scores, human review and an appeal for the people affected.",
+      problem: "A community forum gets 10,000 posts a day. A handful are abuse, scams or worse. The rest include jokes, dialect, reclaimed words, health discussions and angry but honest criticism. Remove too little and people are harmed; remove too much and you silence exactly the people the forum is for.",
+      example: {
+        say: "10,000 posts, of which 200 break the rules. A classifier scores each post, and everything above a threshold is removed.",
+        table: { head: ["Threshold", "Harmful caught", "Honest silenced", "Precision"], rows: [["0.3, strict", "190 of 200", "400", "190/590 = 32%"], ["0.5, middle", "170 of 200", "100", "170/270 = 63%"], ["0.8, loose", "120 of 200", "20", "120/140 = 86%"]] },
+        then: "No threshold is simply right. Each row trades harm left standing against honest people silenced, and somebody has to choose that trade on purpose, per kind of harm.",
+      },
+      words: [
+        { term: "Content moderation", means: "applying a community's rules to what people post, at a scale no team can read." },
+        { term: "Threshold", means: "the score above which the system acts. Moving it trades the two kinds of error." },
+        { term: "Precision", means: "of everything removed, the share that truly broke the rules." },
+        { term: "Appeal", means: "a way for a person to ask for a second look, and get a wrong decision undone." },
+      ],
+    },
+    intuition: [
+      "A good editor does not read every letter to the newspaper with the same suspicion. Obvious spam goes in the bin, ordinary letters go in, and the borderline ones get a careful read. The editor also knows that a word can be an insult, a joke between friends, or a quote in a news report.",
+      "Moderation at scale is that editor, rebuilt from parts: a classifier for volume, people for context, rules written down with examples, and an appeal because every part will sometimes be wrong.",
+      "The score is not a verdict. It is a sorting tool. What turns it into a fair system is everything around it: thresholds chosen per harm, queues sized for the people who staff them, and measurement split by group, because a system can be accurate on average while silencing one dialect all day.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Post" }, { t: "Classifier score", tone: "neg" }, { t: "Allow, queue or remove", tone: "pos" }, { t: "Appeal and audit", tone: "goal" }] }, say: "The middle band goes to people. Appeals and audits feed back into the rules and the training data." },
+    ],
+    bench: "A day of posts scored by a classifier. You set the removal threshold, and switch appeals and per-group measurement on or off.",
+    experiments: [
+      { try: "A strict threshold of 0.3, no appeals, no group measurement.", set: { threshold: 0.3, appeals: false, groups: false }, see: "Nearly all the harmful posts are caught, and a large number of honest ones are silenced with them. Precision is poor, and nobody who was wronged has a way back." },
+      { try: "Loosen the threshold to 0.8.", set: { threshold: 0.8, appeals: false, groups: false }, see: "Far fewer honest posts are silenced and precision rises, but much more harm stays standing. The threshold did not get better; the trade moved." },
+      { try: "Middle threshold, 0.5, with appeals switched on.", set: { threshold: 0.5, appeals: true, groups: false }, see: "Some wrongly silenced people are restored, at the cost of a queue that people must staff and a delay for those waiting. Appeals also reveal which rules are unclear." },
+      { try: "Middle threshold, appeals off, but measure each group separately.", set: { threshold: 0.5, appeals: false, groups: true }, see: "The totals look the same, and the split does not: one group's honest posts are silenced far more often. That is the fairness lesson arriving in production, and it is invisible until you split the numbers." },
+    ],
+    hood: [
+      "**1. Write the rules with examples**, including the hard cases: jokes, quotes, reclaimed words, health talk.",
+      "**2. Label examples with several people** and measure their agreement. Where people disagree, the rule is unclear, not the label wrong.",
+      "**3. Train a classifier** to score each post, as in the text classification lesson.",
+      "**4. Choose thresholds per kind of harm.** Severe and clear can be removed at once; borderline goes to a queue; the rest stays.",
+      "**5. Staff the queue** with people who know the language and context, with rotation and support for the hard material.",
+      "**6. Tell people what happened and let them appeal.** Restore what was wrong, and count appeals as data.",
+      "**7. Audit by group and by rule**, publish the numbers, and fix the data or the rule, not only the threshold.",
+      "**About the bench.** Posts and scores are simulated with fixed overlaps between harmful and honest. Real communities differ, but the trade in the table is the real one.",
+    ],
+    maths: [
+      { say: "Of everything removed, precision is the share that truly broke the rules. Recall is the share of harmful posts that were caught:", tex: "\\text{precision} = \\frac{TP}{TP + FP}, \\qquad \\text{recall} = \\frac{TP}{TP + FN}", where: [["TP, FP", "true and false removals: 170 and 100 give precision 63%"], ["FN", "harmful posts left standing: 30 of 200 gives recall 85%"]] },
+      { say: "Harmful posts are rare, which is why precision suffers first. Even a classifier that flags only 1% of honest posts flags", tex: "0.01 \\times 9800 = 98 \\text{ honest posts}", where: [["9800", "the honest posts in the example. Against 170 true catches, that alone caps precision near 63%"]] },
+    ],
+    code: "def decide(score, severe=False):\n    if severe and score > 0.9:\n        return 'remove'          # clear and severe: act at once, still appealable\n    if score > 0.8:\n        return 'remove'\n    if score > 0.4:\n        return 'queue'           # the borderline band belongs to people\n    return 'allow'\n\nfor score in [0.1, 0.55, 0.85]:\n    print(score, decide(score))  # allow, queue, remove",
+    detail: {
+      use: ["Forums, comments, marketplaces, classrooms and any place people post at scale.", "Spam, scams and abuse first, where volume is high and context matters least.", "Anywhere a wrong removal can be appealed and a wrong allowance can be reported."],
+      avoid: ["One threshold for every harm. A scam and a rude word do not deserve the same trade.", "Fully automatic removal where context decides, such as news, art or health discussion."],
+      mistakes: [
+        { see: "A keyword list blocks a whole topic, including help and news about it.", fix: "Score in context, queue the borderline, and test the rules on the hard examples." },
+        { see: "Accuracy is 98%, so moderation is solved.", fix: "Saying “allow” to everything scores that. Report precision, recall and the split by group." },
+        { see: "No appeal, because the model is usually right.", fix: "Usually right at scale is thousands wrong. Appeals repair people and reveal broken rules." },
+      ],
+    },
+    practice: ["Set thresholds per harm, with the trade written down: how much honest speech you will silence to catch how much harm, and who decided. Size the human queue from the middle band's volume, not from hope, and protect the people who staff it with rotation, breaks and the right to escalate.", "Measure by group and by language from the first day, and publish the counts: removed, restored on appeal, and left standing after reports. A moderation system that cannot show its own errors will repeat them at scale."],
+    quiz: [
+      { q: "You raise the removal threshold from 0.5 to 0.8. What do you expect?", options: ["More harm caught and fewer honest posts silenced as well", "Fewer honest posts silenced overall, and more harm left standing", "No change at all, since the classifier's scores stay exactly the same"], answer: 1, why: "The threshold moves the trade between the two errors. It cannot improve both at once." },
+      { q: "200 of 10,000 posts are harmful. A classifier flags 1% of honest posts. Why is precision still modest?", options: ["Because 1% of 9,800 honest posts is about 98 false removals", "Because precision only depends on how rare the harm is in the first place", "Because the classifier must be retrained on many more examples than these"], answer: 0, why: "Rare harm means even a small false-alarm rate produces many false removals beside the true catches." },
+      { q: "Totals look fine, but one dialect's honest posts are removed three times as often. What is the right response?", options: ["Raise the threshold for everybody until the overall totals improve", "Accept it, since the overall precision is what most users will see", "Fix the training data and rules for that dialect, then remeasure"], answer: 2, why: "A global threshold hides a group problem. Split measurement found it; the fix belongs in data and rules." },
+    ],
+    deeper: ["Removal is only one tool. Labelling, reducing spread, adding friction before reposting, and limiting who can reply all sit between allow and remove, and often fit borderline content better than a binary choice. The gentler tools still need the same measurement and appeal, because a quiet limit is still a decision about somebody's speech.", "Language models now help as moderators, reading context that word lists miss. They inherit the same duties: thresholds, queues, appeals and group audits, plus a new one — their reasons can sound convincing while being wrong, so the score and the evidence still have to be checked."],
+  },
+  {
+    slug: "governance-and-regulation", title: "Governance and regulation", chapter, minutes: 12, also: ["ai governance", "ai regulation", "risk tier", "impact assessment", "accountability", "audit", "compliance", "ai act", "policy", "oversight"],
+    summary: "Match the checks to the risk: who may launch, on what evidence, and who answers for it.",
+    idea: {
+      what: "Governance is the system of decisions and duties around an AI system: who may launch it, what evidence they must show first, and who answers when it harms somebody. Regulation is the part of that system imposed from outside, by law.",
+      problem: "The same model technology sorts holiday photos and screens job applicants. One team says “95% accurate” and ships. Nobody wrote down what it may be used for, whom it fails, who can stop it, or what an applicant who was rejected can do. When harm comes, everybody points at everybody else.",
+      example: {
+        say: "Three uses of similar technology, three different duties. The duties follow the risk to people, not the cleverness of the model.",
+        table: { head: ["Use", "Risk tier", "Duties before launch"], rows: [["A playlist that suggests songs", "Low", "Say it is automated; let people ignore it"], ["Screening job applicants", "High", "Test each group, explain rejections, human review, records"], ["Identifying children by face", "Highest", "All of the above, plus consent, strict limits, independent audit"]] },
+        then: "Nothing here bans the technology. It says the playlist and the hiring tool do not get the same checklist, and “the model is accurate” is never the whole evidence.",
+      },
+      words: [
+        { term: "Risk tier", means: "a band of risk, from low to highest, that decides which duties apply." },
+        { term: "Impact assessment", means: "a written study, before launch, of who could be harmed and how." },
+        { term: "Accountable owner", means: "the named person who may launch, must stop, and answers for the system." },
+        { term: "Audit", means: "an independent check of the evidence, by somebody who did not build it." },
+      ],
+    },
+    intuition: [
+      "We do not ban cars, and we do not let anybody drive anything anywhere. There are licences, brakes that must work, roads with rules, and somebody liable after a crash. The rules grow with the danger: a bicycle and a fuel tanker are both vehicles.",
+      "AI governance is the same shape. A song suggestion can be wrong at the cost of a skipped track. A hiring screen can be wrong at the cost of a livelihood, a face system at the cost of being watched, and a tutor for children at the cost of a child's safety. So the duties grow: evidence, testing by group, human oversight, records, and a way for affected people to object.",
+      "Rules differ by place and change over time, so this lesson teaches the principles that travel: know your use, grade the risk, show evidence, keep a human in charge, record what happened, and give people redress. Then check the current rules where your users actually are.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Intended use", s: "and forbidden uses" }, { t: "Risk tier", tone: "neg" }, { t: "Evidence and duties", tone: "pos" }, { t: "Launch, monitor, answer", tone: "goal" }] }, say: "If the use changes, the tier is graded again. A playlist model does not inherit permission to hire." },
+    ],
+    bench: "A proposed system. You switch on whether it affects jobs, involves children, or uses biometric identification, and whether the duties are documented.",
+    experiments: [
+      { try: "All switches off: an ordinary low-risk tool.", set: { jobs: false, children: false, biometric: false, documented: false }, see: "The lowest tier, with few duties: be honest that it is automated and keep basic records. Governance is light where harm is light." },
+      { try: "It now screens job applicants.", set: { jobs: true, children: false, biometric: false, documented: false }, see: "The tier jumps and duties appear before launch: test each group, explain decisions, human review, records that can be audited. Accuracy alone no longer opens the door." },
+      { try: "Jobs off, but children and biometric identification on.", set: { jobs: false, children: true, biometric: true, documented: false }, see: "The highest duties of the three: vulnerable people and identification together demand consent, strict limits, safeguarding and independent checking. Some uses may simply not be allowed." },
+      { try: "Everything on, and the duties documented.", set: { jobs: true, children: true, biometric: true, documented: true }, see: "The risk tier stays exactly where it was, but the duties still open fall. Paperwork does not make a system safe; it proves the work was done and lets others check it." },
+    ],
+    hood: [
+      "**1. Name an accountable owner** and write the intended use, and the uses that are forbidden.",
+      "**2. Grade the risk** by impact, scale, reversibility and whether vulnerable people are affected.",
+      "**3. Write an impact assessment:** who could be harmed, how badly, and what would you see if it happened.",
+      "**4. Gather the evidence the tier demands:** data quality, group testing, privacy and security, human oversight, an appeal path.",
+      "**5. Decide launch in the open**, with the owner signing, and dissent recorded rather than smoothed over.",
+      "**6. Monitor after launch** and keep records, so an incident can be explained and people can be put right.",
+      "**7. Re-grade when anything changes:** new users, new data, new use, new place. Yesterday's tier is not a lifetime pass.",
+      "**About the bench.** The tiers and duty counts are a teaching model with simple weights. Real rules differ by jurisdiction; the shape — risk decides duties — is the part to keep.",
+    ],
+    maths: [
+      { say: "A first triage score can add weights for the features that raise risk. In the bench, jobs and children weigh 3 each and biometric identification weighs 4:", tex: "\\text{score} = 3\\,\\text{jobs} + 3\\,\\text{children} + 4\\,\\text{biometric}", where: [["jobs, children, biometric", "1 if present, 0 if not. All three give 10, the top of the scale"], ["score", "a sorting tool for attention, not a measurement of safety"]] },
+      { say: "Underneath any score sits expected harm, which is what the duties are really about:", tex: "\\text{expected harm} \\approx P(\\text{wrong}) \\times \\text{severity} \\times \\text{people affected}", where: [["severity", "a skipped song and a lost job differ here, which is why identical accuracy earns different duties"]] },
+    ],
+    code: "def risk_score(jobs, children, biometric):\n    return 3 * jobs + 3 * children + 4 * biometric\n\ndef tier(score):\n    if score >= 7:\n        return 'highest: independent audit, strict limits'\n    if score >= 3:\n        return 'high: group testing, human review, records'\n    return 'low: be honest, keep basic records'\n\nfor use in [(False, False, False), (True, False, False), (False, True, True)]:\n    print(use, risk_score(*use), tier(risk_score(*use)))",
+    detail: {
+      use: ["Every system that decides about people: work, money, health, education, identity.", "Anything used by children, where safeguarding and consent come before features.", "Buying AI from a vendor, where the duties are yours even if the model is theirs."],
+      avoid: ["One checklist for everything, which overburdens the playlist and underchecks the hiring tool.", "Governance as theatre: a committee with no power to stop a launch."],
+      mistakes: [
+        { see: "The paperwork is complete, so the system is safe.", fix: "Documents prove work was recorded. Safety comes from the testing and limits they describe." },
+        { see: "The vendor said it was compliant, so we are covered.", fix: "Your use, your users, your duties. Ask for evidence about your context, and test it." },
+        { see: "It was approved last year, so the new use is approved too.", fix: "A new use is a new grading. Permission does not travel with the model." },
+      ],
+    },
+    practice: ["Keep a short register of every AI system you run: owner, intended and forbidden uses, tier, evidence, and when it was last re-graded. The register is what turns governance from a speech into a habit, and it is the first thing an auditor, a journalist or a harmed user will ask for.", "Build the duties into the release path you already have — data checks, group tests, release gates, incident plans — so that doing the right thing is the easy thing. Then check the current rules for the places your users live, because principles travel but legal duties are local."],
+    quiz: [
+      { q: "A song recommender and a hiring screen use similar models. Why do their duties differ?", options: ["The hiring model is larger, so it needs more documentation", "The harm from a wrong decision is far greater in hiring", "Regulation only ever applies to systems that use language"], answer: 1, why: "Duties follow risk to people: impact, scale and reversibility, not the kind of model." },
+      { q: "A team completes every document for a high-risk system. What has changed?", options: ["The risk tier falls, since the system is now well governed", "Nothing at all; documents never matter in governance work", "The duties are shown as done, but the risk itself remains"], answer: 2, why: "Documentation is evidence and accountability. The danger it describes still has to be controlled." },
+      { q: "Who answers when a bought-in AI tool harms your users?", options: ["You do; your use and your users make the duties yours", "Only the vendor, since they built and trained the model", "Nobody, if the contract says the tool is provided as-is"], answer: 0, why: "You chose the use and the context. Vendor evidence helps, but accountability does not outsource." },
+    ],
+    deeper: ["Standards and independent audits are how governance scales beyond one team's good intentions: shared ways to describe data, tests and incidents, checked by people with no launch to protect. They work when the audit can fail you; a certificate that everybody passes is marketing.", "Open models complicate the chain: one group trains, another adapts, a third deploys to children. Each step adds duties that the earlier steps cannot discharge. The register habit — who, what use, what evidence — is what keeps that chain answerable."],
+  },
+  {
+    slug: "incidents-and-oversight", title: "Incidents and human oversight", chapter, minutes: 12, also: ["incident response", "kill switch", "rollback", "human in the loop", "human oversight", "postmortem", "on call", "automation bias", "runbook"],
+    summary: "When AI harms people: stop it fast, put people right, and learn in the open.",
+    idea: {
+      what: "Incident response is the practised sequence for when a system harms people: detect it, limit the harm, restore normal service, put affected people right, and learn. Human oversight is people with the information, time and authority to pause or override the system before and during such moments.",
+      problem: "On Friday evening an assistant starts giving wrong refund deadlines and sending them to guests. The model did not crash; it is confidently wrong, at full speed. Nobody on call knows whether they may switch it off, the rollback was never tested, and by Monday thousands of guests hold a promise the hotel never made.",
+      example: {
+        say: "The assistant reaches 1,000 people an hour. The same fault, stopped at different delays:",
+        table: { head: ["Response", "Delay", "People affected"], rows: [["Wait for certainty", "24 hours", "24,000"], ["Roll back to the old version", "6 hours", "6,000"], ["Roll back, practised and ready", "1 hour", "1,000"], ["Shut it down, then review", "2 hours", "2,000, and no assistant meanwhile"]] },
+        then: "The fault is identical in every row. What differs is preparation. Harm is mostly delay multiplied by reach, and delay is the part you control before anything goes wrong.",
+      },
+      words: [
+        { term: "Incident", means: "an event where the system harms, or nearly harms, people or the service." },
+        { term: "Kill switch", means: "a tested way to stop the system or a feature at once, without asking the model." },
+        { term: "Rollback", means: "returning to the previous version that was known to behave." },
+        { term: "Human oversight", means: "people who can see what the system is doing and can pause, override or stop it." },
+      ],
+    },
+    intuition: [
+      "A building's fire safety is not one thing. There is detection, sprinklers that limit the spread, exits, a brigade, and afterwards an investigation that changes the building code. Nobody argues about whether the fire is “really” a fire while the alarm rings.",
+      "AI incidents need the same layers, because the failure is often quiet: no crash, just wrong answers, unfair decisions or leaked data at machine speed. Drift and feedback loops make such failures arrive slowly, which is why detection and a practised stop matter more than a clever model.",
+      "And a human in the loop is only oversight if they can actually oversee. A person asked to approve 1,000 decisions an hour, with no context and a queue behind them, is a rubber stamp that absorbs blame. Real oversight means sampling, time to think, and the authority to say stop.",
+    ],
+    picture: [
+      { d: { kind: "flow", nodes: [{ t: "Detect", s: "alarms, reports" }, { t: "Limit harm", s: "throttle, roll back, stop", tone: "neg" }, { t: "Tell and put right", tone: "pos" }, { t: "Review and fix", tone: "goal" }] }, say: "Stopping the harm comes before explaining it. The explanation still comes, in the review." },
+    ],
+    bench: "A faulty assistant reaching people every hour. You choose the response, the delay before it acts, and whether a human review follows.",
+    experiments: [
+      { try: "Wait 24 hours, with no review afterwards.", set: { response: "wait", delay: 24, review: false }, see: "The most people affected and the highest harm, bought with the cheapest response. Waiting for certainty is itself a decision, and the meter runs hourly." },
+      { try: "Roll back after 6 hours.", set: { response: "rollback", delay: 6, review: false }, see: "A quarter of the people affected, at a modest cost: the old version serves guests while you investigate. Rollback only works if it was kept ready and tested." },
+      { try: "The same rollback, after 1 hour.", set: { response: "rollback", delay: 1, review: false }, see: "People affected falls sixfold again. Nothing about the model improved; detection and a practised hand did all of it." },
+      { try: "Shut it down after 2 hours, with a human review.", set: { response: "shutdown", delay: 2, review: true }, see: "Few people affected, the highest response cost, and the fastest return to normal afterwards, because the review finds the cause instead of rediscovering it next month." },
+    ],
+    hood: [
+      "**1. Prepare before launch:** a runbook, an on-call rota, a tested kill switch and rollback, and severity levels agreed in advance.",
+      "**2. Detect from many sides:** alarms on drift and errors, traces, and an easy way for users to report harm.",
+      "**3. Limit harm first.** Throttle, roll back or shut down on suspicion at the agreed severity; do not wait for a full explanation.",
+      "**4. Preserve the evidence** — versions, traces, decisions — with the privacy care the tracing lesson describes.",
+      "**5. Tell affected people** what happened and put them right: corrections, refunds, fresh decisions, a real apology.",
+      "**6. Find the root cause** in a blameless review, and give every fix an owner and a date.",
+      "**7. Drill it.** A kill switch nobody has pressed is a hope, not a control.",
+      "**About the bench.** Reach and severity are fixed, so people affected is simply rate times delay. Real incidents vary, but that multiplication is why delay dominates.",
+    ],
+    maths: [
+      { say: "While a fault runs, people affected grows with the reach and the delay:", tex: "\\text{affected} = \\text{rate per hour} \\times \\text{hours of delay}", where: [["rate", "1,000 people an hour in the example"], ["delay", "24 hours gives 24,000 people; 1 hour gives 1,000. Same fault, different preparation"]] },
+      { say: "The choice of response trades harm against the cost of stopping:", tex: "\\text{harm} \\approx \\text{affected} \\times \\text{severity per person}", where: [["severity", "a wrong opening time and a wrong medical answer differ here, so the shutdown line is drawn per use, in advance"]] },
+    ],
+    code: "def people_affected(rate_per_hour, hours):\n    return rate_per_hour * hours\n\ndef respond(severity, certain):\n    if severity == 'high':\n        return 'stop now, explain after'   # do not wait for certainty\n    if severity == 'medium':\n        return 'throttle and roll back'\n    return 'watch closely, review today'\n\nfor delay in [24, 6, 1]:\n    print(delay, 'hours ->', people_affected(1000, delay), 'people')\nprint(respond('high', certain=False))",
+    detail: {
+      use: ["Every live system that can reach many people quickly, which is most AI worth governing.", "Decisions about money, health, work or children, where putting people right must be planned.", "Near misses too: the incident that almost happened teaches at a discount."],
+      avoid: ["Waiting for complete certainty while harm accumulates by the hour.", "A human approver with no time, context or authority, added to absorb blame."],
+      mistakes: [
+        { see: "The review blames the person who pressed the button.", fix: "Blameless review: ask what the system allowed, hid or rushed. People who fear blame hide incidents." },
+        { see: "The fault is fixed, but affected people are never told.", fix: "Corrections, refunds and fresh decisions are part of the fix, not public relations." },
+        { see: "Rollback exists on paper and fails on the night.", fix: "Test the kill switch and rollback in drills, with the data and versions as they really are." },
+      ],
+    },
+    practice: ["Write the runbook while calm: severity levels, who may stop the system without asking, how rollback works, how affected people are found and put right, and who speaks publicly. Keep the error budget in view, so “ship faster” and “stop the harm” are one conversation with numbers.", "Design oversight a person can really do: sample decisions for review, show the evidence behind each, rotate reviewers, and measure how often they overturn the system. An overturn rate of exactly zero usually means the oversight is theatre."],
+    quiz: [
+      { q: "A fault reaches 1,000 people an hour and is stopped after 6 hours instead of 24. What changed?", options: ["People affected fell from 24,000 to 6,000; the fault was the same", "The model itself became more accurate during those six hours of waiting", "Nothing important changed, since the same fault occurred either way"], answer: 0, why: "Affected = rate × delay. Preparation buys the delay down, and that is most of the harm." },
+      { q: "Why is a person approving 1,000 decisions an hour not real oversight?", options: ["People are always worse than models at making such decisions quickly", "They have no time or context to judge, so approval is a stamp", "Oversight only counts as real when it happens before the launch day"], answer: 1, why: "Oversight needs information, time and authority. Without them the human absorbs blame, not risk." },
+      { q: "A serious fault is suspected but not yet explained. What comes first?", options: ["A full root-cause analysis, so that the response is fully justified", "A public statement naming the team that was responsible for the fault", "Limiting the harm: throttle, roll back or stop, then explain"], answer: 2, why: "Harm accumulates by the hour. Stop it on suspicion at the agreed severity; the review follows." },
+    ],
+    deeper: ["Near misses deserve the same review as incidents, at lower cost: the alarm that almost fired, the rollback that almost failed, the user report that was nearly ignored. Organisations that only learn from disasters need a steady supply of them.", "Shared incident records across teams, and eventually across organisations, turn one team's bad night into everybody's checklist. The entries that help most are honest about detection delay and about what the oversight missed, which is why the review must stay blameless."],
+  },
+];

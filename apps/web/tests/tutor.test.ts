@@ -41,7 +41,7 @@ test("every lesson in every domain derives five beats without a content rewrite"
       mistakes += tutorCoverage(e.lesson).mistakes > 0 ? 1 : 0;
     }
   }
-  assert.equal(lessons, 282);
+  assert.equal(lessons, 288);
   assert.ok(presets > 200, `bench presets derivable for ${presets} lessons`);
   assert.ok(mistakes > 200, `authored mistakes available for ${mistakes} lessons`);
 });
