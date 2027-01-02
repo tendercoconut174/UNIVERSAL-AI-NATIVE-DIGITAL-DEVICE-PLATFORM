@@ -11,6 +11,7 @@ import { Lab } from "@/domains/part";
 import { LabProvider } from "@/labs/kit/params";
 import { spotOf, worldOf, type In } from "../../../of";
 import { sharing } from "@/lib/site";
+import { LabFrame } from "@/components/lab-frame";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => worlds().flatMap((w) => [...w.labs.keys()].map((lab) => ({ domain: w.domain.id, lab })));
@@ -34,10 +35,9 @@ export default async function LabPage(p: In<{ lab: string }>) {
         <h1 className="mt-1.5 text-4xl font-bold tracking-tight">{lab.title}</h1>
         <p className="mt-2 max-w-3xl text-lg text-soft">{lab.summary}</p>
         <div className="mt-3"><WhereYouAre slug={key} /></div>
-        <section id="bench" aria-label="Lab" className="bench -mx-4 mt-7 min-h-[40rem] scroll-mt-20 bg-bench p-4 text-bench-ink sm:mx-0 sm:rounded-2xl sm:p-7">
-          <p className="mb-4 text-[0.95rem]"><Rich>{lab.start}</Rich></p>
+        <div className="mt-7"><LabFrame tall instruction={<Rich>{lab.start}</Rich>} guidedHref="#in-experiments">
           <Lab domain={domain.id} name={labName(lab)} />
-        </section>
+        </LabFrame></div>
         <div className="mt-14 grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="space-y-12">
             {lab.experiments.length > 0 && (
