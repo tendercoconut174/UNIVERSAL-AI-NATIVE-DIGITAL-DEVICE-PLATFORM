@@ -10,6 +10,7 @@ import { makeRoute, parseRoute, type ActiveRoute } from "./active-route";
 import { runs } from "./runs";
 import { stored } from "./store";
 import type { SyncState } from "./account";
+import { emptyCapstoneState, parseCapstoneState, type CapstoneState } from "./capstone";
 import type { GuidedState } from "./tutor";
 
 /** Everything here is kept in this browser. An optional account syncs a copy; learning never needs one. */
@@ -100,12 +101,15 @@ const writeKey = (key: string, value: unknown) => {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage notice covers it */ }
   window.dispatchEvent(new StorageEvent("storage", { key }));
 };
+/** Capstone drafts and portfolio records in this browser; an account syncs a copy. */
+export const capstoneStore = stored<CapstoneState>("nudge:capstones", emptyCapstoneState());
 /** Everything an account syncs, gathered from this browser. */
 export function collectSync(): SyncState {
   return {
     progress: snapshot(),
     guided: readKey<Record<string, GuidedState>>("nudge:guided", {}),
     activeRoutes: activeRoutes.get(),
+    capstones: parseCapstoneState(capstoneStore.get()) ?? emptyCapstoneState(),
     tutorConsent: tutorConsent.get(),
     analyticsConsent: analyticsConsent.get(),
     updatedAt: changedAt.get() || new Date().toISOString(),
@@ -116,6 +120,7 @@ export function applySync(state: SyncState) {
   restore(state.progress);
   writeKey("nudge:guided", state.guided);
   activeRoutes.set(state.activeRoutes);
+  capstoneStore.set(state.capstones ?? emptyCapstoneState());
   tutorConsent.set(state.tutorConsent);
   analyticsConsent.set(state.analyticsConsent);
   changedAt.set(state.updatedAt);

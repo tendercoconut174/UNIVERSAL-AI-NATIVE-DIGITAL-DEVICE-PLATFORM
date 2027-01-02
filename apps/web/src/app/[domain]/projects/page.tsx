@@ -3,6 +3,7 @@ import { ProjectSteps } from "@/components/project-steps";
 import { keyOf } from "@/domains/compile";
 import { about, worldOf, type In } from "../../of";
 import { Crumbs } from "@/components/tally";
+import { CAPSTONE_BRIEFS } from "@/lib/capstone";
 
 export const generateMetadata = about("projects", "Projects", (w) => `Practical work in ${w.domain.title}, with a result to show.`);
 
@@ -14,6 +15,20 @@ export default async function ProjectsPage(p: In) {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="mb-2"><Crumbs trail={[["All subjects", "/"], [w.domain.title, `/${w.domain.id}`]]} /></div>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Projects</h1>
+      {CAPSTONE_BRIEFS.filter((b) => b.domain === domain.id).length > 0 && (
+        <div className="mt-10">
+          <h2 className="text-2xl font-bold tracking-tight">Course capstones</h2>
+          <p className="mt-2 text-soft">One assessed build per course, judged against a published rubric.</p>
+          <ul className="mt-4 space-y-2">
+            {CAPSTONE_BRIEFS.filter((b) => b.domain === domain.id).map((b) => (
+              <li key={b.id} className="border-t pt-2">
+                <Link href={`/${domain.id}/courses/${b.course}/capstone`} className={link}>{b.title}</Link>
+                <span className="text-soft"> — {b.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="mt-10">
         {domain.projects.map((x) => (
           <article key={x.slug} id={x.slug} className="grid scroll-mt-20 gap-x-12 gap-y-6 border-t py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

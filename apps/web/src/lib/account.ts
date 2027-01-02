@@ -7,6 +7,9 @@
 import { FORMAT2, merge, parse, type Progress } from "./backup.ts";
 import { parseRoute, type ActiveRoute } from "./active-route.ts";
 import type { GuidedState } from "./tutor.ts";
+import {
+  emptyCapstoneState, mergeCapstoneState, parseCapstoneState, type CapstoneState,
+} from "./capstone.ts";
 
 export const AGE_BANDS = ["under-13", "13-17", "18-plus"] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
@@ -59,6 +62,8 @@ export interface SyncState {
   activeRoutes: Record<string, ActiveRoute>;
   tutorConsent: boolean;
   analyticsConsent: boolean;
+  /** Capstone drafts and portfolio records; absent in older clients, read as empty. */
+  capstones: CapstoneState;
   /** When this copy was last changed, ISO. Only breaks ties; merging never loses work. */
   updatedAt: string;
 }
@@ -66,6 +71,7 @@ export interface SyncState {
 export const emptySync = (): SyncState => ({
   progress: { done: [], seen: [], checks: {}, solved: {}, runs: {}, marks: {}, placed: [], tried: {}, goals: {}, steps: {}, events: [] },
   guided: {}, activeRoutes: {}, tutorConsent: false, analyticsConsent: false,
+  capstones: emptyCapstoneState(),
   updatedAt: new Date(0).toISOString(),
 });
 
@@ -92,8 +98,10 @@ export function parseSync(v: unknown): SyncState | null {
       if (route && route.domain === domain) activeRoutes[domain] = route;
     }
   }
+  const capstones = parseCapstoneState(v.capstones);
+  if (!capstones) return null;
   return {
-    progress, guided, activeRoutes,
+    progress, guided, activeRoutes, capstones,
     tutorConsent: v.tutorConsent === true,
     analyticsConsent: v.analyticsConsent === true,
     updatedAt: typeof v.updatedAt === "string" && !Number.isNaN(Date.parse(v.updatedAt)) ? v.updatedAt : new Date(0).toISOString(),
@@ -117,6 +125,7 @@ export function mergeSync(a: SyncState, b: SyncState): SyncState {
     progress: merge(a.progress, b.progress),
     guided,
     activeRoutes: { ...a.activeRoutes, ...b.activeRoutes, ...(newer === a ? a.activeRoutes : {}) },
+    capstones: mergeCapstoneState(a.capstones, b.capstones),
     tutorConsent: newer.tutorConsent,
     analyticsConsent: newer.analyticsConsent,
     updatedAt: newer.updatedAt,

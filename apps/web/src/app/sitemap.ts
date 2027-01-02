@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ownLessons, worlds } from "@/domains";
 import { SITE } from "@/lib/site";
+import { CAPSTONE_BRIEFS } from "@/lib/capstone";
 
 /** Every public page, for search engines. Lessons appear once, at the address of the domain that teaches them. The admin pages, the counting endpoint and a learner's own progress are not public pages and stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         page(at, 0.9),
         page(`${at}/courses`, 0.8),
         ...w.domain.courses.map((c) => page(`${at}/courses/${c.id}`, 0.8)),
+        ...CAPSTONE_BRIEFS.filter((b) => b.domain === w.domain.id).map((b) => page(`${at}/courses/${b.course}/capstone`, 0.7)),
         ...ownLessons(w).map((e) => page(`${at}/learn/${e.lesson.slug}`, 0.7)),
         page(`${at}/labs`, 0.7),
         ...[...w.labs.keys()].map((lab) => page(`${at}/labs/${lab}`, 0.6)),
