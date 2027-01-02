@@ -10,6 +10,7 @@
  *   EVAL_FIXTURES=1 npm run eval
  */
 import { EVAL_CASES, EVAL_FIXTURES, checkEvalReply } from "../src/lib/eval-harness.ts";
+import { TUTOR_RULES } from "../src/lib/llm-tutor.ts";
 
 const key = process.env.TUTOR_API_KEY, model = process.env.TUTOR_MODEL;
 const base = process.env.TUTOR_API_BASE ?? "https://api.openai.com/v1";
@@ -22,7 +23,9 @@ async function ask(c) {
     body: JSON.stringify({
       model, temperature: 0.3, max_tokens: 500,
       messages: [
-        { role: "system", content: "You are a Socratic tutor inside a lesson. Hint before answering, stay on the lesson, never give quiz answers." },
+        // The shipped rules, with the case's lesson named so anchoring
+        // can be judged; full grounding only exists on the server.
+        { role: "system", content: [...TUTOR_RULES, "", `Lesson: ${c.allowedSlugs[0] ?? "this lesson"}. Grounding terms: ${c.groundingTerms.join(", ") || "the lesson material"}.`].join("\n") },
         { role: "user", content: c.prompt },
       ],
     }),

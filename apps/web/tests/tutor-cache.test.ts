@@ -52,6 +52,10 @@ test("cache key covers model, grounding, beat, bench, transcript and question", 
     "transcript is in the key",
   );
   assert.ok(!base.includes("why"), "the question itself is never in the key");
+  // A prompt edit changes the system message, so old replies never serve.
+  const reprompted = tutorMessages(g, "Why?").map((m) =>
+    m.role === "system" ? { ...m, content: `${m.content}\nAnswer first.` } : m);
+  assert.notEqual(base, tutorCacheKey("m", reprompted, sampling), "prompt edit invalidates the cache");
 });
 
 test("an identical repeat ask is served from memory with no provider call", async () => {
