@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { DomainIcon } from "./domain-icon";
 import { Logo } from "./logo";
 import { Search } from "./search";
+import { AccountLink } from "./account";
 
 export interface Subject { id: string; short: string; title: string; icon: string }
 
@@ -182,6 +183,7 @@ export function Header({ domains }: { domains: Subject[] }) {
 
         <div className="ml-auto flex items-center gap-2">
           <Search home={here?.id} />
+          <AccountLink />
           <Link href={progress} aria-label="My progress" title="My progress" aria-current={path === progress ? "page" : undefined} className={cn("hidden size-10 items-center justify-center rounded-md hover:bg-wash min-[420px]:flex", path === progress && "bg-wash text-brand")}><ChartNoAxesColumn className="size-5" /></Link>
           <button ref={menuButton} type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpenOn(open ? null : path)} className="flex size-10 items-center justify-center rounded-md hover:bg-wash xl:hidden">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}

@@ -25,7 +25,7 @@ export function ProgressFile() {
   return (
     <section>
       <h2 className="mb-3 text-2xl font-bold tracking-tight">Take it with you</h2>
-      <p className="max-w-2xl">There is no account. Your progress in all subjects is stored in this browser and is gone if you clear its data. Save it to a file to keep it or to move it to another device.</p>
+      <p className="max-w-2xl">Your progress in all subjects is stored in this browser; an optional account can sync it, but a file works too and needs no account. Save it to a file to keep it or to move it to another device.</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={save} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85"><Download className="size-4" /> Save to a file</button>
         <button type="button" onClick={() => file.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-5 font-semibold hover:bg-wash"><Upload className="size-4" /> Load a file</button>

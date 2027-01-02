@@ -2,7 +2,7 @@
 
 Learn how technology works by moving the parts. Every subject is a **domain** of its own, with courses, a knowledge map, labs, projects, challenges and progress. Three domains so far: AI and machine learning (202 lessons), Wi-Fi and networking (51) and Linux essentials (5). Every lesson has a working model that you can change, break and understand.
 
-The site is a Next.js app in `apps/web`. All of its pages are static, there are no visitor accounts, all simulations run in the visitor's browser, and progress is kept in the browser's own storage. The only parts with a server are the counting of visits and the private dashboard below `/admin`. Without a database they are switched off and the site works the same.
+The site is a Next.js app in `apps/web`. All of its pages are static, visitor accounts are optional and off by default, all simulations run in the visitor's browser, and progress is kept in the browser's own storage. The only parts with a server are the counting of visits and the private dashboard below `/admin`. Without a database they are switched off and the site works the same.
 
 ## Run it
 
@@ -52,6 +52,26 @@ Deploy again, open `/admin/setup`, and choose the password there with the setup 
 **What counts.** A visitor is a browser, known by a random number in a cookie. Pages opened less than 30 minutes apart are one visit, and loading the same page again is not another view. A returning visitor made at least one visit in the period that was not their first ever. A lesson shared by two subjects counts for the course that it comes from. Bots, Vercel previews, and visitors who switched counting off on `/privacy` or in their browser (Global Privacy Control) are not counted. No network address, browser or name is stored with a visit.
 
 To try it on your own computer: `DATABASE_URL=postgres://… ADMIN_SETUP_CODE=… npm run dev`.
+
+## Learner accounts (optional, off by default)
+
+Roadmap month 1, stage 1. **Sign-up is optional, always.** Every lesson, the tutor, session planning, generated practice and goal routing work without an account, and progress kept only in the browser is a permanent first-class option that is never degraded. An account is offered only as a benefit — sync across devices now, a credential later — with a dismissible prompt on the progress page and a quiet header link. There is no sign-up wall anywhere.
+
+Accounts are **off unless configured**, like the tutor. To switch them on, set in the Vercel project (Production), then redeploy:
+
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL` (or `POSTGRES_URL`) | Postgres, the same database the dashboard uses (Vercel Storage → Neon, connected for Production). Tables are made on first use; `db/accounts.sql` plus `node scripts/setup-accounts.mjs` apply the same schema explicitly and idempotently. |
+| `LEARNER_SESSION_SECRET` | 32+ characters; this is the switch. Generate with `openssl rand -base64 48`. Rotating it invalidates analytics learner hashes, not sessions. |
+| `RESEND_API_KEY` + `EMAIL_FROM` | Optional, for password-reset email via Resend. Without both, reset fails plainly and says so — no message is ever faked. |
+
+How it behaves:
+
+- **Auth.** Email + password, scrypt-hashed (shared with admin auth, never plaintext), random session tokens stored hashed in a `__Host-` httpOnly cookie (30 days), same-origin checks on every POST, rate-limited sign-up/sign-in/reset. Sign-in answers identically for unknown emails.
+- **Younger learners.** Sign-up asks an age band; under-18 needs a guardian email (different from the learner's) and recorded guardian consent. **Legal review is still needed** before marketing to minors: consent wording, data-retention, safeguarding and jurisdiction rules (e.g. India's DPDP Act, COPPA/GDPR-K where relevant) must be checked by a qualified reviewer. The flags are recorded so that review has something concrete to audit.
+- **Sync.** Progress, events, guided state, active route and consent choices sync per account. Merging is merge-never-loses (union of events, marks never regress), so two devices converge instead of overwriting. Sync runs on sign-in, on change (debounced), on tab-hide, on reconnect and every minute; offline changes queue with a visible status. Export and password-confirmed account deletion (erasure, cascading to sessions/state/resets) live on `/account`.
+- **Analytics, stage 1.** Aggregated counters only, counted solely when the learner switched analytics on (account consent and payload consent must both say yes; opt-out is honoured immediately). Daily counters plus a day-scoped HMAC for active-learner counts — no name, address or free text in analytics tables, no third-party trackers. `/admin/learners` shows accounts, active learners, lessons completed and lessons-done bands. The full measurement harness is a later stage.
+- **Disable instantly:** remove `LEARNER_SESSION_SECRET` and redeploy. Sign-in disappears, local progress is untouched, and the site is exactly as before.
 
 ## The conversational tutor (optional, off by default)
 

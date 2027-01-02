@@ -13,6 +13,7 @@ import { tally } from "@/lib/tally";
 import { NextStep, useGuide } from "./guide";
 import { SessionPlan } from "./session-plan";
 import { ProgressFile } from "./progress-file";
+import { AccountPanel } from "./account";
 import { Bar } from "./tally";
 
 const FILL: Record<State, string> = { mastered: "bg-good", learned: "bg-good/45", learning: "bg-brand/50", ready: "bg-wash", early: "bg-wash" };
@@ -79,6 +80,7 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
           </div>
         ))}</div>
       </section>
+      <AccountPanel />
       <ProgressFile />
     </div>
   );
