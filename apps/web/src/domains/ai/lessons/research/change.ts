@@ -59,8 +59,8 @@ export const CHANGING: Lesson[] = [
     },
     practice: ["Fine-tuning a language model on one narrow task can damage its general skills in just this way. The usual cures are the same: mix in some general examples, use a small learning rate, or leave the old weights alone and train an add-on such as LoRA. And test the old skills after each round, since the loss of the new task will not tell you."],
     quiz: [
-      { q: "The loss on the new task falls nicely. Does the model still know the old one?", options: ["Yes, or the loss would rise", "You cannot tell without testing the old task"], answer: 1, why: "The loss only looks at the new data. Forgetting is invisible in it." },
-      { q: "What is the drawback of very strong springs?", options: ["The network can hardly learn anything new", "They need all the old data"], answer: 0, why: "Holding every weight in place protects the past and blocks the future." },
+      { q: "The loss on the new task falls nicely. Does the model still know the old one?", options: ["Yes; if it had forgotten, the loss on new data would rise", "You cannot tell without testing the old task separately", "Yes, as long as the new task is learned slowly enough"], answer: 1, why: "The loss only looks at the new data. Forgetting is invisible in it." },
+      { q: "What is the drawback of very strong springs?", options: ["The network can hardly learn anything new with them in place", "They need all the old data to be stored and replayed nightly", "Strong springs make the old task itself slowly fade away"], answer: 0, why: "Holding every weight in place protects the past and blocks the future." },
     ],
     deeper: [
       "If keeping old data is not allowed, for example for privacy, a generative model can invent examples of the old job (**generative replay**). Another family grows the network: new units for new jobs, old ones frozen. And for facts that change daily, not learning at all is often best. Put them into a searchable store, as in RAG, and leave the weights alone.",
@@ -137,8 +137,8 @@ print(merge(start, [law, medicine], [1.0, 1.0])["w"])   # 1.4, 0.5, -1.6`,
     },
     practice: ["Averaging several fine-tuned versions of one image model gave a new record on ImageNet in 2022. The authors called it a **model soup**.", "Many of the models that people share on Hugging Face are merges. No graphics card is needed to make one, only enough memory."],
     quiz: [
-      { q: "Two networks of the same size both reach 100%, but started from different random weights. What does their average do?", options: ["It also reaches 100%", "It is often no better than guessing", "It is always better than both"], answer: 1, why: "The same unit has another job in each network. The average of two jobs is no job." },
-      { q: "What is a task vector?", options: ["The weights after fine-tuning minus the weights before", "A list of tasks"], answer: 0, why: "It is the change that a job has made. Such changes can be added and also subtracted." },
+      { q: "Two networks of the same size both reach 100%, but started from different random weights. What does their average do?", options: ["It also reaches 100%, since both parents solve the task fully", "It is often no better than guessing at the right answer", "It is always better than both, by averaging their strengths"], answer: 1, why: "The same unit has another job in each network. The average of two jobs is no job." },
+      { q: "What is a task vector?", options: ["The weights after fine-tuning minus the weights before it started", "A list of tasks the model was fine-tuned on, in order", "The direction in weight space that training will take next"], answer: 0, why: "It is the change that a job has made. Such changes can be added and also subtracted." },
     ],
     deeper: ["Two networks with different starts can sometimes be made to fit: sort the units of one so that each stands beside its double in the other, and only then average. This is called **permutation alignment**.", "Federated learning is merging again and again: many phones train copies of one model, and a server averages them."],
   },

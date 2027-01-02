@@ -59,8 +59,8 @@ export const SMALLER: Lesson[] = [
     },
     practice: ["DistilBERT kept about 97% of BERT's performance at 60% of the size.", "Many small language models are trained on texts written by larger ones. This is distillation too, with whole answers instead of chances."],
     quiz: [
-      { q: "Why can soft answers beat true labels?", options: ["They are always more accurate", "Each one carries more information"], answer: 1, why: "A label is one bit. A distribution also says how close the call was and what the alternatives are." },
-      { q: "Could a student be better than its teacher?", options: ["Never", "Sometimes, a little"], answer: 1, why: "Learning from smoothed answers acts as regularization. Repeated self-distillation has produced small gains." },
+      { q: "Why can soft answers beat true labels?", options: ["They are always more accurate than the true labels are", "Each one carries more information than a single label", "They are cheaper to store than one-hot label vectors"], answer: 1, why: "A label is one bit. A distribution also says how close the call was and what the alternatives are." },
+      { q: "Could a student be better than its teacher?", options: ["Never; a copy cannot beat the original it copied from", "Sometimes, a little, thanks to the smoothing effect", "Often by a lot, since smaller models generalise better"], answer: 1, why: "Learning from smoothed answers acts as regularization. Repeated self-distillation has produced small gains." },
     ],
     deeper: [
       "For language models you can match the teacher's distribution at every token, or simply train on texts the teacher has written. The second needs only access to its output. Reasoning models are often distilled this way: a small model learns from the long worked solutions of a large one and becomes surprisingly good at mathematics.",
@@ -127,7 +127,7 @@ export const SMALLER: Lesson[] = [
     practice: ["Files for local use have names such as “Q4_K_M”: 4 bits, in groups, with a few important parts kept at higher precision.", "As a rule of thumb, 8 bits cost practically nothing, 4 bits cost a little, and below that quality drops quickly."],
     quiz: [
       { q: "A model with 8 billion weights is stored in 4 bits. How big is it?", options: ["32 GB", "8 GB", "4 GB"], answer: 2, why: "8 billion × 4 bits = 32 billion bits = 4 billion bytes." },
-      { q: "Which is hurt more by rounding to 4 bits?", options: ["A small model with 1 billion weights", "A large one with 100 billion"], answer: 0, why: "Large models have more redundancy, so errors average out better." },
+      { q: "Which is hurt more by rounding to 4 bits?", options: ["A small model with 1 billion weights, with less redundancy", "A large one with 100 billion weights, with more to lose", "Both equally, since rounding error per weight is the same"], answer: 0, why: "Large models have more redundancy, so errors average out better." },
     ],
     deeper: ["Rounding each weight on its own is not the best you can do. **GPTQ** rounds weights one after another and adjusts the remaining ones to make up for the error made so far. **Quantization-aware training** goes further: it rounds in the forward pass during training and pretends in the backward pass that it did not (the straight-through estimator), so the network learns to live with its ruler."],
   },

@@ -57,7 +57,7 @@ export const VECTORS: Lesson[] = [
     practice: ["A small grey photo of 28 × 28 pixels is a vector with 784 numbers. A language model describes each word with a vector of several hundred to several thousand numbers. When such a model takes in new information, it adds a vector to the one it already has."],
     quiz: [
       { q: "What is 2 × [1, 4] + [3, 0]?", options: ["[5, 8]", "[8, 8]", "[4, 4]"], answer: 0, why: "2 × [1, 4] = [2, 8]. Then [2, 8] + [3, 0] = [5, 8]." },
-      { q: "House A is [rooms, area] and house B is [area, rooms]. Can you add them?", options: ["Yes, both have two numbers", "Not sensibly: the places mean different things"], answer: 1, why: "The computer would add rooms to square metres without complaint. The order of the places is part of the meaning." },
+      { q: "House A is [rooms, area] and house B is [area, rooms]. Can you add them?", options: ["Yes, both have two numbers in them", "No: the places mean different things", "Yes, if you swap one of them first"], answer: 1, why: "The computer would add rooms to square metres without complaint. The order of the places is part of the meaning." },
     ],
     deeper: [
       "**Row or column.** On paper it matters whether a vector is written lying or standing, because matrices treat the two differently. NumPy arrays with one dimension are neither, which is convenient and sometimes confusing.",
@@ -117,7 +117,7 @@ export const VECTORS: Lesson[] = [
     practice: ["A phone that unlocks with your face turns the camera picture into a vector and measures its distance to the stored one. Below a limit, it opens. Setting the limit is a decision: a small one annoys you, a large one lets your cousin in."],
     quiz: [
       { q: "How long is [6, 8]?", options: ["14", "10", "7"], answer: 1, why: "√(36 + 64) = √100 = 10. The answer 14 would be the L1 length." },
-      { q: "You normalise [0.6, 0.8]. What happens?", options: ["Nothing: its length is already 1", "It becomes [1, 1]"], answer: 0, why: "0.36 + 0.64 = 1, so dividing by the length changes nothing." },
+      { q: "You normalise [0.6, 0.8]. What happens?", options: ["Nothing: its length is already 1", "It becomes [1, 1] after dividing", "It doubles in length to [1.2, 1.6]"], answer: 0, why: "0.36 + 0.64 = 1, so dividing by the length changes nothing." },
     ],
     deeper: [
       "**Many dimensions are strange.** Between random points in a thousand dimensions, nearly all distances are about the same. “Nearest” then means little. It is called the curse of dimensionality, and it is a reason to describe things with as few meaningful numbers as possible.",
@@ -239,7 +239,7 @@ export const VECTORS: Lesson[] = [
     practice: ["A screen shows millions of colours with three lamps per pixel: red, green and blue are its basis. JPEG describes small squares of a photo in a basis of stripes, from wide to fine. Most squares need only a few of the 64 stripes, so the rest is thrown away and the file gets small."],
     quiz: [
       { q: "What is the span of [1, 2] and [3, 6]?", options: ["The whole plane", "One line", "Two points"], answer: 1, why: "[3, 6] is 3 × [1, 2]. The second vector adds no new direction." },
-      { q: "How many vectors does a basis of a space with 768 dimensions have?", options: ["768", "2", "As many as you like"], answer: 0, why: "Fewer cannot reach everything, and with more at least one would be spare." },
+      { q: "How many vectors does a basis of a space with 768 dimensions have?", options: ["768 vectors, one per dimension", "2 vectors, as in a plane", "As many vectors as you like"], answer: 0, why: "Fewer cannot reach everything, and with more at least one would be spare." },
     ],
     deeper: ["**Bases at right angles.** If all basis vectors have length 1 and stand at right angles, the basis is called orthonormal. Then no equations are needed: each coordinate is simply the dot product of the point with that vector. PCA, the Fourier transform and the singular value decomposition all deliver such bases."],
   },

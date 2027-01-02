@@ -60,8 +60,8 @@ export const FIRST_PROGRAMS: Lesson[] = [
     practice: ["Predict on paper, before running anything: `a = 2`, `b = a`, `a = 9`, then print `b`. Then the list version: `a = [2]`, `b = a`, `b.append(9)`, then print `a`. The answers differ, and saying why, in one sentence each, is the whole lesson."],
     quiz: [
       { q: "`price = 4`, `count = 3`, `total = price * count`, then `price = 5`. What is `total`?", options: ["15", "20", "12"], answer: 2, why: "The total was worked out and stored as 12. Moving `price` to 5 does not redo the sum." },
-      { q: "`xs = [1, 2]`, `ys = xs`, `ys.append(3)`. How many items has `xs`?", options: ["3", "2", "It is an error"], answer: 0, why: "`ys = xs` gives one list two names. Appending through either name changes that list." },
-      { q: "What does `count = count + 1` do?", options: ["States an impossible equation", "Reads the old count, adds one, points the name at the new value", "Adds one to every number"], answer: 1, why: "The right-hand side is worked out first, using the old value. Then the name moves." },
+      { q: "`xs = [1, 2]`, `ys = xs`, `ys.append(3)`. How many items has `xs`?", options: ["3 items, since both names share it", "2 items, since ys is a copy", "An error when appending to ys"], answer: 0, why: "`ys = xs` gives one list two names. Appending through either name changes that list." },
+      { q: "What does `count = count + 1` do?", options: ["States an impossible equation to solve", "Reads the old count, adds one, rebinds the name", "Adds one to every number in the program"], answer: 1, why: "The right-hand side is worked out first, using the old value. Then the name moves." },
     ],
     deeper: [
       "**Names, not boxes.** A variable is often drawn as a box holding a value, which fails when two names share one list. Labels survive: assignment moves them, `append` edits the thing. `id(xs) == id(ys)` exactly when they are aliases.",
@@ -125,7 +125,7 @@ export const FIRST_PROGRAMS: Lesson[] = [
     practice: ["Run the café loop on paper for orders [2, 2, 2, 2, 2], free cake at a total of at least 10. Which order earns it? What changes with `>` instead of `>=`? Then list `range(3, 20, 4)` and check its count by the ceiling formula."],
     quiz: [
       { q: "How many times does `for i in range(2, 9, 3):` run, and with which values?", options: ["3 times: 2, 5, 8", "2 times: 2, 5", "4 times: 2, 5, 8, 9"], answer: 0, why: "Start at 2, add 3 each turn: 2, 5, 8. The next, 11, is past the stop, and 9 is never included." },
-      { q: "A total lands exactly on 10 and the test is `if total > 10:`. What happens?", options: ["The branch runs", "Python reports an error", "The branch does not run; “at least” needs `>=`"], answer: 2, why: "`>` means strictly greater, so 10 fails. Boundary values are where choices go wrong." },
+      { q: "A total lands exactly on 10 and the test is `if total > 10:`. What happens?", options: ["The branch runs, since 10 is enough", "Python reports an error at the test", "The branch does not run; “at least” needs `>=`"], answer: 2, why: "`>` means strictly greater, so 10 fails. Boundary values are where choices go wrong." },
       { q: "Which loop best adds up a known list of orders?", options: ["`while True:` and hope", "`for order in orders:`", "Neither; lists cannot be looped over"], answer: 1, why: "A `for` loop runs once per order and cannot run for ever. Save `while` for unknown numbers of turns." },
     ],
     deeper: [
@@ -190,9 +190,9 @@ export const FIRST_PROGRAMS: Lesson[] = [
     },
     practice: ["Write `change(paid, price)` on paper, then predict it nested inside itself. Write two ways to add a cake to an order — appending, and returning a new list — and say which you would trust if yesterday’s orders must stay on record."],
     quiz: [
-      { q: "A function ends with `print(total)` and no `return`. The caller writes `x = bill(4, 3)`. What is `x`?", options: ["`None`", "13.2", "The printed text"], answer: 0, why: "Printing shows a value to a person but hands nothing back. Without `return`, Python returns `None`." },
-      { q: "`order = [“coffee”]`, and a function appends “cake” to the list it was passed. The caller’s list is now…", options: ["Still [“coffee”]; functions work on copies", "Empty", "[“coffee”, “cake”]; the same list was edited"], answer: 2, why: "Lists are handed over, not copied. Appending inside edits the one list both names point to." },
-      { q: "In `bill(bill(4, 3), 1)`, which call runs first?", options: ["The outer, written first", "The inner; its result becomes the outer argument", "Both at once"], answer: 1, why: "The outer call needs its price, which is the inner call’s return value. Nested calls finish inside out." },
+      { q: "A function ends with `print(total)` and no `return`. The caller writes `x = bill(4, 3)`. What is `x`?", options: ["`None`, since nothing is returned", "13.2, the printed total itself", "The printed text, as a string"], answer: 0, why: "Printing shows a value to a person but hands nothing back. Without `return`, Python returns `None`." },
+      { q: "`order = [“coffee”]`, and a function appends “cake” to the list it was passed. The caller’s list is now…", options: ["Still [“coffee”]; functions work on copies", "Empty; the function clears the list", "[“coffee”, “cake”]; the same list was edited"], answer: 2, why: "Lists are handed over, not copied. Appending inside edits the one list both names point to." },
+      { q: "In `bill(bill(4, 3), 1)`, which call runs first?", options: ["The outer call, because it is written first", "The inner call; its result feeds the outer", "Both at once, in parallel threads"], answer: 1, why: "The outer call needs its price, which is the inner call’s return value. Nested calls finish inside out." },
     ],
     deeper: [
       "**Recursion is nesting with a name.** A function may call itself, each call waiting for a smaller one, until a stopping case returns. The bench’s depth is that pile, made visible.",

@@ -59,8 +59,8 @@ export const GENERATIVE: Lesson[] = [
     },
     practice: ["Banks and factories train autoencoders on normal cases only. Something unusual is then rebuilt badly, and a large error raises the alarm. Image generators such as Stable Diffusion do their work inside the code of an autoencoder, because it is far smaller than the picture."],
     quiz: [
-      { q: "What would an autoencoder without a bottleneck learn?", options: ["To copy its input", "A very good code"], answer: 0, why: "If everything fits through, copying is the easiest answer and nothing has to be understood." },
-      { q: "Why is there no need for labels?", options: ["The input is also the right answer", "The decoder produces the labels"], answer: 0, why: "This makes it self-supervised: the question and the answer come from the same data." },
+      { q: "What would an autoencoder without a bottleneck learn?", options: ["To copy its input", "A very good code", "To cluster the inputs"], answer: 0, why: "If everything fits through, copying is the easiest answer and nothing has to be understood." },
+      { q: "Why is there no need for labels?", options: ["The input is also the right answer", "The decoder produces the labels", "The labels hide in the code"], answer: 0, why: "This makes it self-supervised: the question and the answer come from the same data." },
     ],
     deeper: ["The bottleneck does not have to be narrow. A **sparse** autoencoder has a very wide middle, but only a few units may be active at a time. Applied to the inside of a language model, its units often turn out to stand for ideas people can name. That is one of the main tools for looking into these models."],
   },
@@ -121,8 +121,8 @@ export const GENERATIVE: Lesson[] = [
     },
     practice: ["VAEs alone give slightly blurred pictures, since they average over what they are unsure about. Their strength is a smooth, well-behaved code. Image generators use one to shrink pictures before a diffusion model does the creative work. Chemists search the code of a VAE for new molecules."],
     quiz: [
-      { q: "Why does a plain autoencoder make a poor generator?", options: ["Its decoder is too small", "Random codes fall into regions the decoder has never seen"], answer: 1, why: "Nothing in its training says what should happen between the codes of real pictures." },
-      { q: "You raise β. What happens to the rebuilt pictures?", options: ["They become less exact", "They become sharper"], answer: 0, why: "More pull means more overlap between clouds, so the decoder knows less precisely which picture is meant." },
+      { q: "Why does a plain autoencoder make a poor generator?", options: ["Its decoder is too small to rebuild the pictures well", "Random codes land where the decoder never trained", "Its bottleneck throws away all the detail"], answer: 1, why: "Nothing in its training says what should happen between the codes of real pictures." },
+      { q: "You raise β. What happens to the rebuilt pictures?", options: ["They become less exact overall", "They become sharper overall", "They vary more between samples"], answer: 0, why: "More pull means more overlap between clouds, so the decoder knows less precisely which picture is meant." },
     ],
     deeper: [
       "The loss is not an invention. It is a bound: the negative loss with $\\beta=1$ is always at most the logarithm of the probability the model gives to the data, so lowering it raises that probability from below (the **evidence lower bound**). In terms of information, the KL part counts how many nats the code carries about the picture. β sets the price per nat.",
@@ -185,7 +185,7 @@ export const GENERATIVE: Lesson[] = [
     practice: ["From about 2015 to 2021, GANs made the most convincing artificial faces. Diffusion models have since replaced them for most pictures, because their training is a plain regression that does not wobble. GANs remain useful where speed counts, since they need a single pass: for enlarging pictures, for example, or as an extra critic in other models."],
     quiz: [
       { q: "The critic is right 50% of the time. What does that mean?", options: ["The critic is broken", "It cannot tell fakes from real data any more", "Either is possible, so look at the fakes"], answer: 2, why: "Guessing is the goal, but an untrained or collapsed critic guesses too. The number alone does not tell you which." },
-      { q: "Why does mode collapse happen?", options: ["The generator is only asked to fool the critic, not to cover everything", "There is too little noise at the input"], answer: 0, why: "A few convincing fakes satisfy the loss. Nothing in it counts what is missing." },
+      { q: "Why does mode collapse happen?", options: ["It only has to fool the critic, not cover everything", "Too little noise at the input, so variety dies", "The critic memorises every real picture it sees"], answer: 0, why: "A few convincing fakes satisfy the loss. Nothing in it counts what is missing." },
     ],
     deeper: [
       "With a perfect critic, the original loss measures the **Jensen–Shannon divergence** between real and fake data. If the two do not overlap, that is flat, and the generator gets no slope. The **Wasserstein** version measures instead how far the fakes would have to be moved, which has a useful slope everywhere, provided the critic is kept smooth, for instance with a gradient penalty.",
@@ -257,7 +257,7 @@ export const GENERATIVE: Lesson[] = [
     practice: ["Most image and video generators work like this. The network is a U-Net or, today mostly, a transformer over patches of the picture. The same method designs proteins, plans movements of robots and cleans up sound recordings."],
     quiz: [
       { q: "What is the network trained to do?", options: ["Tell real pictures from invented ones", "Guess the noise in a noisy picture", "Draw a picture in one go"], answer: 1, why: "It is ordinary regression with a known answer, since we added the noise ourselves. This is why training is so much calmer than with a GAN." },
-      { q: "You ask for a picture in a single step from pure noise. What do you get?", options: ["A sharp picture, only faster", "Something like the average of all pictures"], answer: 1, why: "In pure noise there is no hint of any particular picture. The best single guess is the middle of everything." },
+      { q: "You ask for a picture in a single step from pure noise. What do you get?", options: ["A sharp picture, only much faster to make", "Something like the average of all pictures", "A random real picture from the training set"], answer: 1, why: "In pure noise there is no hint of any particular picture. The best single guess is the middle of everything." },
     ],
     deeper: ["The direction from the noisy point to the guess is, up to a factor, the slope of the logarithm of the probability, called the **score**. So the model learns in which direction data gets more likely. With fresh noise in each step, this is a random walk (DDPM). Without it, it is a fixed path that needs fewer steps (DDIM). **Flow matching** learns straight paths from noise to data, which is simpler and now common. **Distilled** versions get along with one to four steps."],
   },
@@ -323,8 +323,8 @@ export const GENERATIVE: Lesson[] = [
     },
     practice: ["Stable Diffusion made this method popular in 2022. Since then the U-Net has largely been replaced by transformers that work on patches of the code (**diffusion transformers**). Video generators do the same with codes that also reach over time. When you compare tools, look at three settings that all of them have in some form: steps, guidance and seed."],
     quiz: [
-      { q: "Why does the diffusion work on a code and not on the pixels?", options: ["The code has far fewer numbers, so each step is much cheaper", "Codes are more secret than pictures"], answer: 0, why: "In Stable Diffusion it is 48 times fewer. The decoder turns the code into pixels only once, at the end." },
-      { q: "What does a high guidance value do?", options: ["The result follows the prompt more closely and varies less", "The result is computed faster"], answer: 0, why: "It exaggerates what the prompt changes. If it is set too high, pictures become harsh and all look alike." },
+      { q: "Why does the diffusion work on a code and not on the pixels?", options: ["The code has far fewer numbers, so steps are cheaper", "Codes keep the picture secret, which the prompt needs", "Pixels cannot be noised and denoised in steps"], answer: 0, why: "In Stable Diffusion it is 48 times fewer. The decoder turns the code into pixels only once, at the end." },
+      { q: "What does a high guidance value do?", options: ["It follows the prompt more closely, with less variety", "The result is computed in fewer steps", "It makes the picture larger and sharper overall"], answer: 0, why: "It exaggerates what the prompt changes. If it is set too high, pictures become harsh and all look alike." },
     ],
     deeper: ["Guidance costs a second pass per step, so it halves the speed. **Guidance distillation** trains a network that gives the exaggerated result in one pass. Some models are even trained to need just one to four steps. In theory, guidance with $w>1$ does not draw from the true distribution of pictures for the prompt, but from a sharpened version, in which typical pictures are more common than in reality. This is why invented people look so average and so tidy. A variant applies guidance only in the middle of the process and keeps more variety."],
   },

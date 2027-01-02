@@ -61,8 +61,8 @@ export const TRANSFORMERS: Lesson[] = [
     },
     practice: ["The paper “Attention Is All You Need” proposed this in 2017 for translation. Today the same block reads text, images, sound, protein sequences and robot movements. Very little about it is specific to language."],
     quiz: [
-      { q: "Where does a transformer move information from one word to another?", options: ["In the attention layers", "In the feed-forward layers", "In both"], answer: 0, why: "The feed-forward part sees each word on its own." },
-      { q: "What would happen without the residual connections?", options: ["The model would be faster and just as good", "Each layer would have to pass on everything itself, and deep stacks would hardly train"], answer: 1, why: "The plus sign gives the signal and the gradient an open road through all layers." },
+      { q: "Where does a transformer move information from one word to another?", options: ["In the attention layers, where words look at each other", "In the feed-forward layers, which mix neighbouring words", "In both equally, since each layer passes words along"], answer: 0, why: "The feed-forward part sees each word on its own." },
+      { q: "What would happen without the residual connections?", options: ["The model would be faster and just as good at depth", "Each layer would have to pass on everything itself, and deep stacks would hardly train", "Only the first layer would suffer; the rest would adapt"], answer: 1, why: "The plus sign gives the signal and the gradient an open road through all layers." },
     ],
     deeper: ["Why does a language model need so much width? One explanation is **superposition**: it stores far more features than it has dimensions, by giving them nearly perpendicular directions. That makes single units hard to read. Researchers use **sparse autoencoders** to pull the features apart again, and find directions for things as specific as the Golden Gate Bridge."],
   },
@@ -124,7 +124,7 @@ export const TRANSFORMERS: Lesson[] = [
     },
     practice: ["A graphics card with 24 GB runs an 8B model with 16 bits, or a 30B model with 4 bits.", "The settings file of every open model (config.json) has all the numbers you need: hidden_size, num_hidden_layers, num_key_value_heads, intermediate_size and vocab_size."],
     quiz: [
-      { q: "You double the width of a transformer and keep everything else. How do the weights grow?", options: ["About twofold", "About fourfold"], answer: 1, why: "Nearly all weights are in matrices whose two sides both depend on the width." },
+      { q: "You double the width of a transformer and keep everything else. How do the weights grow?", options: ["About twofold, since only the width of each matrix grows", "About fourfold, since both sides of the matrices grow", "About eightfold, since depth grows with the width too"], answer: 1, why: "Nearly all weights are in matrices whose two sides both depend on the width." },
       { q: "A model has 8 billion weights and is stored with 4 bits each. How much memory do they need?", options: ["4 GB", "8 GB", "32 GB"], answer: 0, why: "4 bits are half a byte: 8 billion × 0.5 = 4 billion bytes." },
     ],
     deeper: ["Does the shape matter if the number of weights is the same? Very narrow and deep models are slow, since the layers must be computed one after another. Very wide and flat ones use fewer steps of thought. In practice, designers scale width and depth together.", "The inner width of the feed-forward layer looks odd in some models: 11,008 for a width of 4,096. The gate adds a third matrix, so the inner width is cut to about two thirds of four times the width to keep the size the same, and then rounded to a number that suits the hardware."],
@@ -185,8 +185,8 @@ export const TRANSFORMERS: Lesson[] = [
     },
     practice: ["Decoder-only models won for general use, because one simple design can do everything: put the source text into the prompt and continue. Encoder–decoders are still strong where input and output differ in kind, as in speech recognition. Small encoder-only models power search and classification."],
     quiz: [
-      { q: "You want to sort emails into five folders, quickly and cheaply. Which type fits?", options: ["Encoder only", "Decoder only", "Encoder–decoder"], answer: 0, why: "Nothing has to be written, and seeing the whole text in both directions helps." },
-      { q: "Without the causal mask, how would a language model do in training?", options: ["Worse", "Perfectly, and it would be useless afterwards"], answer: 1, why: "It would read the next word straight from the input. When writing, there is no next word to read." },
+      { q: "You want to sort emails into five folders, quickly and cheaply. Which type fits?", options: ["Encoder only: it reads the whole email both ways", "Decoder only: it writes the folder name token by token", "Encoder–decoder: it translates the email into a folder"], answer: 0, why: "Nothing has to be written, and seeing the whole text in both directions helps." },
+      { q: "Without the causal mask, how would a language model do in training?", options: ["Worse, since it could no longer learn from future words", "Perfectly, by reading the answer, and useless afterwards", "The same, since the mask only affects speed, not learning"], answer: 1, why: "It would read the next word straight from the input. When writing, there is no next word to read." },
     ],
     deeper: ["The two worlds meet in **prefix** masks: let the prompt be read in both directions and only the answer be causal. Another mix is the **diffusion** language model. It starts from a fully masked answer and fills in words anywhere, in several rounds, so it is not tied to writing from left to right."],
   },
@@ -247,8 +247,8 @@ export const TRANSFORMERS: Lesson[] = [
     },
     practice: ["Mixtral 8x7B wakes 2 of 8 experts. DeepSeek-V3 has 671 billion parameters but uses only 37 billion for any one token. This suits large servers with much memory, and is less suited to a phone."],
     quiz: [
-      { q: "A model has 400 billion parameters, 40 billion of them active per token. What decides how much memory you need?", options: ["The 40 billion", "The 400 billion"], answer: 1, why: "You never know which expert will be asked next, so all have to be loaded." },
-      { q: "Do the experts specialise in subjects such as law or cooking?", options: ["Yes, that is how they are assigned", "Mostly not. They tend to split by kinds of tokens and patterns"], answer: 1, why: "Nobody assigns subjects. What emerges is usually about form: punctuation, numbers, verbs, certain languages." },
+      { q: "A model has 400 billion parameters, 40 billion of them active per token. What decides how much memory you need?", options: ["The 40 billion active ones, since the rest sit unused", "The 400 billion in total, since any expert may be asked", "Whichever experts were used for the previous token"], answer: 1, why: "You never know which expert will be asked next, so all have to be loaded." },
+      { q: "Do the experts specialise in subjects such as law or cooking?", options: ["Yes, experts are assigned subjects such as law or cooking", "Mostly not; they split by kinds of tokens and patterns", "Yes, but only in the first few layers of the model"], answer: 1, why: "Nobody assigns subjects. What emerges is usually about form: punctuation, numbers, verbs, certain languages." },
     ],
     deeper: ["The idea dates from 1991. Its use in giant models took off when it became clear that quality depends mostly on total parameters and training compute, while cost depends on active ones. **Load-balancing** losses, **shared** experts that are always on, and very many small experts are the main refinements since."],
   },
@@ -311,8 +311,8 @@ export const TRANSFORMERS: Lesson[] = [
     },
     practice: ["State-space layers shine on very long inputs such as audio, DNA and log files, and on small devices, because each new word costs the same however long the text already is. They are weaker at quoting something word for word from far back. Many recent models mix the two: mostly state-space layers, with an attention layer every few blocks."],
     quiz: [
-      { q: "A text gets ten times longer. How much more work for attention, and for a state-space model?", options: ["100 times and 10 times", "10 times and 10 times", "100 times and none"], answer: 0, why: "Attention compares all pairs. A state-space model does one update per word." },
-      { q: "What does “selective” mean in Mamba?", options: ["It attends only to some words", "Each word controls how much the state changes"], answer: 1, why: "The step size, and with it what is written and forgotten, is computed from the input." },
+      { q: "A text gets ten times longer. How much more work for attention, and for a state-space model?", options: ["100 times for attention, and 10 times for the state-space model", "10 times for both, since each word is read once either way", "100 times for attention, and no extra work at all for the other"], answer: 0, why: "Attention compares all pairs. A state-space model does one update per word." },
+      { q: "What does “selective” mean in Mamba?", options: ["It attends only to some words and ignores the rest entirely", "Each word controls how much the state changes when it arrives", "It selects which experts process each incoming word"], answer: 1, why: "The step size, and with it what is written and forgotten, is computed from the input." },
     ],
     deeper: ["The gates of an LSTM do nearly the same job: $1-e^{-\\lambda\\Delta_t}$ is an input gate and $e^{-\\lambda\\Delta_t}$ a forget gate. The difference is that nothing nonlinear sits on the path from one state to the next, so the recurrence can be computed in parallel. Transformers with **linear attention** can be rewritten in the same form, and Mamba-2 is built on that link."],
   },

@@ -61,8 +61,8 @@ export const IMAGES: Lesson[] = [
     },
     practice: ["Convolutional networks run in phone cameras, factory inspection and medical scans. They are small and quick, and they need fewer examples than transformers. The visual cortex of cats and monkeys has cells that respond to edges at certain angles, much like the first layer here."],
     quiz: [
-      { q: "A filter has 3 × 3 numbers and slides over a photo of 1000 × 1000 pixels with one channel. How many weights does it have, without the bias?", options: ["9", "1,000,000", "9,000,000"], answer: 0, why: "The same nine numbers are used at every place. The size of the photo does not matter." },
-      { q: "What does one feature map show?", options: ["The picture in one colour", "Where in the picture one certain pattern was found"], answer: 1, why: "One filter gives one map. Bright places are good matches." },
+      { q: "A filter has 3 × 3 numbers and slides over a photo of 1000 × 1000 pixels with one channel. How many weights does it have, without the bias?", options: ["9 weights, shared everywhere", "1,000,000 weights, one per pixel", "9,000,000 weights, nine per pixel"], answer: 0, why: "The same nine numbers are used at every place. The size of the photo does not matter." },
+      { q: "What does one feature map show?", options: ["The picture in one colour channel", "Where one certain pattern was found", "Colour strength at each place"], answer: 1, why: "One filter gives one map. Bright places are good matches." },
     ],
     deeper: ["What networks compute is, strictly speaking, a **cross-correlation**. A mathematician's convolution flips the filter first. Since the filter is learned, it makes no difference, and the name stayed. If the input moves, the result moves with it. This is called **translation equivariance**. Turning the input does not turn the result, which is why networks see turned pictures as something new unless training shows them."],
   },
@@ -125,7 +125,7 @@ export const IMAGES: Lesson[] = [
     practice: ["Newer networks often shrink the maps with a convolution of stride 2 instead of max pooling, so that the network can learn how to shrink. Global average pooling at the end is nearly universal. It replaced the giant dense layers of earlier networks, as the next lesson shows."],
     quiz: [
       { q: "The numbers in a block are 0, 5, 2 and 1. What does max pooling keep?", options: ["2", "5", "8"], answer: 1, why: "It keeps the largest number. The average would be 2, and the sum 8." },
-      { q: "How many weights does a max pooling layer learn?", options: ["None", "Four per block", "One per map"], answer: 0, why: "It is a fixed rule. There is nothing to adjust." },
+      { q: "How many weights does a max pooling layer learn?", options: ["None: it is a fixed rule", "Four weights per block", "One weight per map"], answer: 0, why: "It is a fixed rule. There is nothing to adjust." },
     ],
     deeper: ["The formula gives the largest possible receptive field. In practice, pixels in its middle count far more than those at its edge, because many more paths lead from the middle to the output. The influence looks roughly like a bell curve. This **effective** receptive field is much smaller than the calculated one and grows during training. So plan for a calculated field well above the size of your objects."],
   },
@@ -188,8 +188,8 @@ export const IMAGES: Lesson[] = [
     },
     practice: ["In 2022, researchers took a ResNet-50 and modernised it step by step with ideas from transformers. The result, **ConvNeXt**, kept up with transformers of the same size. Convolution is far from finished. For many products, a small trained CNN is still the sensible choice."],
     quiz: [
-      { q: "Where do most of the weights of VGG-16 sit?", options: ["In the first convolutions", "In the dense layers at the end", "Evenly in all layers"], answer: 1, why: "124 of 138 million. Later designs average each map to one number and need no such layers." },
-      { q: "A picture twice as wide and twice as high goes through the same network, which averages its maps at the end. What changes?", options: ["Four times the weights", "Four times the work, same weights", "Nothing"], answer: 1, why: "The filters stay the same, but they have four times as many places to visit." },
+      { q: "Where do most of the weights of VGG-16 sit?", options: ["In the first convolutions, near the input", "In the dense layers at the end", "Evenly spread across all of the layers"], answer: 1, why: "124 of 138 million. Later designs average each map to one number and need no such layers." },
+      { q: "A picture twice as wide and twice as high goes through the same network, which averages its maps at the end. What changes?", options: ["Four times the weights to learn", "Four times the work, same weights", "Nothing at all changes in the network"], answer: 1, why: "The filters stay the same, but they have four times as many places to visit." },
     ],
     deeper: ["Counting multiplications can mislead. A depthwise convolution does little arithmetic but reads and writes nearly as much memory as an ordinary one, so a chip built for large matrix products spends most of its time waiting. That is why MobileNet is a great success on phone processors and gains much less on a graphics card. Designs are therefore often searched automatically, with the measured time on the target device as part of the score (**neural architecture search**)."],
   },
@@ -250,8 +250,8 @@ export const IMAGES: Lesson[] = [
     },
     practice: ["This is how nearly all applied AI is built today. Language models are the largest example: they are trained once on a huge amount of text and then adapted to a job. Skin cancer detectors, crop monitors and factory cameras mostly began as networks that could name dogs and cups."],
     quiz: [
-      { q: "You have 200 photos in 4 classes. What do you try first?", options: ["Train a ResNet-50 from random weights", "Freeze a trained body and train a new last layer", "Collect a million photos"], answer: 1, why: "It takes minutes and gives a baseline. After that you can see whether freeing more layers helps." },
-      { q: "Why is a smaller learning rate used for the body than for the new head?", options: ["The body already holds something useful that large steps would destroy", "The body has no gradient"], answer: 0, why: "The head starts at random and has far to go. The body is nearly right already." },
+      { q: "You have 200 photos in 4 classes. What do you try first?", options: ["Train a ResNet-50 from random weights", "Freeze a trained body and train a new last layer", "Collect a million labelled photos first"], answer: 1, why: "It takes minutes and gives a baseline. After that you can see whether freeing more layers helps." },
+      { q: "Why is a smaller learning rate used for the body than for the new head?", options: ["Large steps would destroy what the body already knows", "The body receives no gradient, so its rate hardly matters", "The head must stay close to its random start"], answer: 0, why: "The head starts at random and has far to go. The body is nearly right already." },
     ],
     deeper: ["The trained start does not have to come from labelled pictures. Self-supervised training, such as filling in hidden patches or matching picture and caption, gives bodies that often transfer better than those trained on ImageNet classes. A quick test for any body is the **linear probe**: freeze it and train only a linear layer on top. The score says how much of what you need is already lying ready in its features. Transfer can also do harm (**negative transfer**) if the old task taught habits that are wrong for the new one."],
   },
@@ -314,7 +314,7 @@ export const IMAGES: Lesson[] = [
     practice: ["Driver assistance, stock counting from shelf photos, wildlife cameras and sports statistics all run on detectors. Usually you take a trained YOLO or a similar model and fine-tune it with a few hundred labelled pictures. Check the licence first: some popular versions may not be used freely in commercial products."],
     quiz: [
       { q: "Two boxes of 10 × 10 share an area of 60. What is their IoU?", options: ["0.30", "0.43", "0.60"], answer: 1, why: "The joint area is 100 + 100 − 60 = 140, and 60 ÷ 140 = 0.43." },
-      { q: "What does non-maximum suppression do?", options: ["It removes boxes with a low score", "It removes boxes that overlap a surer box too much", "It makes boxes smaller"], answer: 1, why: "It clears away doubles. Low scores are removed by a separate limit." },
+      { q: "What does non-maximum suppression do?", options: ["It removes boxes whose scores are too low", "It removes boxes overlapping a surer box", "It shrinks every box to fit the object"], answer: 1, why: "It clears away doubles. Low scores are removed by a separate limit." },
     ],
     deeper: ["Suppression is a rule made by hand at the end of a learned system, and people have long wanted to get rid of it. **DETR** (2020) uses a transformer with a fixed number of “slots”. In training, slots and true objects are paired off one to one at the lowest total cost, so no two slots learn to claim the same object. Some newer YOLO versions use a similar one-to-one pairing and need no suppression either. The standard score, **mAP** on the COCO data set, averages over IoU limits from 0.5 to 0.95. So it rewards tight boxes, not just hits."],
   },
@@ -376,8 +376,8 @@ export const IMAGES: Lesson[] = [
     },
     practice: ["The U-Net was made in 2015 for pictures of cells, and it worked with about 30 labelled images. It is still a standard in medicine, and most image generators were built around the same shape. **Segment Anything** (2023) goes the other way: one large model, trained on over a billion masks, that cuts out whatever you click on. It is a good way to speed up labelling."],
     quiz: [
-      { q: "In a scan, 1% of the pixels are tumour. A program gets 99% of the pixels right. Is it good?", options: ["Yes, 99% is excellent", "You cannot tell. Marking nothing would also give 99%"], answer: 1, why: "Ask for the Dice score or the IoU. They ignore the background that everybody gets right." },
-      { q: "Why does a U-Net pass copies from the way down to the way up?", options: ["To bring back the exact position of edges, which was lost in shrinking", "To save memory"], answer: 0, why: "The smallest maps know what is there, but no longer where exactly." },
+      { q: "In a scan, 1% of the pixels are tumour. A program gets 99% of the pixels right. Is it good?", options: ["Yes, 99% of pixels right is excellent", "You cannot tell from that number alone", "No, 99% is far too low for a scan"], answer: 1, why: "Ask for the Dice score or the IoU. They ignore the background that everybody gets right." },
+      { q: "Why does a U-Net pass copies from the way down to the way up?", options: ["To restore exact edge positions lost in shrinking", "To save memory, since the maps need not be stored twice", "To give the decoder the labels for each pixel"], answer: 0, why: "The smallest maps know what is there, but no longer where exactly." },
     ],
     deeper: ["Growing a map with a learned filter (**transposed convolution**) can leave a checkerboard pattern when the filter's steps overlap unevenly. Repeating pixels and then using an ordinary convolution avoids that. For very thin things such as blood vessels, Dice hardly notices a break of a few pixels, though for a doctor a broken vessel is something else entirely. There are losses and scores that look at the connectedness of the shape or at the distance between outlines. Choose the measure that matches the harm of a mistake."],
   },

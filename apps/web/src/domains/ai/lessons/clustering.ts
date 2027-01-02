@@ -54,8 +54,8 @@ export const CLUSTERING: Lesson[] = [
     },
     practice: ["Music services group listeners to propose playlists. Support teams group thousands of messages to see which complaints come up most. Biologists group cells by which genes are active, and have found new types of cells this way. In each case a person checks and names the groups afterwards."],
     quiz: [
-      { q: "You cluster people by age (20 to 80) and income in rupees (200,000 to 2,000,000), without changing the scale. What happens?", options: ["Both count equally", "Income decides almost alone", "Age decides almost alone"], answer: 1, why: "A difference of 100,000 rupees swamps a difference of 40 years. Bring both to the same scale first." },
-      { q: "A program returns four clusters. What do you know for certain?", options: ["The data contains four natural groups", "The program was asked for groups and returned some"], answer: 1, why: "It returns groups even for random points. Whether they are real has to be checked." },
+      { q: "You cluster people by age (20 to 80) and income in rupees (200,000 to 2,000,000), without changing the scale. What happens?", options: ["Both count about equally here", "Income decides almost alone", "Age decides almost alone"], answer: 1, why: "A difference of 100,000 rupees swamps a difference of 40 years. Bring both to the same scale first." },
+      { q: "A program returns four clusters. What do you know for certain?", options: ["The data contains four natural groups", "The program was asked for groups and returned some", "The groups are equally sized and well separated"], answer: 1, why: "It returns groups even for random points. Whether they are real has to be checked." },
     ],
     deeper: [
       "**Categories need care.** Cities have no order, so numbering them 1, 2, 3 would claim that city 1 is closer to city 2 than to city 3. Give each city a column of its own with 0 or 1, or use a distance made for mixed tables, such as the Gower distance.",
@@ -114,8 +114,8 @@ export const CLUSTERING: Lesson[] = [
     },
     practice: ["Reduce a photo to 16 colours: cluster its pixels with k = 16 and replace each pixel by its centre. You have compressed the photo. The same trick shrinks vector databases, which store the number of the nearest centre in place of the full vector. Audio and image models use it to turn sound and pictures into a limited set of “words”."],
     quiz: [
-      { q: "Data forms a small ring inside a large ring. Will k-means with k = 2 separate them?", options: ["Yes", "No, it will cut through both"], answer: 1, why: "It splits space with straight borders halfway between centres. Both rings have the same middle." },
-      { q: "Does J always fall when you increase k?", options: ["Yes, down to zero with one centre per point", "No, it has a best k"], answer: 0, why: "That is why J alone cannot choose k for you." },
+      { q: "Data forms a small ring inside a large ring. Will k-means with k = 2 separate them?", options: ["Yes, two centres can follow the two rings", "No, it will cut through both rings", "Yes, if the rings are far enough apart"], answer: 1, why: "It splits space with straight borders halfway between centres. Both rings have the same middle." },
+      { q: "Does J always fall when you increase k?", options: ["Yes, down to zero with one centre per point", "No, J rises again once k passes the true number", "No, J is smallest at k = 2 for any data"], answer: 0, why: "That is why J alone cannot choose k for you." },
     ],
     deeper: [
       "**K-medoids** uses a real item as the middle of each group, the one with the smallest total distance to the others. It is slower, but strays pull it less, and it works with any distance.",
@@ -176,7 +176,7 @@ export const CLUSTERING: Lesson[] = [
     practice: ["Real data seldom shows a perfect bend. Teams usually shortlist two or three values of k, print the averages and some examples of each group, and let the people who will use the groups choose. A slightly worse score with groups that everybody understands is the better result."],
     quiz: [
       { q: "The total squared distance for k = 1 to 5 is 900, 420, 130, 115, 104. Where is the elbow?", options: ["k = 2", "k = 3", "k = 5"], answer: 1, why: "Up to 3, each step saves hundreds. After that it saves about 15 and 11." },
-      { q: "A point has a silhouette of −0.4. What does it mean?", options: ["It is in the middle of its group", "It is closer to another group than to its own", "It is noise"], answer: 1, why: "A negative value means b is smaller than a: on average, the next group is nearer." },
+      { q: "A point has a silhouette of −0.4. What does it mean?", options: ["It is in the middle of its group, far from others", "It is closer to another group than to its own", "It is noise and belongs to no group at all"], answer: 1, why: "A negative value means b is smaller than a: on average, the next group is nearer." },
     ],
     deeper: [
       "**Gap statistic.** It compares your curve with that of random points without groups. The best k is where yours is furthest below. It can also answer “there are no groups”, which elbow and silhouette (from k = 2) cannot.",
@@ -235,8 +235,8 @@ export const CLUSTERING: Lesson[] = [
     },
     practice: ["Biologists draw trees of species from their genes. Shops build menus: laptops and tablets meet under computers, computers and phones under electronics. Heat maps in research papers often have a small tree at the side, which puts similar rows next to each other."],
     quiz: [
-      { q: "Two branches of the tree meet very high up. What does it mean?", options: ["The two groups are very different", "The two groups are large", "They were joined first"], answer: 0, why: "The height is the distance at which they were joined. High means far apart, and late." },
-      { q: "You have a tree of 500 customers and want 6 groups instead of 4. What do you have to do?", options: ["Calculate everything again with k = 6", "Cut the same tree lower"], answer: 1, why: "The tree holds the answer for every number of groups." },
+      { q: "Two branches of the tree meet very high up. What does it mean?", options: ["The two groups are very different", "The two groups contain very many points", "They were joined first, at the start"], answer: 0, why: "The height is the distance at which they were joined. High means far apart, and late." },
+      { q: "You have a tree of 500 customers and want 6 groups instead of 4. What do you have to do?", options: ["Calculate everything again with k = 6", "Cut the same tree lower", "Cut the same tree higher up"], answer: 1, why: "The tree holds the answer for every number of groups." },
     ],
     deeper: [
       "Building from single points upwards is called **agglomerative**. The other direction, **divisive**, begins with one group and splits it. It is used less, since there are far more ways to split a group than to join two.",
@@ -298,8 +298,8 @@ export const CLUSTERING: Lesson[] = [
     },
     practice: ["Taxi companies find pick-up places from GPS points. Banks look at the noise, not at the groups: a payment that resembles no other may be fraud. Astronomers separate star clusters from the stars in between. In self-driving research it groups laser points into cars, people and posts."],
     quiz: [
-      { q: "What do you have to tell DBSCAN beforehand?", options: ["The number of groups", "A radius, and how many points make a place crowded", "Nothing"], answer: 1, why: "The number of groups is a result. The two settings describe what you regard as crowded." },
-      { q: "A point has only 2 neighbours where 5 are needed, but one of them is a core point. What is it?", options: ["Noise", "An edge point of that group", "A group of its own"], answer: 1, why: "It lies within reach of a core point, so it joins. It does not pass membership on to others." },
+      { q: "What do you have to tell DBSCAN beforehand?", options: ["The number of groups it should find", "A radius and a minimum neighbour count", "Nothing at all needs to be set"], answer: 1, why: "The number of groups is a result. The two settings describe what you regard as crowded." },
+      { q: "A point has only 2 neighbours where 5 are needed, but one of them is a core point. What is it?", options: ["Noise, because it has too few neighbours", "An edge point of that group", "A group of its own, with its neighbours"], answer: 1, why: "It lies within reach of a core point, so it joins. It does not pass membership on to others." },
     ],
     deeper: [
       "**HDBSCAN** runs the idea for all radii at once and builds a tree, as in the last lesson. It keeps the groups that survive over a long range of radii. You only say how small a group may be, and groups of different density are no problem. For many projects it is the better first choice.",
@@ -359,8 +359,8 @@ export const CLUSTERING: Lesson[] = [
     },
     practice: ["Banks and factories use it to spot unusual events: whatever has a low height under all bells is worth a look. Speech recognition was built on it for decades, with one mixture for each sound. Video systems keep a small mixture per pixel to separate a moving person from the background."],
     quiz: [
-      { q: "An item has a responsibility of 0.9 for bell A. What is it for bell B, if there are only two?", options: ["0.9", "0.1", "It cannot be known"], answer: 1, why: "The shares of one item add up to 1." },
-      { q: "What do k-means and the EM algorithm have in common?", options: ["Both take turns: share out the items, then move the groups", "Both find groups of any shape", "Both work out the number of groups"], answer: 0, why: "The difference is that EM shares items out in parts, and lets each group have its own width." },
+      { q: "An item has a responsibility of 0.9 for bell A. What is it for bell B, if there are only two?", options: ["0.9 for bell B as well", "0.1 for bell B", "It cannot be known from this"], answer: 1, why: "The shares of one item add up to 1." },
+      { q: "What do k-means and the EM algorithm have in common?", options: ["Both alternate: assign items, then move groups", "Both find groups of any shape, however bent", "Both work out the number of groups"], answer: 0, why: "The difference is that EM shares items out in parts, and lets each group have its own width." },
     ],
     deeper: [
       "**BIC**, the Bayesian information criterion, helps to choose the number of bells. It takes how well the model fits, and subtracts a price for every number that it had to learn. Try 1 to 10 bells and take the lowest BIC.",

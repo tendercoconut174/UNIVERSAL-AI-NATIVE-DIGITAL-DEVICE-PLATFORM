@@ -59,8 +59,8 @@ export const RECOMMEND: Lesson[] = [
     },
     practice: ["Large services work in two stages. A fast stage finds a few hundred candidates among millions. A slow one, often boosted trees or a deep network, puts these in order, using the time of day, the device and what was watched last. Comparing neighbours is often one of the sources in the first stage."],
     quiz: [
-      { q: "A film came out today and nobody has rated it. What can collaborative filtering say about it?", options: ["Nothing: this is the cold start problem", "Its genre"], answer: 0, why: "It learns only from ratings. For new items you need content, or you show them to a few people and see." },
-      { q: "Ben always gives 5 stars, and Dev gives 3 on average. Both gave this film a 4. Who liked it more?", options: ["Ben", "Dev", "Both the same"], answer: 1, why: "For Dev, a 4 is more than usual, and for Ben it is less. That is why you subtract each person's average." },
+      { q: "A film came out today and nobody has rated it. What can collaborative filtering say about it?", options: ["Nothing: this is the cold start problem", "Its genre, from the film's description", "Who will like it, from similar films"], answer: 0, why: "It learns only from ratings. For new items you need content, or you show them to a few people and see." },
+      { q: "Ben always gives 5 stars, and Dev gives 3 on average. Both gave this film a 4. Who liked it more?", options: ["Ben, who usually gives 5 stars", "Dev, who usually gives 3 stars", "Both liked it exactly the same"], answer: 1, why: "For Dev, a 4 is more than usual, and for Ben it is less. That is why you subtract each person's average." },
     ],
     deeper: ["What is recommended is seen more, and what is seen more is rated more. This **feedback loop** makes the popular more popular and narrows what each person gets to see. Good systems show a few things at random, correct for what was shown, and measure variety as well as clicks. A click is also not the goal: optimise for it alone, and you get headlines that promise more than they keep."],
   },
@@ -120,8 +120,8 @@ export const RECOMMEND: Lesson[] = [
     },
     practice: ["This method became famous in the Netflix Prize, a contest from 2006 to 2009 with a million dollars for a tenth less error. Today, a **two-tower** network does the same job in many services: one network turns a person into a list of numbers, another one an item, and the dot product ranks them. Since networks accept any features, new items are no longer a problem."],
     quiz: [
-      { q: "What do the hidden numbers mean?", options: ["We set them to genres", "Whatever helps to explain the ratings"], answer: 1, why: "Often they can be read afterwards, for example as “action against romance”, but nobody chose them." },
-      { q: "A person has the numbers [1, 0], a film [0, 2]. What does the taste add to the guess?", options: ["0", "2"], answer: 0, why: "The dot product is 1 × 0 + 0 × 2 = 0. The film offers something that this person does not care about, neither for nor against." },
+      { q: "What do the hidden numbers mean?", options: ["We set them to genres in advance", "Whatever helps explain the ratings", "The order films were released in"], answer: 1, why: "Often they can be read afterwards, for example as “action against romance”, but nobody chose them." },
+      { q: "A person has the numbers [1, 0], a film [0, 2]. What does the taste add to the guess?", options: ["0, since the dot product is zero", "2, from the film's second number", "1, from the person's first number"], answer: 0, why: "The dot product is 1 × 0 + 0 × 2 = 0. The film offers something that this person does not care about, neither for nor against." },
     ],
     deeper: ["**For clicks instead of ratings,** there is no “disliked”. One takes a sample of untouched items as a weak no, and trains for the right order: what was clicked should rank above what was not. This is called Bayesian personalised ranking.", "**Alternating least squares (ALS)** holds the films fixed and solves for the people by formula, and then the other way round. Each half splits into independent pieces, so it runs well on many machines."],
   },

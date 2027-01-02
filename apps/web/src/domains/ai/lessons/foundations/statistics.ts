@@ -57,7 +57,7 @@ export const STATISTICS: Lesson[] = [
     practice: ["A language model is trained to give the words of real texts the highest possible probability. That is maximum likelihood with billions of parameters. Weather services fit patterns to old rainfall in the same way to estimate how high a dam must be."],
     quiz: [
       { q: "You see 3 heads in 12 tosses. What is the maximum likelihood estimate for heads?", options: ["50%", "25%", "3%"], answer: 1, why: "It is the share: 3 ÷ 12 = 0.25." },
-      { q: "Why do programs add logarithms instead of multiplying probabilities?", options: ["To avoid numbers so small that they become zero", "Because it gives another best parameter"], answer: 0, why: "The place of the top stays the same. Only the arithmetic gets safe." },
+      { q: "Why do programs add logarithms instead of multiplying probabilities?", options: ["To avoid numbers so small that they become zero", "Because it gives a different best parameter value", "Because probabilities cannot be multiplied"], answer: 0, why: "The place of the top stays the same. Only the arithmetic gets safe." },
     ],
     deeper: ["**With a prior belief.** Multiply the likelihood by how plausible each parameter was beforehand, and take the top of the product. This is the maximum a posteriori estimate (MAP). If you believe that weights are probably small, you get exactly the penalty for large weights that is known as regularization."],
   },
@@ -116,7 +116,7 @@ export const STATISTICS: Lesson[] = [
     practice: ["If one language model solves 71% of 200 test questions and another 74%, each interval reaches about 6 points to both sides. The headline “new model is better” is not supported. Serious rankings show the interval next to each score."],
     quiz: [
       { q: "You ask four times as many people. What happens to the interval?", options: ["A quarter of the width", "Half the width", "No change"], answer: 1, why: "The width shrinks with the square root: √4 = 2." },
-      { q: "Model A scores 80% and model B 82% on 100 questions. What can you say?", options: ["B is better", "The difference may well be luck"], answer: 1, why: "Each score has a margin of about 8 points on 100 questions." },
+      { q: "Model A scores 80% and model B 82% on 100 questions. What can you say?", options: ["B is better, by two full points", "The difference may well be luck alone", "A is better on harder questions"], answer: 1, why: "Each score has a margin of about 8 points on 100 questions." },
     ],
     deeper: ["**The Bayesian way.** Start with a belief about the unknown value, update it with the data, and you get a whole distribution over it. The middle 95% of that is called a credible interval. Of it you may really say: “with a probability of 95%, the value lies in here”, as long as you accept the belief you began with."],
   },
@@ -172,8 +172,8 @@ export const STATISTICS: Lesson[] = [
     },
     practice: ["Every A/B test of a website works like this bench. Decide beforehand how large a difference matters, work out how many visitors you need to see it, and look at the result once, at the end. New medicines need two such experiments with a clear result before they are allowed."],
     quiz: [
-      { q: "A test gives a p-value of 0.03. What does that mean?", options: ["The effect is real with a chance of 97%", "If there were no effect, a result this extreme would come up in 3% of the cases", "The effect is 3% large"], answer: 1, why: "It is a statement about the data, given that nothing is going on." },
-      { q: "You test 20 useless ideas at a limit of 5%. What should you expect?", options: ["No idea passes", "About one passes by luck"], answer: 1, why: "20 × 0.05 = 1. Whoever tries many things must demand stronger evidence from each of them." },
+      { q: "A test gives a p-value of 0.03. What does that mean?", options: ["The effect is real, with a 97% chance of being so", "With no effect, this extreme in 3% of cases", "The effect itself is 3% large in size"], answer: 1, why: "It is a statement about the data, given that nothing is going on." },
+      { q: "You test 20 useless ideas at a limit of 5%. What should you expect?", options: ["No idea passes the test", "About one passes by luck", "All twenty pass by luck"], answer: 1, why: "20 × 0.05 = 1. Whoever tries many things must demand stronger evidence from each of them." },
     ],
     deeper: ["**Two ways to be wrong.** A false alarm sees an effect that is not there, and its rate is your limit. A miss overlooks a real effect. The share of real effects that you do find is the **power**, and 80% is a common goal. For a fixed number of people, a stricter limit means more misses. Only more data improves both."],
   },
@@ -231,7 +231,7 @@ export const STATISTICS: Lesson[] = [
     practice: ["English text needs about 1 bit per letter once you know what came before, and far less than the 8 bits in which a letter is usually stored. That is why text files shrink so well, and why a program can guess the next word at all. Password strength is given in bits of entropy too."],
     quiz: [
       { q: "A model gives the right word a chance of 1 in 16. How large is its surprise?", options: ["4 bits", "16 bits", "1/16 bit"], answer: 0, why: "Halving four times gets you from 1 to 1/16, and each halving is one bit." },
-      { q: "Which has the higher entropy?", options: ["A fair coin", "A coin that shows heads 9 times in 10"], answer: 0, why: "The loaded coin is easier to predict. Its entropy is only 0.47 bits, against 1 bit for the fair one." },
+      { q: "Which has the higher entropy?", options: ["A fair coin, hardest to predict", "A coin that shows heads 9 times in 10", "Both have exactly the same entropy"], answer: 0, why: "The loaded coin is easier to predict. Its entropy is only 0.47 bits, against 1 bit for the fair one." },
     ],
     deeper: ["**Mutual information.** How much does knowing Y tell you about X? Take the entropy of X and subtract what is left of it once Y is known. The difference, $I(X;Y) = H(X) - H(X\\mid Y)$, is 0 only if the two are independent. Unlike correlation, it also notices curved relations."],
   },
@@ -287,7 +287,7 @@ export const STATISTICS: Lesson[] = [
     },
     practice: ["Language models are compared by **perplexity**, which is 2 to the power of the cross-entropy in bits. A perplexity of 8 means that the model is as unsure as if it chose among 8 equally likely words."],
     quiz: [
-      { q: "Can cross-entropy be lower than entropy?", options: ["Yes, with a very confident model", "No, never"], answer: 1, why: "The difference is the KL divergence, which is zero for a perfect belief and positive for any other." },
+      { q: "Can cross-entropy be lower than entropy?", options: ["Yes, with a confident model", "No, never: entropy is the floor", "Yes, if the model is perfect"], answer: 1, why: "The difference is the KL divergence, which is zero for a perfect belief and positive for any other." },
       { q: "A model gives the right answer 90%, then 50%, then 1%. Which costs the most?", options: ["The first", "The second", "The third"], answer: 2, why: "Surprise at 1% is 6.6 bits, against 1 bit and 0.15 bits. Being sure and wrong is expensive." },
     ],
     deeper: ["**The direction matters.** $D_{KL}(p\\,\\|\\,q)$ punishes q for missing something that happens. $D_{KL}(q\\,\\|\\,p)$ punishes q for inventing something that does not. Distillation, variational autoencoders and preference optimization each contain one of the two. The choice shapes what the model does when it cannot get everything right: cover everything vaguely, or do one part well."],

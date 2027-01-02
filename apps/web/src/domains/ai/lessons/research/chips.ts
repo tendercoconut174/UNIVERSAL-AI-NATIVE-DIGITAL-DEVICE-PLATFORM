@@ -65,8 +65,8 @@ export const CHIPS: Lesson[] = [
       "For your own model this means: use layer sizes that are multiples of 64 or 128, collect requests into batches, and use 8-bit numbers where you can. A small multiplier needs less space and energy, so more of them fit on the chip. And check which operations the target chip supports. A single one that it does not know can send the data back and forth to the main processor and cost more than all the rest.",
     ],
     quiz: [
-      { q: "Why does each line of X enter one tick later than the line above?", options: ["So that it meets the running total that comes down", "To save memory"], answer: 0, why: "The total needs one tick per line on its way down. The delay keeps both in step." },
-      { q: "A layer has 129 inputs and the grid 128 lines. What happens?", options: ["Almost nothing changes", "It needs a second tile that is nearly empty"], answer: 1, why: "The second tile takes as long as the first. Trimming one input could nearly double the speed." },
+      { q: "Why does each line of X enter one tick later than the line above?", options: ["So that it meets the running total that comes down the grid", "To save memory, since staggered lines need smaller buffers", "Because the memory can only deliver one line per tick in total"], answer: 0, why: "The total needs one tick per line on its way down. The delay keeps both in step." },
+      { q: "A layer has 129 inputs and the grid 128 lines. What happens?", options: ["Almost nothing changes; one extra input is a rounding error", "It needs a second tile that is nearly empty, costing as much time", "The last input is dropped, so the layer loses a little accuracy"], answer: 1, why: "The second tile takes as long as the first. Trimming one input could nearly double the speed." },
     ],
     deeper: ["There are other ways to let data flow: the totals can stay in place while weights and inputs move, or the inputs can stay. Which one fetches least depends on the shapes. **Sparse** weights are hard for such a grid, since a zero still occupies a cell for a tick. That is why removing whole rows or units speeds up a model and scattered zeros often do not."],
   },
@@ -139,8 +139,8 @@ for users in (1, 64, 512):
     },
     practice: ["Chips for AI carry their memory in stacks right beside the calculating part (HBM). It is one of the most expensive parts, and the roofline shows why people pay for it.", "Servers for chatbots often split the work: some chips read the prompts, others write the answers, since the two jobs lie under different parts of the roof."],
     quiz: [
-      { q: "Your program runs under the slope. What makes it faster?", options: ["A chip with more multipliers", "A memory that delivers more bytes per second", "Both equally"], answer: 1, why: "The multipliers are already waiting." },
-      { q: "Why does a batch of 64 users help so much?", options: ["Each weight is fetched once and used 64 times", "The users have to wait longer"], answer: 0, why: "The calculations grow by 64, and the bytes for the weights stay the same." },
+      { q: "Your program runs under the slope. What makes it faster?", options: ["A chip with more multipliers, so more sums run in parallel", "A memory that delivers more bytes per second to the chip", "Both equally, since slope and ceiling rise together always"], answer: 1, why: "The multipliers are already waiting." },
+      { q: "Why does a batch of 64 users help so much?", options: ["Each weight is fetched once and then used 64 times over", "The users have to wait longer, which hides the memory delay", "Batches let the chip skip weights that nobody needs today"], answer: 0, why: "The calculations grow by 64, and the bytes for the weights stay the same." },
     ],
     deeper: ["A chip has several memories: a small and fast one on the chip and a large and slow one beside it. Each gets its own roof. A program that keeps its numbers in the fast store moves to a higher roof.", "Over the last twenty years, calculating has become faster much more quickly than memory has. The gap is called the **memory wall**, and it pushes programs further and further under the slope."],
   },

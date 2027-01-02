@@ -59,8 +59,8 @@ export const SETTINGS: Lesson[] = [
     },
     practice: ["Timetables, investment portfolios, aircraft wings and ad auctions are all optimization problems. The craft is usually in choosing the number to make small, and hardly ever in the search itself."],
     quiz: [
-      { q: "What can a step downhill tell you about the lowest point overall?", options: ["Exactly where it is", "Only which way is down from here"], answer: 1, why: "The slope is local knowledge. That is its weakness, and also why it is so cheap." },
-      { q: "On a convex cost, two people start in different places and both walk downhill carefully. They…", options: ["may end up at different heights", "reach the same lowest cost"], answer: 1, why: "A convex curve has a single lowest level, wherever you begin." },
+      { q: "What can a step downhill tell you about the lowest point overall?", options: ["Exactly where the bottom is", "Only which way is down here", "How far away the bottom is"], answer: 1, why: "The slope is local knowledge. That is its weakness, and also why it is so cheap." },
+      { q: "On a convex cost, two people start in different places and both walk downhill carefully. They…", options: ["may end up at different heights", "reach the same lowest cost", "meet exactly halfway between starts"], answer: 1, why: "A convex curve has a single lowest level, wherever you begin." },
     ],
     deeper: ["**Is the lowest point the best?** Not always. Bottoms found in wide, flat valleys tend to work better on new data than sharp narrow ones, because a small shift in the data does not throw you up the wall. The noise of training on small batches seems to help find the wide ones."],
   },
@@ -116,8 +116,8 @@ export const SETTINGS: Lesson[] = [
     },
     practice: ["Power companies plan which plants run each hour in this way, and the multiplier is the price of electricity. In machine learning, the penalty for large weights (regularization) is a Lagrange multiplier for the rule “the weights must not be too large”. Support vector machines are solved with one multiplier per example."],
     quiz: [
-      { q: "The multiplier of your budget is 0. What does that say?", options: ["The budget does not hold you back", "You have no money", "The solution is wrong"], answer: 0, why: "More money would not improve the result, so one unit of it is worth nothing to you." },
-      { q: "You raise the price λ for spending. What happens to the amount spent?", options: ["It goes up", "It goes down or stays"], answer: 1, why: "Spending gets more expensive, so the best choice uses less of it." },
+      { q: "The multiplier of your budget is 0. What does that say?", options: ["The budget does not hold you back", "You have no money left to spend", "The solution must be wrong"], answer: 0, why: "More money would not improve the result, so one unit of it is worth nothing to you." },
+      { q: "You raise the price λ for spending. What happens to the amount spent?", options: ["It goes up as spending gets dearer", "It goes down or stays", "It stays exactly where it was"], answer: 1, why: "Spending gets more expensive, so the best choice uses less of it." },
     ],
     deeper: ["**The full rules of the game.** For “at most” rules, a best point must satisfy the four KKT conditions: the gradients balance, the rule holds, the price is not negative, and either the price or the slack is zero. The last one says that you never pay for something of which you have more than enough."],
   },
@@ -176,8 +176,8 @@ export const SETTINGS: Lesson[] = [
     },
     practice: ["Large models are trained in **bfloat16**. It has the range of 32 bits but only 2 to 3 digits, which suits deep learning: overflow is rarely a problem, and a little rounding acts like harmless noise. In 1996 the first Ariane 5 rocket was lost because a number was too large for its 16-bit format."],
     quiz: [
-      { q: "You make the step for a numerical slope a million times smaller. The answer gets worse. Why?", options: ["The curve bends too much", "The two values are nearly equal, so their difference is mostly rounding"], answer: 1, why: "Subtracting nearly equal numbers cancels the correct digits and leaves the rounding error, which is then divided by a tiny h." },
-      { q: "Why does subtracting the largest score not change softmax?", options: ["The same factor appears above and below the fraction", "It does change it, but only slightly"], answer: 0, why: "Every exponential is divided by the same number, so it cancels." },
+      { q: "You make the step for a numerical slope a million times smaller. The answer gets worse. Why?", options: ["The curve bends too much over such a tiny step", "Their difference is mostly rounding error", "The slope itself becomes exactly zero"], answer: 1, why: "Subtracting nearly equal numbers cancels the correct digits and leaves the rounding error, which is then divided by a tiny h." },
+      { q: "Why does subtracting the largest score not change softmax?", options: ["The same factor cancels above and below", "It does change it, but only slightly", "The largest score becomes exactly one"], answer: 0, why: "Every exponential is divided by the same number, so it cancels." },
     ],
     deeper: ["**Checking slopes.** Differentiation by backpropagation has no step size at all, so it avoids the valley on the bench. Numerical slopes remain useful as a check: work in 64 bits, use $(f(x+h)-f(x-h))/2h$, whose bending error shrinks with $h^2$, and compare with what backpropagation says. Every hand-written gradient on this site is tested that way."],
   },

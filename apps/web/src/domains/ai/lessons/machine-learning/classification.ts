@@ -61,7 +61,7 @@ export const CLASSIFICATION: Lesson[] = [
     practice: ["Click prediction for ads, credit approval and medical risk scores often still use this model. It is fast, its probabilities are usually trustworthy, and a regulator can ask why it said no and get an answer."],
     quiz: [
       { q: "A model says 99% “no”, and the answer was yes. Roughly what does it cost?", options: ["0.01", "0.99", "4.6"], answer: 2, why: "−ln(0.01) ≈ 4.6. Had it said 99.99%, the cost would be 9.2. There is no upper limit." },
-      { q: "With more than two classes, what replaces the sigmoid?", options: ["Several straight lines", "Softmax, which turns a list of scores into chances that add up to 1"], answer: 1, why: "Softmax with two classes is exactly the sigmoid. A language model uses softmax over its whole vocabulary to choose the next word." },
+      { q: "With more than two classes, what replaces the sigmoid?", options: ["Several straight lines, one per class", "Softmax: scores turned into chances adding to 1", "A sigmoid repeated until classes separate"], answer: 1, why: "Softmax with two classes is exactly the sigmoid. A language model uses softmax over its whole vocabulary to choose the next word." },
     ],
     deeper: ["The score $wx+b$ has a meaning of its own: it is the logarithm of the **odds**, $\\log\\frac{p}{1-p}$. That is why raw scores are called **logits**. Adding 1 to a feature multiplies the odds by $e^w$, a sentence that appears in medical papers every day."],
   },
@@ -124,7 +124,7 @@ export const CLASSIFICATION: Lesson[] = [
     practice: ["A language model ends with a softmax over its whole vocabulary, often more than 100,000 classes. The next word is drawn from these chances. The setting called **temperature** divides the scores first: low for facts, higher for ideas. The same function also shares out attention inside the model."],
     quiz: [
       { q: "You add 5 to all scores. What happens to the chances?", options: ["They stay the same", "They all rise", "The largest one rises"], answer: 0, why: "All values e to the score grow by the same factor, and dividing by the sum cancels it. Only differences count." },
-      { q: "A photo may contain several animals. What do you put at the end of the model?", options: ["Softmax over all animals", "One yes-or-no question (sigmoid) per animal"], answer: 1, why: "Softmax forces the animals to share 100%. Separate questions let several be true." },
+      { q: "A photo may contain several animals. What do you put at the end of the model?", options: ["Softmax over all animals at once", "One sigmoid question per animal", "The single most likely animal only"], answer: 1, why: "Softmax forces the animals to share 100%. Separate questions let several be true." },
     ],
     deeper: ["**One against the rest** is the older way: one yes-or-no model for each class, and the most confident one wins. It also works with models that know only two classes, such as support vector machines, but its chances need not add up.", "**Why “soft” max?** A hard maximum gives everything to the winner. Softmax comes close to that when the scores lie far apart, but it stays smooth. So it has a slope, and a model can learn through it."],
   },
@@ -189,8 +189,8 @@ print(model.predict_proba(["free lunch today"]))`,
     },
     practice: ["It is still a sensible first try for sorting short texts: support tickets, languages, news topics. It needs little data and no graphics card, and it sets the mark that a larger model has to beat. For measured values instead of words, the **Gaussian** version fits one bell curve per feature and class."],
     quiz: [
-      { q: "Why is it called “naive”?", options: ["It ignores how clues depend on each other", "It uses very few examples", "It cannot handle numbers"], answer: 0, why: "Given the class, it treats every word as independent of all others." },
-      { q: "What does smoothing prevent?", options: ["That a single unseen word rules out a class", "That the filter becomes too slow"], answer: 0, why: "Without it, one zero in the product wipes out all other evidence." },
+      { q: "Why is it called “naive”?", options: ["It ignores how clues depend on each other", "It uses very few examples to learn from", "It cannot handle numbers, only words"], answer: 0, why: "Given the class, it treats every word as independent of all others." },
+      { q: "What does smoothing prevent?", options: ["That a single unseen word rules out a class", "That the filter becomes too slow to use", "That rare words are counted twice over"], answer: 0, why: "Without it, one zero in the product wipes out all other evidence." },
     ],
     deeper: ["Naive Bayes models how each class **produces** its data, $P(x\\mid y)$, and turns that round. Such models are called **generative**. Logistic regression models the border directly, $P(y\\mid x)$, and is called **discriminative**. Both end in a weighted sum of the inputs. With few examples the generative one is often ahead, and with many the discriminative one overtakes it, because its weights may take into account that words go together."],
   },

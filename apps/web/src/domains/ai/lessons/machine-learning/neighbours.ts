@@ -56,8 +56,8 @@ export const NEIGHBOURS: Lesson[] = [
     },
     practice: ["On raw data it is rarely the best choice today. On **embeddings** it is everywhere: image search, “more like this”, and finding the documents a chatbot should read before it answers."],
     quiz: [
-      { q: "What does KNN do during training?", options: ["Adjusts its weights", "Nothing except store the data"], answer: 1, why: "Training is free. Answering is expensive. Most other models are the other way round." },
-      { q: "One feature is age (0 to 100), another is income (0 to 10,000,000). What happens?", options: ["Income decides everything", "Both count equally"], answer: 0, why: "Distances are dominated by the largest numbers. Rescale the features first." },
+      { q: "What does KNN do during training?", options: ["Adjusts its weights to fit the data", "Nothing except store the data", "Chooses the best value of k itself"], answer: 1, why: "Training is free. Answering is expensive. Most other models are the other way round." },
+      { q: "One feature is age (0 to 100), another is income (0 to 10,000,000). What happens?", options: ["Income decides everything", "Both count equally in the distance", "Age decides, as it comes first"], answer: 0, why: "Distances are dominated by the largest numbers. Rescale the features first." },
     ],
     deeper: ["In many dimensions, distance stops working. For random points in 1,000 dimensions, the nearest and the farthest are almost equally far away. This is the **curse of dimensionality**. KNN survives on embeddings only because real data does not fill its space: it lies on a much thinner surface inside it."],
   },
@@ -118,8 +118,8 @@ export const NEIGHBOURS: Lesson[] = [
     },
     practice: ["Before deep learning, SVMs led in handwriting, face detection and text sorting. They remain a good choice for small data sets with many features, for example in biology."],
     quiz: [
-      { q: "You delete all points that are not support vectors and train again. What happens?", options: ["The line moves", "The line stays exactly the same"], answer: 1, why: "Only the points at or inside the kerb shape the solution." },
-      { q: "A very large C means…", options: ["mistakes are cheap, so the street is wide", "mistakes are expensive, so the street may be narrow"], answer: 1, why: "A strict teacher allows no exceptions and ends up with a fragile rule." },
+      { q: "You delete all points that are not support vectors and train again. What happens?", options: ["The line moves to a new place", "The line stays exactly the same", "The line becomes a curve instead"], answer: 1, why: "Only the points at or inside the kerb shape the solution." },
+      { q: "A very large C means…", options: ["mistakes are cheap, so the street can be wide", "mistakes are expensive, so the street may be narrow", "mistakes do not count at all in training"], answer: 1, why: "A strict teacher allows no exceptions and ends up with a fragile rule." },
     ],
     deeper: ["Kernels and neural networks solve the same problem: make data separable by a straight cut in some better space. A kernel fixes that space in advance. A network **learns** it. The last layer of a network is just a linear classifier. Everything before it is a machine for building features."],
   },
@@ -182,8 +182,8 @@ export const NEIGHBOURS: Lesson[] = [
     },
     practice: ["Kernels appear far beyond the SVM. **Gaussian processes** use them to predict a value together with its uncertainty, and tuning libraries use those to choose the next try. Kernel PCA draws curved directions. In biology, special kernels compare DNA sequences of different lengths."],
     quiz: [
-      { q: "What do you need to compute in order to use the RBF kernel?", options: ["All of its infinitely many features", "Only the distance between pairs of examples"], answer: 1, why: "This is the trick. The features exist in theory, and the formula gives their dot product directly." },
-      { q: "Gamma is very large. What does the border look like?", options: ["Small islands around single points", "Nearly a straight line"], answer: 0, why: "Similarity fades so quickly that each point only influences its closest surroundings." },
+      { q: "What do you need to compute in order to use the RBF kernel?", options: ["All of its infinitely many features, one by one", "Only the distance between pairs of examples", "The labels of the nearest examples"], answer: 1, why: "This is the trick. The features exist in theory, and the formula gives their dot product directly." },
+      { q: "Gamma is very large. What does the border look like?", options: ["Small islands around single points", "Nearly a straight line across the data", "One smooth region for each class"], answer: 0, why: "Similarity fades so quickly that each point only influences its closest surroundings." },
     ],
     deeper: ["**Kernels and networks solve the same problem:** find a space in which a straight cut is enough. A kernel fixes this space beforehand. A network learns it from the data, which needs more examples and gives more freedom.", "**Not every function is a kernel.** The table of all pairs must behave like a table of dot products (no negative eigenvalues). Sums and products of kernels are kernels again, so you can build new ones from old ones."],
   },

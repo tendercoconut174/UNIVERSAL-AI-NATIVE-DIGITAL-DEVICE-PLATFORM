@@ -59,7 +59,7 @@ export const NUMBERS_AND_TABLES: Lesson[] = [
     },
     practice: ["Predict before touching the bench: (3, 1) added to (1, 4) — result shape, or error? Then (2, 3) with (2, 4), and (4, 3) with (3,). For those that fit, say which side stretches and what `sum(axis=0)` leaves."],
     quiz: [
-      { q: "What is the result shape of adding an array of shape (4, 1) to one of shape (1, 5)?", options: ["(4, 5)", "(1, 5)", "An error: the shapes differ"], answer: 0, why: "Both stretch: column across 5, row down 4, giving (4, 5)." },
+      { q: "What is the result shape of adding an array of shape (4, 1) to one of shape (1, 5)?", options: ["(4, 5), after both arrays stretch", "(1, 5), the wider of the two shapes", "An error: the shapes differ"], answer: 0, why: "Both stretch: column across 5, row down 4, giving (4, 5)." },
       { q: "Which pair cannot be broadcast together?", options: ["(2, 3) and (3,)", "(2, 3) and (2, 4)", "(2, 3) and (1, 3)"], answer: 1, why: "From the right, 3 against 4: not equal, neither 1. The others stretch a 1 or a missing side." },
       { q: "a has shape (5, 3). What shape does a.sum(axis=1) have?", options: ["(3,)", "(5, 3)", "(5,)"], answer: 2, why: "Summing along axis 1 collapses the columns, leaving one total for each of the 5 rows." },
     ],
@@ -124,9 +124,9 @@ export const NUMBERS_AND_TABLES: Lesson[] = [
     },
     practice: ["A rival posts monthly takings of £10,200 against your £9,800, axis starting at £9,600, so their bar looks three times yours. Work out the true percentage difference, and say where the axis should start, and why bars demand it."],
     quiz: [
-      { q: "A bar chart shows two bars, one twice as tall as the other, labelled 42 and 60. What is wrong?", options: ["Nothing; 60 is twice 42", "The axis does not start at nought, so bar lengths lie", "Bars cannot show cups sold"], answer: 1, why: "60 is up by less than half from 42. The axis starts near 40, cutting the bars so visible lengths exaggerate the difference." },
+      { q: "A bar chart shows two bars, one twice as tall as the other, labelled 42 and 60. What is wrong?", options: ["Nothing; 60 is twice as much as 42", "The axis does not start at nought, so bars lie", "Bars cannot show cups sold over time"], answer: 1, why: "60 is up by less than half from 42. The axis starts near 40, cutting the bars so visible lengths exaggerate the difference." },
       { q: "You have one number per day and want to see how spread out the days are. Which plot?", options: ["A line chart", "A scatter plot", "A histogram"], answer: 2, why: "A histogram counts days per bin, showing the spread. Line and scatter keep the order of days, which is a different question." },
-      { q: "Fourteen values in 6 bins show two sharp peaks. The first thing to check is…", options: ["whether the peaks survive with fewer, wider bins", "whether the café was shut", "the colour of the bars"], answer: 0, why: "With so few values, narrow bins hold two or three days each, so one extra day looks like a peak. A real pattern survives a change of bin count." },
+      { q: "Fourteen values in 6 bins show two sharp peaks. The first thing to check is…", options: ["whether the peaks survive with wider bins", "whether the café was shut on those days", "the colour chosen for the bars in the plot"], answer: 0, why: "With so few values, narrow bins hold two or three days each, so one extra day looks like a peak. A real pattern survives a change of bin count." },
     ],
     deeper: [
       "**When truncation is fair.** Temperatures or share prices may start above nought to show the variation that matters, if the start is labelled and no bars are involved. The sin is hiding it.",
@@ -191,8 +191,8 @@ export const NUMBERS_AND_TABLES: Lesson[] = [
     practice: ["By hand first: tea’s takings are 17, 21, 25 and 29. Work out the group mean, then cake’s from 10, 16, 22 and 28. Then say what happens to each mean if its largest value goes missing, and check your answers against the bench’s group view."],
     quiz: [
       { q: "Coffee’s takings are 49, 58, 67 and 78. What is the group mean?", options: ["£63", "£58", "£252"], answer: 0, why: "The total is 252 over 4 recorded values, and 252 ÷ 4 = 63. £252 is the sum, not the mean." },
-      { q: "Thursday’s coffee takings go missing. pandas reports coffee’s mean takings as…", options: ["£43.50, counting the gap as nought", "£63, unchanged", "£58, over the three recorded values"], answer: 2, why: "Missing values are skipped: (49 + 58 + 67) ÷ 3 = 58. Counting the gap as nought would give 174 ÷ 4 = 43.50, which pandas does not do." },
-      { q: "What does orders[orders[\"drink\"] == \"coffee\"] return?", options: ["The coffee column", "The four coffee rows, all columns kept", "True or false for the whole table"], answer: 1, why: "The test makes a true-or-false value per row, and putting it in brackets keeps the rows where it is true, with every column still attached." },
+      { q: "Thursday’s coffee takings go missing. pandas reports coffee’s mean takings as…", options: ["£43.50, counting the gap as nought", "£63, unchanged by the missing day", "£58, over the three recorded values"], answer: 2, why: "Missing values are skipped: (49 + 58 + 67) ÷ 3 = 58. Counting the gap as nought would give 174 ÷ 4 = 43.50, which pandas does not do." },
+      { q: "What does orders[orders[\"drink\"] == \"coffee\"] return?", options: ["The coffee column, without the other columns", "The four coffee rows, all columns kept", "True or false for the whole table at once"], answer: 1, why: "The test makes a true-or-false value per row, and putting it in brackets keeps the rows where it is true, with every column still attached." },
     ],
     deeper: [
       "**Why skipping is a choice.** A mean over recorded values assumes the missing day was typical. If Thursday was missing because the till broke on the busiest day, £58 understates coffee. The count beside every mean is the honest companion.",

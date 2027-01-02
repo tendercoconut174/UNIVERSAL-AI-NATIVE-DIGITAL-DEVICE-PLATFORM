@@ -61,8 +61,8 @@ export const REWARDS: Lesson[] = [
     },
     practice: ["AlphaGo became the best Go player in the world, partly by playing against itself. The same family of ideas steers robots, controls the cooling of data centres, and turns a raw language model into a helpful assistant, which you will meet under RLHF."],
     quiz: [
-      { q: "A cleaning robot gets a point for every bit of dirt it picks up. What might it learn?", options: ["To keep the house clean", "To spill dirt and pick it up again"], answer: 1, why: "You get what you reward, not what you meant. This is **reward hacking**, and it is a serious problem in practice." },
-      { q: "What does a γ close to 1 mean?", options: ["The agent is patient", "The agent is greedy"], answer: 0, why: "Rewards far in the future count almost fully." },
+      { q: "A cleaning robot gets a point for every bit of dirt it picks up. What might it learn?", options: ["To keep the house clean at all times", "To spill dirt and pick it up again", "To avoid dirt so it need not clean"], answer: 1, why: "You get what you reward, not what you meant. This is **reward hacking**, and it is a serious problem in practice." },
+      { q: "What does a γ close to 1 mean?", options: ["The agent is patient", "The agent is greedy", "The agent ignores the future"], answer: 0, why: "Rewards far in the future count almost fully." },
     ],
     deeper: ["**Model-free or model-based.** Most methods learn values or actions directly from experience. A model-based agent first learns how the world reacts, and then plans in its head. It needs fewer real tries, but a wrong model leads it astray.", "**When you cannot see everything,** as in a card game, the present view is not the full state. Then the agent needs a memory of what happened before."],
   },
@@ -125,8 +125,8 @@ export const REWARDS: Lesson[] = [
     },
     practice: ["News sites test headlines this way, and services choose which picture to show for a film. In a **contextual bandit**, the choice also depends on facts about the visitor. This is a small step from there to a recommender system that keeps learning. In medicine, similar rules are used in trials that give the better drug to more patients as the results come in."],
     quiz: [
-      { q: "Advert A has 300 clicks in 1,000 views, advert B has 0 in 2. What should a good method do?", options: ["Never show B again", "Show B now and then"], answer: 1, why: "Two failures say very little. B could still be better than 30%. A few more views settle it at a small price." },
-      { q: "Why does ε-greedy keep losing clicks for ever?", options: ["It goes on showing random adverts even when the best is known", "It forgets what it has learned"], answer: 0, why: "Its share of random views is fixed. Letting it shrink over time helps." },
+      { q: "Advert A has 300 clicks in 1,000 views, advert B has 0 in 2. What should a good method do?", options: ["Never show B again", "Show B now and then", "Never show A again instead"], answer: 1, why: "Two failures say very little. B could still be better than 30%. A few more views settle it at a small price." },
+      { q: "Why does ε-greedy keep losing clicks for ever?", options: ["It keeps showing random adverts even when best is known", "It forgets what it has learned so far", "The best advert changes every single day"], answer: 0, why: "Its share of random views is fixed. Letting it shrink over time helps." },
     ],
     deeper: ["**How small can the regret be?** No method can avoid it. But for good ones it grows only with the logarithm of the number of tries: ten times as many visitors add the same amount again. For ε-greedy with a fixed ε it grows in proportion.", "**Bandits inside larger systems.** Programs that play board games explore their tree of moves with a rule that comes from UCB. You will meet it in the lesson on planning."],
   },
@@ -187,8 +187,8 @@ export const REWARDS: Lesson[] = [
     },
     practice: ["In 2015, a deep Q-network learned to play 49 Atari games from the pixels alone, many of them better than people. Today, relatives of the method decide which notification to send, and control traffic lights and power storage. For language models, policy methods are used instead, because their actions are far too many."],
     quiz: [
-      { q: "Which value is corrected after a step?", options: ["Only that of the action just taken in that state", "The whole table"], answer: 0, why: "One step says something about one entry. The other entries profit later, when their own next state has become more valuable." },
-      { q: "Q-learning acts at random all the time. Can it still learn the best way?", options: ["Yes, because the target uses the best next action", "No, it learns random behaviour"], answer: 0, why: "This is what off-policy means. It collects poor scores while learning, but its table is right." },
+      { q: "Which value is corrected after a step?", options: ["Only that of the action just taken in that state", "The whole table of values at once", "Only the values of future states"], answer: 0, why: "One step says something about one entry. The other entries profit later, when their own next state has become more valuable." },
+      { q: "Q-learning acts at random all the time. Can it still learn the best way?", options: ["Yes, because the target uses the best next action", "No, it only learns random behaviour", "Yes, but only if rewards are zero"], answer: 0, why: "This is what off-policy means. It collects poor scores while learning, but its table is right." },
     ],
     deeper: ["**It is a little too optimistic.** Taking the largest of several noisy estimates picks lucky ones. **Double Q-learning** keeps two tables: one chooses the action, and the other says what it is worth.", "**Between one step and a whole run.** Q-learning looks one step ahead, and a complete run would use the real result. Methods with n steps, or with fading credit (eligibility traces), lie in between and often learn faster."],
   },
@@ -251,8 +251,8 @@ export const REWARDS: Lesson[] = [
     },
     practice: ["A language model is a policy whose actions are words. After the first training it writes answers, a judge scores them, and the update is the one on this page. **GRPO**, made known by DeepSeek, needs no critic: it writes several answers to the same question and takes the group as its baseline, $A_i = (r_i-\\text{mean})/\\text{std}$. With checkable tasks, such as mathematics and program tests, this is how **reasoning models** learned to think longer before they answer."],
     quiz: [
-      { q: "Why subtract a baseline?", options: ["It changes which action is best", "It leaves the average direction as it is and removes much of the noise"], answer: 1, why: "On average, the baseline term adds up to zero. But without it, good and bad actions are all pushed up and only differ in how much." },
-      { q: "When would you prefer policy gradients to Q-learning?", options: ["If the actions are continuous or there are extremely many, such as steering angles or sentences", "If there are only a few situations and actions"], answer: 0, why: "Q-learning has to find the largest value over all actions at each step. A policy just draws one." },
+      { q: "Why subtract a baseline?", options: ["It changes which action is best overall", "It removes noise without changing the average direction", "It makes every reward exactly zero"], answer: 1, why: "On average, the baseline term adds up to zero. But without it, good and bad actions are all pushed up and only differ in how much." },
+      { q: "When would you prefer policy gradients to Q-learning?", options: ["If actions are continuous or extremely many, like steering", "If there are only a few situations and actions", "If rewards arrive only at the very end"], answer: 0, why: "Q-learning has to find the largest value over all actions at each step. A policy just draws one." },
     ],
     deeper: ["The trick behind REINFORCE is $\\nabla\\pi = \\pi\\,\\nabla\\log\\pi$. It turns the slope of an average into an average of slopes, which you can estimate by trying. The reward itself does not need to have a slope. That is why “do the tests pass?”, a plain yes or no, is good enough. The danger is the same as always: the program finds whatever the reward really pays for, and not what you meant."],
   },

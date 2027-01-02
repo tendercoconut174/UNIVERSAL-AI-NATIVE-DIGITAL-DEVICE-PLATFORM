@@ -59,8 +59,8 @@ export const TESTING: Lesson[] = [
     },
     practice: ["Public AI leaderboards suffer from exactly this. Hundreds of teams tune against the same benchmark, so the scores creep up faster than real ability. The careful ones keep a hidden test set."],
     quiz: [
-      { q: "You check the test score, change the model, and check it again. What has the test set become?", options: ["A better test set", "A validation set"], answer: 1, why: "You are choosing with it now. You need fresh data for an honest number." },
-      { q: "Your data is five years of daily sales. How should you split it?", options: ["Randomly", "By time: train on the past, test on the most recent part"], answer: 1, why: "In use, the model will only know the past. A random split lets it peek at the days around each test day." },
+      { q: "You check the test score, change the model, and check it again. What has the test set become?", options: ["A better test set", "A validation set", "A training set for the model"], answer: 1, why: "You are choosing with it now. You need fresh data for an honest number." },
+      { q: "Your data is five years of daily sales. How should you split it?", options: ["Randomly, like any other data set", "By time: past for training, recent for testing", "By size: large days first, then small"], answer: 1, why: "In use, the model will only know the past. A random split lets it peek at the days around each test day." },
     ],
     deeper: ["**Tuning on a public benchmark** has the same effect as tuning on your test set, only spread over hundreds of teams. That is why careful leaderboards keep a hidden part.", "**After the final measurement,** many teams train the chosen model once more on all the data. It is usually a little better, but now there is nothing left to prove it with."],
   },
@@ -121,7 +121,7 @@ export const TESTING: Lesson[] = [
     practice: ["In medicine, where a study may have only 80 patients, cross-validation is often the only way to get a usable number. In data competitions, teams trust their own cross-validation more than the public ranking, because that one is measured on a small part of the test data."],
     quiz: [
       { q: "You use 10 folds. How many times is each example used for checking?", options: ["Once", "Nine times", "Ten times"], answer: 0, why: "It lies in exactly one fold. In the other nine rounds it is used for training." },
-      { q: "You scale all data with its overall mean and then start cross-validation. What is wrong?", options: ["Nothing", "Each round has already learned something from its held-back part"], answer: 1, why: "The mean contains the held-back rows. Here the harm is small. With choosing columns, the same mistake can invent a result out of nothing, as the next lesson shows." },
+      { q: "You scale all data with its overall mean and then start cross-validation. What is wrong?", options: ["Nothing: scaling cannot leak information", "Each round has learned from its held-back part", "The mean becomes too accurate to be fair"], answer: 1, why: "The mean contains the held-back rows. Here the harm is small. With choosing columns, the same mistake can invent a result out of nothing, as the next lesson shows." },
     ],
     deeper: ["**Nested cross-validation** has an outer loop that measures and an inner loop that chooses the settings. It gives an honest score for the whole procedure, including the choosing, at the price of 25 or more training runs per setting.", "**The rounds are not independent.** Any two of them share most of their training data. So the scatter of the fold scores does not give an exact error bar. Treat it as a hint."],
   },
@@ -180,8 +180,8 @@ export const TESTING: Lesson[] = [
     },
     practice: ["Leaks are common even among experts. A review by researchers in Princeton found leakage in hundreds of published studies from many different fields. Language models have their own version: if the questions of a benchmark were on the web, the model may have read the answers during training."],
     quiz: [
-      { q: "You predict whether a patient will be admitted. Which column leaks?", options: ["Age", "Ward number", "Temperature on arrival"], answer: 1, why: "Only admitted patients have a ward. The column is filled in after the event that you want to predict." },
-      { q: "In which order?", options: ["Fill gaps, scale, then split", "Split, then fill gaps and scale with values from the training part"], answer: 1, why: "Everything that is learned from data, even an average, must come from the training part alone." },
+      { q: "You predict whether a patient will be admitted. Which column leaks?", options: ["Age of the patient on arrival", "Ward number", "Temperature on arrival at hospital"], answer: 1, why: "Only admitted patients have a ward. The column is filled in after the event that you want to predict." },
+      { q: "In which order?", options: ["Fill gaps, scale everything, then split it", "Split first, then fill and scale from training part", "Scale first, split, then fill the gaps"], answer: 1, why: "Everything that is learned from data, even an average, must come from the training part alone." },
     ],
     deeper: ["**Duplicates are the quiet kind.** Photos from the same series, reposted texts, one customer with two accounts. Look for near-copies, for example by comparing embeddings, before you split.", "**Leakage in features that are updated.** The column “late deliveries of this shop” holds today's number. For an order from March you need the number as it was in March. The operations course shows how a feature store solves this."],
   },
@@ -242,7 +242,7 @@ export const TESTING: Lesson[] = [
     practice: ["Libraries such as Optuna or Ray Tune run the search on many machines and stop the hopeless tries. For very large language models, nobody can afford to try. Teams tune small versions and use rules that say how the best settings shift with size."],
     quiz: [
       { q: "Which of these is a hyperparameter?", options: ["The slope of a fitted line", "The learning rate", "The weight of a feature"], answer: 1, why: "You set it before training. The other two are learned from the data." },
-      { q: "Why not choose the settings by the training score?", options: ["It would always prefer the most flexible model", "It is too slow to compute"], answer: 0, why: "A model that remembers every example has a perfect training score and is useless on new ones." },
+      { q: "Why not choose the settings by the training score?", options: ["It would always prefer the most flexible model", "It is too slow to compute each time", "Training scores are always exactly equal"], answer: 0, why: "A model that remembers every example has a perfect training score and is useless on new ones." },
     ],
     deeper: ["**Bayesian optimization** builds a small model of the score itself: which settings are probably good, and where is the uncertainty still large? It then tries the most promising place. It pays off when a single run costs a lot.", "**Early stopping is a free kind of tuning.** The number of training steps is a hyperparameter as well. If you watch the validation score during training, one run tests all values of it."],
   },

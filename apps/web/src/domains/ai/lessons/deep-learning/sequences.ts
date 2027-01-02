@@ -58,8 +58,8 @@ export const SEQUENCES: Lesson[] = [
     },
     practice: ["Early speech recognition and translation ran on recurrent networks. They are still used on tiny devices, since they need only one step of work per moment and a fixed amount of memory."],
     quiz: [
-      { q: "Why can a recurrent network not make full use of a GPU?", options: ["Each step needs the result of the one before", "It has too many weights"], answer: 0, why: "It must go through the text in order. Transformers look at all words at once, which is a main reason why they took over." },
-      { q: "A recurrent network reads 1,000 words. How many different weight matrices W does it use?", options: ["1,000", "One"], answer: 1, why: "The same weights at every step. That is what lets it handle any length." },
+      { q: "Why can a recurrent network not make full use of a GPU?", options: ["Each step needs the result before it", "It has too many weights for the GPU memory", "Its steps are too small for a GPU to notice"], answer: 0, why: "It must go through the text in order. Transformers look at all words at once, which is a main reason why they took over." },
+      { q: "A recurrent network reads 1,000 words. How many different weight matrices W does it use?", options: ["1,000 matrices, one per word", "One matrix, reused at every step", "10 matrices, one per hundred words"], answer: 1, why: "The same weights at every step. That is what lets it handle any length." },
     ],
     deeper: ["Recent **state-space models** such as Mamba revive recurrence. The memory update is kept linear, without tanh, and is carefully set up so that it neither fades nor explodes. A linear update can also be computed in parallel. The result reads very long sequences at a cost that grows only in proportion to their length."],
   },
@@ -121,8 +121,8 @@ export const SEQUENCES: Lesson[] = [
     },
     practice: ["From about 2014 to 2017 LSTMs ran much of the world's speech recognition and machine translation. They are still a sound choice for sensor data and time series of moderate size."],
     quiz: [
-      { q: "Forget gate at 1 and input gate at 0. What happens to the memory?", options: ["It is erased", "It stays exactly the same"], answer: 1, why: "Keep everything, add nothing. That is how it carries information over long distances." },
-      { q: "What is the main difference between a GRU and an LSTM?", options: ["A GRU has fewer gates and no separate cell", "A GRU cannot remember"], answer: 0, why: "It is simpler, a little faster, and usually about as good." },
+      { q: "Forget gate at 1 and input gate at 0. What happens to the memory?", options: ["It is erased and starts again", "It stays exactly the same", "It doubles at every step"], answer: 1, why: "Keep everything, add nothing. That is how it carries information over long distances." },
+      { q: "What is the main difference between a GRU and an LSTM?", options: ["Fewer gates, and no separate cell", "A GRU cannot remember for long", "A GRU reads backwards only"], answer: 0, why: "It is simpler, a little faster, and usually about as good." },
     ],
     deeper: ["Compare $c_t = f\\,c_{t-1} + \\dots$ with the residual connection $x + f(x)$. Both give the signal, and the gradient, a road with no obstacles. The LSTM found this for depth in **time** in 1997, and ResNet found it for depth in **layers** in 2015. It is probably the most useful single idea for training deep things."],
   },
@@ -182,8 +182,8 @@ export const SEQUENCES: Lesson[] = [
     },
     practice: ["Attention first appeared in 2014 to help translation. While writing each word, the network looked back at the relevant words of the source sentence, and long sentences suddenly worked. Three years later came a bolder idea: what if attention is **all** you need?"],
     quiz: [
-      { q: "The attention shares for one query add up to…", options: ["The number of words", "1", "Anything"], answer: 1, why: "Softmax guarantees it. Attention has a fixed budget to spend." },
-      { q: "Why is attention better at long distances than an RNN?", options: ["Every word is one step away from every other", "It has more weights"], answer: 0, why: "In an RNN, word 1 reaches word 100 through 99 rewritings. With attention it is looked up directly." },
+      { q: "The attention shares for one query add up to…", options: ["The number of words in the whole sentence", "Exactly 1, shared out among the words", "Anything the model finds useful"], answer: 1, why: "Softmax guarantees it. Attention has a fixed budget to spend." },
+      { q: "Why is attention better at long distances than an RNN?", options: ["Every word is one step from every other", "It simply has far more weights", "It reads the text several times over"], answer: 0, why: "In an RNN, word 1 reaches word 100 through 99 rewritings. With attention it is looked up directly." },
     ],
     deeper: ["Where does $\\sqrt d$ come from? The dot product of two random vectors with $d$ numbers of spread 1 has a spread of $\\sqrt d$. Without the division, scores in a wide model would be so large that softmax puts everything on one word, and its gradient would vanish."],
   },

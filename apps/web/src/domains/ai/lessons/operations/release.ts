@@ -73,8 +73,8 @@ jobs:
     },
     practice: ["Begin with one test: load the model and ask it one question. It catches a surprising number of faults.", "Whenever something breaks in real life, write a test that would have found it. Then this fault never comes back."],
     quiz: [
-      { q: "Which test should run first?", options: ["The most important one", "The one that finds the most faults per minute"], answer: 1, why: "All of them have to pass in the end anyway. The order only decides how soon you know." },
-      { q: "Nobody has changed the code for a month. Can the chain still fail?", options: ["No", "Yes. The data has changed"], answer: 1, why: "A model is made of code and data. So the chain also has to run when new data comes." },
+      { q: "Which test should run first?", options: ["The most important one, so the worst faults are found first", "The one that finds the most faults per minute of running time", "The slowest one, while the team is still fresh and attentive"], answer: 1, why: "All of them have to pass in the end anyway. The order only decides how soon you know." },
+      { q: "Nobody has changed the code for a month. Can the chain still fail?", options: ["No; with unchanged code the chain must give the same result", "Yes. The data has changed, and the model is made of both", "Only if somebody changed the chain itself during that month"], answer: 1, why: "A model is made of code and data. So the chain also has to run when new data comes." },
     ],
     deeper: ["Continuous **delivery** means that a person presses the last button. With continuous **deployment** there is no button: what passes goes out. The second only works with very good tests and with small steps, as in the lesson on canary releases.", "Keep the secrets of the chain, such as passwords for the servers, out of the code. Whoever can change the chain can release anything, so protect it like the front door."],
   },
@@ -137,8 +137,8 @@ jobs:
     },
     practice: ["Whenever a model fails in real life, add that case to the tests. After a year, your test set knows more about your business than any new colleague. Let both models answer the **same** examples. Then only those count on which they differ, and you need far fewer examples."],
     quiz: [
-      { q: "A new model is one point better on 200 examples. What do you know?", options: ["It is better", "Very little. Luck alone gives about four points", "It is worse"], answer: 1, why: "With 80% right, the standard error is about 4 points." },
-      { q: "The new model is better by 2 points overall. What do you look at next?", options: ["Nothing, release it", "Important groups on their own"], answer: 1, why: "An average can rise while a small group collapses." },
+      { q: "A new model is one point better on 200 examples. What do you know?", options: ["It is better, and one point on 200 examples proves it clearly", "Very little. Luck alone gives about four points of swing", "It is worse, since a real improvement would be much larger"], answer: 1, why: "With 80% right, the standard error is about 4 points." },
+      { q: "The new model is better by 2 points overall. What do you look at next?", options: ["Nothing; release it, since the overall average is what counts", "Important groups on their own, in case one of them collapsed", "The training loss, to see whether it also improved by 2 points"], answer: 1, why: "An average can rise while a small group collapses." },
     ],
     deeper: ["Look at enough groups, and one of them will look bad by chance. With 20 groups and a limit that errs in 5% of the cases, you expect one false alarm for every good model. So choose the groups beforehand, allow small groups more room, and look at the groups that you did not choose only to get ideas."],
   },
@@ -200,8 +200,8 @@ jobs:
     },
     practice: ["Decide **before** the release what will stop it, and let a program do it. At night, tired people find good reasons to wait a little longer.", "Practise going back while everything is calm."],
     quiz: [
-      { q: "Your service gets ten requests an hour. Is a canary with 1% useful?", options: ["Yes, it is always safer", "No. It would take ten hours to see a single request"], answer: 1, why: "With little traffic, test more beforehand, or give a larger share." },
-      { q: "What is the most important part of a slow release?", options: ["A nice chart", "The way back, tested and automatic", "A meeting"], answer: 1, why: "Noticing early only helps if you can return at once." },
+      { q: "Your service gets ten requests an hour. Is a canary with 1% useful?", options: ["Yes, a canary is always safer, whatever the traffic volume", "No. It would take ten hours to see a single request at 1%", "Yes, if the 1% is chosen from the most patient users first"], answer: 1, why: "With little traffic, test more beforehand, or give a larger share." },
+      { q: "What is the most important part of a slow release?", options: ["A nice chart that everybody can watch during the release", "The way back, tested beforehand and automatic when needed", "A meeting at which the release can be discussed calmly"], answer: 1, why: "Noticing early only helps if you can return at once." },
     ],
     deeper: ["Looking every minute and stopping at the first large difference breaks the usual rules of statistics, as the last experiment shows. Methods made for this, called **sequential tests**, use limits that are wider at the beginning.", "With a model, failures are often not visible at once. The app notices a crash in a second, but a wrong forecast only when the food arrives. So a canary for a model needs longer, or a sign that comes early, such as how many guests cancel."],
   },
@@ -273,8 +273,8 @@ print([round(100 * x, 2) for x in compare(1400, 7000, 1540, 7000)])   # [2.0, 0.
     },
     practice: ["Large websites run hundreds of such tests at the same time. Many ideas that everybody liked turn out to change nothing.", "With a language model, test what the guest achieves, such as a solved question without a person. A thumbs-up button is pressed by few people, and seldom by the typical ones."],
     quiz: [
-      { q: "After two weeks, the range is from −0.5 to +1.5 points. What do you know?", options: ["B is better by 0.5", "There is no difference", "It is not decided. B could be a bit worse or somewhat better"], answer: 2, why: "Zero lies in the range. That does not prove that there is no difference. The test was too small to tell." },
-      { q: "Why not give B to all guests who want to try something new?", options: ["It would be unfair", "These guests differ from the others, so you would compare people and not versions"], answer: 1, why: "Only the lot makes the groups alike." },
+      { q: "After two weeks, the range is from −0.5 to +1.5 points. What do you know?", options: ["B is better by 0.5 points, the middle of the reported range", "There is no difference, since the range includes exactly zero", "It is not decided; B could be a bit worse or somewhat better"], answer: 2, why: "Zero lies in the range. That does not prove that there is no difference. The test was too small to tell." },
+      { q: "Why not give B to all guests who want to try something new?", options: ["It would be unfair to the guests who never get to try B early", "These guests differ from the others, so you would compare people, not versions", "The keen guests would all choose B, leaving nobody to compare with"], answer: 1, why: "Only the lot makes the groups alike." },
     ],
     deeper: ["If you know how much each guest ordered before the test, you can subtract that. The scatter gets smaller, and the test needs fewer guests. The method is called **CUPED**.", "A **bandit** does not wait for the end. It sends more and more guests to the version that seems better. You lose less during the test, but measure the difference less exactly."],
   },
@@ -350,7 +350,7 @@ print(round(DAYS / burn(25, 6000), 1), "days until the budget is gone")   # 7.2`
     practice: ["For a model, a goal can also be about quality: 95% of the forecasts are off by less than ten minutes. Such a goal finds a model that is getting stale.", "If your app needs three services with 99.9% each, it can hardly reach more than 99.7% itself. Count what you depend on before you promise."],
     quiz: [
       { q: "Your goal is 99.9%, and 0.5% of the orders fail at the moment. How long does the budget of 30 days last?", options: ["6 days", "15 days", "30 days"], answer: 0, why: "0.5% divided by 0.1% is a burn rate of 5, and 30 / 5 = 6." },
-      { q: "At the end of each month, 95% of the budget is left. What does that suggest?", options: ["Perfect, change nothing", "You could release more often, or spend less on safety"], answer: 1, why: "Unused budget is speed that you have not used." },
+      { q: "At the end of each month, 95% of the budget is left. What does that suggest?", options: ["Perfect; change nothing, since the goal is being met easily", "You could release more often, or spend less on safety work", "Nothing is being released, so the budget cannot be spent at all"], answer: 1, why: "Unused budget is speed that you have not used." },
     ],
     deeper: ["Alarms on the burn rate usually look at two times at once, for example the last hour and the last five minutes. The long one makes sure that it matters. The short one makes sure that it is still going on, so that the alarm stops soon after the repair.", "The idea comes from Google, where a group of engineers for reliability agreed on it with those who write new features. Their books on **site reliability engineering** can be read for free."],
   },

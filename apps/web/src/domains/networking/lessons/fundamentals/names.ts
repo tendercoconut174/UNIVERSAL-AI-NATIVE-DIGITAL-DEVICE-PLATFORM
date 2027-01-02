@@ -67,7 +67,7 @@ $ sudo tcpdump -ni wlan0 port 67 or port 68       # watch the four messages`,
     practice: ["If a computer shows an address that begins with `169.254`, it called and nobody answered. It then invented an address for itself. The Wi-Fi works, the DHCP server does not. This one number saves you half an hour of searching."],
     quiz: [
       { q: "Why is the first message sent to everybody?", options: ["So that others learn the new address", "Because the device does not know the server yet", "Because it is safer"], answer: 1, why: "It has no address of its own and knows no other." },
-      { q: "A company has 200 desks with fixed computers and 250 addresses. Which lease fits?", options: ["Some days", "A few minutes"], answer: 0, why: "The devices hardly change, so a long lease saves messages and survives a short failure of the server." },
+      { q: "A company has 200 desks with fixed computers and 250 addresses. Which lease fits?", options: ["Some days, since the desks hardly change", "A few minutes, so addresses are freed quickly", "No lease, a new address for every packet sent"], answer: 0, why: "The devices hardly change, so a long lease saves messages and survives a short failure of the server." },
     ],
     deeper: ["Any computer in the network can answer the call, a wrong one too. A router brought from home and plugged in the wrong way round hands out useless addresses to the whole office. Good switches only let answers through from the port of the real server (DHCP snooping)."],
   },
@@ -135,7 +135,7 @@ $ dig @1.1.1.1 example.org MX         # ask another resolver, for mail`,
     },
     practice: ["If you move a website, lower the time to live to a few minutes a day before. The old value must run out first. After the move, raise it again. People who say that DNS “needs 24 hours to spread” are really waiting for old notes to expire."],
     quiz: [
-      { q: "Pages do not open, but `ping 1.1.1.1` works. What is a likely reason?", options: ["The Wi-Fi is down", "The name server does not answer", "The router is down"], answer: 1, why: "Packets reach the internet. Only the step from name to address fails." },
+      { q: "Pages do not open, but `ping 1.1.1.1` works. What is a likely reason?", options: ["The Wi-Fi is down, so no packets leave the house at all", "The name server does not answer", "The router is down and cannot pass packets onward"], answer: 1, why: "Packets reach the internet. Only the step from name to address fails." },
       { q: "Who decides how long an answer may be kept?", options: ["The owner of the name", "Your browser", "The root server"], answer: 0, why: "The time to live is part of the answer." },
     ],
     deeper: [

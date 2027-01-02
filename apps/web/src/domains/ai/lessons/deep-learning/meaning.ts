@@ -58,8 +58,8 @@ export const MEANING: Lesson[] = [
     },
     practice: ["Products, songs, users and proteins can all be embedded. Search by meaning (“cheap flight” finds “low-cost airline”) compares embeddings of whole sentences. That is the basis of retrieval, which has its own lesson later."],
     quiz: [
-      { q: "Old word2vec gives “bank” one single vector. Why is that a problem?", options: ["The word is too short", "River bank and money bank are squeezed into one place"], answer: 1, why: "One vector per word cannot follow context. Attention solves this: it adjusts each word's vector by looking at its neighbours." },
-      { q: "In your data, “doctor” appears mostly with “he”. What will the embedding do?", options: ["Correct for it", "Absorb it"], answer: 1, why: "It copies the patterns of its text, prejudices included. This has been measured in widely used embeddings." },
+      { q: "Old word2vec gives “bank” one single vector. Why is that a problem?", options: ["The word is too short for two meanings", "River bank and money bank share one vector", "Its vector is longer than the other words"], answer: 1, why: "One vector per word cannot follow context. Attention solves this: it adjusts each word's vector by looking at its neighbours." },
+      { q: "In your data, “doctor” appears mostly with “he”. What will the embedding do?", options: ["Correct for it", "Absorb it", "Refuse to learn from it"], answer: 1, why: "It copies the patterns of its text, prejudices included. This has been measured in widely used embeddings." },
     ],
     deeper: [
       "A map with two dimensions is a heavy simplification of 8, let alone 768. Points that look close on the flat map may be far apart in the full space, and the reverse. Trust the similarity numbers, and treat pretty embedding plots as a hint at best.",
@@ -123,8 +123,8 @@ export const MEANING: Lesson[] = [
     },
     practice: ["Word2vec appeared in 2013 and changed language processing within a year or two. Today transformers have taken over for text. But the trick lives on in recommendations: treat a shopping basket as a sentence and the products as words, and products that are bought in the same company get similar vectors."],
     quiz: [
-      { q: "Why are random words shown as wrong answers?", options: ["To make the text longer", "Without them, all vectors could simply become the same"], answer: 1, why: "Pulling alone would draw everything together. The pushing keeps different words apart." },
-      { q: "Two words never appear in the same sentence. Can they still get similar vectors?", options: ["Yes, if they have the same kind of neighbours", "No, never"], answer: 0, why: "“Cat” and “dog” may never meet, but both chase, sleep and are fed." },
+      { q: "Why are random words shown as wrong answers?", options: ["To make the training text longer and more varied", "Otherwise all vectors could become the same", "To teach the model rare words more often"], answer: 1, why: "Pulling alone would draw everything together. The pushing keeps different words apart." },
+      { q: "Two words never appear in the same sentence. Can they still get similar vectors?", options: ["Yes, if their neighbours are alike enough", "No, words must meet to become alike", "Only if they share most letters"], answer: 0, why: "“Cat” and “dog” may never meet, but both chase, sleep and are fed." },
     ],
     deeper: ["In 2014 it was shown that skip-gram with negative sampling is, in effect, squeezing a table: at its best point, the dot product of word and neighbour equals their PMI from the last lesson, minus the logarithm of the number of random words. So counting and guessing lead to nearly the same place. The word sums should be read with care. The usual test leaves out the three words of the question as answers. If you allow them, “king − man + woman” often gives back “king” itself."],
   },
@@ -185,8 +185,8 @@ export const MEANING: Lesson[] = [
     },
     practice: ["Molecules are graphs of atoms, and such networks predict their properties and find candidates for new drugs. Map services use them to estimate travel times, banks to find rings of fraudsters who share a phone or an address, shops to recommend. If your links carry little information, boosted trees on the features of each node are hard to beat."],
     quiz: [
-      { q: "Why do graph networks add up or average the messages?", options: ["The neighbours have no natural order, so the result must not depend on one", "It saves memory"], answer: 0, why: "A graph has no first or second neighbour. Sums, means and maxima give the same result in any order." },
-      { q: "How far can a node see after three rounds?", options: ["Three links", "Everywhere"], answer: 0, why: "Each round carries information one link further." },
+      { q: "Why do graph networks add up or average the messages?", options: ["The result must not depend on neighbour order", "It saves memory when a node has many neighbours", "Adding makes every message count exactly twice"], answer: 0, why: "A graph has no first or second neighbour. Sums, means and maxima give the same result in any order." },
+      { q: "How far can a node see after three rounds?", options: ["Three links", "Everywhere", "One link"], answer: 0, why: "Each round carries information one link further." },
     ],
     deeper: ["Such a network cannot tell all graphs apart. It is at most as sharp as a classic test (**Weisfeiler–Lehman**), which confuses, for example, a ring of six with two triangles. Remedies are extra features such as the position in the graph, or attention between all nodes. Very large graphs do not fit into memory with all their neighbours, so in training one draws a few neighbours per node (GraphSAGE)."],
   },

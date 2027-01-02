@@ -60,7 +60,7 @@ export const SERIES: Lesson[] = [
     },
     practice: ["Official figures for jobs and prices are nearly always “seasonally adjusted”: the season has been taken out so that January can be compared with December. Monitoring systems do the same with the load of servers. An alarm at 9 on Monday morning is only justified if it is more than on other Mondays at 9."],
     quiz: [
-      { q: "Ice cream sells three times as much in July as in January. What kind of piece is this?", options: ["Trend", "Season", "Rest"], answer: 1, why: "It repeats each year. A trend would be growth from one July to the next." },
+      { q: "Ice cream sells three times as much in July as in January. What kind of piece is this?", options: ["Trend, rising over the years", "Season, repeating yearly", "Rest, left over noise"], answer: 1, why: "It repeats each year. A trend would be growth from one July to the next." },
       { q: "You have hourly data with a daily rhythm. How long should the moving average be?", options: ["24 values", "7 values", "60 values"], answer: 0, why: "It has to cover exactly one full rhythm, so that ups and downs cancel out." },
     ],
     deeper: ["**Several rhythms at once** are common: electricity follows the day, the week and the year. Methods such as MSTL or Prophet take them out one after another.", "**A high correlation between two series proves little.** Two series that both grow always go together, such as the number of mobile phones and the price of rent. Compare their changes instead of their values."],
@@ -123,8 +123,8 @@ export const SERIES: Lesson[] = [
     },
     practice: ["Give a **range** and not a single number: “between 90 and 130, in four of five cases”. Whoever buys the vegetables needs to know the bad case. For thousands of products at once, people build a table with the value 7 days ago, the mean of the last 28, the weekday and the holidays, and train boosted trees on it. This way won large public competitions."],
     quiz: [
-      { q: "Your model is off by 9 orders on average. Is it good?", options: ["Yes, 9 is small", "That depends on how far off “like last week” is"], answer: 1, why: "Without a simple method to compare with, the number says nothing." },
-      { q: "Why must a time series not be split at random?", options: ["Neighbouring days give away the answer", "There are too few days"], answer: 0, why: "In real use the future is unknown. The test has to respect this: train on the past, test on what came later." },
+      { q: "Your model is off by 9 orders on average. Is it good?", options: ["Yes, 9 orders is a small error", "It depends on the simple baseline's error", "No, 9 orders is always too many"], answer: 1, why: "Without a simple method to compare with, the number says nothing." },
+      { q: "Why must a time series not be split at random?", options: ["Neighbouring days give away the answer", "There are too few days to split", "Random splits are always slower"], answer: 0, why: "In real use the future is unknown. The test has to respect this: train on the past, test on what came later." },
     ],
     deeper: ["LSTMs, temporal convolutions and transformers can learn from thousands of related series at once. Recently, **foundation models** for time series have appeared, trained on huge collections of all kinds, which forecast a new series without any training on it. They are worth a try, and so is comparing them with the copy of last week. And some events were never in the data. No forecast from 2019 had 2020 in it."],
   },

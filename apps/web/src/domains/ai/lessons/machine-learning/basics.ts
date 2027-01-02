@@ -118,8 +118,8 @@ export const BASICS: Lesson[] = [
     },
     practice: ["Shops group customers to decide which offers to print. Astronomers find new kinds of stars. Security teams look for logins that resemble no others. In each case the groups are a starting point for a person, not a final answer."],
     quiz: [
-      { q: "A hospital has a million scans, but only 500 were checked by a doctor. What is a sensible plan?", options: ["Use only the 500", "Learn structure from the million first, then learn the answers from the 500", "Let clustering decide who is ill"], answer: 1, why: "This is how most modern systems work: learn general structure without labels, then fine-tune on the few you have." },
-      { q: "A clustering finds three clear groups of customers. What do you know?", options: ["There are three kinds of customers that matter to the business", "There are three crowds under the distance you chose"], answer: 1, why: "It found what your distance made visible. Whether that matters is a separate question." },
+      { q: "A hospital has a million scans, but only 500 were checked by a doctor. What is a sensible plan?", options: ["Use only the 500 checked scans and ignore the rest", "Learn structure from the million, then answers from the 500", "Let clustering decide who is ill, without any labels"], answer: 1, why: "This is how most modern systems work: learn general structure without labels, then fine-tune on the few you have." },
+      { q: "A clustering finds three clear groups of customers. What do you know?", options: ["There are three kinds of customers that matter to the business", "There are three crowds under the distance you chose", "The groups will raise sales if targeted"], answer: 1, why: "It found what your distance made visible. Whether that matters is a separate question." },
     ],
     deeper: ["Three more words you will meet. **Semi-supervised**: a few labels, a lot of unlabelled data. **Self-supervised**: labels made from the data itself, as in language models. **Reinforcement learning**: no answers, only rewards. The borders are blurry, and large systems often use all of them in turn."],
   },

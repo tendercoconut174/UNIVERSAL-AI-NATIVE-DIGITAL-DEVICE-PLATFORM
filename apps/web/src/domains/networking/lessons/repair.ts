@@ -33,7 +33,7 @@ export const repair: Lesson[] = [
     ],
     quiz: [
       { q: "The log says “associated”, and four seconds later “POSSIBLE-PSK-MISMATCH”. What do you check?", options: ["The channel", "The password", "The name of the network"], answer: 1, why: "Name, band and method were fine, or the client would not have got this far." },
-      { q: "A client connects, but no page opens. Is hostapd to blame?", options: ["Probably not. Its work ends when the client is connected", "Yes, it hands out the addresses"], answer: 0, why: "Look at the DHCP server next." },
+      { q: "A client connects, but no page opens. Is hostapd to blame?", options: ["Probably not. Its work ends when the client is connected", "Yes, it hands out the addresses too", "Yes, it fetches the pages itself"], answer: 0, why: "Look at the DHCP server next." },
     ],
     deeper: ["An old wpa_supplicant treats `ieee80211w` as 0 if the line is missing. That is why a setup with `key_mgmt=SAE` alone can fail although nothing looks wrong. To check what both sides really offer, look at the RSN element in the beacon, which you met in the lesson on frames, or type `iw dev wlan0 scan`."],
   },
@@ -101,7 +101,7 @@ export const repair: Lesson[] = [
     ],
     quiz: [
       { q: "`ping 192.168.1.1` works and `ping 1.1.1.1` does not. Where is the fault?", options: ["Between you and the router", "Behind the router", "In the name server"], answer: 1, why: "The router answers. The line to the provider, or the provider, is next." },
-      { q: "Where do you begin if you have no idea at all?", options: ["In the middle, with ping to the outside", "With a new router", "At the website"], answer: 0, why: "If it works, only names and the website are left. If not, only what lies below." },
+      { q: "Where do you begin if you have no idea at all?", options: ["In the middle, with ping to the outside", "With a new router, to rule out the old one first", "At the website, by reloading it in another browser"], answer: 0, why: "If it works, only names and the website are left. If not, only what lies below." },
     ],
     deeper: ["The hard faults are not the ones where nothing works, but those where it works sometimes: a cable that loses 1% of the packets, two devices with the same address, a name server that is only slow. For these, measure for a long time (`mtr` shows losses for each router) and change only one thing at a time, or you will never know what helped."],
   },
