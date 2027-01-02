@@ -64,7 +64,8 @@ function Card({ map: { domain, places }, st, seen, own, t }: Report) {
       <p className="text-2xl font-bold tracking-tight"><Link href={`/${domain.id}`} className="hover:underline hover:underline-offset-4">{domain.title}</Link></p>
       <p className="mt-1 text-soft">{inWords(t)}{t.begun > 0 && `. ${t.begun} in progress`}</p>
       <Bar t={t} label={domain.title} on="page" className="mt-2" />
-      <p className="mt-4 mb-4 flex-1">Next: <b className="font-semibold">{next.title}</b></p>
+      <p className="mt-3 text-sm text-soft">{own.filter((slug) => st.get(slug)?.state === "mastered").length} mastered · {own.filter((slug) => st.get(slug)?.state === "learned").length} learned</p>
+      <p className="mt-2 mb-4 flex-1">Recommended next: <b className="font-semibold">{next.title}</b></p>
       <div className="flex flex-wrap gap-3"><Link href={next.href} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 font-semibold text-page hover:bg-ink/85">{next.act} <ArrowRight className="size-4" /></Link><Link href={`/${domain.id}/progress`} className="inline-flex min-h-11 items-center px-2 underline underline-offset-4">Details</Link></div>
     </div>
   );

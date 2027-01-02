@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChartNoAxesColumn, Check, ChevronDown, Flag, FlaskConical, FolderKanban, House, Library, Map, Menu, Route, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, Check, ChevronDown, Flag, FlaskConical, FolderKanban, House, Library, Map, Menu, Route, Sparkles, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DomainIcon } from "./domain-icon";
 import { Logo } from "./logo";
@@ -152,8 +152,28 @@ export function Header({ domains }: { domains: Subject[] }) {
     );
   };
 
+  const home = here?.id ?? domains[0]?.id;
+  const primary: [string, string, LucideIcon][] = [
+    ["/", "Home", House],
+    [here ? `/${here.id}/courses` : "/", "Academy", BookOpen],
+    [`/${home}/map`, "Knowledge Map", Map],
+    [`/${home}/labs`, "Interactive Labs", FlaskConical],
+    [`/${home}/projects`, "Projects", FolderKanban],
+    ["/tutor", "AI Tutor", Sparkles],
+  ];
+  const primaryLink = ([href, label, Icon]: [string, string, LucideIcon], inDrawer: boolean) => {
+    const current = label === "Academy" ? section === "courses" : label === "Knowledge Map" ? section === "map" : label === "Interactive Labs" ? section === "labs" : label === "Projects" ? section === "projects" : path === href;
+    return (
+      <Link key={label} href={href} aria-current={current ? "page" : undefined}
+        className={cn("flex items-center gap-2 whitespace-nowrap rounded-md hover:bg-wash", inDrawer ? "min-h-11 gap-3 px-3 py-2.5 text-base" : "min-h-10 px-1.5 py-2 text-[0.9rem] 2xl:px-2.5", current && "bg-wash font-semibold text-brand")}>
+        <Icon className={cn("shrink-0", inDrawer ? "size-5" : "size-4", current ? "text-brand" : "text-soft")} aria-hidden />
+        {label}
+      </Link>
+    );
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b bg-page">
+    <header className="sticky top-0 z-40 border-b bg-page/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-sheet focus:p-2 focus:font-semibold">Skip to content</a>
       <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:gap-4 sm:px-6">
         <Link href="/" aria-label="Nudge, all subjects"><Logo /></Link>
@@ -192,15 +212,9 @@ export function Header({ domains }: { domains: Subject[] }) {
           <ChevronDown className="size-4 shrink-0 text-soft" aria-hidden />
         </button>
 
-        {here && (
-          <nav aria-label="Main" className="hidden flex-1 items-center xl:flex">
-            {GROUPS.map((g, i) => (
-              <div key={g.label} role="group" aria-label={g.label} className={cn("flex items-center", i > 0 && "ml-2 border-l pl-2")}>
-                {g.pages.map(([p, label, Icon]) => pageLink(p, label, Icon, false))}
-              </div>
-            ))}
-          </nav>
-        )}
+        <nav aria-label="Main" className="hidden flex-1 items-center xl:flex">
+          {primary.map((item) => primaryLink(item, false))}
+        </nav>
 
         <div className="ml-auto flex items-center gap-2">
           <Search home={here?.id} />
@@ -224,6 +238,10 @@ export function Header({ domains }: { domains: Subject[] }) {
               </h2>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{subjectOptions(true)}</div>
             </section>
+            <section aria-labelledby="menu-main">
+              <h2 id="menu-main" className="mb-2 px-3 text-xs font-semibold tracking-wide text-soft uppercase">Explore</h2>
+              <ul className="grid gap-1 sm:grid-cols-2">{primary.map((item) => <li key={item[1]}>{primaryLink(item, true)}</li>)}</ul>
+            </section>
             {here ? (
               <div className="grid gap-8 sm:grid-cols-3">
                 {GROUPS.map((g) => (
@@ -235,9 +253,7 @@ export function Header({ domains }: { domains: Subject[] }) {
                   </section>
                 ))}
               </div>
-            ) : (
-              <p className="text-soft">Choose a subject above.</p>
-            )}
+            ) : null}
             <div className="border-t pt-4">
               <Link href={progress} aria-current={path === progress ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-base hover:bg-wash", path === progress && "bg-wash font-semibold text-brand")}>
                 <ChartNoAxesColumn className={cn("size-5 shrink-0", path === progress ? "text-brand" : "text-soft")} aria-hidden />

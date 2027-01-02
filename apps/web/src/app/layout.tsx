@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Nudge: learn how technology works by moving the parts", description: "Technical subjects from first principles. Every lesson has a working model you can change, break and understand." },
 };
 
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0b1714" }, { media: "(prefers-color-scheme: light)", color: "#f4f7f5" }] };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#10131c" }, { media: "(prefers-color-scheme: light)", color: "#f4f7f5" }] };
 
 const themeScript = `try{if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}`;
 

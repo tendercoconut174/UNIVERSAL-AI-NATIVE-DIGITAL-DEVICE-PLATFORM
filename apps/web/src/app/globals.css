@@ -10,20 +10,22 @@
   --soft: #52665f;
   --rule: #d5dfda;
   --brand: #b4470b;
+  --primary: #5a57d6;
   --wash: #e6eeea;
   --good: #35700f;
   --bad: #b3261e;
   color-scheme: light;
 }
 .dark {
-  --page: #0b1714;
-  --sheet: #12221e;
-  --ink: #e8efec;
-  --soft: #9bb0a9;
-  --rule: #263c36;
+  --page: #10131c;
+  --sheet: #191f2b;
+  --ink: #e9edf5;
+  --soft: #929bac;
+  --rule: #2a3247;
   --brand: #ff9a4d;
-  --wash: #1a2e29;
-  --good: #b5e05a;
+  --primary: #7775f5;
+  --wash: #1e2536;
+  --good: #35c9a2;
   --bad: #ff8b80;
   color-scheme: dark;
 }
@@ -35,6 +37,7 @@
   --color-soft: var(--soft);
   --color-rule: var(--rule);
   --color-brand: var(--brand);
+  --color-primary: var(--primary);
   --color-wash: var(--wash);
   --color-good: var(--good);
   --color-bad: var(--bad);
@@ -83,6 +86,14 @@
   .slider::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--color-goal); border: 3px solid var(--color-bench); }
   .handle:focus { outline: none; }
   .handle:focus-visible .halo, .handle:hover .halo { opacity: 0.5; }
+  /* Product surfaces: one radius, one border, quiet shadow. */
+  .card { @apply rounded-2xl border bg-sheet; box-shadow: 0 1px 2px rgb(16 19 28 / 0.05); }
+  .card-hover { @apply transition-colors; }
+  .card-hover:hover { border-color: var(--primary); }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 font-semibold text-white hover:opacity-90; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-sheet px-5 font-semibold hover:bg-wash; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border bg-wash px-3 py-1 text-sm font-medium; }
+  .eyebrow { @apply text-xs font-semibold tracking-[0.14em] text-soft uppercase; }
   .prose-lesson { @apply font-serif text-[1.125rem] leading-[1.65]; }
   .prose-lesson p + p { margin-top: 0.9em; }
   .prose-lesson code, .inline-code { @apply rounded bg-wash px-1 py-0.5 font-mono text-[0.82em]; }

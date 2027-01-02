@@ -80,7 +80,7 @@ export function Tutor({ slug, beats, domain, lesson }: { slug: string; beats: Be
     const begun = !!state && (state.done.length > 0 || state.at !== beats[0].id);
     return (<>
       <section aria-label="Guided walk" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-sheet px-4 py-3 sm:px-5">
-        <p className="flex items-center gap-2 font-semibold"><Compass className="size-5 text-brand" /> Walk through it with a tutor</p>
+        <p className="flex items-center gap-2 font-semibold"><Compass className="size-5 text-brand" /> AI Tutor — walk through it</p>
         <p className="text-soft">Explain, predict, move the parts, check, reflect. Optional — the lesson works without it.</p>
         <button type="button" onClick={() => move(state ? { type: "resume" } : { type: "restart" })} className={cn(button, "ml-auto bg-ink text-page hover:bg-ink/85")}>
           {begun ? `Resume at ${beat.title.toLowerCase()}` : "Start guided"} <ArrowRight className="size-4" />
@@ -235,7 +235,8 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
 
   return (
     <section aria-label="Talk with the tutor" className="mt-3 rounded-2xl border bg-sheet px-4 py-3 sm:px-5">
-      <p className="flex items-center gap-2 font-semibold"><MessageCircleQuestion className="size-5 text-brand" aria-hidden /> Talk it through{beat ? ` — ${beat} step` : ""}</p>
+      <p className="flex items-center gap-2 font-semibold"><MessageCircleQuestion className="size-5 text-brand" aria-hidden /> AI Tutor{beat ? ` — ${beat} step` : ""}</p>
+      <p className="mt-2 flex flex-wrap gap-2"><span className="chip">This lesson</span><span className="chip">Prerequisites</span><span className="chip">Your bench</span></p>
       {!agreed ? (
         <>
           <p className="mt-2 text-soft">

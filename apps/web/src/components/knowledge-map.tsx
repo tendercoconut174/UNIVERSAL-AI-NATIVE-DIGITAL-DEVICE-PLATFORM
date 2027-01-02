@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, Flag } from "lucide-react";
+import { ArrowRight, Flag, Minus, Plus, RotateCcw, Search } from "lucide-react";
 import { basis, layout, reach } from "@/lib/graph";
 import { branches, route, STATE, type State } from "@/lib/guide";
 import { setActiveRoute, setGoal } from "@/lib/progress";
@@ -19,17 +19,23 @@ export function KnowledgeMap() {
   const g = useGuide();
   const [all, setAll] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [query, setQuery] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const suggested = "slug" in g.next.advice && g.next.advice.slug ? g.next.advice.slug : g.goals.at(-1)!;
   // A lesson links to its own place here. Names need no decoding, and a broken link leads to the suggested place.
   const linked = useSyncExternalStore(listen, () => window.location.hash.slice(1), () => "");
   const at = picked ?? (g.places.some((p) => p.slug === linked) ? linked : suggested);
   const box = useRef<HTMLDivElement>(null);
   const nodes = useMemo(() => {
+    const filtered = g.places.filter((p) => (!groupFilter || p.group === groupFilter) && (!statusFilter || g.st.get(p.slug)!.state === statusFilter));
+    if (groupFilter || statusFilter) return filtered;
     if (all) return g.places;
     // The way to the goal, and whatever is being looked at.
     const on = new Set([...g.goals, at].flatMap((s) => [s, ...basis(g.places, s)]));
     return g.places.filter((p) => on.has(p.slug));
-  }, [all, g.places, g.goals, at]);
+  }, [all, g.places, g.goals, at, groupFilter, statusFilter, g.st]);
   const spots = useMemo(() => new Map(layout(nodes).map((q) => [q.slug, { x: q.col * (W + GAP) + 4, y: q.row * (H + 14) + TOP }])), [nodes]);
   const [wide, high] = [Math.max(...[...spots.values()].map((s) => s.x)) + W + 8, Math.max(...[...spots.values()].map((s) => s.y)) + H + TOP];
   const [before, after] = useMemo(() => [new Set(basis(g.places, at)), new Set(reach(g.places, at))], [g.places, at]);
@@ -64,8 +70,34 @@ export function KnowledgeMap() {
         <div role="group" aria-label="How much to show" className="flex rounded-md border p-1">{([[false, "My way"], [true, "Everything"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={all === v} onClick={() => setAll(v)} className={cn("min-h-9 flex-1 rounded px-4 text-sm font-semibold whitespace-nowrap", all === v && "bg-ink text-page")}>{name}</button>)}</div>
       </div>
       <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">{ORDER.map((k) => <li key={k} className="flex items-center gap-2"><svg width="24" height="16" aria-hidden><rect x="1" y="1" width="22" height="14" rx="4" strokeWidth="2" strokeDasharray={k === "early" ? "3 3" : undefined} className={LOOK[k]} /></svg>{STATE[k]}</li>)}</ul>
-      <div ref={box} tabIndex={0} role="region" aria-label="Knowledge map. It scrolls in both directions." className="mt-3 max-h-[68vh] overflow-auto rounded-xl border bg-page">
-        <svg width={wide} height={high} viewBox={`0 0 ${wide} ${high}`} className="block" aria-hidden="true">
+      <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto_auto_auto] md:items-end">
+        <label className="block"><span className="mb-1.5 flex items-center gap-1.5 text-sm text-soft"><Search className="size-4" /> Search concepts</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Gradient, cache, subnet…" className={field} />
+        </label>
+        <label className="block"><span className="mb-1.5 block text-sm text-soft">Group</span>
+          <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} className={field}><option value="">All groups</option>{groups.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+        </label>
+        <label className="block"><span className="mb-1.5 block text-sm text-soft">Status</span>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={field}><option value="">Any status</option>{ORDER.map((k) => <option key={k} value={k}>{STATE[k]}</option>)}</select>
+        </label>
+        <div role="group" aria-label="Map zoom" className="flex items-center gap-1 rounded-md border p-1">
+          <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))} className="flex size-9 items-center justify-center rounded hover:bg-wash"><Minus className="size-4" /></button>
+          <span className="min-w-12 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2, +(z + 0.25).toFixed(2)))} className="flex size-9 items-center justify-center rounded hover:bg-wash"><Plus className="size-4" /></button>
+          <button type="button" aria-label="Reset zoom" onClick={() => setZoom(1)} className="flex size-9 items-center justify-center rounded hover:bg-wash"><RotateCcw className="size-4" /></button>
+        </div>
+      </div>
+      {query.trim() && (
+        <ul aria-label="Matching concepts" className="mt-2 flex flex-wrap gap-2">
+          {g.places.filter((p) => p.title.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8).map((p) => (
+            <li key={p.slug}><button type="button" onClick={() => { setPicked(p.slug); setQuery(""); }} className="chip min-h-9 hover:border-primary">{p.title}</button></li>
+          ))}
+          {g.places.every((p) => !p.title.toLowerCase().includes(query.trim().toLowerCase())) && <li className="text-soft">No concept matches.</li>}
+        </ul>
+      )}
+      <div ref={box} tabIndex={0} role="region" aria-label="Knowledge map. It scrolls in both directions. Drag to pan." className="mt-3 max-h-[68vh] cursor-grab overflow-auto rounded-xl border bg-page active:cursor-grabbing"
+        onPointerDown={(e) => { const el = box.current; if (!el || e.pointerType !== "mouse") return; const [x, y, l, t] = [e.clientX, e.clientY, el.scrollLeft, el.scrollTop]; const move = (ev: PointerEvent) => { el.scrollLeft = l - (ev.clientX - x); el.scrollTop = t - (ev.clientY - y); }; const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); }; window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); }}>
+        <svg width={wide * zoom} height={high * zoom} viewBox={`0 0 ${wide} ${high}`} className="block" aria-hidden="true">
           {[false, true].map((lit) => nodes.map((n) => n.needs.filter((q) => spots.has(q)).map((q) => {
             const on = inWay(n.slug) && inWay(q);
             const ahead = (q === at || after.has(q)) && after.has(n.slug);

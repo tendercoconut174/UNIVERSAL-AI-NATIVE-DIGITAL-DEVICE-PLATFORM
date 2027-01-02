@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1),
     page("/privacy", 0.3),
+    page("/tutor", 0.6),
     ...worlds().flatMap((w) => {
       const at = `/${w.domain.id}`;
       return [
