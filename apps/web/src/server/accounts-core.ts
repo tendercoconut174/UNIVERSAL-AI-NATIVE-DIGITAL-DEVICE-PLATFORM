@@ -13,7 +13,8 @@
  * needs a configured email provider and says so when there is none.
  */
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { checkSignup, cleanEmail, emptySync, mergeSync, parseAnalytics, parseSync, SHORTEST_PASSWORD, type AgeBand, type SyncState } from "../lib/account.ts";
+import { checkSignup, cleanEmail, emptySync, isMinor, mergeSync, parseSync, SHORTEST_PASSWORD, type AgeBand, type SyncState } from "../lib/account.ts";
+import { parseAnalytics } from "../lib/analytics.ts";
 import { hash, verifyPassword } from "./auth.ts";
 import type { Db } from "./schema.ts";
 
@@ -32,9 +33,9 @@ const sha = (x: string) => createHash("sha256").update(x).digest("hex");
 export const SESSION_DAYS = 30;
 const TRIES = 8;
 
-export interface Learner { id: string; email: string; ageBand: AgeBand; analyticsConsent: boolean; guardianEmail: string | null }
-type Row = { id: string; email: string; password: string; age_band: AgeBand; guardian_email: string | null; analytics_consent: boolean };
-const learnerOf = (r: Row): Learner => ({ id: r.id, email: r.email, ageBand: r.age_band, analyticsConsent: r.analytics_consent, guardianEmail: r.guardian_email });
+export interface Learner { id: string; email: string; ageBand: AgeBand; analyticsConsent: boolean; guardianEmail: string | null; guardianAnalyticsConsent?: boolean }
+type Row = { id: string; email: string; password: string; age_band: AgeBand; guardian_email: string | null; analytics_consent: boolean; guardian_analytics_consent?: boolean };
+const learnerOf = (r: Row): Learner => ({ id: r.id, email: r.email, ageBand: r.age_band, analyticsConsent: r.analytics_consent, guardianEmail: r.guardian_email, guardianAnalyticsConsent: r.guardian_analytics_consent === true });
 
 /** Notes a try first, so many tries at once cannot slip through. */
 async function mayTry(db: Db, who: string): Promise<boolean> {
@@ -61,10 +62,10 @@ export async function signUp(db: Db, body: unknown, who: string): Promise<AuthOu
   if (!(await mayTry(db, `signup:${who}`))) return fail("Too many tries. Wait a few minutes and try again.", 429);
   const v = checked.value;
   const { rows } = await db.query<Row>(
-    `insert into learners (email, password, age_band, guardian_email, guardian_consent_at, analytics_consent)
-     values ($1, $2, $3, $4, ${v.guardianConsent ? "now()" : "null"}, $5)
+    `insert into learners (email, password, age_band, guardian_email, guardian_consent_at, analytics_consent, guardian_analytics_consent)
+     values ($1, $2, $3, $4, ${v.guardianConsent ? "now()" : "null"}, $5, $6)
      on conflict (email) do nothing returning *`,
-    [v.email, await hash(v.password), v.ageBand, v.guardianEmail ?? null, v.analyticsConsent === true]);
+    [v.email, await hash(v.password), v.ageBand, v.guardianEmail ?? null, v.analyticsConsent === true, v.guardianAnalyticsConsent === true]);
   if (!rows.length) return fail("An account with that email already exists. Sign in instead.", 409);
   await forgive(db, `signup:${who}`);
   return { token: await begin(db, rows[0].id), learner: learnerOf(rows[0]) };
@@ -95,7 +96,11 @@ export async function learnerFor(db: Db, token: string | undefined): Promise<Lea
 export const signOut = (db: Db, token: string) => db.query("delete from learner_sessions where token = $1", [sha(token)]);
 
 export async function setAnalyticsConsent(db: Db, learner: string, on: boolean): Promise<void> {
-  await db.query("update learners set analytics_consent = $2 where id = $1", [learner, on]);
+  // A minor can switch analytics off any time; switching on needs the
+  // guardian analytics consent recorded at sign-up.
+  await db.query(
+    `update learners set analytics_consent = $2 and (age_band = '18-plus' or guardian_analytics_consent)
+     where id = $1`, [learner, on]);
 }
 
 /**
@@ -178,6 +183,8 @@ export async function ingestAnalytics(db: Db, learner: Learner, body: unknown, s
   Promise<{ ok: true; counted: number } | { error: string; status: number }> {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   if (b.consent !== true || !learner.analyticsConsent) return { error: "Analytics are off for this account, so nothing was counted.", status: 403 };
+  if (isMinor(learner.ageBand) && !learner.guardianAnalyticsConsent)
+    return { error: "Analytics for under-18 accounts need guardian consent, so nothing was counted.", status: 403 };
   const events = parseAnalytics(b.events);
   if (!events) return { error: "Those events could not be read.", status: 400 };
   const day = new Date().toISOString().slice(0, 10);
@@ -185,10 +192,10 @@ export async function ingestAnalytics(db: Db, learner: Learner, body: unknown, s
   await db.query("insert into analytics_learners (day, learner_hash) values ($1, $2) on conflict do nothing", [day, learnerHash]);
   for (const e of events)
     await db.query(
-      `insert into analytics_counts (day, kind, domain, slug, bucket, n) values ($1, $2, $3, $4, $5, 1)
-       on conflict (day, kind, domain, slug, bucket) do update set n = analytics_counts.n + 1`,
-      [day, e.kind, e.domain, e.slug ?? "", e.bucket ?? ""]);
-  return { ok: true, counted: events.length };
+      `insert into analytics_counts (day, kind, domain, slug, bucket, n) values ($1, $2, $3, $4, $5, $6)
+       on conflict (day, kind, domain, slug, bucket) do update set n = analytics_counts.n + excluded.n`,
+      [day, e.kind, e.domain, e.slug ?? "", e.bucket ?? "", e.count ?? 1]);
+  return { ok: true, counted: events.reduce((a, e) => a + (e.count ?? 1), 0) };
 }
 
 export interface AccountsSummary {

@@ -1,5 +1,7 @@
 "use client";
 
+import { noteAiUse } from "@/lib/analytics-client";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -41,6 +43,7 @@ function TeachBack({ item }: { item: RetrievalItem }) {
         body: JSON.stringify({ action: "feedback", domain: g.domain.id, slug: place.name, consent: true,
           stem: `Explain ${item.title} in your own words.`, rubric, answer: text.trim() }),
       });
+      noteAiUse("teach-back", r);
       const data = (await r.json().catch(() => null)) as (FreeFeedback & { error?: string }) | null;
       if (data && typeof data.score === "number") { setFeedback(data); record(data.score, data.missed.length > 0); }
       else setRevealed(true);

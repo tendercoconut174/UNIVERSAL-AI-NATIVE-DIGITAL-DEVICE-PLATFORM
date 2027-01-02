@@ -1,5 +1,7 @@
 "use client";
 
+import { noteAiUse } from "@/lib/analytics-client";
+
 import { tutorEnabled } from "@/lib/tutor-enabled";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -197,6 +199,7 @@ function AskTutor({ domain, lesson, misconception, beat, onBeat }: {
           bench: params,
         }),
       });
+      noteAiUse("tutor", r);
       const data = (await r.json().catch(() => null)) as AskReply | null;
       if (data?.answer) {
         // Help before evidence is recorded as assisted, like a hint.

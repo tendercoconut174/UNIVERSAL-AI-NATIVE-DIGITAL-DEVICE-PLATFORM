@@ -55,6 +55,7 @@ export const SCHEMA = [
     guardian_email text,
     guardian_consent_at timestamptz,
     analytics_consent boolean not null default false,
+    guardian_analytics_consent boolean not null default false,
     created_at timestamptz not null default now()
   )`,
   `create table if not exists learner_sessions (
@@ -81,6 +82,7 @@ export const SCHEMA = [
     n int not null default 0,
     primary key (day, kind, domain, slug, bucket)
   )`,
+  "alter table learners add column if not exists guardian_analytics_consent boolean not null default false",
   `create table if not exists analytics_learners (
     day date not null, learner_hash text not null,
     primary key (day, learner_hash)

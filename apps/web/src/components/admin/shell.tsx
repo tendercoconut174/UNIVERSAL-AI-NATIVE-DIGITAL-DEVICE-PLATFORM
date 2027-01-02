@@ -14,6 +14,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/admin" className={item}>Dashboard</Link>
             <Link href="/admin/authoring" className={item}>Authoring</Link>
             <Link href="/admin/learners" className={item}>Learners</Link>
+            <Link href="/admin/analytics" className={item}>Analytics</Link>
             <Link href="/admin/password" className={item}>Password</Link>
           </nav>
           <form action={leave}><button className={`${item} border font-semibold`}>Log out</button></form>

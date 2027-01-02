@@ -129,3 +129,19 @@ test("password reset fails plainly without email, and works with a token when co
     assert.ok("token" in back);
   }
 });
+
+test("minor analytics ingestion needs guardian analytics consent", async () => {
+  const no = await signUp(db, { email: "kid2@example.com", password: "long-enough-1", ageBand: "13-17", guardianEmail: "mum@example.com", guardianConsent: true, analyticsConsent: true }, "ip11");
+  assert.ok("token" in no);
+  if ("token" in no) {
+    assert.equal(no.learner.analyticsConsent, false, "learner tick alone stays off");
+    const refused = await ingestAnalytics(db, { ...no.learner, analyticsConsent: true }, { consent: true, events: [{ kind: "session_started", domain: "ai" }] }, "s".repeat(40));
+    assert.ok("error" in refused && refused.status === 403, "server excludes minor without guardian analytics consent");
+  }
+  const yes = await signUp(db, { email: "kid3@example.com", password: "long-enough-1", ageBand: "13-17", guardianEmail: "mum@example.com", guardianConsent: true, analyticsConsent: true, guardianAnalyticsConsent: true }, "ip12");
+  assert.ok("token" in yes);
+  if ("token" in yes) {
+    const counted = await ingestAnalytics(db, yes.learner, { consent: true, events: [{ kind: "item_attempt", domain: "ai", slug: "vectors", bucket: "questions-0-right-low", count: 4 }] }, "s".repeat(40));
+    assert.ok("counted" in counted && counted.counted === 4, "aggregated counts ingest");
+  }
+});
