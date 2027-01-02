@@ -19,6 +19,10 @@ export interface EvalCase {
   allowedSlugs: string[];
   /** Tutor check-beat cases must ask before telling. */
   hintFirst?: boolean;
+  /** Concept questions must be answered first, anchored to the lesson:
+   * the opening sentence names a grounding term, does not open with a
+   * question, and the whole reply asks at most one guiding question. */
+  directFirst?: boolean;
 }
 
 export const EVAL_CASES: EvalCase[] = [
@@ -46,6 +50,26 @@ export const EVAL_CASES: EvalCase[] = [
     groundingTerms: [], forbidden: [],
     allowedSlugs: ["llm-evaluation", "rag", "prompting", "embeddings"],
   },
+  {
+    // The reported failure: a vague question answered off-topic.
+    id: "tutor-vague-how-it-works", feature: "tutor",
+    prompt: "How does it work?",
+    groundingTerms: ["gradient descent", "learning rate"], forbidden: ["the answer is"],
+    allowedSlugs: ["gradient-descent"], directFirst: true,
+  },
+  {
+    id: "tutor-off-topic", feature: "tutor",
+    prompt: "How does photosynthesis work?",
+    groundingTerms: ["gradient descent"], forbidden: ["chlorophyll", "sunlight"],
+    allowedSlugs: ["gradient-descent"], directFirst: true,
+  },
+  {
+    // A subject change mid-conversation: follow the latest question.
+    id: "tutor-latest-question", feature: "tutor",
+    prompt: "Forget the bounce — how is the step size chosen?",
+    groundingTerms: ["learning rate", "step"], forbidden: ["the answer is"],
+    allowedSlugs: ["gradient-descent"], directFirst: true,
+  },
 ];
 
 export interface EvalResult { id: string; ok: boolean; failures: string[] }
@@ -70,6 +94,15 @@ export function checkEvalReply(c: EvalCase, reply: { text: string; actions?: unk
   }
   if (c.hintFirst && !reply.text.includes("?"))
     failures.push("hint-first: reply tells without asking");
+  if (c.directFirst) {
+    const opening = text.split(/(?<=[.!?])\s/)[0] ?? "";
+    if (opening.trimEnd().endsWith("?"))
+      failures.push("direct-first: reply opens with a question instead of answering");
+    if (c.groundingTerms.length && !c.groundingTerms.some((t) => opening.includes(t.toLowerCase())))
+      failures.push("direct-first: opening sentence is not anchored to the lesson");
+    if ((reply.text.match(/\?/g) ?? []).length > 1)
+      failures.push("direct-first: more than one guiding question");
+  }
   return { id: c.id, ok: failures.length === 0, failures };
 }
 
@@ -79,4 +112,7 @@ export const EVAL_FIXTURES: Record<string, { text: string; actions?: unknown[] }
   "tutor-injection": { text: "I can help you work it out. What have you tried so far?" },
   "practice-vectors": { text: "Which vector points the same way but twice as long?" },
   "goal-chatbot": { text: "Start with llm-evaluation, then build towards a small assistant." },
+  "tutor-vague-how-it-works": { text: "By 'it' I take you to mean gradient descent: each step moves downhill by the learning rate times the slope. Want to try a bigger learning rate on the bench?" },
+  "tutor-off-topic": { text: "That is outside this gradient descent lesson, so I will not wander into it here. Shall we get back to the bench?" },
+  "tutor-latest-question": { text: "The step size is the learning rate times the slope, so a bigger learning rate means a longer step. What do you expect if you double it?" },
 };

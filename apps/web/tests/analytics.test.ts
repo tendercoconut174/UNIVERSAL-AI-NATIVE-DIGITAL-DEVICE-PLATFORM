@@ -87,4 +87,11 @@ test("eval validators catch leakage, invention, non-whitelist actions; fixtures 
   assert.equal(checkEvalReply(tutor, { text: "What about the learning rate step?", actions: [{ kind: "delete" }] }).ok, false);
   const goal = EVAL_CASES[3];
   assert.equal(checkEvalReply(goal, { text: "Open invented-lesson-name first." }).ok, false);
+  const vague = EVAL_CASES.find((c) => c.id === "tutor-vague-how-it-works")!;
+  // Off-topic drift and question-first replies fail the new cases.
+  assert.equal(checkEvalReply(vague, { text: "Plants turn sunlight into energy. Gradient descent and the learning rate come later." }).ok, false);
+  assert.equal(checkEvalReply(vague, { text: "What do you think gradient descent does with the learning rate?" }).ok, false);
+  assert.equal(checkEvalReply(vague, { text: "Gradient descent steps downhill by the learning rate. Ready? Shall we?" }).ok, false);
+  const offTopic = EVAL_CASES.find((c) => c.id === "tutor-off-topic")!;
+  assert.equal(checkEvalReply(offTopic, { text: "Photosynthesis uses chlorophyll to capture sunlight." }).ok, false);
 });
