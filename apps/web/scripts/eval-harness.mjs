@@ -25,7 +25,7 @@ async function ask(c) {
       messages: [
         // The shipped rules, with the case's lesson named so anchoring
         // can be judged; full grounding only exists on the server.
-        { role: "system", content: [...TUTOR_RULES, "", `Lesson: ${c.allowedSlugs[0] ?? "this lesson"}. Grounding terms: ${c.groundingTerms.join(", ") || "the lesson material"}.`].join("\n") },
+        { role: "system", content: [...TUTOR_RULES, "", c.context ?? `Lesson: ${c.allowedSlugs[0] ?? "this lesson"}. Grounding terms: ${c.groundingTerms.join(", ") || "the lesson material"}.`].join("\n") },
         { role: "user", content: c.prompt },
       ],
     }),

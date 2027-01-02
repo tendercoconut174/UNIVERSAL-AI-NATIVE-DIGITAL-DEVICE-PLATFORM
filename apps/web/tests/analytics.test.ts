@@ -94,4 +94,8 @@ test("eval validators catch leakage, invention, non-whitelist actions; fixtures 
   assert.equal(checkEvalReply(vague, { text: "Gradient descent steps downhill by the learning rate. Ready? Shall we?" }).ok, false);
   const offTopic = EVAL_CASES.find((c) => c.id === "tutor-off-topic")!;
   assert.equal(checkEvalReply(offTopic, { text: "Photosynthesis uses chlorophyll to capture sunlight." }).ok, false);
+  // The reported over-refusal must fail; answering + bridging passes.
+  const prereq = EVAL_CASES.find((c) => c.id === "tutor-prerequisite-definition")!;
+  assert.equal(checkEvalReply(prereq, { text: "That is genuinely outside this lesson, though it builds on Training, validation and test data. Let's steer back to reproducible training." }).ok, false);
+  assert.equal(checkEvalReply(prereq, EVAL_FIXTURES[prereq.id]).ok, true);
 });
