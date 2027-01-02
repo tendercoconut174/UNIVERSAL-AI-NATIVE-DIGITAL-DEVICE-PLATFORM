@@ -12,6 +12,7 @@ import { dropRun, runs } from "@/lib/runs";
 import { tally } from "@/lib/tally";
 import { NextStep, useGuide } from "./guide";
 import { SessionPlan } from "./session-plan";
+import { Retrieval } from "./retrieval";
 import { ProgressFile } from "./progress-file";
 import { AccountPanel } from "./account";
 import { Bar } from "./tally";
@@ -36,6 +37,7 @@ export function MyProgress({ challenges, courses }: { /** Ids of this domain. */
   return (
     <div className="space-y-16">
       <SessionPlan />
+      <Retrieval />
       <NextStep />
       <section>
         <h2 className="text-3xl font-bold tracking-tight">{t.percent}% of {g.domain.title}</h2>

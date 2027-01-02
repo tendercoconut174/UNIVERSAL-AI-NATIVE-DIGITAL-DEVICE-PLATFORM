@@ -60,12 +60,33 @@ export function Header({ domains }: { domains: Subject[] }) {
     return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", away); };
   }, [open, subjectsOpen]);
 
+  // Zooming/resizing past the drawer breakpoint must not strand the scroll lock.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 80rem)");
+    const clear = () => { if (mq.matches) { setOpenOn(null); setSubjectsOn(null); } };
+    mq.addEventListener("change", clear);
+    return () => mq.removeEventListener("change", clear);
+  }, []);
+
   // The drawer scrolls on its own; the page behind it stays put.
+  // Focus moves in on open and Tab cycles inside until it closes.
   useEffect(() => {
     if (!open) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = before; };
+    const menu = document.getElementById("menu");
+    const focusable = () => [...(menu?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? [])];
+    focusable()[0]?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = [menuButton.current, ...focusable()].filter(Boolean) as HTMLElement[];
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", trap);
+    return () => { document.body.style.overflow = before; window.removeEventListener("keydown", trap); };
   }, [open]);
 
   /** Switching subject keeps the section you are in where the subject has one. */
@@ -140,7 +161,7 @@ export function Header({ domains }: { domains: Subject[] }) {
         {/* Subject selector: a dropdown on wide screens. */}
         <div ref={subjectBox} className="relative hidden xl:block">
           <button
-            ref={subjectButton} type="button" aria-haspopup="true" aria-expanded={subjectsOpen} aria-controls="subject-menu"
+            ref={subjectButton} type="button" aria-expanded={subjectsOpen} aria-controls="subject-menu"
             aria-label={here ? `Subject: ${here.title}. Change subject` : "All subjects. Choose a subject"}
             onClick={() => setSubjectsOn(subjectsOpen ? null : path)}
             className="flex h-11 max-w-60 items-center gap-2.5 rounded-md border bg-sheet px-3 text-left hover:bg-wash"
@@ -153,7 +174,7 @@ export function Header({ domains }: { domains: Subject[] }) {
             <ChevronDown className="size-4 shrink-0 text-soft" aria-hidden />
           </button>
           {subjectsOpen && (
-            <div id="subject-menu" aria-label="Choose a subject" className="absolute top-[calc(100%+0.5rem)] left-0 z-50 grid w-80 gap-1 rounded-lg border bg-sheet p-2 shadow-xl">
+            <div id="subject-menu" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSubjectsOn(null); }} aria-label="Choose a subject" className="absolute top-[calc(100%+0.5rem)] left-0 z-50 grid w-80 gap-1 rounded-lg border bg-sheet p-2 shadow-xl">
               {subjectOptions(false)}
             </div>
           )}

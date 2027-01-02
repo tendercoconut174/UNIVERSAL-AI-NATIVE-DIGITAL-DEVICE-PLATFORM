@@ -66,7 +66,7 @@ export function estimateKind(events: EvidenceEvent[], slug: string, kind: Kind):
     // a model-judged free-text answer (tagged gen:free) less than that.
     // The factors multiply, so assisted generated evidence is quarter-weight.
     const generated = e.generated
-      ? GENERATED_WEIGHT * (e.genItem?.startsWith("gen:free:") ? FREE_TEXT_WEIGHT : 1) : 1;
+      ? GENERATED_WEIGHT * ((e.genItem?.startsWith("gen:free:") || e.genItem?.startsWith("gen:teach:")) ? FREE_TEXT_WEIGHT : 1) : 1;
     const help = (e.assisted ? 0.5 : 1) * generated;
     if (e.item !== undefined) { alpha += help * e.outcome; beta += help * (1 - e.outcome); continue; }
     if (kind === "questions" && !e.seed && hasPicks) continue;
