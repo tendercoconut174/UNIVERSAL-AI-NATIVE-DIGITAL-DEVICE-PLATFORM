@@ -1,5 +1,7 @@
 "use client";
 
+import { noteAiUse } from "@/lib/analytics-client";
+
 import { tutorEnabled } from "@/lib/tutor-enabled";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -79,6 +81,7 @@ export function GeneratedPractice({ domain, slug, lesson }: {
           ...(slip ? { misconception: slip } : {}),
         }),
       });
+      noteAiUse("practice", r);
       const data = (await r.json().catch(() => null)) as (PracticeSet & { error?: string }) | null;
       if (data?.items?.length) {
         setSet(data);
@@ -267,6 +270,7 @@ function Free({ item, index, slug, domain, lesson, hinted, hint, shownHint }:
           stem: item.stem, rubric: item.rubric, answer: text.trim(),
         }),
       });
+      noteAiUse("practice", r);
       const data = (await r.json().catch(() => null)) as (FreeFeedback & { error?: string }) | null;
       if (data && typeof data.score === "number") {
         setFeedback(data);

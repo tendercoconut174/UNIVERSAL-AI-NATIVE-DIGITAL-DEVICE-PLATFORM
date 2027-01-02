@@ -1,5 +1,7 @@
 "use client";
 
+import { noteAiUse } from "@/lib/analytics-client";
+
 import { tutorEnabled } from "@/lib/tutor-enabled";
 
 import { useEffect, useMemo, useState } from "react";
@@ -71,6 +73,7 @@ export function SessionPlan() {
           candidates: plan.candidates.map((i) => ({ kind: i.kind, slug: i.slug, reason: i.reason })),
         }),
       });
+      noteAiUse("plan", r);
       const data = (await r.json().catch(() => null)) as (PlanProposal & { error?: string }) | null;
       if (data?.order?.length) {
         planStore.set({ ...planStore.get(), [g.domain.id]: { signature, proposal: data } });

@@ -24,6 +24,7 @@ export interface Signup {
   guardianEmail?: string;
   guardianConsent?: boolean;
   analyticsConsent?: boolean;
+  guardianAnalyticsConsent?: boolean;
 }
 
 /** A signup worth accepting, or the plain reason it is not. */
@@ -45,6 +46,8 @@ export function checkSignup(v: unknown): { ok: true; value: Signup } | { ok: fal
       return { ok: false, error: "A parent or guardian must agree before an under-18 account is made." };
     value.guardianEmail = guardianEmail;
     value.guardianConsent = true;
+    value.guardianAnalyticsConsent = b.guardianAnalyticsConsent === true;
+    if (!value.guardianAnalyticsConsent) value.analyticsConsent = false;
   }
   return { ok: true, value };
 }
@@ -120,21 +123,5 @@ export function mergeSync(a: SyncState, b: SyncState): SyncState {
   };
 }
 
-/** Stage-1 analytics: small, consented, aggregated. No free text, ever. */
-export const ANALYTICS_KINDS = ["session_started", "lesson_completed", "mastery_snapshot"] as const;
-export type AnalyticsKind = (typeof ANALYTICS_KINDS)[number];
-export interface AnalyticsEvent { kind: AnalyticsKind; domain: string; slug?: string; bucket?: string }
-
-export function parseAnalytics(v: unknown): AnalyticsEvent[] | null {
-  if (!Array.isArray(v) || v.length > 100) return null;
-  const out: AnalyticsEvent[] = [];
-  for (const e of v) {
-    if (!record(e) || typeof e.kind !== "string" || !(ANALYTICS_KINDS as readonly string[]).includes(e.kind)) return null;
-    if (typeof e.domain !== "string" || !/^[a-z0-9-]{1,40}$/.test(e.domain)) return null;
-    const slug = e.slug === undefined ? undefined : typeof e.slug === "string" && /^[a-z0-9:-]{1,120}$/.test(e.slug) ? e.slug : null;
-    const bucket = e.bucket === undefined ? undefined : typeof e.bucket === "string" && /^[a-z0-9-]{1,40}$/.test(e.bucket) ? e.bucket : null;
-    if (slug === null || bucket === null) return null;
-    out.push({ kind: e.kind as AnalyticsKind, domain: e.domain, ...(slug ? { slug } : {}), ...(bucket ? { bucket } : {}) });
-  }
-  return out;
-}
+/** Analytics rules live in analytics.ts; re-exported so older imports keep working. */
+export { ANALYTICS_KINDS, parseAnalytics, type AnalyticsEvent, type AnalyticsKind } from "./analytics.ts";

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { applySync, collectSync, snapshot } from "@/lib/progress";
+import { analyticsDelta } from "@/lib/analytics";
+import { clearAiUse, drainAiUse } from "@/lib/analytics-client";
 import { stored } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +20,7 @@ interface Status { enabled: boolean; emailReset?: boolean; learner?: LearnerInfo
 
 const dismissed = stored<boolean>("nudge:account-prompt-dismissed", false);
 const pending = stored<boolean>("nudge:sync-pending", false);
-const analyticsSent = stored<{ day: string; done: string[] }>("nudge:analytics-sent", { day: "", done: [] });
+const analyticsSent = stored<{ day: string; ids: string[]; keys: string[] }>("nudge:analytics-sent-2", { day: "", ids: [], keys: [] });
 
 async function call(body: Record<string, unknown>): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   try {
@@ -56,15 +58,18 @@ export function useSync(learner: LearnerInfo | null | undefined) {
       if (learner.analyticsConsent) {
         const day = new Date().toISOString().slice(0, 10);
         const sent = analyticsSent.get();
-        const done = snapshot().done;
-        const fresh = done.filter((s) => !sent.done.includes(s));
+        const snap = snapshot();
+        const delta = analyticsDelta(
+          { events: snap.events ?? [], done: snap.done, seen: snap.seen, marks: snap.marks ?? {} },
+          { ids: sent.ids ?? [], keys: sent.keys ?? [] },
+        );
         const events = [
-          ...(sent.day !== day ? [{ kind: "session_started", domain: "ai" }] : []),
-          ...fresh.slice(0, 90).map((slug) => ({ kind: "lesson_completed", domain: slug.includes(":") ? slug.split(":")[0] : "ai", slug })),
-        ];
+          ...(sent.day !== day ? [{ kind: "session_started", domain: "ai", count: 1 }] : []),
+          ...delta.events, ...drainAiUse(),
+        ].slice(0, 500);
         if (events.length) {
           const counted = await call({ action: "analytics", consent: true, events });
-          if (counted.ok) analyticsSent.set({ day, done });
+          if (counted.ok) { analyticsSent.set({ day, ids: delta.sentIds, keys: delta.sentKeys }); clearAiUse(); }
         }
       }
     } else { pending.set(true); setState("offline"); }
@@ -130,6 +135,7 @@ export function AccountPanel({ full = false }: { full?: boolean }) {
     for (const [k, v] of f.entries()) body[k] = v;
     body.guardianConsent = f.get("guardianConsent") === "on";
     body.analyticsConsent = f.get("analyticsConsent") === "on";
+    body.guardianAnalyticsConsent = ageBand !== "18-plus" && f.get("analyticsConsent") === "on";
     if (shownMode === "reset" && typeof window !== "undefined") {
       const token = new URLSearchParams(window.location.search).get("reset");
       if (token) { body.action = "reset"; body.token = token; }
@@ -214,7 +220,9 @@ Optional. Syncs progress across devices; learning never needs an account.
             )}
             <label className="flex items-start gap-2">
               <input name="analyticsConsent" type="checkbox" className="mt-1" />
-              <span>Count my learning in aggregated analytics that improve the institute. No name or free text is counted, and this can be switched off any time.</span>
+              <span>{ageBand !== "18-plus"
+                ? "A parent or guardian also agrees to the learner's learning being counted in aggregated analytics. No name or free text is counted, and this can be switched off any time."
+                : "Count my learning in aggregated analytics that improve the institute. No name or free text is counted, and this can be switched off any time."}</span>
             </label>
           </>
         )}

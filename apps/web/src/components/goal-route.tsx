@@ -1,5 +1,7 @@
 "use client";
 
+import { noteAiUse } from "@/lib/analytics-client";
+
 import { tutorEnabled } from "@/lib/tutor-enabled";
 
 import { useEffect, useState } from "react";
@@ -85,6 +87,7 @@ const route = goalRoute(g.places, g.st, ends, candidates);
           summary: goalSummary(g.places, g.st),
         }),
       });
+      noteAiUse("goal", r);
       const data = (await r.json().catch(() => null)) as (GoalProposal & { error?: string }) | null;
       if (data && (data.goals?.length || data.clarify)) {
         goalStore.set({ ...goalStore.get(), [g.domain.id]: { goal: text, proposal: data } });
