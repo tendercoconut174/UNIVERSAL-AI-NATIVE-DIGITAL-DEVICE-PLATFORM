@@ -109,11 +109,29 @@ export async function setAnalyticsConsent(db: Db, learner: string, on: boolean):
  * browser to adopt. Two devices racing therefore converge instead of
  * overwriting each other.
  */
+/**
+ * Synced capstone records are a display copy only. Recorded results
+ * live in recorded_results, written by server code at assessment
+ * time; anything arriving through sync that claims to be recorded is
+ * downgraded to self-assessed, so sync can never fabricate or
+ * overwrite a server-recorded pass.
+ */
+const unrecord = (state: SyncState): SyncState => ({
+  ...state,
+  capstones: {
+    ...state.capstones,
+    records: state.capstones.records.map((r) => r.result.recorded || r.result.assessor === "provider"
+      ? { submission: { ...r.submission, recorded: false }, result: { ...r.result, recorded: false, assessor: "self" as const } }
+      : r),
+  },
+});
+
 export async function syncState(db: Db, learner: string, body: unknown): Promise<{ state: SyncState } | { error: string; status: number }> {
-  const incoming = parseSync(body);
-  if (!incoming) return { error: "That progress could not be read, so nothing was changed.", status: 400 };
+  const parsed = parseSync(body);
+  if (!parsed) return { error: "That progress could not be read, so nothing was changed.", status: 400 };
+  const incoming = unrecord(parsed);
   const { rows: [row] } = await db.query<{ state: unknown }>("select state from learner_state where learner = $1", [learner]);
-  const stored = row ? parseSync(row.state) ?? emptySync() : emptySync();
+  const stored = unrecord(row ? parseSync(row.state) ?? emptySync() : emptySync());
   const merged = mergeSync(stored, incoming);
   await db.query(
     `insert into learner_state (learner, state, updated_at) values ($1, $2, now())

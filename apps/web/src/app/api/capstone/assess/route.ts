@@ -1,6 +1,10 @@
 import type { NextRequest } from "next/server";
 import { assessCapstone, RateLimiter } from "@/server/capstone-assess";
+import { createHash } from "node:crypto";
+import { briefById } from "@/lib/capstone";
 import { currentLearner } from "@/server/accounts";
+import { db } from "@/server/db";
+import { recordCapstoneResult } from "@/server/records";
 import { tutorConfig, tutorEnabled } from "@/server/tutor";
 
 /**
@@ -16,7 +20,10 @@ import { tutorConfig, tutorEnabled } from "@/server/tutor";
  * explicit consent to send the submission to the provider.
  * Deterministic gates run before any provider call, borderline results
  * are judged twice, and submission text is never logged, stored or
- * cached here. Without TUTOR_API_KEY/TUTOR_MODEL this route answers
+ * cached here. A successful assessment is persisted server-side,
+ * bound to the account, before the result reaches the browser; if
+ * that write fails, no result is handed back, so a recorded pass can
+ * never exist only in the client. Without TUTOR_API_KEY/TUTOR_MODEL this route answers
  * 501 and self-assessment is the honest fallback. See
  * docs/capstone-assessment-validity.md.
  */
@@ -56,6 +63,19 @@ export async function POST(request: NextRequest) {
       learner: learner ? { ageBand: learner.ageBand } : null,
     },
   );
+  if (out.ok && learner) {
+    const brief = briefById(out.result.briefId);
+    const fields = (body.submission as { fields?: unknown } | undefined)?.fields;
+    if (!brief) return reply({ error: "Assessment could not be recorded. Nothing has been recorded — try again." }, 503);
+    try {
+      const submissionHash = createHash("sha256").update(JSON.stringify(fields ?? {})).digest("hex");
+      const record = await recordCapstoneResult(await db(), learner, brief, out.result, submissionHash,
+        out.assessment as unknown as Record<string, unknown>);
+      return reply({ result: out.result, assessment: out.assessment, record });
+    } catch {
+      return reply({ error: "Assessment finished but could not be recorded, so it does not count. Try again in a few minutes." }, 503);
+    }
+  }
   return out.ok
     ? reply({ result: out.result, assessment: out.assessment })
     : reply(

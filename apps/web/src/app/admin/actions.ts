@@ -49,3 +49,10 @@ export async function leave() {
   await dropToken();
   redirect("/admin/login");
 }
+
+export async function revoke(form: FormData) {
+  await requireAdmin();
+  const { revokeCredential } = await import("@/server/records");
+  await revokeCredential(await db(), text(form, "id"), text(form, "reason")).catch(failed);
+  redirect("/admin/credentials");
+}

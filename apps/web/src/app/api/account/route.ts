@@ -8,6 +8,7 @@ import {
   learnerKey, learnerToken, sendResetEmail,
 } from "@/server/accounts";
 import { db } from "@/server/db";
+import { exportRecords } from "@/server/records";
 
 /**
  * Optional learner accounts. GET says whether accounts are switched on
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
         await setAnalyticsConsent(d, learner.id, body.on === true);
         return reply({ ok: true, analyticsConsent: body.on === true });
       }
-      case "export": return reply({ export: await exportAccount(d, learner) });
+      case "export": return reply({ export: { ...(await exportAccount(d, learner)), ...(await exportRecords(d, learner)) } });
       case "delete": {
         const out = await deleteAccount(d, learner, body.password);
         if ("error" in out) return reply({ error: out.error }, out.status);
