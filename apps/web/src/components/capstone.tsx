@@ -7,7 +7,7 @@ import {
   type AiAssistance, type CapstoneBrief, type CapstoneDeclaration, type CapstoneRecord, type CapstoneSubmission,
   type CriterionResult, type PerformanceLevel,
 } from "@/lib/capstone";
-import { applySync, capstoneStore, collectSync, touchChanged } from "@/lib/progress";
+import { capstoneStore, touchChanged } from "@/lib/progress";
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const LEVEL_LABEL: Record<PerformanceLevel, string> = {
@@ -53,13 +53,21 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
   const [said, setSaid] = useState<string | null>(null);
   const [selfLevels, setSelfLevels] = useState<Record<string, PerformanceLevel>>({});
   const [showSelf, setShowSelf] = useState(false);
+  type ServerRecord = { id: string; at: string; score: number; passed: boolean; detail?: { criteria?: CriterionResult[]; summary?: string } };
+  const [serverRecords, setServerRecords] = useState<ServerRecord[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/account").then((r) => r.json())
       .then((d) => { setSignedIn(!!d.learner); setAgeBand(d.learner?.ageBand ?? null); })
       .catch(() => setSignedIn(false));
-  }, []);
+    // Recorded results are the server's; this browser only keeps drafts
+    // and self-assessments, so a local copy can never pose as recorded.
+    fetch("/api/portfolio").then((r) => r.json())
+      .then((d) => setServerRecords((d.portfolio?.records ?? []).filter(
+        (r: { kind: string; briefId: string }) => r.kind === "capstone" && r.briefId === brief.id)))
+      .catch(() => {});
+  }, [brief.id]);
 
   function save(nextFields: Record<string, string>, nextDeclaration: Declaration) {
     setEdited({ fields: nextFields, declaration: nextDeclaration });
@@ -90,18 +98,6 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
     touchChanged();
   }
 
-  /** Push the portfolio record to the account now, not at the next visit. */
-  async function syncNow() {
-    try {
-      const r = await fetch("/api/account", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "sync", state: collectSync() }),
-      });
-      const data = (await r.json().catch(() => ({}))) as { state?: Parameters<typeof applySync>[0] };
-      if (r.ok && data.state) applySync(data.state);
-    } catch { /* queued: the account sync picks it up next time */ }
-  }
-
   const recordedProblems = submissionProblems(brief, fields, declaration, { recorded: true, signedIn: !!signedIn });
   const selfProblems = submissionProblems(brief, fields, declaration, { recorded: false, signedIn: !!signedIn });
 
@@ -122,11 +118,11 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
       const checked = r.ok && data.result
         ? parseCapstoneState({ drafts: {}, records: [{ submission: sub, result: data.result }] })
         : null;
-      if (!checked?.records[0])
+      if (!checked?.records[0] || !(data as { record?: ServerRecord }).record)
         throw new Error([data.error ?? "Assessment is unavailable just now.", ...(data.problems ?? [])].join(" "));
-      keep(checked.records[0]);
-      await syncNow();
-      setSaid(`Assessed and recorded: ${pct(checked.records[0].result.score)} — ${checked.records[0].result.passed ? "passed" : "not yet"}. It is in your portfolio below.`);
+      const record = (data as { record: ServerRecord }).record;
+      setServerRecords((prev) => [...prev.filter((r) => r.id !== record.id), record]);
+      setSaid(`Assessed and recorded on the server: ${pct(record.score)} — ${record.passed ? "passed" : "not yet"}. It is in your portfolio below.`);
     } catch (e) {
       setSaid(`${e instanceof Error ? e.message : "Assessment is unavailable just now."} Nothing was recorded. You can self-assess against the rubric instead — that is labelled self-assessed and does not count as a recorded result.`);
       setShowSelf(true);
@@ -147,7 +143,7 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
     setSaid(`Self-assessed: ${pct(result.score)} — ${result.passed ? "at the pass standard by your judgement" : "not yet at the pass standard"}. Not recorded.`);
   }
 
-  const mine = state.records.filter((r) => r.submission.briefId === brief.id);
+  const mine = state.records.filter((r) => r.submission.briefId === brief.id && !r.result.recorded);
   const field = "mt-2 block w-full rounded-lg border bg-sheet px-3 py-2";
 
   return (
@@ -279,9 +275,38 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
         </div>
       )}
 
+      {serverRecords.length > 0 && (
+        <>
+          <h2 className="mt-10 text-2xl font-bold">Recorded results</h2>
+          <div className="mt-3 space-y-4">
+            {[...serverRecords].reverse().map((record) => (
+              <details key={record.id} className="border-t pt-3">
+                <summary className="min-h-11 cursor-pointer font-medium">
+                  {new Date(record.at).toLocaleDateString()} · {pct(record.score)} · {record.passed ? "Passed" : "Not yet"} · Recorded on the server
+                </summary>
+                {record.detail?.summary && <p className="mt-1">{record.detail.summary}</p>}
+                <ul className="mt-2 space-y-2">
+                  {(record.detail?.criteria ?? []).map((c) => {
+                    const criterion = brief.rubric.find((r) => r.id === c.criterionId);
+                    return (
+                      <li key={c.criterionId}>
+                        <span className="font-medium">{criterion?.title ?? c.criterionId}</span>
+                        {criterion ? ` · ${criterion.weight}%` : ""} · {LEVEL_LABEL[c.level]}
+                        <span className="block text-soft">{c.feedback}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            ))}
+          </div>
+          <p className="mt-4"><Link className="underline underline-offset-4" href="/portfolio">Your portfolio</Link></p>
+        </>
+      )}
+
       {mine.length > 0 && (
         <>
-          <h2 className="mt-10 text-2xl font-bold">Portfolio record</h2>
+          <h2 className="mt-10 text-2xl font-bold">Self-assessments</h2>
           <div className="mt-3 space-y-4">
             {[...mine].reverse().map(({ submission: sub, result }) => (
               <details key={sub.id} className="border-t pt-3">
@@ -308,11 +333,11 @@ export function Capstone({ brief }: { brief: CapstoneBrief }) {
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" className="btn-quiet min-h-11"
               onClick={() => download("nudge-capstone-portfolio.md", portfolioMarkdown(state.records), "text/markdown")}>
-              Export portfolio (Markdown)
+              Export self-assessments (Markdown)
             </button>
             <button type="button" className="btn-quiet min-h-11"
               onClick={() => download("nudge-capstone-portfolio.json", JSON.stringify(state.records, null, 1), "application/json")}>
-              Export portfolio (JSON)
+              Export self-assessments (JSON)
             </button>
           </div>
         </>

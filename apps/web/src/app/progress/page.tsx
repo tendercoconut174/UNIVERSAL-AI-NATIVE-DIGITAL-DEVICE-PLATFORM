@@ -27,7 +27,8 @@ export default function AllProgressPage() {
           <ul>{worlds().map((w) => <li key={w.domain.id} className="border-t"><Link href={`/${w.domain.id}/paths`} className="group flex items-center justify-between py-3.5 font-semibold hover:text-brand">{w.domain.title} pathways<span aria-hidden>→</span></Link></li>)}</ul>
         </div>
       </section>
-      <div className="mt-16 grid gap-10"><AccountPanel /><ProgressFile /></div>
+      <p className="mt-16 text-lg"><Link className="font-semibold underline underline-offset-4" href="/portfolio">Portfolio — recorded exams, capstones, credentials</Link></p>
+      <div className="mt-10 grid gap-10"><AccountPanel /><ProgressFile /></div>
     </div>
   );
 }

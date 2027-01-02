@@ -11,7 +11,7 @@ import { stored } from "@/lib/store";
 import { Rich } from "./text";
 
 const attemptsStore = stored<ExamAttempt[]>("nudge:exam-attempts", []);
-interface Sitting { key: string; seed: string; recorded: boolean; answers: Answer[]; at: number; startedAt: string }
+interface Sitting { key: string; seed: string; recorded: boolean; answers: Answer[]; at: number; startedAt: string; sittingId?: string }
 const sittingStore = stored<Sitting | null>("nudge:exam-sitting", null);
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -32,28 +32,60 @@ export function Exam({ domain, course, title, lessons }: { domain: string; cours
   const sitting = !paused && storedSitting?.key === key ? storedSitting : null;
   const setSitting = (s: Sitting | null) => { setPaused(false); sittingStore.set(s); };
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [serverAttempts, setServerAttempts] = useState<ExamAttempt[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
   const [result, setResult] = useState<{ items: ExamItem[]; answers: Answer[]; r: ExamResult; recorded: boolean } | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     fetch("/api/account").then((r) => r.json()).then((d) => setSignedIn(!!d.learner)).catch(() => setSignedIn(false));
+    fetch(`/api/exam?domain=${domain}&course=${course}`).then((r) => r.json())
+      .then((d) => setServerAttempts((d.records ?? []).map((r: { id: string; at: string; score: number; passed: boolean; detail?: { chapters?: ExamAttempt["chapters"] } }) => ({
+        id: r.id, domain, course, at: r.at, score: r.score, passed: r.passed, recorded: true, chapters: r.detail?.chapters ?? [],
+      })))).catch(() => {});
     const t = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(t);
-  }, [key]);
+  }, [key, domain, course]);
 
   const items = useMemo(() => (sitting ? buildExam(lessons, sitting.seed) : []), [lessons, sitting]);
-  const mine = attempts.filter((a) => a.domain === domain && a.course === course);
-  const blockedUntil = retakeAt(attempts, domain, course, now);
+  // Recorded attempts are the server's; this browser only keeps practice forms.
+  const mine = [...attempts.filter((a) => a.domain === domain && a.course === course && !a.recorded), ...serverAttempts]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const blockedUntil = retakeAt(serverAttempts, domain, course, now);
   const length = buildExam(lessons, "blueprint").length;
 
-  function start(recorded: boolean) {
-    const s: Sitting = {
-      key, seed: `${key}:${Date.now()}:${Math.random().toString(36).slice(2)}`,
-      recorded, answers: [], at: 0, startedAt: new Date().toISOString(),
-    };
-    sittingStore.set(s);
-    setSitting(s);
-    setResult(null);
+  async function start(recorded: boolean) {
+    setSaid(null);
+    if (!recorded) {
+      const s: Sitting = {
+        key, seed: `${key}:${Date.now()}:${Math.random().toString(36).slice(2)}`,
+        recorded, answers: [], at: 0, startedAt: new Date().toISOString(),
+      };
+      sittingStore.set(s);
+      setSitting(s);
+      setResult(null);
+      return;
+    }
+    // Recorded sittings are issued by the server: its seed, its cooldown.
+    setBusy(true);
+    try {
+      const r = await fetch("/api/exam", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "start", domain, course }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.sittingId) throw new Error(data.error ?? "Recorded exams are unavailable just now.");
+      const s: Sitting = {
+        key, seed: data.seed, sittingId: data.sittingId,
+        recorded, answers: [], at: 0, startedAt: data.startedAt,
+      };
+      sittingStore.set(s);
+      setSitting(s);
+      setResult(null);
+    } catch (e) {
+      setSaid(e instanceof Error ? e.message : "Recorded exams are unavailable just now.");
+    } finally { setBusy(false); }
   }
 
   function answer(i: number, value: Answer) {
@@ -65,15 +97,40 @@ export function Exam({ domain, course, title, lessons }: { domain: string; cours
     setSitting(s);
   }
 
-  function submit() {
-    if (!sitting) return;
-    const r = scoreExam(items, sitting.answers);
-    const attempt: ExamAttempt = {
+  async function submit() {
+    if (!sitting || busy) return;
+    let r = scoreExam(items, sitting.answers);
+    let attempt: ExamAttempt = {
       id: sitting.seed, domain, course, at: new Date().toISOString(),
       score: r.score, passed: r.passed, recorded: sitting.recorded,
       chapters: r.chapters.map(({ chapter, score, of }) => ({ chapter, score, of })),
     };
-    attemptsStore.set([...attempts, attempt].slice(-100));
+    if (sitting.recorded) {
+      // The server marks recorded sittings; this browser sends answers only.
+      setBusy(true); setSaid(null);
+      try {
+        const res = await fetch("/api/exam", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "submit", domain, course, sittingId: sitting.sittingId, answers: sitting.answers }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.record) throw new Error(data.error ?? "That sitting could not be recorded.");
+        attempt = {
+          id: data.record.id, domain, course, at: data.record.at,
+          score: data.record.score, passed: data.record.passed, recorded: true,
+          chapters: data.record.detail?.chapters ?? attempt.chapters,
+        };
+        r = { ...r, score: data.record.score, passed: data.record.passed, scores: data.scores ?? r.scores };
+        setServerAttempts((prev) => [...prev.filter((a) => a.id !== attempt.id), attempt]);
+      } catch (e) {
+        setSaid(`${e instanceof Error ? e.message : "That sitting could not be recorded."} Your answers stay in this browser — submit again when it works.`);
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    } else {
+      attemptsStore.set([...attempts, attempt].slice(-100));
+    }
     // Strong evidence: unaided, unseen, double-weighted in the learner model.
     items.forEach((item, i) => {
       recordAttempt(item.slug, item.kind === "calculation" ? "calculation" : "questions", {
@@ -174,13 +231,14 @@ export function Exam({ domain, course, title, lessons }: { domain: string; cours
             ? <button type="button" className="btn-quiet min-h-11" onClick={() => move(i + 1)}>Next</button>
             : <button type="button" className="btn-primary min-h-11" onClick={() => {
                 if (answered < items.length && !window.confirm(`${items.length - answered} unanswered. Submit anyway?`)) return;
-                submit();
-              }}>Submit</button>}
+                void submit();
+              }}>{busy ? "Submitting…" : "Submit"}</button>}
           <button type="button" className="min-h-11 px-3 text-soft underline underline-offset-4"
             onClick={() => { if (window.confirm("Leave this sitting? Answers so far stay in this browser.")) setPaused(true); }}>
             Pause
           </button>
         </div>
+        {said && <p className="mt-4" aria-live="polite">{said}</p>}
         <nav aria-label="Questions" className="mt-6 flex flex-wrap gap-1.5">
           {items.map((x, j) => (
             <button key={x.id} type="button" aria-label={`Question ${j + 1}${sitting.answers[j] !== undefined && sitting.answers[j] !== "" ? ", answered" : ""}`}
@@ -205,12 +263,13 @@ export function Exam({ domain, course, title, lessons }: { domain: string; cours
         {hasPaused
           ? <button type="button" className="btn-primary min-h-11" onClick={() => setPaused(false)}>Resume</button>
           : <>
-              <button type="button" className="btn-primary min-h-11" disabled={!signedIn || !!blockedUntil} onClick={() => start(true)}>
+              <button type="button" className="btn-primary min-h-11" disabled={!signedIn || !!blockedUntil || busy} onClick={() => void start(true)}>
                 Start recorded attempt
               </button>
-              <button type="button" className="btn-quiet min-h-11" onClick={() => start(false)}>Practice form</button>
+              <button type="button" className="btn-quiet min-h-11" onClick={() => void start(false)}>Practice form</button>
             </>}
       </div>
+      {said && <p className="mt-3" aria-live="polite">{said}</p>}
       {signedIn === false && <p className="mt-3 text-soft">Recorded attempts need an account, so the result is yours to keep. <Link className="underline underline-offset-4" href="/account">Sign in</Link> — learning and practice never need one.</p>}
       {blockedUntil && <p className="mt-3 text-soft">Next recorded attempt from {new Date(blockedUntil).toLocaleString()}. Practice forms stay open; the retake is a fresh form.</p>}
       {mine.length > 0 && (
